@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v172**
+**GÜNCEL SÜRÜM: v173**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -460,6 +460,7 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-11-25: v171 — Kullanıcı: Tüm fişler ızgarası İş emirleri bölümünde de olsun. izgaraMi panel uretim|is, ayar her bölüm için ayrı (localStorage isIzgara_<panel>). Izgaradaki fiş, kartlardaki gibi fiyat yetkisine göre (islemYap fiyat) fiyatlı/fiyatsız.
 - 2026-11-25: v172 — Kullanıcı: ızgarada fişler işaretlenebilsin, toplu işlem — yalnız yönetici. «☑ Toplu seçim» (izSecMod) → fişe dokununca seç/bırak (mavi çerçeve + ✓), üstte yapışkan çubuk (izBar): Tümünü seç / Temizle / ✓ Sonraki aşamaya geçir (etiket & depo atlanır — onlar diyalog ister) / ⤴ Aşamaya taşı (isHareket tur «tasi») / 🖨 Yazdır (isYazdirToplu: her iş emri ayrı A4 sayfa, #prn.cok .psay) / 🗑 Sil (isSilYap: tek silme mantığı fonksiyona çıkarıldı; çöp kutusuna). isHareket kuralı bilinmeyen alana izin vermez → «toplu» alanı yazılmaz, log kim «(toplu)».
 - 2026-11-25: (v172 yayını) GitHub Pages derlemesi GitHub'ın geçici 503 hatasıyla (Jekyll → api.github.com) düştü, site v171'de kaldı. .nojekyll eklendi: Pages artık Jekyll çalıştırmadan dosyaları olduğu gibi yayınlar (bu tür hatalar tekrarlanmaz). Firebase Hosting (sevkiyat-fc22b.web.app) etkilenmemişti.
+- 2026-11-30: v173 — Kullanıcı: İş emri › Getir: müşteri yazınca son fişi değil, o müşteriye geçmişte yazılmış HER AYRI EBAT ayrı satır gelsin, tikleyerek seçip getirsin. arama.js yeniden: Getir açılınca TÜM isEmirleri bir kez okunur (ekran yalnız son 300'ü tutar; 10 dk önbellek), her siparis sütunu (müşteri+en+boy+mikron+korona+ürün adı+formül+renk+stok anahtarıyla) tekilleştirilir — en son yazılan hali, kaç kez yazıldığı, son seri no/tarih/kg. En çok 3 tik (formda 3 sütun); «Seçilen N ebadı getir» → üst bilgiler ilk seçilenin iş emrinden, sütunlar seçilen ebatlardan (notlar, paket kg dahil). Farklı müşteri/formül seçilirse uyarı. Test düzeneği yeniden kuruldu: /home/claude/test/fakefb.js (sahte Firebase v8).
 
 ## 8.5 DERSLER (aynı hatayı tekrarlama — kısa liste)
 - (v143) Google yer linklerinden koordinat: sayfayı değil `google.com/search?tbm=map&q=<yer yazısı>` cevabını oku. 1s0x kimliği hassas konum DEĞİL (S2 seviye ~10).
