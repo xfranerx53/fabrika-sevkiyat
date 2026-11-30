@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v174**
+**GÜNCEL SÜRÜM: v175**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -545,3 +545,4 @@ Satır numaraları kayar; bu başlıkları ara:
 >
 > Yapmak istediğim şey: ...
 - 2026-11-30: v174 — Oturum yönetimi (inceleme listesi madde 11). Yeni oturum.js: her cihaz `oturum/{uid}/{sid}` altına kaydolur (t=giriş [sunucu zamanı; bu sürümden önce açılmış oturumlar t=1], son=son görülme [5 dk'da bir + uygulamaya dönüşte], cihaz=UA'dan ad). sid localStorage `otrSid_<uid>`; gerçek girişte (bG) `otrYeni=1`. Yönetici › Kullanıcılar: her kişide «📱 Açık oturumlar» (cihaz, son görülme, giriş) + «Çıkış yaptır» (kaydı siler) + «Tüm cihazlardan çıkar» (`kullanicilar/{uid}/cikisT`=sunucu zamanı + `oturum/{uid}` silinir). Cihaz kendi kaydı silinince ya da cikisT > kendi t olunca kendiliğinden signOut. Kural: kayıt silindikten sonra cihaz onu yeniden yaratamaz (yeni kayıt yalnız `t` ile). Kendi çıkışında ([data-out]) kendi kaydını siler. Denetim kaydına yazılır.
+- 2026-11-30: v175 — Çevrimiçi durumu. oturum kaydına `on` (bool): .info/connected true olunca onDisconnect().update({on:false,son}) kurulur, ekran görünürken on=true, arka plana alınınca on=false. Çevrimiçi = on===true && son < 12 dk (onDisconnect kaçarsa bayat kalmasın). Yönetici › Kullanıcılar: üstte «● Şu an çevrimiçi (N): adlar», her kişinin adının yanında ● Çevrimiçi / ○ Son: … ; cihaz satırlarında ●/○. Liste dialog açıkken canlı (oturum dinlenir, dialog kapanınca bırakılır). Kendi çıkışta onDisconnect iptal.
