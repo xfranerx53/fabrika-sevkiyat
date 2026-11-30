@@ -161,10 +161,11 @@ window.yetkiOzet=()=>({rol:rec&&rec.rol,yonetici:isAdmin(),uygula:YETKI_UYGULA,m
 
 /* ---------- Oturum ---------- */
 auth.onAuthStateChanged(u=>{
-  window.__st.auth=1;bildDurdur();
+  window.__st.auth=1;bildDurdur();if(window.otrDurdur)otrDurdur();
   if(recRef){recRef.off();recRef=null} if(uRef){uRef.off();uRef=null} if(window.sRef){sRef.off();sRef=null} if(window.tRef){tRef.off();tRef=null} if(window.oRef){oRef.off();oRef=null} if(window.aRef){aRef.off();aRef=null} if(window.dRef){dRef.off();dRef=null} if(window.dPdfRef){dPdfRef.off();window.dPdfRef=null} dosya=[]; if(window.fRef){fRef.off();fRef=null} if(window.iRef){iRef.off();iRef=null} fyat={sevk:{},stok:{},siparis:{}};
   started=false;menuOk=false;urunler=[];rec=null;user=u;
   if(!u){show("vLogin");return}
+  if(window.otrBaslat)otrBaslat(u); /* v174: cihaz oturum kaydı (oturum.js) */
   recRef=db.ref("kullanicilar/"+u.uid);
   recRef.on("value",s=>{
     window.__st.db=1;rec=s.val();
@@ -189,6 +190,7 @@ $("bG").onclick=async()=>{
   if(!k||!p){$("eG").textContent="Kullanıcı adı ve şifre girin.";return}
   const rem=$("lb").checked;
   try{
+    try{localStorage.setItem("otrYeni","1")}catch(_){} /* v174: gerçek giriş → oturum kaydı sunucu zamanıyla açılır */
     await auth.setPersistence(rem?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
     try{await auth.signInWithEmailAndPassword(mail(k),sifreHz(p))}catch(e1){if(p!==p.trim()&&p.trim())await auth.signInWithEmailAndPassword(mail(k),sifreHz(p.trim()));else throw e1}
     try{if(rem){localStorage.setItem("hatirla_k",k);localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","1")}else{localStorage.removeItem("hatirla_k");localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","0")}}catch(_){}
@@ -592,11 +594,12 @@ async function kullanicilar(){
     sevkSorYaz(v);
     $("ulist").innerHTML=Object.keys(v).map(id=>{const k=v[id],self=id===user.uid,da=`data-u="${esc(id)}" data-ad="${esc(k.ad||"")}"`;
       const opts=(ROLLER.includes(k.rol)?ROLLER:[k.rol].concat(ROLLER)).filter(Boolean).map(r=>`<option${r===k.rol?" selected":""}>${esc(r)}</option>`).join("");
-      return `<div class="uw"><div class="urow"><div><b>${esc(k.ad)}</b> <span style="color:#64748b">@${esc(k.kullanici)}</span><br><small>${k.onay?"Onaylı":"⏳ Onay bekliyor — rolü kontrol edip onaylayın"}${k.yonetici?" · Yönetici":""}</small><br>${self?`<small>${esc(k.rol||"")}</small>`:`<select ${da} data-f="rol" style="margin-top:4px;font-size:14px;padding:4px">${opts}</select>`}</div>
+      return `<div class="uw" data-uid="${esc(id)}"><div class="urow"><div><b>${esc(k.ad)}</b> <span style="color:#64748b">@${esc(k.kullanici)}</span><br><small>${k.onay?"Onaylı":"⏳ Onay bekliyor — rolü kontrol edip onaylayın"}${k.yonetici?" · Yönetici":""}</small><br>${self?`<small>${esc(k.rol||"")}</small>`:`<select ${da} data-f="rol" style="margin-top:4px;font-size:14px;padding:4px">${opts}</select>`}</div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${self?"<small>Siz</small>":
       `<button class="btn sm ${k.onay?"b5":"b3"}" ${da} data-f="onay" data-v="${!k.onay}">${k.onay?"Engelle":"Onayla"}</button>
        <button class="btn sm b6" ${da} data-f="yonetici" data-v="${!k.yonetici}">${k.yonetici?"Yöneticiliği al":"Yönetici yap"}</button>
        <button class="btn sm b4" ${da} data-f="sifre">🔑 Şifre</button>`}</div></div>${self||k.yonetici===true||!k.onay?"":izHtml(id,k)}</div>`}).join("")||"<p>Kullanıcı yok.</p>";
+    if(window.otrYoneticiCiz)otrYoneticiCiz();
   }catch(e){toast(errText(e))}
 }
 $("bAdm").onclick=()=>{$("dAdm").showModal();kullanicilar();bkSonGoster()};
