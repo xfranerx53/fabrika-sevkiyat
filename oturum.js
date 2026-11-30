@@ -44,16 +44,18 @@
       if(a.gordu)cik("🔒 Bu cihazdaki oturumunuz yönetici tarafından kapatıldı.")},()=>{});
     a.cRef=db.ref("kullanicilar/"+u.uid+"/cikisT");
     a.cRef.on("value",s=>{const v=+s.val()||0;if(v&&v>a.t)cik("🔒 Yönetici tüm cihazlardaki oturumlarınızı kapattı. Lütfen yeniden giriş yapın.")},()=>{});
-    /* son görülme: açıkken 5 dakikada bir ve uygulamaya her dönüşte */
-    const tik=()=>{if(aktif===a&&document.visibilityState!=="hidden")a.ref.child("son").set(TS).catch(()=>{})};
-    a.iv=setInterval(tik,5*60*1000);a.vis=()=>tik();document.addEventListener("visibilitychange",a.vis);
+    /* v175 çevrimiçi: ekran açıkken on=true; arka plana alınınca / bağlantı kopunca on=false. son: 5 dk'da bir + her dönüşte */
+    const tik=()=>{if(aktif!==a)return;const g=document.visibilityState!=="hidden";a.ref.update(g?{son:TS,on:true}:{son:TS,on:false}).catch(()=>{})};
+    a.iv=setInterval(()=>{if(document.visibilityState!=="hidden")tik()},5*60*1000);a.vis=()=>tik();document.addEventListener("visibilitychange",a.vis);
+    a.bag=s=>{if(s.val()!==true||aktif!==a)return;try{a.ref.onDisconnect().update({on:false,son:TS})}catch(e){}tik()};
+    a.bRef=db.ref(".info/connected");a.bRef.on("value",a.bag);
   }
   function otrDurdur(){const a=aktif;aktif=null;if(!a)return;
-    try{a.ref&&a.ref.off()}catch(e){}try{a.cRef&&a.cRef.off()}catch(e){}
+    try{a.ref&&a.ref.off()}catch(e){}try{a.cRef&&a.cRef.off()}catch(e){}try{a.bRef&&a.bRef.off("value",a.bag)}catch(e){}
     if(a.iv)clearInterval(a.iv);if(a.vis)document.removeEventListener("visibilitychange",a.vis)}
   /* kullanıcı kendisi çıkış yaparken kendi kaydını siler */
   async function otrCikis(){const a=aktif;
-    if(a&&a.sid){try{await Promise.race([db.ref("oturum/"+a.uid+"/"+a.sid).remove(),new Promise(r=>setTimeout(r,2500))])}catch(e){}lsS(LS(a.uid),null)}
+    if(a&&a.sid){try{a.ref&&a.ref.onDisconnect().cancel()}catch(e){}try{await Promise.race([db.ref("oturum/"+a.uid+"/"+a.sid).remove(),new Promise(r=>setTimeout(r,2500))])}catch(e){}lsS(LS(a.uid),null)}
     otrDurdur();try{await auth.signOut()}catch(e){}}
   window.otrBaslat=otrBaslat;window.otrDurdur=otrDurdur;window.otrCikis=otrCikis;window.otrSid=()=>aktif&&aktif.sid;
   document.querySelectorAll("[data-out]").forEach(b=>b.onclick=otrCikis);
@@ -62,25 +64,34 @@
 
   /* ---------- Yönetici: Kullanıcılar ekranında cihaz listesi ---------- */
   const zm=t=>{if(!t||t<10)return"eski (bu özellikten önce)";const d=new Date(t),f=Date.now()-t;
-    if(f<6*60*1000)return"şu an açık";if(f<3600e3)return Math.round(f/60000)+" dk önce";if(f<86400e3)return Math.round(f/3600e3)+" saat önce";
+    if(f<2*60*1000)return"az önce";if(f<3600e3)return Math.round(f/60000)+" dk önce";if(f<86400e3)return Math.round(f/3600e3)+" saat önce";
     return d.toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit",year:"2-digit"})+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})};
   const ad0=()=>{try{return ad()}catch(e){return""}};
-  const acik=new Set();
-  async function otrYoneticiCiz(){
-    const ul=document.getElementById("ulist");if(!ul||!isAdmin())return;
-    let O={};try{O=(await db.ref("oturum").once("value")).val()||{}}catch(e){return}
+  const acik=new Set();let OC={},oAdm=null;
+  const cevrim=o=>o&&o.on===true&&Date.now()-(+o.son||0)<12*60*1000; /* bayat kalmasın: 12 dk'dır ses yoksa çevrimdışı say */
+  const izle=()=>{if(oAdm)return;oAdm=db.ref("oturum");oAdm.on("value",s=>{OC=s.val()||{};ciz()},()=>{})};
+  const dA=document.getElementById("dAdm");if(dA)dA.addEventListener("close",()=>{if(oAdm){oAdm.off("value");oAdm=null}});
+  async function otrYoneticiCiz(){if(!isAdmin())return;if(!oAdm){try{OC=(await db.ref("oturum").once("value")).val()||{}}catch(e){return}izle()}ciz()}
+  function ciz(){
+    const ul=document.getElementById("ulist");if(!ul||!isAdmin())return;const O=OC,adlar=[];
     const benimSid=window.otrSid&&otrSid();
     ul.querySelectorAll(".uw").forEach(w=>{
       const uid=w.dataset.uid;if(!uid)return;const b=w.querySelector("[data-ad]");
       const ad=b?b.dataset.ad:(uid===user.uid?ad0():"");const L=Object.entries(O[uid]||{}).sort((x,y)=>(+y[1].son||0)-(+x[1].son||0));
-      const old=w.querySelector("[data-otr]");if(old)old.remove();
-      const d=document.createElement("details");d.dataset.otr=uid;if(acik.has(uid))d.open=true;d.addEventListener("toggle",()=>{d.open?acik.add(uid):acik.delete(uid)});d.style.cssText="padding:4px 0 8px;border-bottom:1px solid #e2e8f0";
+      const old=w.querySelector("[data-otr]");const wasOpen=old&&old.open;if(old)old.remove();
+      const onl=L.filter(x=>cevrim(x[1])),sonT=L.length?Math.max(...L.map(x=>+x[1].son||0)):0;
+      const nb=w.querySelector(".urow b");if(nb){let r=w.querySelector("[data-cvr]");if(!r){r=document.createElement("span");r.dataset.cvr="1";r.style.cssText="font-size:12px;margin-left:6px;white-space:nowrap";nb.after(r)}
+        r.innerHTML=onl.length?'<span style="color:#16a34a">● Çevrimiçi</span>':'<span style="color:#94a3b8">○ '+(sonT?"Son: "+zm(sonT):"Hiç görülmedi")+'</span>'}
+      if(onl.length&&uid!==user.uid)adlar.push(ad||"?");
+      const d=document.createElement("details");d.dataset.otr=uid;if(acik.has(uid)||wasOpen)d.open=true;d.addEventListener("toggle",()=>{d.open?acik.add(uid):acik.delete(uid)});d.style.cssText="padding:4px 0 8px;border-bottom:1px solid #e2e8f0";
       d.innerHTML=`<summary style="font-size:14px;font-weight:700;cursor:pointer">📱 Açık oturumlar <span style="color:${L.length>1?"#b45309":"#64748b"}">· ${L.length} cihaz</span></summary>`
         +(L.length?L.map(([sid,o])=>{const ben=sid===benimSid;
-          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #e2e8f0;font-size:13px"><div><b>${esc(o.cihaz||"Cihaz")}</b>${ben?' <span style="color:#16a34a">(bu cihaz)</span>':""}<br><span style="color:#64748b">Son görülme: ${zm(+o.son)} · Giriş: ${zm(+o.t)}</span></div>${ben?"":`<button class="btn sm b5" data-otrk="${esc(uid)}" data-sid="${esc(sid)}" data-ad="${esc(ad)}" data-c="${esc(o.cihaz||"")}">Çıkış yaptır</button>`}</div>`}).join("")
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #e2e8f0;font-size:13px"><div>${cevrim(o)?'<span style="color:#16a34a">●</span> ':'<span style="color:#cbd5e1">○</span> '}<b>${esc(o.cihaz||"Cihaz")}</b>${ben?' <span style="color:#16a34a">(bu cihaz)</span>':""}<br><span style="color:#64748b">Son görülme: ${zm(+o.son)} · Giriş: ${zm(+o.t)}</span></div>${ben?"":`<button class="btn sm b5" data-otrk="${esc(uid)}" data-sid="${esc(sid)}" data-ad="${esc(ad)}" data-c="${esc(o.cihaz||"")}">Çıkış yaptır</button>`}</div>`}).join("")
           :'<div style="font-size:13px;color:#64748b;padding:4px 0">Kayıtlı cihaz yok (bu sürüme henüz geçmemiş olabilir).</div>')
         +(uid===user.uid?"":`<button class="btn sm b3" style="margin-top:6px" data-otrh="${esc(uid)}" data-ad="${esc(ad)}">🚪 Tüm cihazlardan çıkar</button><div style="font-size:12px;color:#64748b;margin-top:3px">Eski sürümle açık kalmış telefonlar dahil hepsi çıkış yapar; şifre değişmez. Kişi işten ayrıldıysa ayrıca "Engelle" deyin.</div>`);
-      w.appendChild(d)})}
+      w.appendChild(d)});
+    let ozet=document.getElementById("otrOzet");if(!ozet){ozet=document.createElement("div");ozet.id="otrOzet";ozet.style.cssText="font-size:14px;margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#f0fdf4";ul.before(ozet)}
+    ozet.innerHTML=adlar.length?'<b style="color:#16a34a">● Şu an çevrimiçi ('+adlar.length+'):</b> '+adlar.map(esc).join(", "):'<span style="color:#64748b">○ Şu an sizden başka çevrimiçi kimse yok.</span>'}
   window.otrYoneticiCiz=otrYoneticiCiz;
   const ul=document.getElementById("ulist");
   if(ul)ul.addEventListener("click",async e=>{
@@ -93,5 +104,5 @@
         await db.ref("kullanicilar/"+u+"/cikisT").set(firebase.database.ServerValue.TIMESTAMP);
         await db.ref("oturum/"+u).remove();
         denetimYaz("kullanici",h.dataset.ad||"","tüm cihazlardan çıkarıldı","oturum",u);toast("Tüm cihazlardan çıkarıldı")}
-      otrYoneticiCiz()}catch(err){toast(errText(err))}},true);
+      }catch(err){toast(errText(err))}},true);
 })();
