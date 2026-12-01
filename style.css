@@ -559,3 +559,6 @@ html.byz2 .full{grid-column:auto}
 .izg.secm .izgK.sec{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb;background:#eff6ff}
 .izg.secm .izgK.sec::after{content:"✓";color:#fff;background:#2563eb;border-color:#2563eb;font-weight:900;text-align:center;line-height:20px}
 @media print{#prn.cok{height:auto!important;overflow:visible!important;padding:0!important}#prn.cok .psay{height:204mm;padding:4mm 4mm 0 4mm;box-sizing:border-box;overflow:hidden;break-after:page;page-break-after:always}#prn.cok .psay:last-child{break-after:auto;page-break-after:auto}}
+
+/* v176: ölçüye ayrı fiyat */
+.ifs{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px}.ifs input{min-width:0;padding:4px 6px;font-size:14px}.ifs small{grid-column:1/-1;color:#64748b;font-size:11px}

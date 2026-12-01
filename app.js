@@ -1992,7 +1992,8 @@ $("tikOk").onclick=async()=>{
   }catch(er){toast(errText(er))}
   finally{b.disabled=false;tikBek=null;$("dTik").close()}};
 const tikEt=(c,i)=>[i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" · ")+(+c.kg>0?" · "+fmt(c.kg)+" kg":"");
-const tikSay=(e,a)=>{const C=icols(e),T=((e.tik||{})[a])||{};let n=0;C.forEach((c,i)=>{if(T[i])n++});return{n,t:C.length,eksik:C.map((c,i)=>T[i]?null:tikEt(c,i)).filter(Boolean)}};
+/* v176: tik numarası formdaki sütun yeridir (icolsTum) — boş ara sütun atlanır ama numara kaymaz */
+const tikSay=(e,a)=>{const C=icolsTum(e),T=((e.tik||{})[a])||{};let n=0,t=0;const ek=[];C.forEach((c,i)=>{if(!c||c._bos)return;t++;if(T[i])n++;else ek.push(tikEt(c,i))});return{n,t,eksik:ek}};
 function tikPanel(e){
   const C=icols(e);if(C.length<2)return"";
   const sira=asOrd(e),gecmis=TIKAS.filter(a=>sira.indexOf(a)>-1&&sira.indexOf(a)<sira.indexOf(e.asama)&&e.tik&&e.tik[a]);
@@ -2086,7 +2087,7 @@ const isAksiyon=async ev=>{
   const a=b.dataset.a,o=asOrd(e),i=o.indexOf(e.asama),TS=firebase.database.ServerValue.TIMESTAMP;
   if(a==="tik"){
     if(!asamaYap(e.asama)||!TIKAS.includes(e.asama)){toast("Bu aşamada tik koyma yetkiniz yok.");return}
-    const ix=+b.dataset.i,var_=!!((e.tik||{})[e.asama]||{})[ix],c=icols(e)[ix]||{};
+    const ix=+b.dataset.i,var_=!!((e.tik||{})[e.asama]||{})[ix],c=icolsTum(e)[ix]||{};
     tikBek={id:e.id,asama:e.asama,ix,sil:var_};
     $("tikH").textContent=var_?"↩️ Tik kaldırılsın mı?":"✓ Ürün bitti mi?";
     $("tikMetin").textContent=e.no+" · "+(ASL[e.asama]||e.asama)+"\n"+tikEt(c,ix);$("tikMetin").style.whiteSpace="pre-line";
@@ -2347,7 +2348,10 @@ function isForm(e,fy,tk){
   const C=icolsTum(e),X=i=>C[i]||null,U=v=>esc(v||"-"),
     tkOn=!!tk&&TIKAS.includes(e.asama)&&icols(e).length>1,tkT=(e.tik&&e.tik[e.asama])||{},tkOk=tkOn&&asamaYap(e.asama),
     kutu=i=>{if(!tkOn||!X(i)||X(i)._bos)return"";const t=tkT[i];return `<button type="button" class="ftk${t?" on":""}" ${tkOk?`data-a="tik" data-i="${i}" data-id="${esc(e.id)}"`:"disabled"} title="${t?esc((t.kim||"")+" ✓"):"Bitti ise tik koy"}">${t?"✓":""}</button>`},
-    fyT=fy&&e.fiyat>0?`${esc(e.fiyat.toLocaleString("tr-TR",{maximumFractionDigits:4}))} ${PB[e.paraBirimi]||"₺"}${/^F/i.test(e.fx||"")?` <small>${e.kdvDahil?"KDV DAHİL":"+ KDV"}</small>`:""}`:"",
+    fyN=x=>esc((+x).toLocaleString("tr-TR",{maximumFractionDigits:4})),fyP=PB[e.paraBirimi]||"₺",
+    fyS=Object.entries(e.fiyatS||{}).filter(([i,x])=>+x>0&&X(+i)&&!X(+i)._bos).sort((a,b)=>a[0]-b[0]),
+    /* v176: ölçüye ayrı fiyat varsa «1.Ö 45 | 3.Ö 50 ₺»; ana fiyat yazılıysa başta durur, ayrı fiyatı olmayan ölçüler onu kullanır */
+    fyT=fy&&(e.fiyat>0||fyS.length)?`${e.fiyat>0?fyN(e.fiyat)+" "+fyP:""}${fyS.length?(e.fiyat>0?" · ":"")+fyS.map(([i,x])=>(+i+1)+".Ö: "+fyN(x)).join(" | ")+" "+fyP:""}${/^F/i.test(e.fx||"")?` <small>${e.kdvDahil?"KDV DAHİL":"+ KDV"}</small>`:""}`:"",
     genN=f=>notL(e[f]).join(" · "),nV=(c,f)=>{const v=String((c&&c[f])??"").trim();return v?v:genN(f)?genN(f):(c&&c[f]==="")?"":"-"},
     K=ISF_K,H=h=>(h*K).toFixed(2)+"mm",
     /* hücre: içerik sabit yükseklikli kutuda; mx = en büyük yazı (pt) */
@@ -2416,11 +2420,12 @@ function iAc(e){
   if(!e)$("iNo").value=iNext();iDL();
   $("iTr").value=v.spTarih||bugun();$("iTermin").value=v.termin||"";$("iBv").checked=!!v.baskiVar;
   $("iFyW").classList.toggle("hide",!islemYap("fiyat"));$("iFyL").textContent=islemYap("fiyat")?"FİYAT :":"";$("iPb").value=PB[v.paraBirimi]?v.paraBirimi:"TRY";$("iFy").value=v.fiyat!=null?String(v.fiyat).replace(".",","):"";
+  {const fs=v.fiyatS||{};let var_=false;[0,1,2].forEach(n=>{const x=fs[n];$("iFyS"+n).value=x>0?String(x).replace(".",","):"";if(x>0)var_=true});$("iFySW").classList.toggle("hide",!var_);$("iFySB").textContent=var_?"− Gizle":"＋ Ölçüye ayrı fiyat"}
   {const sx=$("iFx");[...sx.options].forEach(o=>{if(o.dataset.ek)o.remove()});
    if(v.fx&&v.fx!=="X-PEŞİN"&&v.fx!=="F-PEŞİN"&&v.fx!=="-"){const o=document.createElement("option");o.value=o.textContent=v.fx;o.dataset.ek="1";sx.appendChild(o)}
    sx.value=v.fx||"X-PEŞİN";
    $("iKd").checked=v.fiyat!=null?!v.kdvDahil:sx.value==="F-PEŞİN";iKdUI()}
-  {const gN=f=>notL(v[f]).join(" · ");document.querySelectorAll("#iCols [data-c]").forEach(i=>{const k=+i.dataset.c,c=C[k]||{},f=i.dataset.f,nt=f==="notU"||f==="notB";i.value=c[f]??(f==="urunAdi"&&(C[k]||k===0)?v.urunAdi||"":f==="renk"&&k===0?v.renk||"":nt?(gN(f)||"-"):"")})}
+  {const gN=f=>notL(v[f]).join(" · ");document.querySelectorAll("#iCols [data-c]").forEach(i=>{const k=+i.dataset.c,c=C[k]||{},f=i.dataset.f,nt=f==="notU"||f==="notB";i.value=c[f]??(f==="urunAdi"&&((C[k]&&!C[k]._bos)||k===0)?v.urunAdi||"":f==="renk"&&k===0?v.renk||"":nt?(gN(f)||"-"):"")})}
   iQrGuncelle();$("iDlg").showModal();
 }
 $("iAdd").onclick=()=>{if(!canIsAc())return toast("Yeni iş emrini sadece muhasebe, depo görevlisi ve yönetici açabilir.");iAc(null)};
@@ -2437,12 +2442,14 @@ $("iOk").onclick=async()=>{
     /* v164: kg/en yok ama not, ürün adı vb. yazılmışsa KAYBOLMASIN → formda kendi sütununda görünür (etikete/üretime ebat olarak girmez) */
     else if(Object.keys(c).some(k=>k!=="kg"&&c[k]&&c[k]!=="-")){c._bos=1;SL.push(c)}else SL.push(null)});
   while(SL.length&&!SL[SL.length-1])SL.pop();
-  const SK=SL.map((c,i)=>c||(SL.slice(i+1).some(x=>x&&x._bos)?{_bos:1}:null)).filter(Boolean);
+  const SK=SL.map(c=>c||{_bos:1}); /* v176: boş bırakılan ara sütun YERİNDE kalır (1. ve 3. doluysa 3. sütun 2.'ye kaymaz) */
   if(!S.length)return err("En az bir ebat için kg veya en girin.");
   {const vm=(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id):"";if(vm)return err(vm)}
   const d={no,musteri:g("iMu"),isAdi:g("iAdi"),stok:g("iSt"),fx:g("iFx"),spTarih:g("iTr"),formul:g("iFo"),notU:"",baskiVar:$("iBv").checked,urunAdi:(S.find(c=>c.urunAdi)||{}).urunAdi||"",renk:(S.find(c=>c.renk)||{}).renk||"",notB:"",siparis:SK};
   {const tm=g("iTermin");if(iEdit?tm!==(iEdit.termin||""):tm)d.termin=tm} /* termin yalnızca değiştiyse yazılır (eski kurallarla uyum) */
-  if(islemYap("fiyat")){const fy=parseFloat(g("iFy").replace(",","."));d.fiyat=fy>0?fy:null;d.kdvDahil=!(/^F/i.test(g("iFx"))&&$("iKd").checked);d.paraBirimi=$("iPb").value}
+  if(islemYap("fiyat")){const fy=parseFloat(g("iFy").replace(",","."));d.fiyat=fy>0?fy:null;d.kdvDahil=!(/^F/i.test(g("iFx"))&&$("iKd").checked);d.paraBirimi=$("iPb").value;
+    /* v176: ölçüye (sütuna) ayrı fiyat — boş olan sütun ana fiyatı kullanır */
+    const fs={};[0,1,2].forEach(n=>{const x=parseFloat(($("iFyS"+n).value||"").replace(",","."));if(x>0&&SK[n]&&!SK[n]._bos)fs[n]=x});d.fiyatS=Object.keys(fs).length?fs:null}
   $("iOk").disabled=true;let woMsg=null;
   try{
     if(iEdit){d.duzenleyen=ad();if(!d.baskiVar&&iEdit.asama==="baski")d.asama="kesim";
@@ -2508,3 +2515,6 @@ $("woGonder").onclick=()=>{window.open(waUrl($("woM").value),"_blank");$("dWo").
 $("woGec").onclick=()=>$("dWo").close();
 
 formTemizle();modUyg();
+
+/* v176: «＋ Ölçüye ayrı fiyat» aç/kapa (gizlemek değerleri silmez) */
+$("iFySB").onclick=()=>{const w=$("iFySW"),ac=w.classList.toggle("hide");$("iFySB").textContent=ac?"＋ Ölçüye ayrı fiyat":"− Gizle";if(!ac)$("iFyS0").focus()};
