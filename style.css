@@ -564,4 +564,4 @@ html.byz2 .full{grid-column:auto}
 .ifs{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px}.ifs input{min-width:0;padding:4px 6px;font-size:14px}.ifs small{grid-column:1/-1;color:#64748b;font-size:11px}
 
 /* v177: başlık satırında TERMİN (sol) ve SP. NO (sağ) */
-.pf2 td.tm2 .fx>.t{line-height:1.05;font-weight:700}.pf2 td.tm2 small{font-weight:900;font-size:.62em}
+.pf2 td.tm2 .fx>.t,.pf2 td.tm2 .fx>.t *{line-height:1.05;font-weight:900!important}.pf2 td.tm2 small{font-weight:900;font-size:.62em}
