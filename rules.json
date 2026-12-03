@@ -503,6 +503,9 @@
           "$i": {
             ".validate": "$i.matches(/^[012]$/) && newData.isNumber() && newData.val() > 0"
           }
+        },
+        "spNo": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
         }
       }
     },
