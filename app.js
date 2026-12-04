@@ -1925,7 +1925,20 @@ const bugun=()=>trIso(Date.now());
 const icols=e=>Object.values(e.siparis||{}).filter(c=>c&&!c._bos); /* v164: _bos = kg/en'i olmayan, yalnız not vb. yazılmış sütun (yalnız formda görünür) */
 const icolsTum=e=>Object.values(e.siparis||{}).filter(Boolean);
 /* ---- Hareket geçmişi: isHareket/<isEmriId>/<pushId> (sadece eklenir, değiştirilemez) ---- */
-const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",tasi:"⤴ Aşamaya taşıdı (toplu)"};
+const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",tasi:"⤴ Aşamaya taşıdı (toplu)",gonder:"⤴ Başka aşamaya gönderdi"};
+/* v179: «Başka aşamaya gönder» hedefleri. İş düzenleme yetkisi olan (yönetici/depo/muhasebe): bitti hariç her aşama.
+   Operatör: kendi aşamasından ileriye (depoya kadar) — kurallar da yalnız bunlara izin verir. */
+function gonderHedef(e){if(!e||e.asama==="bitti"||e.aktarildi)return[];
+  if(islemYap("isDuzenle"))return["etiket","ekstruder","baski","kesim","depo"].filter(k=>k!==e.asama);
+  if(!asamaYap(e.asama)||!["ekstruder","baski"].includes(e.asama))return[];const o=asOrd(e);return o.slice(o.indexOf(e.asama)+1,o.indexOf("depo")+1)}
+function gonderBtn(e){return gonderHedef(e).length?`<button type="button" class="btn b6" style="grid-column:span 2" data-a="gonder" data-id="${esc(e.id)}">⤴ Başka aşamaya gönder…</button>`:""}
+function gonderSec(e){return new Promise(res=>{let d=$("gnDlg");if(!d){d=document.createElement("dialog");d.id="gnDlg";d.style.cssText="width:92vw;max-width:420px;border:0;border-radius:14px;padding:14px;margin:auto;inset:0";document.body.appendChild(d)}
+  const H=gonderHedef(e),o=asOrd(e),ci=o.indexOf(e.asama);
+  d.innerHTML=`<h3 style="margin:0 0 4px">⤴ ${esc(e.no)} nereye gönderilsin?</h3><div style="color:#64748b;font-size:14px;margin-bottom:10px">${esc(e.musteri||"-")} · şu an <b>${esc(ASL[e.asama]||e.asama)}</b></div>`
+    +H.map(k=>{const j=["etiket","ekstruder","baski","kesim","depo"].indexOf(k),geri=j<["etiket","ekstruder","baski","kesim","depo"].indexOf(e.asama);return `<button type="button" class="btn ${geri?"b2":"b3"}" style="width:100%;margin:0 0 8px;padding:13px;font-size:17px" data-k="${k}">${geri?"↩ ":"→ "}${esc(ASL[k]||k)}${k==="baski"&&!e.baskiVar?" <small>(baskı eklenir)</small>":""}</button>`}).join("")
+    +`<button type="button" class="btn b6" style="width:100%" data-k="">Vazgeç</button>`;
+  d.onclick=ev=>{const b=ev.target.closest("[data-k]");if(!b&&ev.target!==d)return;d.close();res(b?b.dataset.k||null:null)};
+  d.oncancel=()=>res(null);d.showModal()})}
 function hrkObj(o){return Object.assign({kim:ad(),uid:user.uid,zaman:firebase.database.ServerValue.TIMESTAMP},o)}
 function hrkEk(up,id,o){up["isHareket/"+id+"/"+db.ref("isHareket/"+id).push().key]=hrkObj(o);if(window.bilHrk)window.bilHrk(up,id,o);return up} /* v122: bildirim, kayıt başarıyla yazılınca gider (bildirim.js) */
 function hrkYaz(id,o){return db.ref("isHareket/"+id).push().set(hrkObj(o))}
@@ -1957,7 +1970,7 @@ function isListele(){
   const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort((x,y)=>rk(y)-rk(x));
   const GE=isE.filter(x=>ST.includes(x.asama)&&asamaGor(x.asama)&&rk(x)>0).sort((x,y)=>rk(y)-rk(x));
   const gb=GE.length?'<div class="note" style="background:#fee2e2;border-color:#e71d36;color:#991b1b;margin:0 0 8px"><b>⏰ '+GE.length+' geciken iş</b>'+GE.slice(0,6).map(x=>'<div style="font-size:14px">'+esc(x.no)+' · '+esc(x.musteri||"-")+' · <b>'+rk(x)+' gün</b> · '+esc(ASL[x.asama]||x.asama)+'</div>').join("")+(GE.length>6?'<div style="font-size:13px">… ve '+(GE.length-6)+' tane daha</div>':"")+'</div>':"";
-  $(u?"uList":"iList").innerHTML=gb+(st.aktif?'<div class="mut" style="font-size:13px;margin:0 0 6px">🔎 Arama/filtre açık: '+(u?"tüm üretim aşamalarında":"tüm aşamalarda")+' gösteriliyor</div>':"")+kisaBar(kisaMi()&&T!=="bitti"&&!st.aktif?L.filter(x=>asamaYap(x.asama)).length:0)+(izgaraMi()?izgaraHtml(st.aktif?L.filter(e=>e.asama!=="bitti"):EG.filter(e=>e.asama!=="bitti"&&!e.aktarildi)):(L.length?L.map(kisaMi()&&T!=="bitti"?isKisa:isKart).join(""):'<div class="empty">'+(st.aktif?"Aramaya uygun iş emri yok.":"Bu aşamada iş emri yok.")+'</div>'));
+  $(u?"uList":"iList").innerHTML=gb+(st.aktif?'<div class="mut" style="font-size:13px;margin:0 0 6px">🔎 Arama/filtre açık: '+(u?"tüm üretim aşamalarında":"tüm aşamalarda")+' gösteriliyor</div>':"")+kisaBar(kisaMi()&&T!=="bitti"&&!st.aktif?L.filter(x=>asamaYap(x.asama)).length:0)+(izgaraMi()?izgaraHtml(st.aktif?L.filter(e=>e.asama!=="bitti"):isE.filter(e=>e.asama!=="bitti"&&!e.aktarildi&&asamaGor(e.asama))):(L.length?L.map(kisaMi()&&T!=="bitti"?isKisa:isKart).join(""):'<div class="empty">'+(st.aktif?"Aramaya uygun iş emri yok.":"Bu aşamada iş emri yok.")+'</div>'));
   if(window.irGoster)irGoster();
   {const eb=$("etNew");if(eb)eb.classList.toggle("hide",!(asamaYap("etiket")||isAdmin()))}
   if(Object.keys(iSon).length>=iLimit&&(st.aktif||T==="bitti")){const bt=document.createElement("button");bt.className="btn b6";bt.id="iEski";bt.textContent="⬇️ Daha eski iş emirlerini yükle (şu an son "+iLimit+")";bt.onclick=()=>{iLimit+=300;toast("Daha eski kayıtlar yükleniyor…");isYukle()};$(u?"uList":"iList").appendChild(bt)}
@@ -2053,7 +2066,7 @@ function isKisa(e){
   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div><b style="font-size:19px">${esc(e.no)}</b> <span style="font-size:16px">${esc(e.musteri||"-")}</span></div><div><span class="badge badge-sevk">${esc(ASL[e.asama]||e.asama)}</span>${gun!=null?` <span class="badge" style="background:${gun>=3?"#dc2626":"#64748b"}">${gun===0?"bugün geldi":gun+" gündür bekliyor"}</span>`:""}</div></div>
   ${e.formul?`<div style="margin-top:4px"><b>${esc(e.formul)}</b>${e.stok?` <span style="color:#667085">· ${esc(e.stok)}</span>`:""}</div>`:e.stok?`<div style="margin-top:4px">${esc(e.stok)}</div>`:""}
   ${sat}${terminRozet(e)}
-  <div class="acts" style="margin-top:6px">${e.asama==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">🏷️ Etiket hazırla</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet → BİTEN":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}<button type="button" class="btn b6" data-ac="${id}" style="grid-column:span 2">🧾 Formu aç (tik, yazdır, düzenle)</button></div>
+  <div class="acts" style="margin-top:6px">${e.asama==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">🏷️ Etiket hazırla</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet → BİTEN":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}${gonderBtn(e)}<button type="button" class="btn b6" data-ac="${id}" style="grid-column:span 2">🧾 Formu aç (tik, yazdır, düzenle)</button></div>
   ${e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&modGor("sevk")?`<button class="btn b4" style="width:100%;margin-top:8px;padding:14px;font-size:18px" data-a="aktar" data-id="${id}">📦 Hazır ürünlere aktar</button>`:""}</div>`;
 }
 function isKart(e){
@@ -2067,7 +2080,7 @@ function isKart(e){
   ${e.asama==="etiket"?`<div class="note" style="margin-top:6px">🏷️ ${e.etiketYapildi?"Etiket hazır ✅":"Etiket henüz yapılmadı — Ekstruder'e geçmeden önce etiket hazırlayın"}</div>`:(e.etiketsiz?`<div class="who">⚠️ Etiketsiz devam edildi</div>`:"")}
   ${lg}
   ${tikPanel(e)}
-  <div class="acts">${e.asama==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">🏷️ Etiket hazırla</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet → BİTEN":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}
+  <div class="acts">${e.asama==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">🏷️ Etiket hazırla</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet → BİTEN":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}${gonderBtn(e)}
   ${i>0&&islemYap("geriAl")?`<button class="btn bgeri" data-a="geri" data-id="${id}">↩️ Geri al</button>`:""}${opRol()?"":`<button class="btn b6" data-a="yaz" data-id="${id}">🖨️ Yazdır</button>`}${e.asama!=="etiket"&&asamaYap("etiket")?`<button class="btn b7" data-a="etik" data-id="${id}">🏷️ Etiket</button>`:""}${islemYap("isDuzenle")?`<button class="btn b6" data-a="edit" data-id="${id}">✏️ Düzenle</button>`:""}${opRol()?"":`<button class="btn b6" data-a="gecmis" data-id="${id}">🕘 Geçmiş</button><button class="btn b6" data-a="qr" data-id="${id}">📱 QR</button>`}${canDel?`<button class="btn b5" data-a="del" data-id="${id}">🗑️ Sil</button>`:""}</div>
   ${e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&modGor("sevk")?`<button class="btn b4" style="width:100%;margin-top:8px;padding:14px;font-size:18px" data-a="aktar" data-id="${id}">📦 Hazır ürünlere aktar</button>`:""}${e.aktarildi?`<div class="note" style="margin-top:8px">✅ Hazır ürünlere aktarıldı</div>`:""}</div>`;
 }
@@ -2094,7 +2107,9 @@ const isAksiyon=async ev=>{
     $("tikAlt").textContent=var_?"Onaylarsanız bu ürünün tiki kaldırılır.":"Onaylarsanız bu ürün tamamlandı olarak işaretlenir; adınız ve saat kaydedilir.";
     $("tikOk").textContent=var_?"✓ ONAYLA (tiki kaldır)":"✓ ONAYLA";
     $("dTik").showModal();return}
-  const gec=a==="ileri"||a==="geri";
+  const gec=a==="ileri"||a==="geri"||a==="gonder";
+  let hedef=null;
+  if(a==="gonder"){if(!gonderHedef(e).length){toast("Bu iş emrini başka aşamaya gönderme yetkiniz yok.");return}hedef=await gonderSec(e);if(!hedef)return}
   /* Çift basma / başkası zaten ilerletmiş mi: işlemden önce sunucudaki güncel aşamayı kontrol et */
   if(gec){if(isKilit.has(e.id))return;isKilit.add(e.id);
     try{const s=await db.ref("isEmirleri/"+e.id+"/asama").once("value"),g=s.val();
@@ -2124,6 +2139,14 @@ const isAksiyon=async ev=>{
     else if(a==="gecmis")hrkAc(e);
     else if(a==="geri"&&i>0){if(!islemYap("geriAl")){toast("Geri alma yetkiniz yok.");return}if(!confirm(e.no+" ("+(e.musteri||"-")+")\n"+(ASL[e.asama]||e.asama)+" → "+(ASL[o[i-1]]||o[i-1])+"\nGERİ alınsın mı?"))return;const up={};up["isEmirleri/"+e.id+"/asama"]=o[i-1];hrkEk(up,e.id,{tur:"geri",kimden:e.asama,kime:o[i-1]});await db.ref().update(up)}
     else if(a==="del"){if(!(isAdmin()||(islemYap("isSil")&&e.ekleyenUid===user.uid))){toast("Silme yetkiniz yok.");return}if(confirm(e.no+" silinsin mi?"+(e.aktarildi?"\nHazır ürünlerdeki kaydı da silinir (sevk sürecine girmişse o kayıt kalır).":"")))await isSilYap(e)}
+    else if(a==="gonder"&&hedef&&hedef!==e.asama){
+      const SR=["etiket","ekstruder","baski","kesim","depo"],ileriMi=SR.indexOf(hedef)>SR.indexOf(e.asama);
+      {const sy=ileriMi&&(TIKAS.includes(e.asama)&&icols(e).length>1)?tikSay(e,e.asama):null,uy=sy&&sy.eksik.length?"\n\n⚠️ TİK KOYULMAYAN ÜRÜN VAR:\n"+sy.eksik.join("\n"):"";
+      if(uy&&!confirm(e.no+" ("+(e.musteri||"-")+")\n"+(ASL[e.asama]||e.asama)+" → "+(ASL[hedef]||hedef)+uy+"\n\nYine de gönderilsin mi?"))return}
+      const up={};up["isEmirleri/"+e.id+"/asama"]=hedef;
+      if(hedef==="baski"&&!e.baskiVar)up["isEmirleri/"+e.id+"/baskiVar"]=true;
+      if(ileriMi&&e.asama!=="etiket")up["isEmirleri/"+e.id+"/log/"+e.asama]={kg:null,kim:ad(),zaman:TS};
+      hrkEk(up,e.id,{tur:"gonder",kimden:e.asama,kime:hedef});await db.ref().update(up);toast("⤴ "+e.no+" → "+(ASL[hedef]||hedef))}
     else if(a==="ileri"&&i>=0&&i<o.length-1){
       if(!asamaYap(e.asama)){toast("Bu aşamayı ilerletme yetkiniz yok.");return}
       if(e.asama==="etiket"){etiketIleri(e);return}else if(e.asama==="depo"){depoAc(e);return}else{
