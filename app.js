@@ -1967,7 +1967,7 @@ function isListele(){
   const EA=st.aktif&&!u?isE.filter(e=>asamaGor(e.asama)):EG;
   const L=st.aktif?EA.filter(e=>fbEsles(st,[e.no,e.spNo,e.musteri,e.stok,e.isAdi,e.fx,e.formul,e.urunAdi,e.renk,e.notU,e.notB,...icols(e).flatMap(c=>[c.notU,c.notB,c.urunAdi]),e.ekleyen,ASL[e.asama]],e.spTarih||e.eklenmeTarihi)):EG.filter(e=>e.asama===T&&!e.aktarildi);
   fbSay(q,L.length,EA.length,"iş emri");
-  const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort((x,y)=>rk(y)-rk(x));
+  const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort(isYeniSira); /* v180: en son açılan en üstte (gecikenler ayrıca üstteki kırmızı kutuda) */
   const GE=isE.filter(x=>ST.includes(x.asama)&&asamaGor(x.asama)&&rk(x)>0).sort((x,y)=>rk(y)-rk(x));
   const gb=GE.length?'<div class="note" style="background:#fee2e2;border-color:#e71d36;color:#991b1b;margin:0 0 8px"><b>⏰ '+GE.length+' geciken iş</b>'+GE.slice(0,6).map(x=>'<div style="font-size:14px">'+esc(x.no)+' · '+esc(x.musteri||"-")+' · <b>'+rk(x)+' gün</b> · '+esc(ASL[x.asama]||x.asama)+'</div>').join("")+(GE.length>6?'<div style="font-size:13px">… ve '+(GE.length-6)+' tane daha</div>':"")+'</div>':"";
   $(u?"uList":"iList").innerHTML=gb+(st.aktif?'<div class="mut" style="font-size:13px;margin:0 0 6px">🔎 Arama/filtre açık: '+(u?"tüm üretim aşamalarında":"tüm aşamalarda")+' gösteriliyor</div>':"")+kisaBar(kisaMi()&&T!=="bitti"&&!st.aktif?L.filter(x=>asamaYap(x.asama)).length:0)+(izgaraMi()?izgaraHtml(st.aktif?L.filter(e=>e.asama!=="bitti"):isE.filter(e=>e.asama!=="bitti"&&!e.aktarildi&&asamaGor(e.asama))):(L.length?L.map(kisaMi()&&T!=="bitti"?isKisa:isKart).join(""):'<div class="empty">'+(st.aktif?"Aramaya uygun iş emri yok.":"Bu aşamada iş emri yok.")+'</div>'));
@@ -2048,8 +2048,11 @@ function isYazdirToplu(L){const P=$("prn"),fy=islemYap("fiyat");
   P.innerHTML=L.map(e=>`<div class="psay"><div class="prow">${isForm(e)}<div class="pcut"></div>${isForm(e,fy)}</div></div>`).join("");P.classList.add("cok");
   P.classList.add("meas");P.querySelectorAll(".pf").forEach(f=>isfFit(f));P.classList.remove("meas");
   const t=document.title;document.title=L.length+" iş takip formu";window.onafterprint=()=>{document.title=t;P.innerHTML="";P.classList.remove("cok")};setTimeout(()=>window.print(),200)}
+/* v180: fiş sıralaması — en son açılan en üstte: açılış zamanı, yoksa SP tarihi, sonra seri no (büyük → küçük) */
+function isYeniSira(x,y){const t=e=>+e.eklenmeTarihi||(e.spTarih?Date.parse(e.spTarih+"T12:00:00+03:00"):0)||0;
+  return t(y)-t(x)||String(y.no||"").localeCompare(String(x.no||""),"tr",{numeric:true})}
 function izgaraHtml(L){if(!L.length)return'<div class="empty">Açık fiş yok.</div>';
-  const SR=["etiket","ekstruder","baski","kesim","depo"];L=L.slice().sort((x,y)=>SR.indexOf(x.asama)-SR.indexOf(y.asama)||String(x.no).localeCompare(String(y.no)));
+  L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
   if(!izSecMod||!isAdmin())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
   return (izSecMod&&isAdmin()?izBar():"")+'<div class="izg'+(izSecMod&&isAdmin()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
 function izgaraAc(id){const e=isE.find(x=>x.id===id);if(!e)return;let d=$("izDlg");if(!d){d=document.createElement("dialog");d.id="izDlg";d.style.cssText="width:96vw;max-width:760px;max-height:94vh;overflow:auto;margin:auto;inset:0;border:0;border-radius:14px;padding:8px";document.body.appendChild(d);
