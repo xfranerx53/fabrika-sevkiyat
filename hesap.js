@@ -9,7 +9,7 @@
   function hesAc(){
     var b=$("hesBilgi");
     if(b)b.textContent=(rec&&rec.ad?rec.ad:"")+(rec&&rec.rol?" · "+rec.rol:"")+(isAdmin()?" · Yönetici":"");
-    hesYb();dH.showModal()}
+    hesYb();if(window.ayarAc)ayarAc("hes");else dH.showModal()} /* v182: Hesabım artık ⚙️ Ayarlar içinde */
   document.querySelectorAll("[data-hes]").forEach(function(b){b.addEventListener("click",hesAc)});
   /* pencerenin içindeki işlemler önce bu pencereyi kapatır (yoksa açılan diğer pencere/giriş ekranı altında kalır) */
   ["bAd","bSf"].forEach(function(id){$(id).addEventListener("click",function(){dH.close()})});

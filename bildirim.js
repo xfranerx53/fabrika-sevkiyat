@@ -289,6 +289,9 @@
     hepsiOku();hatirlatCiz();
   }
   window.bilPanelAc=panelAc;
+  /* v182: bildirim ayarları ⚙️ Ayarlar penceresine taşındı; açılırken alanları doldur */
+  window.bilAyarHazirla=function(){try{katCiz()}catch(e){}try{$("bdSes").checked=sesAcik()}catch(e){}
+    try{var A=bAyar();$("bdTel").value=A.tel;$("bdOner").checked=A.oner}catch(e){}try{telDurum()}catch(e){}};
   window.bilIstek=function(yol,govde){return pushIstek(yol,govde)};
   $("bBell").onclick=panelAc;
   {var mb=$("mBell");if(mb)mb.onclick=panelAc}
