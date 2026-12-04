@@ -110,7 +110,17 @@ const MODS={
 let mod="sevk";const M=()=>MODS[mod];
 let user=null,rec=null,recRef=null,uRef=null,started=false,menuOk=false;
 let urunler=[],limit=20,tab="hazir",editId="",fotos=[],stream=null,irsHedef=null;
-const show=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v))};
+const show=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v));navDurum(v)};
+/* v183: telefonun GERİ tuşu — bir bölümdeyken (vApp) geri → önce açık pencere kapanır, sonra ana menüye döner; menüdeyken geri uygulamadan çıkar.
+   Bölüme girince geçmişe bir kayıt eklenir; menüye dönülünce o kayıt geri alınır. */
+let navGeri=false;
+function navDurum(v){try{const ust=history.state&&history.state.mag==="app";
+  if(v==="vApp"){if(!ust&&!$("bMenu").classList.contains("hide"))history.pushState({mag:"app"},"")}
+  else if(ust){navGeri=true;history.back()}}catch(e){}}
+window.addEventListener("popstate",()=>{if(navGeri){navGeri=false;return}
+  const app=!$("vApp").classList.contains("hide"),dl=[...document.querySelectorAll("dialog[open]")].pop();
+  if(dl){try{dl.close()}catch(e){}if(app)try{history.pushState({mag:"app"},"")}catch(e){}return}
+  if(app&&!$("bMenu").classList.contains("hide")){menuOk=false;show("vMenu");window.scrollTo(0,0);if(window.panoGoster)window.panoGoster()}});
 const ad=()=>rec?`${rec.ad} (${rec.rol})`:"Bilinmiyor";
 const isAdmin=()=>!!(rec&&rec.yonetici===true&&rec.onay===true);
 const ARACLAR={isuzu:"Isuzu Kamyon (34 DFV 172)",ford:"Ford Minibüs (34 EOM 772)"};
