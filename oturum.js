@@ -70,7 +70,7 @@
   const acik=new Set();let OC={},oAdm=null;
   const cevrim=o=>o&&o.on===true&&Date.now()-(+o.son||0)<12*60*1000; /* bayat kalmasın: 12 dk'dır ses yoksa çevrimdışı say */
   const izle=()=>{if(oAdm)return;oAdm=db.ref("oturum");oAdm.on("value",s=>{OC=s.val()||{};ciz()},()=>{})};
-  const dA=document.getElementById("dAdm");if(dA)dA.addEventListener("close",()=>{if(oAdm){oAdm.off("value");oAdm=null}});
+  const dA=document.getElementById("dAyar")||document.getElementById("dAdm");if(dA)dA.addEventListener("close",()=>{if(oAdm){oAdm.off("value");oAdm=null}});
   async function otrYoneticiCiz(){if(!isAdmin())return;if(!oAdm){try{OC=(await db.ref("oturum").once("value")).val()||{}}catch(e){return}izle()}ciz()}
   function ciz(){
     const ul=document.getElementById("ulist");if(!ul||!isAdmin())return;const O=OC,adlar=[];

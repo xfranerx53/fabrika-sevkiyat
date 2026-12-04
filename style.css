@@ -565,3 +565,11 @@ html.byz2 .full{grid-column:auto}
 
 /* v177: başlık satırında TERMİN (sol) ve SP. NO (sağ) */
 .pf2 td.tm2 .fx>.t,.pf2 td.tm2 .fx>.t *{line-height:1.05;font-weight:900!important}.pf2 td.tm2 small{font-weight:900;font-size:.62em}
+/* v182: ⚙️ Ayarlar */
+#dAyar .ayB{border:1px solid #e2e8f0;border-radius:12px;margin:0 0 8px;background:#fff}
+#dAyar .ayB>summary{font-weight:800;font-size:16px;padding:12px;cursor:pointer;list-style:none}
+#dAyar .ayB>summary::-webkit-details-marker{display:none}
+#dAyar .ayB>summary::after{content:"▾";float:right;color:#64748b}#dAyar .ayB[open]>summary::after{content:"▴"}
+#dAyar .ayB[open]>summary{border-bottom:1px solid #e2e8f0}
+#dAyar .ayI{padding:10px 12px}
+#dAyar .ayBas{font-size:12px;font-weight:900;letter-spacing:.08em;color:#64748b;margin:14px 2px 6px}

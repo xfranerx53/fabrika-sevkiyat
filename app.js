@@ -171,7 +171,7 @@ auth.onAuthStateChanged(u=>{
     window.__st.db=1;rec=s.val();
     if(rec&&rec.onay){
       $("me").textContent=ad();
-      $("bAdm").classList.toggle("hide",!isAdmin());$("fSevk").classList.add("hide");fiyatBaglan();
+      $("bAdm").classList.add("hide");$("fSevk").classList.add("hide");fiyatBaglan();
       $("menuAd").textContent=rec.ad||"";menuUygula();
       if(anaBolum()&&!menuOk){menuOk=true;modSec(anaBolum())} /* operatör: menü yerine doğrudan kendi ekranı */
       show(menuOk?"vApp":"vMenu");
@@ -602,7 +602,7 @@ async function kullanicilar(){
     if(window.otrYoneticiCiz)otrYoneticiCiz();
   }catch(e){toast(errText(e))}
 }
-$("bAdm").onclick=()=>{$("dAdm").showModal();kullanicilar();bkSonGoster()};
+$("bAdm").onclick=()=>{if(window.ayarAc)ayarAc("kul");else $("dAdm").showModal();kullanicilar();bkSonGoster()}; /* v182: yönetici bölümü ⚙️ Ayarlar içinde */
 $("dClose").onclick=()=>$("dAdm").close();
 $("ulist").onclick=async e=>{const b=e.target.closest("button[data-u]");if(!b)return;
   if(b.dataset.f==="sifre"){sfAc(b.dataset.u,b.dataset.ad||"");return}
