@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v179**
+**GÜNCEL SÜRÜM: v180**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -550,3 +550,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-03: v177 — İş emri formu başlık satırı: solda «TERMİN: gg.aa.yyyy», ortada ÜRETİM İŞ TAKİP FORMU, sağda «SP. NO: …» (fiyatlı ve fiyatsız formun ikisinde). Yeni alan `isEmirleri/$id/spNo` (metin ≤40; iş emri açta TERMİN'in yanında). Fiyatsız formda STOK ADI yanındaki boş «SP. NO» hücresi «KLİŞE» oldu (fiyatlı formla aynı). Liste aramasına spNo eklendi.
 - 2026-12-03: v178 — Formda TERMİN ve SP. NO (etiket + değer) başlık gibi kalın (900).
 - 2026-12-04: v179 — (1) «⤴ Başka aşamaya gönder…» (iş kartı, kısa kart, ızgaradan açılan kart; «✓ Bitti →» düğmesinin altında). gonderHedef(e): isDuzenle yetkisi olan (yönetici/depo/muhasebe) bitti hariç her aşamaya (ileri/geri) gönderebilir; baskıya gönderilince baskiVar=true yazılır. Operatör yalnız kendi aşamasından (ekstruder/baskı) depoya kadar ileri atlayabilir. İleri gönderimde mevcut aşamanın log'u yazılır; tik eksikse uyarı. isHareket tur «gonder». Kural: asama'ya iki yeni geçiş — ekstruder→depo, ekstruder→kesim (baskiVar iken) [a_ekstruder]; baski→depo [a_baski/isDuzenle]. (2) «Tüm fişler» ızgarası her iki bölümde de görülebilen TÜM aşamaların açık fişlerini gösterir (İş emirleri'nde artık yalnız etiket değil; Üretim'de etiket de).
+- 2026-12-04: v180 — Fiş sıralaması her yerde en yeni en üstte: isYeniSira (eklenmeTarihi ↓, yoksa spTarih, sonra seri no ↓). Tüm fişler ızgarası artık aşamaya göre değil yeniden eskiye; liste/kısa liste de (gecikenler önce sıralaması kaldırıldı, üstteki kırmızı kutuda duruyor).
