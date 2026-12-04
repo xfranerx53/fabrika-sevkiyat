@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v182**
+**GÜNCEL SÜRÜM: v183**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -553,3 +553,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-04: v180 — Fiş sıralaması her yerde en yeni en üstte: isYeniSira (eklenmeTarihi ↓, yoksa spTarih, sonra seri no ↓). Tüm fişler ızgarası artık aşamaya göre değil yeniden eskiye; liste/kısa liste de (gecikenler önce sıralaması kaldırıldı, üstteki kırmızı kutuda duruyor).
 - 2026-12-04: v181 — Görünüm «🧾 Form» kaldırıldı → «🧾 Fişler»: seçili aşamanın (sekmenin) fişleri Tüm fişler ızgarasıyla aynı görünümde (izgaraHtml(L,bosMesaj)); dokununca büyük kart açılır. Toplu seçim (yönetici) bu görünümde de var. Kısa liste aynen; Biten sekmesinde kısa liste seçiliyken de ızgara.
 - 2026-12-04: v182 — ⚙️ AYARLAR penceresi (yeni ayarlar.js, #dAyar). Menüdeki «👤 Hesabım» → «⚙️ Ayarlar (hesabım, bildirimler, yönetim)», üst çubuktaki «👤 Hesabım» → «⚙️ Ayarlar»; üst çubuktaki «Yönetici» düğmesi gizlendi (bAdm hâlâ var; pano vb. tıklayınca Ayarlar › Kullanıcılar açılır). Bölümler (açılır/kapanır): 👤 Hesabım (dHes'ten taşındı) · 🔔 Bildirimler (dBild › ⚙️ içeriği taşındı; telefon bildirimi aç/deneme/ses/konular/WhatsApp) · YÖNETİCİ: 👥 Kullanıcılar ve oturumlar · 🛟 Çöp/denetim/foto bakımı · 💾 Yedekleme (dAdm'den taşındı) · 📡 Bildirim sunucusu ve deneme (bdPushW) · 🔑 Fotoğraftan okuma anahtarı (iFotoAyar'ı çalıştırır). Öğeler id'leriyle TAŞINDI (işlevler aynı). ayarAc(bolum) global; hesap.js hesAc → ayarAc("hes"); bildirim.js bilAyarHazirla(). 🔔 penceresinde «⚙️ Bildirim ayarları (Ayarlar'da)» düğmesi; üstteki «Telefon bildirimlerini aç» orada da duruyor.
+- 2026-12-04: v183 — (1) Fiş ızgarası telefonda (≤560px) tek sütun. (2) Telefonun GERİ tuşu: bölüme (vApp) girince history.pushState({mag:'app'}); geri → açık pencere varsa önce o kapanır (kayıt yeniden eklenir), yoksa ana menüye döner; menüdeyken geri uygulamadan çıkar. 🏠 Menü düğmesiyle dönünce kayıt history.back() ile geri alınır (navGeri). Menüsü olmayan (tek bölümlü) kullanıcıda kayıt eklenmez.

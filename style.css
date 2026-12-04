@@ -545,7 +545,7 @@ html.byz2 .full{grid-column:auto}
 /* v169: Üretim › Tüm fişler ızgarası */
 .izg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} /* v170: kullanıcı «5'li olsun» */
 @media(max-width:900px){.izg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.izg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.izg{grid-template-columns:minmax(0,1fr)}} /* v183: telefonda tek sütun (büyük görünsün) */
 .izgK{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:2px;cursor:zoom-in;overflow:hidden;min-width:0}
 .izgK:hover{border-color:#2563eb;box-shadow:0 0 0 2px #93c5fd}
 .izgK .isf{margin:0;padding:0;border:0;background:#fff;pointer-events:none}
