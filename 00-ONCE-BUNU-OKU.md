@@ -33,10 +33,10 @@ Son eklenenler (ayrıntı günlükte):
 - v182 tek **⚙️ Ayarlar** penceresi (ayarlar.js) · v183 telefonda tek sütun fiş + telefonun GERİ tuşu menüye döner
 - v184 **🕘 İşlem geçmişi ve geri al** (islem.js; Ayarlar › Yönetici). Bütün yazmalar sarılır, `islemler/` altına eski/yeni değer yazılır.
 
-Bekleyen / ertelenen konular:
-- Mikro: X (faturasız) tarafı dosyaları gelmedi (hesap planı, 100–999 mizanlar, X personel muavini, kasa/banka) → gerçek maaş gideri eksik. Ekim bordrosu Mikro'ya işlenmemiş.
-- Gider hesabı düzeltmeleri, patron onayı bekliyor: «kira»ya karışan finansal kiralama faizi (780.02), 770.04 alt hesaplarının hepsinin «nakliye» sayılması, satış = resmi + X ayrımı, Ekim kg kaynağı.
-- «Mikro günlük aktarım» zamanlanmış görevi PC'ye bağlı değil (veri güncellenmiyor).
+Bekleyen / ertelenen konular (14.12.2026: patron «Mikro tam oturduktan sonra, ileride bakarız» dedi; kendisi istemeden açma):
+- Mikro: X (faturasız) tarafı dosyaları gelmedi (hesap planı, 100–999 mizanlar, X personel muavini, kasa/banka) → gerçek maaş gideri eksik. Ekim bordrosu Mikro'ya işlenmemiş. ERTELENDİ.
+- Gider hesabı düzeltmeleri: «kira»ya karışan finansal kiralama faizi (780.02), 770.04 alt hesaplarının hepsinin «nakliye» sayılması, satış = resmi + X ayrımı, Ekim kg kaynağı. ERTELENDİ.
+- «Mikro günlük aktarım» zamanlanmış görevi (trig_01L3grhpVPdCxyj7XCY5SHRy) 14.12.2026'da patronun isteğiyle KAPATILDI (enabled=false, silinmedi). İleride yeniden açılacaksa update_trigger enabled=true.
 - Ofis PC'si (desktop-cg13dmn, TPM yok) oturum kopunca yeniden bağlanamıyor; yeni sohbet gerekebiliyor.
 - Önerilmiş, seçilmemiş: kişi kartı / bugün ne yaptı, hareketsiz hesap uyarısı, duyuru + okundu, işi kişiye atama, iş emri ↔ fatura eşleşmesi, kârlılık raporu, teklif, granül dengesi, şifre sıfırlama, Gemini anahtar kısıtı, foto yedeği.
 
