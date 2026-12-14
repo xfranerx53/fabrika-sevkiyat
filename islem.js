@@ -93,7 +93,7 @@
       else if(sg.length===2&&v&&typeof v==="object")ad_=v.no||v.ad||v.adi||v.musteri||v.cari||v.unvan||v.urunAdi||id;
       else ad_=id}catch(e){ad_=id}
     return {etk:etk,ad:ad_,alan:sg.slice(2).join("/")}}
-  function alanAd(a){return a.split("/").map(function(s){return /^\d+$/.test(s)?(+s+1)+".":(ALAN[s]||s)}).join(" › ").replace(/ › (\d+)\./g," $1.")}
+  function alanAd(a){var sg=a.split("/"),o=[];sg.forEach(function(x,i){if(/^\d+$/.test(x)){if(sg[i-1]==="siparis"){o.pop();o.push((+x+1)+". ölçü")}else o.push((+x+1)+".")}else o.push(ALAN[x]||x)});return o.join(" › ")}
   function satirlar(gr){var L=[];gr.D.forEach(function(x){var k=kimlik(x.p,x);farklar(x).slice(0,10).forEach(function(f){
     var al=[k.alan,f.a].filter(Boolean).join("/");L.push("<b>"+esc(k.etk)+" "+esc(k.ad)+"</b>"+(al?" · "+esc(alanAd(al)):"")+": "+esc(f.t))})});return L}
   function ozet(gr){var S={};gr.D.forEach(function(x){var k=kimlik(x.p,x);S[k.etk+" "+k.ad]=1});var a=Object.keys(S);return a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"")}
