@@ -1084,6 +1084,19 @@
           }
         }
       }
+    },
+    "islemler": {
+      ".read": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
+      ".indexOn": [
+        "z"
+      ],
+      "$k": {
+        ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid && root.child('kullanicilar').child(auth.uid).child('onay').val() === true) || (root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true))",
+        ".validate": "!newData.exists() || newData.hasChildren(['u','z','d'])",
+        "z": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        }
+      }
     }
   }
 }
