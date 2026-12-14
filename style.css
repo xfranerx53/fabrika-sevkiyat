@@ -573,3 +573,11 @@ html.byz2 .full{grid-column:auto}
 #dAyar .ayB[open]>summary{border-bottom:1px solid #e2e8f0}
 #dAyar .ayI{padding:10px 12px}
 #dAyar .ayBas{font-size:12px;font-weight:900;letter-spacing:.08em;color:#64748b;margin:14px 2px 6px}
+
+/* v184: İşlem geçmişi */
+.igF{display:grid;grid-template-columns:1fr 1fr;gap:6px}.igF select{min-width:0}
+.igT{font-weight:900;color:#475569;margin:12px 0 4px;font-size:13px;text-transform:uppercase}
+.igK{border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin:0 0 6px;background:#fff}.igK.ga{background:#f1f5f9;opacity:.8}
+.igU{font-size:14px}.igO{font-size:15px;font-weight:700;margin:2px 0}.igK details summary{font-size:13px;color:#2563eb;cursor:pointer}
+.igD{font-size:13px;line-height:1.45;margin:4px 0 6px;word-break:break-word}.igE{font-size:12px;color:#15803d;font-weight:700}
+.igK .btn{width:auto;margin:4px 0 0}
