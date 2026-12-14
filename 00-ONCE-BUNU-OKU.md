@@ -1,18 +1,43 @@
-# 00-ONCE-BUNU-OKU.md  (CLAUDE İÇİN)
+# 00-ONCE-BUNU-OKU.md  (CLAUDE İÇİN — yeni sohbete devir notu)
 
-Bu zip, **MAG AMBALAJ Fabrika Stok & Sevkiyat** web uygulamasının GitHub'daki son halidir.
-Kullanıcı **kod bilmez**; tüm kod işini sen yaparsın. Kullanıcıdan projeyi anlatmasını isteme — her şey burada yazılı.
+**MAG AMBALAJ Fabrika Stok & Sevkiyat** programı (PWA). Kullanıcı firma sahibi, **kod bilmez, Türkçe yazar**.
+Bütün işi sen yaparsın: kodu değiştirir, sınar, GitHub'a gönderir, Firebase kurallarını yayınlarsın.
+Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme**. Projeyi anlatmasını da isteme; her şey burada ve `PROJE-NOTLARI.md`'de.
 
-## Hemen yap (sırayla)
-1. **`PROJE-NOTLARI.md` dosyasını baştan sona oku.** Özellikle Bölüm 0 (kurallar) ve Bölüm 8.5 (DERSLER).
-2. Zip'te `node kontrol.js` çalıştır, raporu oku.
-3. Kullanıcıya tek cümleyle söyle: «Zip'i inceledim, sürüm vNN.» Notlarla zip arasında fark varsa (sürüm, dosya listesi) onu da söyle.
-4. Sonra kullanıcının **bu mesajdaki isteğini** yap. İstek yoksa ne istediğini sor.
+## Hemen yap
+1. Repoyu ekle ve klonla: **xfranerx53/fabrika-sevkiyat** (push erişimi). Gerekirse özel repo **xfranerx53/mag-yonetim** (Mikro verisi, aktar.py, günlük teşhis kopyası `fabrika-sevkiyat/veri.json`).
+2. `PROJE-NOTLARI.md`'yi oku: Bölüm 0 (kurallar), 8.5 (DERSLER) ve en alttaki günlüğün son ~30 satırı (en yeni sürümler).
+3. `node kontrol.js` çalıştır. Kullanıcıya tek cümleyle sürümü söyle, sonra isteğini yap.
 
-## Kısa kurallar (ayrıntı PROJE-NOTLARI.md'de)
-- Değişen dosyaları **tam ve hazır** ver (present_files). Parça/yama verme.
-- Kod değiştiyse `node kontrol.js --artir`, sonra `node kontrol.js`; HATA varsa teslim etme.
-- Her teslimat sonunda şu 4 başlığı yaz: **GitHub'a yüklenecek dosyalar / Firebase'e yapıştırılacak / Yeni sürüm / Önce yedek al.**
-- Her teslimatta `PROJE-NOTLARI.md` günlüğüne satır ekle ve dosyayı teslime ekle.
-- Yapamadığın veya deneyemediğin şeyi (telefon, Firebase) dürüstçe «sınanmadı» diye belirt.
-- `ARSIV-GUNLUK.md` eski geçmiştir; gerekmedikçe okuma.
+## Yayın akışı (kullanıcı hiçbir şey yapmaz)
+- Kod değiştiyse: `node kontrol.js --artir` → `PROJE-NOTLARI.md`'de «**GÜNCEL SÜRÜM: vNNN**» satırını güncelle + günlüğe bir satır ekle → `node kontrol.js` («SONUÇ: Sorun yok» olmalı) → commit + `git push origin main`.
+- Push'tan sonra «Siteyi yayınla» iş akışı Firebase Hosting'e (sevkiyat-fc22b.web.app) ve GitHub Pages'e (xfranerx53.github.io/fabrika-sevkiyat) kendisi yayınlar. `gh run list -L 3` ile kontrol et.
+- **rules.json** değiştiyse PUSH'TAN SONRA kuralları yayınla:
+  `gh api -X POST repos/xfranerx53/fabrika-sevkiyat/actions/workflows/yonetim.yml/dispatches -f ref=main -f "inputs[islem]=kural-yayinla"`
+  (Push'tan ÖNCE tetiklersen eski kurallar yayınlanır.) Diğer işler: `teshis`, `cari-aktar`, `mikro-maliyet` (.github/yonetim.mjs).
+- Commit mesajı sonuna sistemin verdiği Co-Authored-By satırlarını ekle.
+
+## Sınama (telefon yok — dürüstçe «canlıda denenmedi» de)
+- Playwright + sahte Firebase ile: repoyu bir klasöre kopyala, `python3 -m http.server 8765` ile sun, `firebase-app.js` isteğini sahte Firebase'e yönlendir (window.__DB / window.__UID). Sahte Firebase repoda: `test-fakefb.js` (sitede yüklenmez, sadece sınama için) (auth + database: ref/child/once/on/off/set/update/remove/push/transaction, sorgular, Reference.prototype + toString/root, ServerValue.TIMESTAMP).
+- Ekran görüntüsü al, bak, sonra yayınla.
+
+## Kullanıcının kalıcı istekleri
+- Her şeyi Claude yapsın; kullanıcıya yükleme/yapıştırma işi bırakma.
+- Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
+- Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
+
+## Şu anki durum (14.12.2026, v184)
+Son eklenenler (ayrıntı günlükte):
+- v174–175 oturum yönetimi + çevrimiçi durumu · v176 sütunlar yerinde kalır + ölçüye ayrı fiyat · v177–178 formda TERMİN / SP. NO (kalın)
+- v179 «⤴ Başka aşamaya gönder» + Tüm fişler tüm aşamalar · v180 fişler en yeni en üstte · v181 «Form» yerine «Fişler» ızgarası
+- v182 tek **⚙️ Ayarlar** penceresi (ayarlar.js) · v183 telefonda tek sütun fiş + telefonun GERİ tuşu menüye döner
+- v184 **🕘 İşlem geçmişi ve geri al** (islem.js; Ayarlar › Yönetici). Bütün yazmalar sarılır, `islemler/` altına eski/yeni değer yazılır.
+
+Bekleyen / ertelenen konular:
+- Mikro: X (faturasız) tarafı dosyaları gelmedi (hesap planı, 100–999 mizanlar, X personel muavini, kasa/banka) → gerçek maaş gideri eksik. Ekim bordrosu Mikro'ya işlenmemiş.
+- Gider hesabı düzeltmeleri, patron onayı bekliyor: «kira»ya karışan finansal kiralama faizi (780.02), 770.04 alt hesaplarının hepsinin «nakliye» sayılması, satış = resmi + X ayrımı, Ekim kg kaynağı.
+- «Mikro günlük aktarım» zamanlanmış görevi PC'ye bağlı değil (veri güncellenmiyor).
+- Ofis PC'si (desktop-cg13dmn, TPM yok) oturum kopunca yeniden bağlanamıyor; yeni sohbet gerekebiliyor.
+- Önerilmiş, seçilmemiş: kişi kartı / bugün ne yaptı, hareketsiz hesap uyarısı, duyuru + okundu, işi kişiye atama, iş emri ↔ fatura eşleşmesi, kârlılık raporu, teklif, granül dengesi, şifre sıfırlama, Gemini anahtar kısıtı, foto yedeği.
+
+`ARSIV-GUNLUK.md` eski geçmiştir; gerekmedikçe okuma.
