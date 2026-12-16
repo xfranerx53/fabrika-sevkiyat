@@ -625,6 +625,18 @@
           "zaman": {
             ".validate": "newData.isNumber()"
           },
+          "tip": {
+            ".validate": "newData.isString() && (newData.val() === 'buyuk' || newData.val() === 'kucuk')"
+          },
+          "mag": {
+            ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+          },
+          "qr": {
+            ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+          },
+          "rot": {
+            ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+          },
           "$other": {
             ".validate": "false"
           }

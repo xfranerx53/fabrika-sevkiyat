@@ -406,16 +406,35 @@ if (islem === "etiket-aktar") {
   const J = await r.json(), D = admin.database(), L = Array.isArray(J.kayit) ? J.kayit : [];
   const trn = x => String(x == null ? "" : x).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ö/g, "o").replace(/ü/g, "u").normalize("NFD").replace(/[̀-ͯ]/g, "");
   const slug = v => trn(v).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "x";
-  let yeni = 0, var_ = 0, hatali = 0;
+  let yeni = 0, var_ = 0, hatali = 0, tasindi = 0, guncel = 0, gizli = 0;
+  const IMP = "GoLabel arşivi (Claude)";
+  /* v192: kaydın tasarımı (tip: buyuk|kucuk, mag: 1 logolu / 0 logosuz). «Baskılı büyük» = eski düz anahtar; diğerleri anahtara _b0/_k1/_k0 eklenir (istemci `kaydet` ile aynı kural) */
+  const gzk = (o, tip, mg) => { const k = (trn(o.urun) + "|" + trn(o.ebat) + "|" + (+o.kg || 0) + "|" + trn(o.isAdi)).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "x"; return tip === "buyuk" && mg === 1 ? k.slice(0, 150) : k.slice(0, 146) + "_" + (tip === "kucuk" ? "k" : "b") + mg; };
   for (const o of L) {
     if (!o || !o.musteri || !(o.urun || o.ebat)) { hatali++; continue; }
-    const yol = "etiketSablon/" + slug(o.musteri) + "/" + slug(String(o.urun || "") + "|" + String(o.ebat || ""));
-    if ((await D.ref(yol).once("value")).exists()) { var_++; continue; }
-    await D.ref(yol).set({ musteri: String(o.musteri).slice(0, 100), isAdi: String(o.isAdi || "").slice(0, 60), urun: String(o.urun || "").slice(0, 60), ebat: String(o.ebat || "").slice(0, 40), kg: +o.kg || 0, ekleyen: "GoLabel arşivi (Claude)", ekleyenUid: "claude", zaman: admin.database.ServerValue.TIMESTAMP });
-    yeni++;
+    const tip = o.tip === "kucuk" ? "kucuk" : "buyuk", mg = o.mag === 0 ? 0 : (o.mag === 1 ? 1 : (tip === "kucuk" ? 0 : 1));
+    const baz = "etiketSablon/" + slug(o.musteri) + "/" + slug(String(o.urun || "") + "|" + String(o.ebat || ""));
+    const yol = baz + (tip === "buyuk" && mg === 1 ? "" : "__" + (tip === "kucuk" ? "k" : "b") + mg);
+    const kayit = { musteri: String(o.musteri).slice(0, 100), isAdi: String(o.isAdi || "").slice(0, 60), urun: String(o.urun || "").slice(0, 60), ebat: String(o.ebat || "").slice(0, 40), kg: +o.kg || 0, tip, mag: mg, qr: o.qr === 1 ? 1 : 0, rot: o.rot === 1 ? 1 : 0, ekleyen: IMP, ekleyenUid: "claude", zaman: admin.database.ServerValue.TIMESTAMP };
+    const hid = async () => (await D.ref("etiketGizli/" + gzk(o, tip, mg)).once("value")).exists() || (await D.ref("etiketGizli/" + gzk(o, "buyuk", 1)).once("value")).exists();
+    const sn = await D.ref(yol).once("value");
+    if (sn.exists()) {
+      const e = sn.val() || {};
+      if (!e.tip && e.ekleyen === IMP) { await D.ref(yol).update({ tip, mag: mg, qr: kayit.qr, rot: kayit.rot }); guncel++ } else var_++;
+      continue;
+    }
+    if (await hid()) { gizli++; continue; }
+    /* tasarımı «Baskılı büyük» olmayan, eskiden düz anahtarla yazılmış içe aktarım kaydı → yeni anahtara taşı (kullanıcının kendi kaydına dokunulmaz) */
+    if (yol !== baz) {
+      const eb = await D.ref(baz).once("value");
+      if (eb.exists() && (eb.val() || {}).ekleyen === IMP && !(eb.val() || {}).tip) {
+        const old = eb.val(); await D.ref(yol).set({ ...kayit, zaman: old.zaman || kayit.zaman }); await D.ref(baz).remove(); tasindi++; continue;
+      }
+    }
+    await D.ref(yol).set(kayit); yeni++;
   }
-  await D.ref("denetim").push({ tur: "claude", baslik: "GoLabel etiketleri aktarıldı", detay: yeni + " yeni, " + var_ + " zaten kayıtlı, " + hatali + " atlandı", yol: "etiketSablon", id: "", kim: "🤖 Claude (masaüstü etiketler klasörü)", uid: "claude", zaman: admin.database.ServerValue.TIMESTAMP }).catch(() => { });
-  log(`✅ Etiket aktarımı: ${yeni} yeni • ${var_} zaten kayıtlı • ${hatali} atlandı (toplam ${L.length})`);
+  await D.ref("denetim").push({ tur: "claude", baslik: "GoLabel etiketleri aktarıldı", detay: yeni + " yeni, " + guncel + " tasarımı işlendi, " + tasindi + " yeni bölüme taşındı, " + var_ + " zaten kayıtlı, " + gizli + " silinmiş olduğundan atlandı, " + hatali + " hatalı", yol: "etiketSablon", id: "", kim: "🤖 Claude (masaüstü etiketler klasörü)", uid: "claude", zaman: admin.database.ServerValue.TIMESTAMP }).catch(() => { });
+  log(`✅ Etiket aktarımı: ${yeni} yeni • ${guncel} tasarımı işlendi • ${tasindi} yeni bölüme taşındı • ${var_} zaten kayıtlı • ${gizli} silinmiş (atlandı) • ${hatali} hatalı (toplam ${L.length})`);
 }
 
 /* oneri-aktar (v139): ÖZEL depo mag-yonetim/aktar/wp-adresler.json (WhatsApp «Mag Adresler» grubu: ad + harita linki) → adresOneri/{id}.
