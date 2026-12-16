@@ -37,7 +37,7 @@ Ref.prototype.off=function(){var p=this._p;L=L.filter(function(l){return l.r._p!
 Ref.prototype.set=function(v){put(this._p,v);fire();return Promise.resolve()};
 Ref.prototype.remove=function(){put(this._p,null);fire();return Promise.resolve()};
 Ref.prototype.update=function(o){var b=this._p;Object.keys(o).forEach(function(k){put((b?b+"/":"")+k,o[k])});fire();return Promise.resolve()};
-Ref.prototype.push=function(v){var k="-K"+(Date.now()).toString(36)+(kc++).toString(36).padStart(4,"0"),r=new Ref(this._p+"/"+k);var p=v!==undefined?r.set(v):Promise.resolve();r.then=function(a,b){return p.then(function(){return r}).then(a,b)};r.catch=function(b){return p.catch(b)};return r};
+Ref.prototype.push=function(v){var k=("-K"+(Date.now()).toString(36)+(kc++).toString(36).padStart(4,"0")).padEnd(20,"0"),r=new Ref(this._p+"/"+k);var p=v!==undefined?r.set(v):Promise.resolve();r.then=function(a,b){return p.then(function(){return r}).then(a,b)};r.catch=function(b){return p.catch(b)};return r};
 Ref.prototype.transaction=function(f){var nv=f(get(this._p));if(nv!==undefined)put(this._p,nv);fire();var s=new Snap(this.key,get(this._p));return Promise.resolve({committed:true,snapshot:s})};
 Ref.prototype.onDisconnect=function(){return{set:function(){return Promise.resolve()},remove:function(){return Promise.resolve()},update:function(){return Promise.resolve()},cancel:function(){return Promise.resolve()}}};
 Ref.prototype.toString=function(){return "fake:/"+this._p};
