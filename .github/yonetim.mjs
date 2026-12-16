@@ -319,6 +319,27 @@ if (islem === "cari-aktar") {
   log(`✅ Cari aktarımı: ${Object.keys(C).length} cari • ${Object.keys(B).length} bakiye`);
 }
 
+/* etiket-aktar (v190): ÖZEL depo mag-yonetim/aktar/etiketler.json (masaüstü «etiketler» klasöründeki GoLabel .ezpx dosyalarından çözülen etiketler) → etiketSablon/{müşteri}/{ürün|ebat}.
+   Aynı yolda kayıt VARSA dokunulmaz (kullanıcının kaydı ezilmez). Herkese açık kayda YALNIZ sayılar yazılır. */
+if (islem === "etiket-aktar") {
+  const T = env("YONETIM_TOKEN"); if (!T || !env("SA")) { log("❌ YONETIM_TOKEN ya da Firebase anahtarı yok"); process.exit(1); }
+  const r = await fetch("https://api.github.com/repos/xfranerx53/mag-yonetim/contents/aktar/etiketler.json", { headers: { Authorization: "Bearer " + T, Accept: "application/vnd.github.raw", "User-Agent": "mag-yonetim" } });
+  if (!r.ok) { log("❌ Aktarım dosyası okunamadı:", r.status); process.exit(1); }
+  const J = await r.json(), D = admin.database(), L = Array.isArray(J.kayit) ? J.kayit : [];
+  const trn = x => String(x == null ? "" : x).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ö/g, "o").replace(/ü/g, "u").normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const slug = v => trn(v).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "x";
+  let yeni = 0, var_ = 0, hatali = 0;
+  for (const o of L) {
+    if (!o || !o.musteri || !(o.urun || o.ebat)) { hatali++; continue; }
+    const yol = "etiketSablon/" + slug(o.musteri) + "/" + slug(String(o.urun || "") + "|" + String(o.ebat || ""));
+    if ((await D.ref(yol).once("value")).exists()) { var_++; continue; }
+    await D.ref(yol).set({ musteri: String(o.musteri).slice(0, 100), isAdi: String(o.isAdi || "").slice(0, 60), urun: String(o.urun || "").slice(0, 60), ebat: String(o.ebat || "").slice(0, 40), kg: +o.kg || 0, ekleyen: "GoLabel arşivi (Claude)", ekleyenUid: "claude", zaman: admin.database.ServerValue.TIMESTAMP });
+    yeni++;
+  }
+  await D.ref("denetim").push({ tur: "claude", baslik: "GoLabel etiketleri aktarıldı", detay: yeni + " yeni, " + var_ + " zaten kayıtlı, " + hatali + " atlandı", yol: "etiketSablon", id: "", kim: "🤖 Claude (masaüstü etiketler klasörü)", uid: "claude", zaman: admin.database.ServerValue.TIMESTAMP }).catch(() => { });
+  log(`✅ Etiket aktarımı: ${yeni} yeni • ${var_} zaten kayıtlı • ${hatali} atlandı (toplam ${L.length})`);
+}
+
 /* oneri-aktar (v139): ÖZEL depo mag-yonetim/aktar/wp-adresler.json (WhatsApp «Mag Adresler» grubu: ad + harita linki) → adresOneri/{id}.
    Kayıtlı adreslerde aynı link varsa atlanır. Linkten konum çıkarılabiliyorsa (Türkiye içi) eklenir. Adres defterine KAYDETMEZ:
    kullanıcı Adres tamamlama › «WhatsApp'tan» sekmesinde tek tek onaylar. Log'a yalnız sayılar. */
