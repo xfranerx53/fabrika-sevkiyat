@@ -1,8 +1,8 @@
-const CACHE = 'fabrika-v186';
-const V = '?v=186';
+const CACHE = 'fabrika-v187';
+const V = '?v=187';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './style.css'+V, './raporlar.js'+V, './xlsx-yaz.js'+V, './logo.js'+V, './app.js'+V, './hatakayit.js'+V, './yz.js'+V, './adrtam.js'+V, './yzmesaj.js'+V, './kurulum.js'+V, './sevkmesaj.js'+V, './musteri.js'+V, './musterikrm.js'+V, './mikroozet.js'+V, './oturum.js'+V, './ayarlar.js'+V, './islem.js'+V, './fire.js'+V, './yzcek.js'+V, './foto-onizleme.js'+V, './saat.js'+V, './diyalog.js'+V,
-  './qr.js'+V, './etiket.js'+V, './arama.js'+V, './israpor.js'+V, './fotookut.js'+V, './sesasistan.js'+V, './adrsec.js'+V, './talimat.js'+V, './tahsilat.js'+V, './bildirim.js'+V, './surum.js'+V, './maliyet.js'+V, './granul.js'+V, './pano.js'+V, './stokaktar.js'+V, './baglanti.js'+V, './sw-kayit.js'+V, './yazi.js'+V, './hesap.js'+V,
+  './qr.js'+V, './etkyazici.js'+V, './etiket.js'+V, './arama.js'+V, './israpor.js'+V, './fotookut.js'+V, './sesasistan.js'+V, './adrsec.js'+V, './talimat.js'+V, './tahsilat.js'+V, './bildirim.js'+V, './surum.js'+V, './maliyet.js'+V, './granul.js'+V, './pano.js'+V, './stokaktar.js'+V, './baglanti.js'+V, './sw-kayit.js'+V, './yazi.js'+V, './hesap.js'+V,
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {

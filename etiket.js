@@ -132,7 +132,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
       g("lbW").value=c.w;g("lbH").value=c.h;g("lbMag").value=String(c.mag);g("lbQr").value=String(c.qr);g("lbSm").value=String(smGet());g("lbRot").value=String(rotGet());lastSm=null;mem={};smUi();
       var h="";
       for(var i=0;i<n;i++)h+=rowHtml(e,i,C);
-      g("lbRows").innerHTML=h;g("lbDlg").showModal();prevAll();ortGuncelle();ekYukle(e);
+      g("lbRows").innerHTML=h;g("lbDlg").showModal();prevAll();ortGuncelle();ekYukle(e);try{window.EtYz&&window.EtYz.ui()}catch(_){}
     }catch(err){console.error("etiket:",err)}
   };
   /* Bağımsız (iş emrine bağlı olmayan) yeni etiket */
@@ -169,25 +169,44 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
       if(!o.urun&&!o.ebat&&!o.isAdi){err.textContent=(o.i+1)+". sütun etiketi boş.";return}
     }
     err.textContent="";cfgSet(c);
-    var P=g("lprn"),out="";P.className="meas";
-    L.forEach(function(x){P.innerHTML=lblHtml(x,c);fit(P);out+=P.innerHTML});
+    var P=g("lprn"),out="",parts=[];P.className="meas";
+    L.forEach(function(x){P.innerHTML=lblHtml(x,c);fit(P);var h=P.innerHTML;out+=h;parts.push({h:h,n:Math.max(1,x.adet|0)})});
     P.innerHTML=out;P.className="";
-    if(!serbest){
-    var e=live(),up={},sv=(e&&e.etiket)||{},n=nCol(e),done=0;
-    L.forEach(function(x){up["etiket/k"+x.i]={isAdi:x.isAdi,urun:x.urun,ebat:x.ebat,kg:x.kg,adet:x.adet,tasarim:c.sm?"kucuk":(c.mag?"markali":"sade"),kim:ad(),zaman:firebase.database.ServerValue.TIMESTAMP}});
-    for(var i=0;i<n;i++)if(sv["k"+i]||L.some(function(x){return x.i===i}))done++;
-    up.etiketYapildi=done>=n;up.etiketsiz=null;
-    db.ref("isEmirleri/"+cur.id).update(up).catch(function(er){toast(errText(er))});
-    hrkYaz(cur.id,{tur:"etiket",adet:L.length}).catch(function(){});
-    L.forEach(function(x){db.ref("etiketGecmis/"+cur.id).push().set({i:x.i,isAdi:x.isAdi,urun:x.urun,ebat:x.ebat,kg:x.kg,tasarim:c.sm?"kucuk":(c.mag?"markali":"sade"),w:c.w,h:c.h,kim:ad(),uid:user.uid,zaman:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})});
+    /* Firebase'e "etiket hazırlandı" kaydı + satır işaretleri (baskı yoluna bağlı değil) */
+    function kayit(){
+      if(!serbest){
+        var e=live(),up={},sv=(e&&e.etiket)||{},n=nCol(e),done=0;
+        L.forEach(function(x){up["etiket/k"+x.i]={isAdi:x.isAdi,urun:x.urun,ebat:x.ebat,kg:x.kg,adet:x.adet,tasarim:c.sm?"kucuk":(c.mag?"markali":"sade"),kim:ad(),zaman:firebase.database.ServerValue.TIMESTAMP}});
+        for(var i=0;i<n;i++)if(sv["k"+i]||L.some(function(x){return x.i===i}))done++;
+        up.etiketYapildi=done>=n;up.etiketsiz=null;
+        db.ref("isEmirleri/"+cur.id).update(up).catch(function(er){toast(errText(er))});
+        hrkYaz(cur.id,{tur:"etiket",adet:L.length}).catch(function(){});
+        L.forEach(function(x){db.ref("etiketGecmis/"+cur.id).push().set({i:x.i,isAdi:x.isAdi,urun:x.urun,ebat:x.ebat,kg:x.kg,tasarim:c.sm?"kucuk":(c.mag?"markali":"sade"),w:c.w,h:c.h,kim:ad(),uid:user.uid,zaman:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})});
+      }
+      rows.forEach(function(r,i){if(L.some(function(x){return x.i===i}))r.querySelector(".ok").textContent="✅ hazırlandı"});
     }
-    rows.forEach(function(r,i){if(L.some(function(x){return x.i===i}))r.querySelector(".ok").textContent="✅ hazırlandı"});
-    var st=document.createElement("style");st.id="lbPage";st.textContent="@media print{@page{size:"+c.w+"mm "+c.h+"mm;margin:0}}";document.body.appendChild(st);
-    document.body.classList.add("lblp");g("lbDlg").close();
-    var t=document.title;document.title=(cur.no||"etiket")+" - etiket";
-    window.onafterprint=function(){document.title=t;temizle();window.onafterprint=null};
-    setTimeout(function(){window.print()},200);
+    /* Eski yol: Chrome yazdırma penceresi (ölçü Windows sürücüsündeki kağıt tanımına bağlı) */
+    function chromeBas(){
+      var st=document.createElement("style");st.id="lbPage";st.textContent="@media print{@page{size:"+c.w+"mm "+c.h+"mm;margin:0}}";document.body.appendChild(st);
+      document.body.classList.add("lblp");g("lbDlg").close();
+      var t=document.title;document.title=(cur.no||"etiket")+" - etiket";
+      window.onafterprint=function(){document.title=t;temizle();window.onafterprint=null};
+      setTimeout(function(){window.print()},200);
+    }
+    var yz=window.EtYz;
+    if(!yz||yz.cfg().mod!=="direkt"){kayit();chromeBas();return}
+    /* Direkt yol: ölçü programdan, yazıcıya yardımcı üzerinden gider; yardımcı yoksa Chrome'a düşer */
+    if(basiyor)return;basiyor=true;
+    err.textContent="🖨️ Yazıcıya gönderiliyor…";
+    yz.bas(parts,c.w,c.h).then(function(r){
+      basiyor=false;
+      if(r.ok){err.textContent="";kayit();temizle();g("lbDlg").close();toast("🖨️ Yazıcıya gönderildi ("+r.n+" etiket)")}
+      else if(r.fallback){err.textContent="";kayit();chromeBas()}
+      else err.textContent="⚠️ Yazıcıya gönderilemedi: "+r.err+" — 'Yazıcı ayarı'ndan 🧪 Test baskısı deneyin ya da Basım yolunu Chrome yapın."
+    });
   }
+  var basiyor=false;
+  window.etiketBoyut=function(){return cfgRead()};
 
   /* ---- Şablon / geçmiş / ortak ölçü ---- */
   var slug=function(v){return trn(v).replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60)||"x"};
