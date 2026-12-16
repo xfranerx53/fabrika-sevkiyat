@@ -145,8 +145,9 @@
       if(c.mod!=="direkt"){yaz("· Chrome yazdırma","#64748b");return Promise.resolve()}
       yaz("· kontrol ediliyor…","#64748b");
       return X.ping().then(function(p){
-        if(!p){yaz("· ⚠️ yardımcı kurulu değil (Chrome ile basılır)","#b45309");ms.textContent="Bu bilgisayara bir kez 'Yardımcıyı indir' ile inen dosyayı çift tıklayarak kurun. Kurulana kadar Chrome yazdırması kullanılır.";return}
-        ms.textContent="";return X.printers().then(function(l){liste(l);var c2=X.cfg();yaz(c2.printer?"· ✅ hazır ("+c2.printer+")":"· ⚠️ yazıcı seçin",c2.printer?"#16a34a":"#b45309")})})};
+        var ind=document.getElementById("lbYzIn");
+        if(!p){yaz("· ⚠️ bu bilgisayarda yardımcı kurulu değil (Chrome ile basılır)","#b45309");d.open=true;ind.style.outline="3px solid #f59e0b";ms.textContent="Bu bilgisayara bir kez kurmak için ⬇️ Yardımcıyı indir'e basın, inen dosyayı çift tıklayın. Kurulana kadar Chrome yazdırması kullanılır.";return}
+        ind.style.outline="";ms.textContent="";return X.printers().then(function(l){liste(l);var c2=X.cfg();yaz(c2.printer?"· ✅ hazır ("+c2.printer+")":"· ⚠️ yazıcı seçin",c2.printer?"#16a34a":"#b45309")})})};
     if(!d.dataset.bagli){d.dataset.bagli="1";
       d.addEventListener("change",function(ev){var e=ev.target;
         if(e.id==="lbYzMod"){X.cfgSet({mod:e.value});X.durum();return}

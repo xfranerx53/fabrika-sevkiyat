@@ -91,7 +91,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   /* ---- Varsayılanlar (iş emrinden) ---- */
   function defs(e,i){
     var c=cols(e)[i]||{},sv=(e.etiket&&e.etiket["k"+i])||null;
-    if(sv)return{isAdi:sv.isAdi||"",urun:sv.urun||"",ebat:sv.ebat||"",kg:sv.kg>0?sv.kg:20,adet:1,yapildi:true};
+    if(sv)return{isAdi:sv.isAdi||"",urun:sv.urun||"",ebat:sv.ebat||"",kg:sv.kg>0?sv.kg:20,adet:sv.adet>1?Math.min(999,sv.adet|0):1,yapildi:true};
     /* Etikette sadece rakam: "30CM T.AÇIK" -> 30, "22,5 CM" -> 22,5, "30+5 CM" -> 30+5 (iş emri / yazdırma formu etkilenmez) */
     var tmz=function(v){v=String(v||"");var m=v.match(/\d+(?:[.,]\d+)?(?:\s*[+x×*]\s*\d+(?:[.,]\d+)?)*/i);return m?m[0].replace(/\s+/g,""):v.replace(/KAPALI|KAPAL[Iİı]|T\.?\s*A[ÇC]IK|\bCM\b/gi,"").replace(/\s+/g," ").trim()};
     var en=tmz(c.en),boy=tmz(c.boy),kg=20;
@@ -110,17 +110,36 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   function pgBilgi(){var t=g("lbPg");if(!t)return;var c=cfgRead();
     t.textContent=c.sm?"🖨️ Yazıcıya giden sayfa: "+N(c.w)+" × "+N(c.h)+" mm  (3 etiket yan yana, her biri "+N(c.kw)+" × "+N(c.h)+" mm)":"🖨️ Yazıcıya giden sayfa: "+N(c.w)+" × "+N(c.h)+" mm  (tek etiket)"}
   g("lbSm").addEventListener("change",function(){smUi();prevAll();ortGuncelle();pgBilgi()});
+  /* ---- Adet: sipariş kg ÷ koli kg (yukarı yuvarlanır); elle değiştirilebilir ---- */
+  function sipKg(x){var v=parseFloat(String(x&&x.kg!=null?x.kg:"").replace(",","."));return v>0?v:0}
+  function adetOto(sip,kg){return sip>0&&kg>0?Math.min(999,Math.max(1,Math.ceil(sip/kg-1e-9))):1}
+  function rowKg(r){return parseFloat(String(r.querySelector('[data-f="kg"]').value).replace(",","."))||0}
+  function rowAdet(r){var a=parseInt(r.querySelector('[data-f="adet"]').value,10);return a>0?Math.min(999,a):1}
+  function adetHint(r){var h=r.querySelector(".lbAh");if(!h)return;
+    var sip=parseFloat(r.dataset.sip)||0,kg=rowKg(r),a=rowAdet(r),sm=g("lbSm").value==="1",t=[],o=adetOto(sip,kg);
+    if(sip>0&&kg>0)t.push("Sipariş "+N(sip)+" kg ÷ "+N(kg)+" kg = "+o+" etiket"+(r.dataset.am==="1"&&a!==o?" (siz "+a+" yaptınız)":" (otomatik)"));
+    else t.push("Sipariş miktarı yok: adedi kendiniz yazın.");
+    if(sm)t.push(Math.ceil(a/3)+" sayfa × 3'lü"+(a%3?" (son sayfada "+(a%3)+" etiket)":""));
+    if(a>100)t.unshift("⚠️ "+a+" etiket basılacak!");
+    h.textContent=t.join(" · ");h.style.color=a>100?"#dc2626":"";h.style.fontWeight=a>100?"800":""}
+  /* elle yazılmadıysa adedi kg'a göre yeniden hesapla */
+  function adetGuncelle(r){if(r.dataset.am!=="1")r.querySelector('[data-f="adet"]').value=adetOto(parseFloat(r.dataset.sip)||0,rowKg(r));adetHint(r)}
+  g("lbRows").addEventListener("input",function(ev){var t=ev.target,r=t.closest&&t.closest(".lbrow");if(!r||!t.dataset)return;
+    if(t.dataset.f==="adet"){if(String(t.value).trim()==="")delete r.dataset.am;else r.dataset.am="1";adetHint(r)}
+    else if(t.dataset.f==="kg")adetGuncelle(r)});
+  g("lbRows").addEventListener("change",function(ev){var t=ev.target,r=t.closest&&t.closest(".lbrow");if(!r||!t.dataset||t.dataset.f!=="adet")return;
+    if(String(t.value).trim()===""||!(parseInt(t.value,10)>0)){delete r.dataset.am;adetGuncelle(r)}else{t.value=rowAdet(r);adetHint(r)}});
   function rowHtml(e,i,C){var h="";
 
-        var d=defs(e,i),x=C[i]||{},lab=e.id==="__serbest"?"Etiket "+(i+1):[i+1+". sütun",x.en,x.boy].filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!==""}).join(" · ");
-        h+='<div class="lbrow" data-i="'+i+'" data-y="'+(d.yapildi?1:0)+'"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">'+X(lab)+(x.kg?' · sipariş '+X(N(x.kg))+' kg':'')+'</b><span class="ok" style="font-size:13px;font-weight:800;color:#16a34a">'+(d.yapildi?"✅ hazırlandı":"")+'</span></div>'+
+        var d=defs(e,i),x=C[i]||{},sipv=sipKg(x),ad0=(d.yapildi&&d.adet>1)?d.adet:adetOto(sipv,d.kg),lab=e.id==="__serbest"?"Etiket "+(i+1):[i+1+". sütun",x.en,x.boy].filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!==""}).join(" · ");
+        h+='<div class="lbrow" data-i="'+i+'" data-y="'+(d.yapildi?1:0)+'" data-sip="'+sipv+'"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">'+X(lab)+(x.kg?' · sipariş '+X(N(x.kg))+' kg':'')+'</b><span class="ok" style="font-size:13px;font-weight:800;color:#16a34a">'+(d.yapildi?"✅ hazırlandı":"")+'</span></div>'+
         '<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:8px"><select data-t><option value="">📋 Şablonlar…</option></select><button type="button" class="btn b6 sm" data-sk style="width:auto;margin:0">💾 Kaydet</button><button type="button" class="btn b6 sm" data-ss style="width:auto;margin:0">🗑</button></div>'+
         '<details class="lbHg" style="display:none;margin-top:6px"><summary style="font-size:14px;font-weight:800;cursor:pointer">🕘 Önceki baskılar</summary><div class="lbHl"></div></details>'+
         '<label class="s">İşin adı</label><input data-f="isAdi" maxlength="60" value="'+X(d.isAdi)+'">'+
         '<label class="s">Ürün</label><input data-f="urun" maxlength="60" value="'+X(d.urun)+'">'+
         '<label class="s">Ebat</label><input data-f="ebat" maxlength="40" value="'+X(d.ebat)+'">'+
-        '<div><label class="s">KG (koli / paket)</label><input data-f="kg" type="number" inputmode="decimal" min="0" step="any" value="'+d.kg+'"></div>'+
-        '<div class="chips"><button type="button" data-kg="15">15</button><button type="button" data-kg="20">20</button><button type="button" data-kg="25">25</button><button type="button" data-kg="30">30</button></div>'+
+        '<div class="g2"><div><label class="s">KG (koli / paket)</label><input data-f="kg" type="number" inputmode="decimal" min="0" step="any" value="'+d.kg+'"></div><div><label class="s">ADET (kaç etiket)</label><input data-f="adet" type="number" inputmode="numeric" min="1" max="999" step="1" value="'+ad0+'"></div></div>'+
+        '<div class="chips"><button type="button" data-kg="15">15</button><button type="button" data-kg="20">20</button><button type="button" data-kg="25">25</button><button type="button" data-kg="30">30</button></div><div class="lbAh mut" style="font-size:13px;margin:4px 0 0"></div>'+
         '<div class="lbPW"><div class="lbPv"></div></div><div class="qrWarn err"></div>'+
         '<button class="btn b3 lbOne" type="button" style="margin-top:0">🖨️ Bu etiketi bas</button></div>';
       
@@ -141,13 +160,14 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     g("lbRows").insertAdjacentHTML("beforeend",rowHtml(cur,n,cols(cur)));prevAll();
     var son=g("lbRows").lastElementChild;if(son)son.scrollIntoView({block:"nearest"})};
   function readRow(r){var v=function(f){return r.querySelector('[data-f="'+f+'"]').value};
-    return{isAdi:v("isAdi").trim(),urun:v("urun").trim(),ebat:v("ebat").trim(),kg:parseFloat(String(v("kg")).replace(",","."))||0,adet:1}}
+    return{isAdi:v("isAdi").trim(),urun:v("urun").trim(),ebat:v("ebat").trim(),kg:parseFloat(String(v("kg")).replace(",","."))||0,adet:rowAdet(r)}}
   function prevRow(r){
     var c=cfgRead(),o=readRow(r),P=r.querySelector(".lbPv"),W=r.querySelector(".lbPW");
     P.style.transform="none";P.innerHTML=lblHtml(o,c);fit(P);
     var pw=c.w*96/25.4,ph=c.h*96/25.4,s=Math.min(1,(W.clientWidth-16)/pw);
     P.style.transform="scale("+s+")";P.style.width=pw+"px";P.style.height=ph+"px";W.style.height=(ph*s+16)+"px";
     var qc=P.querySelector(".qrc"),qw=r.querySelector(".qrWarn");
+    adetHint(r);
     if(qw){var mm=qc?qc.offsetHeight*25.4/96:99;/* en az ~22 mm (test: 15 mm okunmuyor) */qw.style.display=qc&&mm<22?"block":"none";if(qc&&mm<22)qw.textContent="⚠️ QR çok küçük kalıyor (≈"+Math.round(mm)+" mm). Okunmayabilir: etiket boyunu büyütün veya QR'ı kapatın."}
   }
   function prevAll(){g("lbRows").querySelectorAll(".lbrow").forEach(prevRow)}
@@ -155,7 +175,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   g("lbDlg").addEventListener("change",function(ev){if(ev.target.closest("#lbMag,#lbQr,#lbRot"))prevAll()});
   g("lbRows").addEventListener("click",function(ev){
     var b=ev.target.closest("button");if(!b)return;var r=b.closest(".lbrow");if(!r)return;
-    if(b.dataset.kg){var k=r.querySelector('[data-f="kg"]');k.value=b.dataset.kg;prevRow(r)}
+    if(b.dataset.kg){var k=r.querySelector('[data-f="kg"]');k.value=b.dataset.kg;adetGuncelle(r);prevRow(r)}
     else if(b.classList.contains("lbOne"))bas([+r.dataset.i]);
   });
   g("lbNo").onclick=function(){g("lbDlg").close()};
@@ -169,8 +189,13 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
       if(!o.urun&&!o.ebat&&!o.isAdi){err.textContent=(o.i+1)+". sütun etiketi boş.";return}
     }
     err.textContent="";cfgSet(c);
-    var P=g("lprn"),out="",parts=[];P.className="meas";
-    L.forEach(function(x){P.innerHTML=lblHtml(x,c);fit(P);var h=P.innerHTML;out+=h;parts.push({h:h,n:Math.max(1,x.adet|0)})});
+    var P=g("lprn"),out="",parts=[],toplam=0,sayfa=0;P.className="meas";
+    /* Küçük etiket: bir sayfada 3 yan yana → adet/3 sayfa; son sayfada artan hücreler boş kalır */
+    function bosHucre(h,k){var d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".ls").forEach(function(e,i){if(i>=k)e.style.visibility="hidden"});return d.innerHTML}
+    L.forEach(function(x){P.innerHTML=lblHtml(x,c);fit(P);var h=P.innerHTML,a=Math.max(1,x.adet|0);toplam+=a;
+      if(c.sm){var tam=Math.floor(a/3),art=a%3;if(tam>0)parts.push({h:h,n:tam});if(art>0)parts.push({h:bosHucre(h,art),n:1})}
+      else parts.push({h:h,n:a})});
+    parts.forEach(function(s){sayfa+=s.n;for(var i=0;i<s.n;i++)out+=s.h});
     P.innerHTML=out;P.className="";
     /* Firebase'e "etiket hazırlandı" kaydı + satır işaretleri (baskı yoluna bağlı değil) */
     function kayit(){
@@ -200,7 +225,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     err.textContent="🖨️ Yazıcıya gönderiliyor…";
     yz.bas(parts,c.w,c.h).then(function(r){
       basiyor=false;
-      if(r.ok){err.textContent="";kayit();temizle();g("lbDlg").close();toast("🖨️ Yazıcıya gönderildi ("+r.n+" etiket)")}
+      if(r.ok){err.textContent="";kayit();temizle();g("lbDlg").close();toast("🖨️ Yazıcıya gönderildi — "+toplam+" etiket"+(c.sm?" ("+sayfa+" sayfa, 3'lü)":""))}
       else if(r.fallback){err.textContent="";kayit();chromeBas()}
       else err.textContent="⚠️ Yazıcıya gönderilemedi: "+r.err+" — 'Yazıcı ayarı'ndan 🧪 Test baskısı deneyin ya da Basım yolunu Chrome yapın."
     });
@@ -211,7 +236,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   /* ---- Şablon / geçmiş / ortak ölçü ---- */
   var slug=function(v){return trn(v).replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60)||"x"};
   function setRow(r,o){["isAdi","urun","ebat"].forEach(function(f){if(o[f]!=null)r.querySelector('[data-f="'+f+'"]').value=o[f]});
-    if(o.kg>0)r.querySelector('[data-f="kg"]').value=o.kg;prevRow(r)}
+    if(o.kg>0)r.querySelector('[data-f="kg"]').value=o.kg;adetGuncelle(r);prevRow(r)}
   function sablonListe(){
     var arr=Object.keys(tpl).map(function(k){return Object.assign({k:k},tpl[k])}).sort(function(a,b){return(a.urun||"").localeCompare(b.urun||"","tr")});
     g("lbRows").querySelectorAll(".lbrow").forEach(function(r){var s=r.querySelector("[data-t]"),cv=s.value;
