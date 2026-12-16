@@ -16,9 +16,9 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script src="hatakayit.js?v=188"></script>
-<link rel="stylesheet" href="style.css?v=188">
-<script src="yazi.js?v=188"></script>
+<script src="hatakayit.js?v=189"></script>
+<link rel="stylesheet" href="style.css?v=189">
+<script src="yazi.js?v=189"></script>
 </head>
 <body>
 <input type="file" id="irsF" accept="image/*" capture="environment" class="hide">
@@ -743,37 +743,40 @@
   <input id="qtM" placeholder="Örn: MG-0945" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn b6" id="qtX" type="button">Vazgeç</button><button class="btn b3" id="qtOk" type="button">Aç</button></div>
 </dialog>
-<script src="xlsx-yaz.js?v=188"></script>
-<script src="raporlar.js?v=188"></script>
+<script src="xlsx-yaz.js?v=189"></script>
+<script src="raporlar.js?v=189"></script>
 
 <div id="toast"></div>
 
-<script src="logo.js?v=188"></script>
-<script src="app.js?v=188"></script>
+<script src="logo.js?v=189"></script>
+<script src="app.js?v=189"></script>
 <!-- FOTO BÜYÜTME + İNDİRME (bağımsız blok: ana koddan ayrı, hata olsa bile uygulamayı etkilemez) -->
 <div id="fvBox"><img id="fvImg" alt="Fotoğraf"><div class="fvb"><a id="fvDl" download="foto.jpg" href="#">⬇️ İndir</a><button id="fvCl" type="button">✖ Kapat</button></div><small>İndirme çalışmazsa fotoğrafa uzun basıp "Kaydet" seçin.</small></div>
-<script src="foto-onizleme.js?v=188"></script>
-<script src="saat.js?v=188"></script>
+<script src="foto-onizleme.js?v=189"></script>
+<script src="saat.js?v=189"></script>
 <div id="prn"></div>
-<script src="diyalog.js?v=188"></script>
+<script src="diyalog.js?v=189"></script>
 <!-- ===================== ETİKET AŞAMASI (Godex / etiket yazıcı) ===================== -->
 <dialog id="lbDlg">
   <h3 id="lbT" style="margin-bottom:4px">🏷️ Etiket hazırla</h3>
-  <p id="lbHint" style="font-size:13px;color:#64748b;margin-bottom:6px">Her sipariş sütunu için ayrı etiket. Bilgiler iş emrinden dolduruldu, değiştirebilirsiniz. Yazıcı olarak Godex'i seçin.</p>
-  <div><label class="s">Etiket tipi</label><select id="lbSm"><option value="0">Büyük etiket</option><option value="1">Küçük etiket (yan yana 3'lü)</option></select></div>
-  <div><label class="s">Yazım yönü</label><select id="lbRot"><option value="0">Dikey (normal)</option><option value="1">Yatay (90° döndürülmüş yazım)</option></select></div>
-  <div class="g3">
-    <div><label class="s">Tasarım</label><select id="lbMag"><option value="1">Markalı (logo + adres)</option><option value="0">Sade (logosuz)</option></select></div>
-    <div><label class="s">Etiket eni (mm)</label><input id="lbW" type="number" inputmode="decimal" min="10" max="300" step="any"></div>
-    <div><label class="s">Etiket boyu (mm)</label><input id="lbH" type="number" inputmode="decimal" min="10" max="300" step="any"></div>
-  </div>
-  <div class="g2"><div><label class="s">QR kod (iş emri no)</label><select id="lbQr"><option value="1">Etikette QR olsun</option><option value="0">QR olmasın</option></select></div></div>
-  <div id="lbOrt" class="mut" style="font-size:13px;margin:6px 0 2px"></div>
+  <p id="lbHint" style="font-size:13px;color:#64748b;margin-bottom:6px">Her sipariş sütunu için ayrı etiket.</p>
+  <div id="lbTip" class="lbTip"><button type="button" data-tip="0">🏷️ Büyük etiket</button><button type="button" data-tip="1">🔖 Küçük etiket <small>(3'lü yan yana)</small></button></div>
+  <select id="lbSm" class="hide"><option value="0">Büyük etiket</option><option value="1">Küçük etiket (yan yana 3'lü)</option></select>
   <div id="lbPg" style="font-size:14px;font-weight:800;margin:6px 0 2px"></div>
-  <div class="mut" style="font-size:13px;margin:2px 0">En = rulonun genişliği yönü, Boy = etiketin yazıcıdan çıkış yönü. Büyük etiket varsayılanı 100 × 80, küçük 30 × 50 mm (üçü yan yana); ölçüleri istediğiniz gibi değiştirebilirsiniz.</div>
-  <div id="lbSmNot" class="mut hide" style="font-size:13px;margin:2px 0">Küçük etikette ölçü TEK bir etiketin eni × boyudur (örn. 30 × 50). Sayfa 3 etiket yan yana basılır.</div>
-  <button class="btn b3" id="lbOrtBtn" type="button" style="width:auto;margin:6px 0 4px;padding:12px 18px;font-size:16px">💾 Ölçüyü kaydet</button>
-  <details id="lbYz" style="margin:8px 0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px">
+  <details id="lbAy" class="lbAy" style="margin:6px 0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px">
+    <summary style="font-size:15px;font-weight:800;cursor:pointer">⚙️ Ölçü, tasarım ve yazıcı ayarları</summary>
+    <div><label class="s">Yazım yönü</label><select id="lbRot"><option value="0">Dikey (normal)</option><option value="1">Yatay (90° döndürülmüş yazım)</option></select></div>
+    <div class="g3">
+      <div><label class="s">Tasarım</label><select id="lbMag"><option value="1">Markalı (logo + adres)</option><option value="0">Sade (logosuz)</option></select></div>
+      <div><label class="s">Etiket eni (mm)</label><input id="lbW" type="number" inputmode="decimal" min="10" max="300" step="any"></div>
+      <div><label class="s">Etiket boyu (mm)</label><input id="lbH" type="number" inputmode="decimal" min="10" max="300" step="any"></div>
+    </div>
+    <div class="g2"><div><label class="s">QR kod (iş emri no) — yalnız büyük etikette</label><select id="lbQr"><option value="1">Etikette QR olsun</option><option value="0">QR olmasın</option></select></div></div>
+    <div id="lbOrt" class="mut" style="font-size:13px;margin:6px 0 2px"></div>
+    <div class="mut" style="font-size:13px;margin:2px 0">En = rulonun genişliği yönü, Boy = etiketin yazıcıdan çıkış yönü. Büyük etiket varsayılanı 100 × 80, küçük 30 × 50 mm (üçü yan yana); ölçüleri istediğiniz gibi değiştirebilirsiniz.</div>
+    <div id="lbSmNot" class="mut hide" style="font-size:13px;margin:2px 0">Küçük etikette ölçü TEK bir etiketin eni × boyudur (örn. 30 × 50). Sayfa 3 etiket yan yana basılır. Küçük etikette QR kod yoktur.</div>
+    <button class="btn b3" id="lbOrtBtn" type="button" style="width:auto;margin:6px 0 4px;padding:12px 18px;font-size:16px">💾 Ölçüyü kaydet</button>
+    <details id="lbYz" style="margin:8px 0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px">
     <summary style="font-size:15px;font-weight:800;cursor:pointer">🖨️ Yazıcı ayarı (bu bilgisayar) <span id="lbYzSt" style="font-weight:700"></span></summary>
     <div class="mut" style="font-size:13px;margin:6px 0">Direkt basımda etiket, yukarıda yazdığınız ölçüde doğrudan yazıcıya gider; Windows'ta yazıcıya ölçü tanımlamanız gerekmez. Her bilgisayarda bir kez yardımcı kurulur.</div>
     <div class="g2">
@@ -801,10 +804,18 @@
       </div>
     </details>
   </details>
+  </details>
   <div id="lbRows"></div>
   <button class="btn b6 hide" id="lbPlus" type="button">＋ Bir etiket daha ekle</button>
   <div class="err" id="lbE"></div>
   <div style="display:flex;gap:8px"><button class="btn b6" id="lbNo" type="button">Kapat</button><button class="btn b3" id="lbAll" type="button">🖨️ Hepsini bas</button></div>
+</dialog>
+<dialog id="lbGet">
+  <h3 style="margin-bottom:6px">📋 Getir — kayıtlı ve eski etiketler</h3>
+  <input id="lbGq" placeholder="Müşteri, ürün veya ebat yazın…" autocomplete="off" style="font-size:18px">
+  <div id="lbGs" class="mut" style="font-size:13px;margin:6px 0 2px"></div>
+  <div id="lbGl"></div>
+  <button class="btn b6" id="lbGx" type="button">Kapat</button>
 </dialog>
 <dialog id="lbWarn">
   <h3 style="margin-bottom:8px">⚠️ Etiket yapılmadı</h3>
@@ -814,9 +825,9 @@
   <button class="btn b6" id="lbWX" type="button">Vazgeç</button>
 </dialog>
 <div id="lprn"></div>
-<script src="qr.js?v=188"></script>
-<script src="etkyazici.js?v=188"></script>
-<script src="etiket.js?v=188"></script>
+<script src="qr.js?v=189"></script>
+<script src="etkyazici.js?v=189"></script>
+<script src="etiket.js?v=189"></script>
 <dialog id="gDlg" style="width:min(520px,95vw);max-height:90vh;overflow:auto">
   <h3 style="margin-bottom:4px">📋 Getir — geçmişte yazılan ebatlar</h3>
   <p style="font-size:13px;color:#64748b;margin-bottom:6px">Müşteri adını yazın: o müşteriye yazılmış her ayrı ebat ayrı satırda gelir. İstediklerinizi tikleyin (en çok 3), «Getir»e basın. Seri no ve tarih yeniden verilir.</p>
@@ -826,34 +837,34 @@
   <div id="gtL"></div>
   <div style="position:sticky;bottom:0;background:#fff;padding-top:6px;display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="btn b3" id="gOk" type="button" disabled>Ebat seçin</button><button class="btn b6" id="gX" type="button">Kapat</button></div>
 </dialog>
-<script src="adrsec.js?v=188"></script>
-<script src="talimat.js?v=188"></script>
-<script src="tahsilat.js?v=188"></script>
-<script src="bildirim.js?v=188"></script>
-<script src="surum.js?v=188"></script>
-<script src="maliyet.js?v=188"></script>
-<script src="granul.js?v=188"></script>
-<script src="arama.js?v=188"></script>
-<script src="israpor.js?v=188"></script>
-<script src="fotookut.js?v=188"></script>
-<script src="sesasistan.js?v=188"></script>
-<script src="pano.js?v=188"></script>
-<script src="stokaktar.js?v=188"></script>
-<script src="baglanti.js?v=188"></script>
-<script src="hesap.js?v=188"></script>
-<script src="yz.js?v=188"></script>
-<script src="adrtam.js?v=188"></script>
-<script src="yzmesaj.js?v=188"></script>
-<script src="kurulum.js?v=188"></script>
-<script src="sevkmesaj.js?v=188"></script>
-<script src="musteri.js?v=188"></script>
-<script src="musterikrm.js?v=188"></script>
-<script src="mikroozet.js?v=188"></script>
-<script src="oturum.js?v=188"></script>
-<script src="ayarlar.js?v=188"></script>
-<script src="islem.js?v=188"></script>
-<script src="fire.js?v=188"></script>
-<script src="yzcek.js?v=188"></script>
-<script src="sw-kayit.js?v=188"></script>
+<script src="adrsec.js?v=189"></script>
+<script src="talimat.js?v=189"></script>
+<script src="tahsilat.js?v=189"></script>
+<script src="bildirim.js?v=189"></script>
+<script src="surum.js?v=189"></script>
+<script src="maliyet.js?v=189"></script>
+<script src="granul.js?v=189"></script>
+<script src="arama.js?v=189"></script>
+<script src="israpor.js?v=189"></script>
+<script src="fotookut.js?v=189"></script>
+<script src="sesasistan.js?v=189"></script>
+<script src="pano.js?v=189"></script>
+<script src="stokaktar.js?v=189"></script>
+<script src="baglanti.js?v=189"></script>
+<script src="hesap.js?v=189"></script>
+<script src="yz.js?v=189"></script>
+<script src="adrtam.js?v=189"></script>
+<script src="yzmesaj.js?v=189"></script>
+<script src="kurulum.js?v=189"></script>
+<script src="sevkmesaj.js?v=189"></script>
+<script src="musteri.js?v=189"></script>
+<script src="musterikrm.js?v=189"></script>
+<script src="mikroozet.js?v=189"></script>
+<script src="oturum.js?v=189"></script>
+<script src="ayarlar.js?v=189"></script>
+<script src="islem.js?v=189"></script>
+<script src="fire.js?v=189"></script>
+<script src="yzcek.js?v=189"></script>
+<script src="sw-kayit.js?v=189"></script>
 </body>
 </html>

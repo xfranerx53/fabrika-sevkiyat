@@ -581,3 +581,20 @@ html.byz2 .full{grid-column:auto}
 .igU{font-size:14px}.igO{font-size:15px;font-weight:700;margin:2px 0}.igK details summary{font-size:13px;color:#2563eb;cursor:pointer}
 .igD{font-size:13px;line-height:1.45;margin:4px 0 6px;word-break:break-word}.igE{font-size:12px;color:#15803d;font-weight:700}
 .igK .btn{width:auto;margin:4px 0 0}
+
+/* v189: sade etiket penceresi */
+#lbDlg .lbTip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+#lbDlg .lbTip button{padding:14px 6px;border:2px solid #cbd5e1;background:#fff;border-radius:10px;font-size:18px;font-weight:900;cursor:pointer;color:#334155}
+#lbDlg .lbTip button small{font-weight:700;font-size:13px}
+#lbDlg .lbTip button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+#lbDlg .lbGK{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+#lbDlg .lbGK .btn{margin:0;padding:12px 6px;font-size:17px}
+#lbGet{width:min(560px,96vw)}
+#lbGet #lbGl{margin:6px 0}
+#lbGet .lbGi{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer}
+#lbGet .lbGi:active{background:#eff6ff;border-color:#2563eb}
+#lbGet .lbGi.cur{border-color:#2ec4b6;background:#f0fdfa}
+#lbGet .lbGi b{font-size:17px;display:block}
+#lbGet .lbGi span{font-size:14px;color:#334155;display:block}
+#lbGet .lbGi small{font-size:12px;color:#64748b;display:block;margin-top:2px}
+#lbGet .lbGi button{flex:none;border:0;background:#fee2e2;border-radius:8px;padding:8px 10px;font-size:16px;cursor:pointer}
