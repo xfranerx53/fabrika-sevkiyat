@@ -207,6 +207,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
         up.etiketYapildi=done>=n;up.etiketsiz=null;
         db.ref("isEmirleri/"+cur.id).update(up).catch(function(er){toast(errText(er))});
         hrkYaz(cur.id,{tur:"etiket",adet:L.length}).catch(function(){});
+        L.forEach(function(x){var gid=gzk(x);if(gGiz)delete gGiz[gid];db.ref("etiketGizli/"+gid).remove().catch(function(){})});
         L.forEach(function(x){db.ref("etiketGecmis/"+cur.id).push().set({i:x.i,isAdi:x.isAdi,urun:x.urun,ebat:x.ebat,kg:x.kg,tasarim:c.sm?"kucuk":(c.mag?"markali":"sade"),w:c.w,h:c.h,kim:ad(),uid:user.uid,zaman:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})});
       }
       rows.forEach(function(r,i){if(L.some(function(x){return x.i===i}))r.querySelector(".ok").textContent="✅ hazırlandı"});
@@ -236,7 +237,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
 
   /* ---- Şablon / geçmiş / ortak ölçü ---- */
   var slug=function(v){return trn(v).replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60)||"x"};
-  function setRow(r,o){["isAdi","urun","ebat"].forEach(function(f){if(o[f]!=null)r.querySelector('[data-f="'+f+'"]').value=o[f]});
+  function setRow(r,o){["isAdi","urun","ebat"].forEach(function(f){if(o[f]!=null&&(f!=="isAdi"||String(o[f]).trim()!==""))r.querySelector('[data-f="'+f+'"]').value=o[f]});
     if(o.kg>0)r.querySelector('[data-f="kg"]').value=o.kg;adetGuncelle(r);prevRow(r)}
   function sablonListe(){}
   function gecmisListe(){}
@@ -269,7 +270,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
       var rec={musteri:mus,isAdi:o.isAdi,urun:o.urun,ebat:o.ebat,kg:o.kg,ekleyen:old.ekleyen||ad(),ekleyenUid:old.ekleyenUid||user.uid,zaman:firebase.database.ServerValue.TIMESTAMP};
       return db.ref(path).set(rec).then(function(){
         var loc=Object.assign({},rec,{zaman:Date.now()});if(tk===tplKey)tpl[key]=loc;if(gSab){gSab[tk]=gSab[tk]||{};gSab[tk][key]=loc}
-        r.querySelector(".ok").textContent="💾 kaydedildi";toast("💾 Kaydedildi — 📋 Getir ile her zaman bulabilirsiniz")})}).catch(function(er){toast(errText(er))})}
+        var gid=gzk(rec);if(gGiz)delete gGiz[gid];db.ref("etiketGizli/"+gid).remove().catch(function(){});r.querySelector(".ok").textContent="💾 kaydedildi";toast("💾 Kaydedildi — 📋 Getir ile her zaman bulabilirsiniz")})}).catch(function(er){toast(errText(er))})}
   g("lbRows").addEventListener("click",function(ev){
     var b=ev.target.closest("button");if(!b)return;var r=b.closest(".lbrow");if(!r)return;
     if(b.dataset.kg){var k=r.querySelector('[data-f="kg"]');k.value=b.dataset.kg;adetGuncelle(r);prevRow(r)}
@@ -278,34 +279,63 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     else if(b.hasAttribute("data-gt"))getirAc(r);
   });
 
-  /* ---- 📋 Getir: kayıtlı etiketler + daha önce basılanlar (tüm müşteriler), arayıp dokununca satıra dolar ---- */
-  var gRow=null,gSab=null,gTz=0,gIt=[];
+  /* ---- 📋 Getir: kayıtlı etiketler + daha önce basılanlar (tüm müşteriler), küçük önizlemeli; arayıp dokununca satıra dolar; her biri silinebilir ---- */
+  var gRow=null,gSab=null,gTz=0,gIt=[],gGiz=null,gIO=null;
+  /* v190: aynı etiketin (ürün|ebat|kg|iş adı) tüm kopyalarını tek anahtar gizler; «etiketGizli» yalnız bu anahtarı tutar */
+  function gzk(o){return(trn(o.urun)+"|"+trn(o.ebat)+"|"+(+o.kg||0)+"|"+trn(o.isAdi)).replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,150)||"x"}
   function gKaynak(){
     var out=[],seen={},cm=cur&&!serbest?trn(cur.musteri||""):"";
     function ekle(o,tur,m,k){if(!(o.urun||o.ebat))return;var key=trn(o.urun)+"|"+trn(o.ebat)+"|"+(+o.kg||0)+"|"+trn(o.isAdi);if(seen[key])return;seen[key]=1;
+      if(gGiz&&gGiz[gzk(o)])return;
       out.push({isAdi:o.isAdi||"",urun:o.urun||"",ebat:o.ebat||"",kg:+o.kg||0,musteri:o.musteri||"",zaman:+o.zaman||0,tur:tur,m:m,k:k,no:o.no||"",ayni:!!cm&&trn(o.musteri||"")===cm})}
     if(gSab)Object.keys(gSab).forEach(function(m){var v=gSab[m]||{};Object.keys(v).forEach(function(k){ekle(v[k],"s",m,k)})});
     (window.isE||[]).forEach(function(e){var sv=e.etiket||{};Object.keys(sv).forEach(function(k){var x=sv[k]||{};ekle({musteri:e.musteri,isAdi:x.isAdi,urun:x.urun,ebat:x.ebat,kg:x.kg,zaman:x.zaman||e.eklenmeTarihi,no:e.no},"b")})});
     hist.forEach(function(h){ekle({musteri:cur&&cur.musteri,isAdi:h.isAdi,urun:h.urun,ebat:h.ebat,kg:h.kg,zaman:h.zaman,no:cur&&cur.no},"b")});
     return out.sort(function(a,b){return(b.ayni-a.ayni)||(b.zaman-a.zaman)})}
+  /* küçük önizleme: etiket gerçek ölçüsünde çizilip (fit ile yazılar sığdırılıp) kutuya sığacak kadar küçültülür; yalnız ekrana gelenler çizilir */
+  /* küçük etiket 3'lü şerit basılır; önizlemede tek etiketi (ilk hücre) gösterilir */
+  function gBoyut(c){var dw=Math.min(560,window.innerWidth*0.96),mx=Math.max(110,Math.min(170,dw*0.36)),pw=c.w*96/25.4,ph=c.h*96/25.4,vw=c.sm?pw/3:pw,k=Math.min(1,(mx-8)/vw,142/ph);return{pw:pw,ph:ph,s:k,w:Math.round(vw*k+8),h:Math.round(ph*k+8)}}
+  function gOnizle(el){if(el.dataset.d)return;var o=gIt[+el.dataset.gp];if(!o)return;el.dataset.d="1";
+    var c=cfgRead();c.qr=0;var P=el.firstElementChild,b=gBoyut(c);
+    P.style.transform="none";P.style.width="";P.style.height="";P.innerHTML=lblHtml(o,c);try{fit(P)}catch(x){}
+    P.style.transform="scale("+b.s+")";P.style.width=b.pw+"px";P.style.height=b.ph+"px"}
+  function gOnizleKur(){
+    if(gIO){gIO.disconnect();gIO=null}
+    var els=[].slice.call(g("lbGl").querySelectorAll("[data-gp]"));if(!els.length)return;
+    if(typeof IntersectionObserver!=="function"){els.forEach(function(el,i){setTimeout(function(){gOnizle(el)},i*30)});return}
+    gIO=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){gIO.unobserve(x.target);gOnizle(x.target)}})},{rootMargin:"160px"});
+    els.forEach(function(el){gIO.observe(el)})}
   function gCiz(){
     var w=trn(g("lbGq").value).split(/\s+/).filter(Boolean);
     gIt=gKaynak().filter(function(o){var h=trn([o.musteri,o.isAdi,o.urun,o.ebat,o.kg].join(" "));return w.every(function(k){return h.indexOf(k)>-1})});
     var tarih=function(z){return z?new Date(z).toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit",year:"2-digit"}):""};
-    g("lbGs").textContent=gIt.length+" etiket"+(gIt.length>80?" (ilk 80 gösteriliyor, aramayı daraltın)":"")+(cur&&!serbest&&cur.musteri?" · yeşil kutular bu müşterinin":"");
-    g("lbGl").innerHTML=gIt.length?gIt.slice(0,80).map(function(o,i){
-      return'<div class="lbGi'+(o.ayni?" cur":"")+'" data-gi="'+i+'"><div style="min-width:0"><b>'+X([o.urun,o.ebat,o.kg>0?N(o.kg)+" kg":""].filter(Boolean).join(" · "))+'</b>'+(o.isAdi?'<span>'+X(o.isAdi)+'</span>':'')+
-        '<small>'+X([o.musteri&&o.musteri!==o.isAdi?o.musteri:"",o.tur==="s"?"💾 kayıtlı":"🏷️ basıldı"+(o.no?" ("+o.no+")":""),tarih(o.zaman)].filter(Boolean).join(" · "))+'</small></div>'+(o.tur==="s"?'<button type="button" data-gd="'+i+'" aria-label="Sil">🗑</button>':"")+'</div>'}).join(""):
-      '<div class="mut" style="padding:14px 4px">'+(w.length?"Aramaya uygun etiket yok.":"Henüz etiket yok. Bir etiket basınca ya da 💾 Kaydet deyince burada görünür.")+'</div>'}
+    var c=cfgRead(),bz=gBoyut(c),MAX=200;
+    g("lbGs").textContent=gIt.length+" etiket"+(gIt.length>MAX?" (ilk "+MAX+" gösteriliyor, aramayı daraltın)":"")+(cur&&!serbest&&cur.musteri?" · yeşil kutular bu müşterinin":"");
+    g("lbGl").innerHTML=gIt.length?gIt.slice(0,MAX).map(function(o,i){
+      return'<div class="lbGi'+(o.ayni?" cur":"")+'" data-gi="'+i+'"><div class="lbGp" data-gp="'+i+'" style="width:'+bz.w+'px;height:'+bz.h+'px"><div class="lbPv"></div></div><div class="lbGt"><b>'+X([o.urun,o.ebat,o.kg>0?N(o.kg)+" kg":""].filter(Boolean).join(" · "))+'</b>'+(o.isAdi?'<span>'+X(o.isAdi)+'</span>':'')+
+        '<small>'+X([o.musteri&&o.musteri!==o.isAdi?o.musteri:"",o.tur==="s"?"💾 kayıtlı":"🏷️ basıldı"+(o.no?" ("+o.no+")":""),tarih(o.zaman)].filter(Boolean).join(" · "))+'</small></div><button type="button" data-gd="'+i+'" aria-label="Sil" title="Listeden sil">🗑</button></div>'}).join(""):
+      '<div class="mut" style="padding:14px 4px">'+(w.length?"Aramaya uygun etiket yok.":"Henüz etiket yok. Bir etiket basınca ya da 💾 Kaydet deyince burada görünür.")+'</div>';
+    gOnizleKur()}
   function getirAc(r){gRow=r;g("lbGq").value="";gCiz();g("lbGet").showModal();
-    if(!gSab||Date.now()-gTz>300000){g("lbGs").textContent="Kayıtlı etiketler yükleniyor…";
-      db.ref("etiketSablon").once("value").then(function(sn){gSab=sn.val()||{};gTz=Date.now();if(g("lbGet").open)gCiz()}).catch(function(){gSab=gSab||{};if(g("lbGet").open)gCiz()})}}
+    if(!gSab||!gGiz||Date.now()-gTz>300000){g("lbGs").textContent="Kayıtlı etiketler yükleniyor…";
+      var p1=db.ref("etiketSablon").once("value").then(function(sn){return sn.val()||{}},function(){return gSab||{}});
+      var p2=db.ref("etiketGizli").once("value").then(function(sn){return sn.val()||{}},function(){return gGiz||{}});
+      Promise.all([p1,p2]).then(function(v){gSab=v[0];gGiz=v[1];gTz=Date.now();if(g("lbGet").open)gCiz()})}}
   g("lbGq").addEventListener("input",gCiz);
   g("lbGx").onclick=function(){g("lbGet").close()};
+  /* Silme: etiket HERKES için listeden kalkar (gizleme işareti). «Kayıtlı» ise ayrıca kaydın kendisi de (yetki varsa) çöp kutusuna taşınır; basılmış iş emirleri etkilenmez. */
+  function gSil(o){
+    var id=gzk(o),hata=null;
+    var gizle=db.ref("etiketGizli/"+id).set(firebase.database.ServerValue.TIMESTAMP).then(function(){return true},function(er){hata=er;return false});
+    var gercek=o.tur==="s"?silCop("etiketSablon/"+o.m,o.k,"Etiket şablonu").then(function(){return true},function(er){hata=hata||er;return false}):Promise.resolve(false);
+    return Promise.all([gizle,gercek]).then(function(r){
+      if(!r[0]&&!r[1])throw hata||new Error("Silinemedi");
+      gGiz=gGiz||{};gGiz[id]=1;
+      if(o.tur==="s"){if(gSab&&gSab[o.m])delete gSab[o.m][o.k];if(o.m===tplKey)delete tpl[o.k]}})}
   g("lbGl").addEventListener("click",function(ev){
     var d=ev.target.closest("[data-gd]");
-    if(d){ev.stopPropagation();var o=gIt[+d.dataset.gd];if(!o||o.tur!=="s")return;if(!confirm("Bu kayıtlı etiket silinsin mi?\n"+[o.urun,o.ebat].filter(Boolean).join(" · ")))return;
-      silCop("etiketSablon/"+o.m,o.k,"Etiket şablonu").then(function(){if(gSab&&gSab[o.m])delete gSab[o.m][o.k];if(o.m===tplKey)delete tpl[o.k];gCiz();toast("Silindi")}).catch(function(er){toast(errText(er))});return}
+    if(d){ev.stopPropagation();var o=gIt[+d.dataset.gd];if(!o)return;if(!confirm("Bu etiket listeden silinsin mi?\n"+[o.urun,o.ebat,o.kg>0?N(o.kg)+" kg":""].filter(Boolean).join(" · ")+"\n\n(Daha önce basılmış iş emirleri etkilenmez.)"))return;
+      d.disabled=true;gSil(o).then(function(){gCiz();toast("🗑 Silindi")}).catch(function(er){d.disabled=false;toast(errText(er))});return}
     var it=ev.target.closest("[data-gi]");if(!it||!gRow)return;var o2=gIt[+it.dataset.gi];if(!o2)return;
     setRow(gRow,o2);gRow.dataset.touched="1";gRow.querySelector(".ok").textContent="📋 getirildi";g("lbGet").close();toast("📋 Getirildi: "+[o2.urun,o2.ebat].filter(Boolean).join(" · "))});
   (function(){var d=g("lbGet"),dn=false,out=function(ev){var r=d.getBoundingClientRect();return ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom};
