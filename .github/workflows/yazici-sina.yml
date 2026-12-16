@@ -41,6 +41,7 @@ jobs:
             Temizle $local
           }
           $ascii = 'C:\Users\Test\AppData\Local'
-          $tr = 'C:\Users\' + [string]::Concat([char]0x00D6, 'mer ', [char]0x015E, 'ahin') + '\AppData\Local'
+          $trad = ([string][char]0x00D6) + 'mer ' + ([string][char]0x015E) + 'ahin'
+          $tr = 'C:\Users\' + $trad + '\AppData\Local'
           Dene 'ASCII yol' $ascii
           Dene 'Turkce harfli yol' $tr
