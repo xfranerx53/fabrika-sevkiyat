@@ -173,7 +173,7 @@ window.yetkiOzet=()=>({rol:rec&&rec.rol,yonetici:isAdmin(),uygula:YETKI_UYGULA,m
 
 /* ---------- Oturum ---------- */
 auth.onAuthStateChanged(u=>{
-  window.__st.auth=1;bildDurdur();if(window.otrDurdur)otrDurdur();
+  window.__st.auth=1;bildDurdur();if(window.otrDurdur)otrDurdur();if(window.vrdDurdur)vrdDurdur();
   if(recRef){recRef.off();recRef=null} if(uRef){uRef.off();uRef=null} if(window.sRef){sRef.off();sRef=null} if(window.tRef){tRef.off();tRef=null} if(window.oRef){oRef.off();oRef=null} if(window.aRef){aRef.off();aRef=null} if(window.dRef){dRef.off();dRef=null} if(window.dPdfRef){dPdfRef.off();window.dPdfRef=null} dosya=[]; if(window.fRef){fRef.off();fRef=null} if(window.iRef){iRef.off();iRef=null} fyat={sevk:{},stok:{},siparis:{}};
   started=false;menuOk=false;urunler=[];rec=null;user=u;
   if(!u){show("vLogin");return}
@@ -188,7 +188,7 @@ auth.onAuthStateChanged(u=>{
       if(anaBolum()&&!menuOk){menuOk=true;modSec(anaBolum())} /* operatör: menü yerine doğrudan kendi ekranı */
       show(menuOk?"vApp":"vMenu");
       if(!started){started=true;if(modGor("sevk")){yukle();adrYukle()} /* adım 3: sevk verisini sadece sevk bölümünü görebilen roller okur */bildBaslat();if(panel==="stok")stokYukle()}
-      listele();qrBasla();sevkSorKaydet();if(window.bilKanalKontrol)window.bilKanalKontrol();
+      listele();qrBasla();sevkSorKaydet();if(window.bilKanalKontrol)window.bilKanalKontrol();if(window.vrdBaslat)vrdBaslat(u); /* v195: vardiya kaydı (vardiya.js) — planı yoksa hiçbir şey yapmaz */
     }else{show("vWait");$("wE").textContent=rec?"":"Bu hesap için kayıt bulunamadı. Hesapları yönetici açar; lütfen yöneticinizle görüşün."}
   },e=>{toast("Hesap okunamadı: "+errText(e));$("wE").textContent="Hesap okunamadı: "+errText(e);show("vWait")});
 });

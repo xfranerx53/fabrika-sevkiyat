@@ -16,7 +16,7 @@
     const pwa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?" · uygulama":"";
     return (os+(br?" · "+br:"")+pwa).slice(0,80)}
   function cik(neden){
-    const a=aktif;if(!a)return;otrDurdur();lsS(LS(a.uid),null);
+    const a=aktif;if(!a)return;try{if(window.vrdCikis)vrdCikis("y")}catch(e){}otrDurdur();lsS(LS(a.uid),null);
     try{toast(neden)}catch(e){}
     setTimeout(()=>{try{auth.signOut()}catch(e){}},50)}
   async function otrBaslat(u){
@@ -55,9 +55,10 @@
     if(a.iv)clearInterval(a.iv);if(a.vis)document.removeEventListener("visibilitychange",a.vis)}
   /* kullanıcı kendisi çıkış yaparken kendi kaydını siler */
   async function otrCikis(){const a=aktif;
+    try{if(window.vrdCikis)await Promise.race([vrdCikis("k"),new Promise(r=>setTimeout(r,3000))])}catch(e){}
     if(a&&a.sid){try{a.ref&&a.ref.onDisconnect().cancel()}catch(e){}try{await Promise.race([db.ref("oturum/"+a.uid+"/"+a.sid).remove(),new Promise(r=>setTimeout(r,2500))])}catch(e){}lsS(LS(a.uid),null)}
     otrDurdur();try{await auth.signOut()}catch(e){}}
-  window.otrBaslat=otrBaslat;window.otrDurdur=otrDurdur;window.otrCikis=otrCikis;window.otrSid=()=>aktif&&aktif.sid;
+  window.otrBaslat=otrBaslat;window.otrDurdur=otrDurdur;window.otrCikis=otrCikis;window.otrSid=()=>aktif&&aktif.sid;window.otrCihaz=cihazAdi;
   document.querySelectorAll("[data-out]").forEach(b=>b.onclick=otrCikis);
   window.addEventListener("load",()=>{try{if(auth.currentUser)otrBaslat(auth.currentUser)}catch(e){}});
   try{if(auth.currentUser)otrBaslat(auth.currentUser)}catch(e){}
