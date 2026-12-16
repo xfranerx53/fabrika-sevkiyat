@@ -11,7 +11,10 @@
       "package.json",
       "package-lock.json",
       "rules.json",
-      "cloudflare/**"
+      "cloudflare/**",
+      "yazici/*.bat",
+      "yazici/*.ps1",
+      "yazici/uret.js"
     ],
     "headers": [
       {

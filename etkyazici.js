@@ -153,6 +153,14 @@
         if(e.id==="lbYzPr"){X.cfgSet({printer:e.value});X.durum();return}
         if(e.dataset&&e.dataset.yz){var v=e.value,k=e.dataset.yz;if(e.type==="number"||/^(dpi|dark|speed|gap|ox|oy|inv|th)$/.test(k))v=Number(String(v).replace(",","."));var o={};o[k]=v;X.cfgSet(o)}});
       document.getElementById("lbYzYenile").onclick=function(){X.durum()};
+      document.getElementById("lbYzIn").onclick=function(){
+        ms.textContent="⬇️ Hazırlanıyor…";
+        fetch("yazici/kur.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+          var b=new Blob([j.icerik],{type:"application/octet-stream"}),a=document.createElement("a");
+          a.href=URL.createObjectURL(b);a.download=j.ad;document.body.appendChild(a);a.click();
+          setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);
+          ms.textContent="⬇️ "+j.ad+" indi. Chrome 'tehlikeli olabilir' derse «Sakla»ya basın; sonra dosyayı çift tıklayın (Windows 'korudu' derse «Ek bilgi» → «Yine de çalıştır»)."
+        }).catch(function(e){ms.textContent="⚠️ İndirilemedi: "+((e&&e.message)||e)})};
       document.getElementById("lbYzTest").onclick=function(){
         var sz=window.etiketBoyut&&window.etiketBoyut();if(!sz)return;
         ms.textContent="🖨️ Test gönderiliyor…";

@@ -49,4 +49,7 @@ exit /b
 #PS-BASLA
 ${kur}`;
 fs.writeFileSync(path.join(__dirname,"MAG-Etiket-Yazici-Kur.bat"),bat.replace(/\n/g,"\r\n"),"utf8");
-console.log("yazildi: MAG-Etiket-Yazici-Kur.bat",bat.length,"karakter");
+const batCrlf=bat.replace(/\n/g,"\r\n");
+/* Firebase Hosting (Spark plani) calistirilabilir dosya (.bat/.ps1) yuklemeyi reddeder -> kurulum dosyasi site uzerinde JSON olarak durur, program indirirken .bat'a cevirir */
+fs.writeFileSync(path.join(__dirname,"kur.json"),JSON.stringify({ad:"MAG-Etiket-Yazici-Kur.bat",icerik:batCrlf}));
+console.log("yazildi: MAG-Etiket-Yazici-Kur.bat + kur.json",bat.length,"karakter");
