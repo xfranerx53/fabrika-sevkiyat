@@ -690,6 +690,12 @@
         "kh": {
           ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 300"
         },
+        "rot": {
+          ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+        },
+        "krot": {
+          ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+        },
         "$other": {
           ".validate": "false"
         }

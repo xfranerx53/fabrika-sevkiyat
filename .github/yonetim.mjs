@@ -437,6 +437,17 @@ if (islem === "etiket-aktar") {
   log(`✅ Etiket aktarımı: ${yeni} yeni • ${guncel} tasarımı işlendi • ${tasindi} yeni bölüme taşındı • ${var_} zaten kayıtlı • ${gizli} silinmiş (atlandı) • ${hatali} hatalı (toplam ${L.length})`);
 }
 
+/* etiket-yon (v194): «Baskısız küçük etiket» kayıtlarının TAMAMI yatay yazım (rot=1) + ortak ayara küçük etiket yönü (ayarlar/etiket/krot=1). Log'a yalnız sayılar. */
+if (islem === "etiket-yon") {
+  const D = admin.database(), sn = await D.ref("etiketSablon").once("value"), up = {};
+  let n = 0, zaten = 0;
+  Object.entries(sn.val() || {}).forEach(([m, v]) => Object.entries(v || {}).forEach(([k, o]) => { if (o && o.tip === "kucuk" && o.mag === 0) { if (o.rot === 1) zaten++; else { up["etiketSablon/" + m + "/" + k + "/rot"] = 1; n++ } } }));
+  if (n) await D.ref().update(up);
+  await D.ref("ayarlar/etiket").update({ krot: 1 });
+  await D.ref("denetim").push({ tur: "claude", baslik: "Baskısız küçük etiketler yatay yapıldı", detay: n + " kayıt yatay yapıldı, " + zaten + " zaten yataydı; küçük etiket ortak yönü: Yatay", yol: "etiketSablon", id: "", kim: "🤖 Claude", uid: "claude", zaman: admin.database.ServerValue.TIMESTAMP }).catch(() => { });
+  log(`✅ Baskısız küçük etiketler: ${n} kayıt yatay yapıldı • ${zaten} zaten yataydı • ortak ayarda küçük etiket yönü = Yatay`);
+}
+
 /* oneri-aktar (v139): ÖZEL depo mag-yonetim/aktar/wp-adresler.json (WhatsApp «Mag Adresler» grubu: ad + harita linki) → adresOneri/{id}.
    Kayıtlı adreslerde aynı link varsa atlanır. Linkten konum çıkarılabiliyorsa (Türkiye içi) eklenir. Adres defterine KAYDETMEZ:
    kullanıcı Adres tamamlama › «WhatsApp'tan» sekmesinde tek tek onaylar. Log'a yalnız sayılar. */
