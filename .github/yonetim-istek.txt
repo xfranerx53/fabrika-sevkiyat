@@ -1,2 +1,2 @@
-kural-yayinla
-# v190 etiketGizli kuralı 13:11
+etiket-aktar
+# GoLabel etiketleri 13:12
