@@ -23,17 +23,21 @@ jobs:
             Remove-Item -Recurse -Force (Join-Path $local 'MagEtiket') -ErrorAction SilentlyContinue
             Get-ChildItem ([Environment]::GetFolderPath('Startup')) -Filter 'MAG-Etiket-Yazici.*' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
           }
-          function Dene($ad, $local) {
+          function Dene($ad, $local, $once, $sonra) {
             Write-Host ''
             Write-Host ('=== ' + $ad + ' : ' + $local)
             Temizle $local
+            if ($once) { & $once }
             New-Item -ItemType Directory -Force -Path $local | Out-Null
             $env:LOCALAPPDATA = $local
             $c = cmd /c ('call "' + $kur + '" < NUL 2>&1')
             $c | ForEach-Object { Write-Host ('   | ' + $_) }
+            if ($sonra) { & $sonra }
             $sonuc = 'YOK'
             try { $r = Invoke-RestMethod -Uri 'http://127.0.0.1:9187/ping' -TimeoutSec 5; if ($r.ok) { $sonuc = 'VAR' } } catch { $sonuc = 'YOK (' + $_.Exception.Message + ')' }
             Write-Host ('   >>> SONUC [' + $ad + ']: yardimci yanit veriyor mu? ' + $sonuc)
+            Write-Host '   Startup klasoru:'
+            Get-ChildItem ([Environment]::GetFolderPath('Startup')) -Filter 'MAG-Etiket-Yazici.*' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ('     ' + $_.Name) }
             $vbs = Join-Path $local 'MagEtiket\baslat.vbs'
             if (Test-Path $vbs) { Write-Host '   baslat.vbs:'; Get-Content $vbs | ForEach-Object { Write-Host ('     ' + $_) } }
             $log = Join-Path $local 'MagEtiket\yardimci.log'
@@ -43,5 +47,11 @@ jobs:
           $ascii = 'C:\Users\Test\AppData\Local'
           $trad = ([string][char]0x00D6) + 'mer ' + ([string][char]0x015E) + 'ahin'
           $tr = 'C:\Users\' + $trad + '\AppData\Local'
-          Dene 'ASCII yol' $ascii
-          Dene 'Turkce harfli yol' $tr
+          Dene 'ASCII yol' $ascii $null $null
+          Dene 'Turkce harfli yol' $tr $null $null
+          # 3) 9187 kapisini baska program tutuyor -> kurulum nedeni acikca yazmali
+          $dolu = $null
+          Dene 'Kapi dolu' $ascii { $script:dolu = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 9187); $script:dolu.Start() } { $script:dolu.Stop() }
+          # 4) Windows Script Host kapali -> kisayol (.lnk) ile baslatma
+          $wshAnahtar = 'HKCU:\SOFTWARE\Microsoft\Windows Script Host\Settings'
+          Dene 'WSH kapali' $tr { New-Item -Path $wshAnahtar -Force | Out-Null; New-ItemProperty -Path $wshAnahtar -Name Enabled -Value 0 -PropertyType DWord -Force | Out-Null } { Remove-ItemProperty -Path $wshAnahtar -Name Enabled -ErrorAction SilentlyContinue }
