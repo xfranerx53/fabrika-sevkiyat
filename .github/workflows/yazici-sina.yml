@@ -1,0 +1,46 @@
+name: Yazici kurulum sinamasi
+# Windows (PowerShell 5.1) uzerinde etiket yazici kurulum dosyasini calistirir: ASCII yol ve Turkce harfli kullanici yolu ile.
+# Elle calistirilir: Actions > "Yazici kurulum sinamasi" > Run workflow. Veri yazmaz, yalniz sinama.
+on:
+  workflow_dispatch:
+    inputs:
+      kur:
+        description: "Sinanacak kurulum dosyasi"
+        default: "yazici/MAG-Etiket-Yazici-Kur.bat"
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kurulumu sina
+        shell: powershell
+        run: |
+          $kur = (Resolve-Path '${{ inputs.kur }}').Path
+          Write-Host ('PowerShell ' + $PSVersionTable.PSVersion + ' | ' + [Environment]::OSVersion.VersionString)
+          function Temizle($local) {
+            Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*yardimci.ps1*' -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+            Start-Sleep -Seconds 1
+            Remove-Item -Recurse -Force (Join-Path $local 'MagEtiket') -ErrorAction SilentlyContinue
+            Get-ChildItem ([Environment]::GetFolderPath('Startup')) -Filter 'MAG-Etiket-Yazici.*' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+          }
+          function Dene($ad, $local) {
+            Write-Host ''
+            Write-Host ('=== ' + $ad + ' : ' + $local)
+            Temizle $local
+            New-Item -ItemType Directory -Force -Path $local | Out-Null
+            $env:LOCALAPPDATA = $local
+            $c = cmd /c ('call "' + $kur + '" < NUL 2>&1')
+            $c | ForEach-Object { Write-Host ('   | ' + $_) }
+            $sonuc = 'YOK'
+            try { $r = Invoke-RestMethod -Uri 'http://127.0.0.1:9187/ping' -TimeoutSec 5; if ($r.ok) { $sonuc = 'VAR' } } catch { $sonuc = 'YOK (' + $_.Exception.Message + ')' }
+            Write-Host ('   >>> SONUC [' + $ad + ']: yardimci yanit veriyor mu? ' + $sonuc)
+            $vbs = Join-Path $local 'MagEtiket\baslat.vbs'
+            if (Test-Path $vbs) { Write-Host '   baslat.vbs:'; Get-Content $vbs | ForEach-Object { Write-Host ('     ' + $_) } }
+            $log = Join-Path $local 'MagEtiket\yardimci.log'
+            if (Test-Path $log) { Write-Host '   yardimci.log:'; Get-Content $log | Select-Object -Last 5 | ForEach-Object { Write-Host ('     ' + $_) } }
+            Temizle $local
+          }
+          $ascii = 'C:\Users\Test\AppData\Local'
+          $tr = 'C:\Users\' + [string]::Concat([char]0x00D6, 'mer ', [char]0x015E, 'ahin') + '\AppData\Local'
+          Dene 'ASCII yol' $ascii
+          Dene 'Turkce harfli yol' $tr
