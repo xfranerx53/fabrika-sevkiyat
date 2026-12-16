@@ -10,10 +10,10 @@
     s.innerHTML=`<summary>${baslik}</summary><div class="ayI"></div>`;return s};
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">⚙️ Ayarlar</h3><button type="button" class="btn b6 sm" data-ayk="1" style="width:auto;margin:0">✕ Kapat</button></div><div id="ayKim" class="sub" style="margin:0 0 8px"></div>`;
   const B={hes:bol("hes","👤 Hesabım — ad, şifre, yazı boyutu"),bil:bol("bil","🔔 Bildirimler — telefon bildirimi, konular, WhatsApp"),
-    yhd:null,kul:bol("kul","👥 Kullanıcılar ve oturumlar",1),kur:bol("kur","🛟 Çöp kutusu, denetim kaydı, fotoğraf bakımı",1),
+    yhd:null,kul:bol("kul","👥 Kullanıcılar ve oturumlar",1),vrd:bol("vrd","🕘 Vardiya ve çalışma saatleri (deneme)",1),kur:bol("kur","🛟 Çöp kutusu, denetim kaydı, fotoğraf bakımı",1),
     yed:bol("yed","💾 Yedekleme",1),sun:bol("sun","📡 Bildirim sunucusu ve deneme",1),oku:bol("oku","🔑 Fotoğraftan okuma anahtarı (yapay zekâ)",1)};
   const yh=document.createElement("div");yh.className="ayAdm ayBas";yh.textContent="YÖNETİCİ";
-  [B.hes,B.bil,yh,B.kul,B.kur,B.yed,B.sun,B.oku].forEach(x=>d.appendChild(x));
+  [B.hes,B.bil,yh,B.kul,B.vrd,B.kur,B.yed,B.sun,B.oku].forEach(x=>d.appendChild(x));
   const I=k=>B[k].querySelector(".ayI");
 
   /* 👤 Hesabım (dHes içeriği) */
@@ -43,13 +43,14 @@
   window.ayarAc=function(k){
     const adm=typeof isAdmin==="function"&&isAdmin();
     d.querySelectorAll(".ayAdm").forEach(x=>x.classList.toggle("hide",!adm));
-    const kb=$i("ayKim");if(kb)kb.textContent=(typeof rec!=="undefined"&&rec&&rec.ad?rec.ad:"")+(typeof rec!=="undefined"&&rec&&rec.rol?" · "+rec.rol:"")+(adm?" · Yönetici":"");
+    const kb=$i("ayKim");if(kb)kb.textContent=(typeof rec!=="undefined"&&rec&&rec.ad?rec.ad:"")+(typeof rec!=="undefined"&&rec&&rec.rol?" · "+rec.rol:"")+(adm?" · Yönetici":"")+(window.vrdOzet&&vrdOzet()?" · "+vrdOzet():"");
     if(window.bilAyarHazirla)bilAyarHazirla();
     if(k&&B[k]){Object.values(B).forEach(x=>{if(x&&x!==B[k])x.open=false});B[k].open=true}
     if(!d.open)d.showModal();
     if(k&&B[k])setTimeout(()=>{try{B[k].scrollIntoView({block:"start"})}catch(e){}},30)};
   d.addEventListener("toggle",e=>{const s=e.target;if(!s.open||!s.dataset)return;
     if(s.dataset.ay==="kul"){try{kullanicilar()}catch(er){}}
+    if(s.dataset.ay==="vrd"&&window.vrdYoneticiAc){try{vrdYoneticiAc()}catch(er){}}
     if(s.dataset.ay==="yed"){try{bkSonGoster()}catch(er){}}
     if(s.dataset.ay==="bil"&&window.bilAyarHazirla)bilAyarHazirla()},true);
   d.addEventListener("click",e=>{if(e.target.closest("[data-ayk]")){d.close();return}
