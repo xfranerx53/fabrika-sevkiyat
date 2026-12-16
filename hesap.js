@@ -32,7 +32,17 @@
     var a2=app2.auth(),uid=null;
     try{await a2.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(_){}
     try{
-      try{var c=await a2.createUserWithEmailAndPassword(mail(k),sifreHz(p));uid=c.user.uid}
+      try{
+        /* v191: giriş hesabı önce SUNUCUDAN açılır (güvenlik sınırı: yönetici başına günde en çok 3 hesap). Sunucu eski/kapalıysa eski yola düşer. */
+        var sj=null;
+        try{if(!window.bilIstek)throw new Error("sunucu yok");sj=await window.bilIstek("/hesap-ac",{k:k,sifre:sifreHz(p)})}
+        catch(se){
+          var sm=String((se&&se.message)||"");
+          if(/zaten var/.test(sm)){var ee=new Error(sm);ee.code="auth/email-already-in-use";throw ee}
+          if(!/sunucu yok|sunucu hatası (404|5\d\d)|Failed to fetch|NetworkError|FB_SA/i.test(sm))throw se}
+        if(sj&&sj.uid)uid=sj.uid;
+        else{var c=await a2.createUserWithEmailAndPassword(mail(k),sifreHz(p));uid=c.user.uid}
+      }
       catch(e){
         /* önceki denemede hesap açılıp kayıt yazılamadıysa: aynı şifreyle girip kaydı tamamla */
         if(e.code!=="auth/email-already-in-use")throw e;

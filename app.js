@@ -123,6 +123,8 @@ window.addEventListener("popstate",()=>{if(navGeri){navGeri=false;return}
   if(app&&!$("bMenu").classList.contains("hide")){menuOk=false;show("vMenu");window.scrollTo(0,0);if(window.panoGoster)window.panoGoster()}});
 const ad=()=>rec?`${rec.ad} (${rec.rol})`:"Bilinmiyor";
 const isAdmin=()=>!!(rec&&rec.yonetici===true&&rec.onay===true);
+/* v191: ANA YÖNETİCİ = ÖMER BOSTAN (@mag). Hesabı başka yönetici engelleyemez/silemez/yöneticiliğini alamaz/şifresini değiştiremez (rules.json aynı uid'yi kilitler). */
+const ANA_UID="ejEWsJWKvwakvYJ1bK3akWC6utJ2";window.ANA_UID=ANA_UID;
 const ARACLAR={isuzu:"Isuzu Kamyon (34 DFV 172)",ford:"Ford Minibüs (34 EOM 772)"};
 
 /* ===================== YETKİ TABLOSU (adım 1) =====================
@@ -511,6 +513,7 @@ $("liste").onclick=async e=>{
     else if(b.dataset.a==="durum"&&mod==="sevk"&&b.dataset.to==="sevk_edilecek"&&u.durum==="hazir"){if(!sevForm()){toast("Sevkiyat sorumluları sevk listesine alamaz.");return}aracAc(u)}
     else if(b.dataset.a==="durum"&&mod==="sevk"&&b.dataset.to==="sevk_edildi"){if(!sevForm()&&u.sevkSorumluUid&&u.sevkSorumluUid!==user.uid){toast("Bu sevk başka sorumluya verilmiş.");return}turAc(u)}
     else if(b.dataset.a==="durum"&&mod==="sevk"&&b.dataset.to==="hazir"&&!sevForm()){toast("Sevki iptal etmeyi yalnız ofis yapabilir.");return}
+    else if(b.dataset.a==="durum"&&((u.durum==="sevk_edilecek"&&b.dataset.to==="hazir")||(u.durum==="sevk_edildi"&&b.dataset.to==="sevk_edilecek"))&&!confirm((b.dataset.to==="hazir"?"Sevkiyat İPTAL edilsin mi?":"Teslim GERİ ALINSIN mı?")+"\n\n"+((u.musteri||"")+(u.urun?" / "+u.urun:"")).trim()+"\n("+b.textContent.trim()+")"))return;
     else if(b.dataset.a==="durum"){const up={durum:b.dataset.to};up.teslimEden=b.dataset.to==="sevk_edildi"?ad():null;if(mod==="sevk"&&b.dataset.to==="hazir"&&sevForm()){up.arac=null;up.sevkSorumlu=null;up.sevkSorumluUid=null}await db.ref(M().yol+"/"+u.id).update(up);
       if(mod==="sevk"&&window.bil&&u.sevkSorumluUid&&(b.dataset.to==="hazir"||b.dataset.to==="sevk_edilecek"))bil(["u_"+u.sevkSorumluUid,"yon"],{t:"sevk",ik:"↩️",b:b.dataset.to==="hazir"?"↩️ Sevkiyat iptal edildi (hazır ürünlere döndü): "+(u.musteri||"-"):"↩️ Teslim geri alındı: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet",git:"sev:"+b.dataset.to})}
     else if(b.dataset.a==="del"&&confirm("Bu kayıt silinsin mi?"+(u.isEmriId?"\nBağlı iş emri ("+(u.isEmriNo||"")+") de silinecek.":""))){await silCop(M().yol,u.id,(u.musteri||"")+" / "+(u.urun||""),isAdmin()?["fiyatlar/sevk/"+u.id]:[]);if(mod==="sevk"&&window.bil&&u.durum!=="hazir")bil(["u_"+(u.sevkSorumluUid||""),"yon"],{t:"sevk",ik:"🗑️",b:"🗑️ Sevkiyat kaydı silindi: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet"});const bn=await bagliIsEmriSil(u.isEmriId,u.id);toast("Silindi (Çöp kutusuna alındı)"+(bn?" · iş emri "+bn+" de silindi":""))}
@@ -604,22 +607,46 @@ async function kullanicilar(){
     sevkSorYaz(v);
     $("ulist").innerHTML=Object.keys(v).map(id=>{const k=v[id],self=id===user.uid,da=`data-u="${esc(id)}" data-ad="${esc(k.ad||"")}"`;
       const opts=(ROLLER.includes(k.rol)?ROLLER:[k.rol].concat(ROLLER)).filter(Boolean).map(r=>`<option${r===k.rol?" selected":""}>${esc(r)}</option>`).join("");
-      return `<div class="uw" data-uid="${esc(id)}"><div class="urow"><div><b>${esc(k.ad)}</b> <span style="color:#64748b">@${esc(k.kullanici)}</span><br><small>${k.onay?"Onaylı":"⏳ Onay bekliyor — rolü kontrol edip onaylayın"}${k.yonetici?" · Yönetici":""}</small><br>${self?`<small>${esc(k.rol||"")}</small>`:`<select ${da} data-f="rol" style="margin-top:4px;font-size:14px;padding:4px">${opts}</select>`}</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${self?"<small>Siz</small>":
+      return `<div class="uw" data-uid="${esc(id)}"><div class="urow"><div><b>${esc(k.ad)}</b> <span style="color:#64748b">@${esc(k.kullanici)}</span><br><small>${k.onay?"Onaylı":"⏳ Onay bekliyor — rolü kontrol edip onaylayın"}${k.yonetici?" · Yönetici":""}${id===ANA_UID?" · 👑 Ana yönetici":""}</small><br>${self||id===ANA_UID?`<small>${esc(k.rol||"")}</small>`:`<select ${da} data-f="rol" style="margin-top:4px;font-size:14px;padding:4px">${opts}</select>`}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${self?"<small>Siz</small>":id===ANA_UID?"<small>🔒 Korumalı</small>":
       `<button class="btn sm ${k.onay?"b5":"b3"}" ${da} data-f="onay" data-v="${!k.onay}">${k.onay?"Engelle":"Onayla"}</button>
        <button class="btn sm b6" ${da} data-f="yonetici" data-v="${!k.yonetici}">${k.yonetici?"Yöneticiliği al":"Yönetici yap"}</button>
-       <button class="btn sm b4" ${da} data-f="sifre">🔑 Şifre</button>`}</div></div>${self||k.yonetici===true||!k.onay?"":izHtml(id,k)}</div>`}).join("")||"<p>Kullanıcı yok.</p>";
+       <button class="btn sm b4" ${da} data-f="sifre">🔑 Şifre</button>
+       <button class="btn sm b5" ${da} data-kul="${esc(k.kullanici||"")}" data-f="uyelik">🗑 Üyeliği kaldır</button>`}</div></div>${self||k.yonetici===true||!k.onay?"":izHtml(id,k)}</div>`}).join("")||"<p>Kullanıcı yok.</p>";
     if(window.otrYoneticiCiz)otrYoneticiCiz();
   }catch(e){toast(errText(e))}
 }
 $("bAdm").onclick=()=>{if(window.ayarAc)ayarAc("kul");else $("dAdm").showModal();kullanicilar();bkSonGoster()}; /* v182: yönetici bölümü ⚙️ Ayarlar içinde */
 $("dClose").onclick=()=>$("dAdm").close();
+/* v191: üyeliği kaldır — kayıt + oturumlar silinir, giriş hesabı (Firebase Auth) da kapatılır; iş emri/sevk kayıtları silinmez. Ana yönetici ve kendisi için kapalı. */
+async function uyelikKaldir(uid,adi,kul){
+  if(!isAdmin()||uid===ANA_UID||uid===user.uid)return;
+  if(!confirm("🗑 ÜYELİK KALDIRILACAK\n\n"+adi+(kul?" (@"+kul+")":"")+"\n\nBu kişinin hesabı silinir ve programa bir daha giremez. Kaydettiği iş emirleri, sevkler vb. silinmez.\n\nEmin misiniz?"))return;
+  try{
+    const up={};up["kullanicilar/"+uid]=null;up["oturum/"+uid]=null;
+    up["denetim/"+db.ref("denetim").push().key]={tur:"kullanici",baslik:kisalt(adi,120),detay:kisalt("Üyelik kaldırıldı"+(kul?": @"+kul:""),200),yol:"kullanicilar",id:kisalt(uid,100),kim:kisalt(ad(),100),uid:user.uid,zaman:TSV()};
+    await db.ref().update(up);
+    let not="";
+    try{if(!window.bilIstek)throw new Error("yok");await window.bilIstek("/uye-sil",{uid:uid})}catch(er){not=" (giriş hesabı gece temizliğinde kapanır)"}
+    toast("✓ Üyelik kaldırıldı: "+adi+not)
+  }catch(err){toast(errText(err))}
+  kullanicilar()}
 $("ulist").onclick=async e=>{const b=e.target.closest("button[data-u]");if(!b)return;
-  if(b.dataset.f==="sifre"){sfAc(b.dataset.u,b.dataset.ad||"");return}
-  try{await db.ref("kullanicilar/"+b.dataset.u+"/"+b.dataset.f).set(b.dataset.v==="true");
-    if(window.bilHesap&&(b.dataset.f==="yonetici"||b.dataset.v==="true"))bilHesap(b.dataset.u,b.dataset.f==="yonetici"?(b.dataset.v==="true"?"Yönetici yapıldınız":"Yöneticilik kaldırıldı"):"Hesabınız onaylandı");
-    denetimYaz("kullanici",b.dataset.ad||"",b.dataset.f+" = "+(b.dataset.v==="true"?"evet":"hayır"),"kullanicilar",b.dataset.u);kullanicilar()}catch(err){toast(errText(err))}};
+  const u=b.dataset.u,f=b.dataset.f,adi=b.dataset.ad||"";
+  if(u===ANA_UID&&user.uid!==ANA_UID){toast("Ana yönetici hesabında değişiklik yapılamaz.");return}
+  if(f==="sifre"){sfAc(u,adi);return}
+  if(f==="uyelik"){await uyelikKaldir(u,adi,b.dataset.kul||"");return}
+  const yeni=b.dataset.v==="true";
+  /* v191: kritik hesap işlemlerinde ikinci onay */
+  if(f==="onay"&&!yeni&&!confirm(adi+" ENGELLENSİN mi?\n\nBu kişi programa giremez; tekrar «Onayla» diyene kadar kapalı kalır."))return;
+  if(f==="yonetici"&&!confirm(yeni?adi+" YÖNETİCİ yapılsın mı?\n\nYönetici her kaydı görür/siler, kullanıcıları yönetir.":adi+" kişisinin yöneticiliği ALINSIN mı?"))return;
+  try{await db.ref("kullanicilar/"+u+"/"+f).set(yeni);
+    if(f==="onay"&&!yeni&&window.bilIstek)window.bilIstek("/uye-sil",{uid:u,bild:1}).catch(function(){}); /* engellenen kişiye telefon bildirimi gitmesin */
+    if(window.bilHesap&&(f==="yonetici"||yeni))bilHesap(u,f==="yonetici"?(yeni?"Yönetici yapıldınız":"Yöneticilik kaldırıldı"):"Hesabınız onaylandı");
+    denetimYaz("kullanici",adi,f+" = "+(yeni?"evet":"hayır"),"kullanicilar",u);kullanicilar()}catch(err){toast(errText(err))}};
 $("ulist").onchange=async e=>{const x=e.target.closest("select[data-u]");if(!x)return;
+  if(x.dataset.u===ANA_UID&&user.uid!==ANA_UID){toast("Ana yönetici hesabında değişiklik yapılamaz.");kullanicilar();return}
+  if(!confirm((x.dataset.ad||"Bu kişi")+" için rol «"+x.value+"» olarak değiştirilsin mi?")){kullanicilar();return}
   try{await db.ref("kullanicilar/"+x.dataset.u+"/rol").set(x.value);if(window.bilHesap)bilHesap(x.dataset.u,"Yeni rolünüz: "+x.value);denetimYaz("kullanici",x.dataset.ad||"","rol = "+x.value,"kullanicilar",x.dataset.u);toast("Rol güncellendi");kullanicilar()}catch(err){toast(errText(err));kullanicilar()}};
 $("ulist").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.izd){if(d.open)izAcik.add(d.dataset.izd);else izAcik.delete(d.dataset.izd)}},true);
 $("ulist").addEventListener("change",async e=>{const c=e.target.closest("input[data-iz]");if(!c)return;

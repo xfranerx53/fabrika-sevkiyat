@@ -6,8 +6,8 @@
   function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   var son=null,zm=0,calisiyor=null;
   async function hesap(){var db=firebase.database(),o=[],g=function(p){return db.ref(p).once("value").then(function(s){return s.val()}).catch(function(){return undefined})};
-    var x=await Promise.all([g("sevkAdresleri"),g("cariler"),g("adresGizle"),g("ayarlar/cariAktar"),g("ayarlar/fabrika"),g("okumaAyar"),g("kullanicilar"),g("ai/gecGun")]);
-    var A=x[0]||{},C=x[1]||{},G=x[2]||{},CA=x[3],F=x[4],OK=x[5],K=x[6]||{},GG=Array.isArray(x[7])?x[7]:Object.values(x[7]||{});
+    var x=await Promise.all([g("sevkAdresleri"),g("cariler"),g("adresGizle"),g("ayarlar/cariAktar"),g("ayarlar/fabrika"),g("okumaAyar"),g("kullanicilar"),g("ai/gecGun"),g("ayarlar/depolama")]);
+    var A=x[0]||{},C=x[1]||{},G=x[2]||{},CA=x[3],F=x[4],OK=x[5],K=x[6]||{},GG=Array.isArray(x[7])?x[7]:Object.values(x[7]||{}),DP=x[8];
     var AL=Object.keys(A).map(function(k){return A[k]}),kon=AL.filter(function(a){return!(window.adrKonum&&window.adrKonum(a))}).length,bagli={};AL.forEach(function(a){if(a&&a.cariKod)bagli[a.cariKod]=1});
     var bir=Date.now()-400*864e5,eks=Object.keys(C).filter(function(k){var c=C[k];return c&&c.tur==="m"&&!bagli[c.kod]&&!G[k]&&(!c.son||Date.parse(c.son)>=bir)}).length;
     o.push({ok:!kon&&!eks,ik:"📍",b:"Sevk adresleri",m:AL.length+" kayıtlı adres"+(kon?" • ⚠ "+kon+" adresin konumu yok":" • hepsinin konumu var")+(eks?" • ⚠ Mikro'da hareketli "+eks+" müşteri adres defterine bağlı değil":""),bt:kon||eks?["🧩 Adres tamamlama","adr"]:null});
@@ -15,6 +15,8 @@
     o.push({ok:cg!==null&&cg<=35,ik:"🧾",b:"Mikro cari listesi",m:cg===null?"Hiç aktarılmadı":"Son aktarım "+(cg?cg+" gün önce":"bugün")+" ("+(CA.n||0)+" cari)"+(cg>35?" — Mikro'dan güncel cari, adres ve risk listesini gönderin":"")});
     o.push({ok:!!(F&&F.lat),ik:"🏭",b:"Fabrika konumu (rota başlangıcı)",m:F&&F.lat?"Kayıtlı":"Girilmemiş — 🤖 Yapay Zekâ › Sevkiyat rotası › Fabrika konumu"});
     o.push({ok:!!(OK&&OK.anahtar),ik:"🤖",b:"Yapay zekâ anahtarı (Gemini)",m:OK&&OK.anahtar?"Var — mesajdan iş emri/talimat, fotoğraftan okuma, sesli asistan çalışır":"Yok — mesaj/fotoğraf okuma yalnız basit eşlemeyle çalışır"});
+    /* v191: ücretsiz Firebase sınırı (1 GB) — gece ölçümü yazar; %60 üstü uyarı */
+    if(DP&&typeof DP.mb==="number"){var dg=Math.floor((Date.now()-(DP.zaman||0))/864e5);o.push({ok:DP.oran<0.6&&dg<=3,ik:"💾",b:"Veritabanı doluluğu (ücretsiz sınır 1 GB)",m:DP.mb+" MB dolu (%"+Math.round(DP.oran*1000)/10+")"+(DP.oran>=0.6?" — ⚠ sınıra yaklaşıyor, Claude'a «depolamayı temizle» deyin":" • güvenli")+(dg>3?" • ölçüm "+dg+" gün önce yapılmış":"")+(DP.buyuk?" • en büyük: "+DP.buyuk:"")})}
     if(GG.length)o.push({ok:false,ik:"⏰",b:"Uzun süredir bekleyen iş emirleri",m:GG.length+" iş 10 günden uzun aynı aşamada: "+GG.slice(0,6).join(", ")});
     var on=Object.keys(K).filter(function(u){return K[u]&&K[u].onay===true&&K[u].kullanici!=="magajan"});
     try{var L=((await window.pushIstekG("/liste",{}))||{}).liste||[],var_={};L.forEach(function(a){if(a.son>0)var_[a.uid]=1});

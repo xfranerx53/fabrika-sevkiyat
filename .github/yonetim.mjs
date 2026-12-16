@@ -71,6 +71,84 @@ if (env("SA")) {
       else if (islem === "kural-yayinla") log("ℹ Yayınlamaya gerek yok");
     } catch (e) { hata++; log("❌ Kurallara erişilemedi:", e.message, "— hizmet hesabına 'Firebase Realtime Database Admin' rolü verilmeli"); }
   }
+  /* ===== v191: depolama ölçümü, yetim hesap temizliği, kayıt-kapatma, canlı sınama (herkese açık kayda yalnız sayılar) ===== */
+  const KOKY = env("KOK") ? env("KOK") + "/" : "", GB = 1024 * 1024 * 1024, MB = v => Math.round(v / 1048576 * 10) / 10;
+  async function depolamaOlc(yaz) {
+    const ust = Object.keys(await sig(env("KOK") || "")), boy = {}; let top = 0;
+    for (const k of ust) { try { const v = (await admin.database().ref(KOKY + k).once("value")).val(); const b = Buffer.byteLength(JSON.stringify(v === undefined ? null : v)); boy[k] = b; top += b; } catch (e) { boy[k] = 0; } }
+    const sirali = Object.entries(boy).sort((a, b) => b[1] - a[1]), oran = Math.round(top / GB * 1000) / 1000;
+    log(`💾 Veritabanı: ${MB(top)} MB / 1024 MB ücretsiz sınır (%${Math.round(oran * 1000) / 10}). En büyük bölümler: ${sirali.slice(0, 6).map(([k, b]) => k + " " + MB(b) + " MB").join(" • ")}`);
+    if (oran >= 0.85) log("🚨 Depolama %85'i aştı — fotoğraf/eski kayıt temizliği gerekli"); else if (oran >= 0.6) log("⚠ Depolama %60'ı aştı — izlenmeli");
+    if (yaz) await admin.database().ref(KOKY + "ayarlar/depolama").set({ mb: MB(top), oran, zaman: Date.now(), buyuk: sirali.slice(0, 4).map(([k, b]) => k + " " + MB(b) + " MB").join(" • ") });
+    return { top, oran };
+  }
+  async function authHepsi() { const o = []; let t; do { const r = await admin.auth().listUsers(1000, t); o.push(...r.users); t = r.pageToken; } while (t); return o; }
+  async function yetimTemizle(uygula) {
+    const K = (await admin.database().ref(KOKY + "kullanicilar").once("value")).val() || {}, kayitli = new Set(Object.keys(K));
+    if (kayitli.size < 3) { log("⚠ Güvenlik: kullanıcı kaydı 3'ten az görünüyor — temizlik YAPILMADI"); return; }
+    const U = await authHepsi(), simdi = Date.now();
+    const yetim = U.filter(u => !kayitli.has(u.uid) && simdi - Date.parse(u.metadata.creationTime) > 2 * 3600e3);
+    log(`👥 Giriş hesabı: ${U.length} • kayıtlı üye: ${kayitli.size} • kaydı olmayan (2 saatten eski): ${yetim.length}`);
+    if (yetim.length > Math.max(10, U.length / 2)) { log("⚠ Güvenlik: yetim sayısı olağandışı yüksek — silinmedi, elle bakılmalı"); return; }
+    if (uygula && yetim.length) { const r = await admin.auth().deleteUsers(yetim.map(u => u.uid)); log(`🧹 Silinen yetim giriş hesabı: ${r.successCount} (hata: ${r.failureCount})`); }
+    let art = 0;
+    for (const dal of ["oturum", "bildirimOku"]) { const ks = Object.keys(await sig(KOKY + dal).catch(() => ({}))).filter(k => !kayitli.has(k)).slice(0, 200); for (const k of ks) { if (uygula) await admin.database().ref(KOKY + dal + "/" + k).remove().catch(() => { }); art++; } }
+    log(`🧹 Kaydı olmayan kişilere ait ${art} artık düğüm ${uygula ? "temizlendi" : "bulundu"}`);
+  }
+  async function kayitAyar(kapat) {
+    const t = (await admin.app().options.credential.getAccessToken()).access_token, u = `https://identitytoolkit.googleapis.com/admin/v2/projects/${sa.project_id}/config`;
+    let r = await fetch(u, { headers: { Authorization: "Bearer " + t } }), j = await r.json().catch(() => ({}));
+    log(`🔐 Kimlik doğrulama ayarı okundu (HTTP ${r.status}): dışarıdan hesap açma ${j.client && j.client.permissions && j.client.permissions.disabledUserSignup ? "KAPALI ✅" : "AÇIK"}`);
+    if (!r.ok) { log("   ayrıntı:", JSON.stringify((j.error || {}).message || j).slice(0, 200)); return; }
+    if (kapat) {
+      r = await fetch(u + "?updateMask=client.permissions.disabledUserSignup", { method: "PATCH", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ client: { permissions: { disabledUserSignup: true } } }) });
+      j = await r.json().catch(() => ({}));
+      log(r.ok ? "✅ Dışarıdan (herkese açık) hesap açma KAPATILDI — hesapları artık yalnız yönetici sunucu üzerinden açar" : `❌ Kapatılamadı (HTTP ${r.status}): ${JSON.stringify((j.error || {}).message || j).slice(0, 200)}`);
+      if (!r.ok) hata++;
+    }
+  }
+  if (islem === "teshis") {
+    try { await depolamaOlc(true); } catch (e) { log("⚠ Depolama ölçülemedi:", e.message); }
+    try { await yetimTemizle(true); } catch (e) { log("⚠ Yetim hesap temizliği yapılamadı:", e.message); }
+  }
+  if (islem === "kota-durum") {
+    try { await depolamaOlc(true); } catch (e) { hata++; log("❌ Depolama ölçülemedi:", e.message); }
+    try { await yetimTemizle(false); } catch (e) { hata++; log("❌ Hesap sayımı yapılamadı:", e.message); }
+    try { await kayitAyar(false); } catch (e) { hata++; log("❌ Kimlik ayarı okunamadı:", e.message); }
+  }
+  if (islem === "hesap-temizle") { try { await yetimTemizle(true); } catch (e) { hata++; log("❌", e.message); } }
+  if (islem === "kayit-kapat") { try { await kayitAyar(true); } catch (e) { hata++; log("❌", e.message); } }
+  /* canlı sınama: yönetici (patron) adına jeton üretilir → sunucudan test hesabı açılır/silinir; ana yönetici koruması denenir. Hiçbir kişi bilgisi yazdırılmaz. */
+  if (islem === "hesap-sina") {
+    try {
+      const D = admin.database(), U = (await D.ref("kullanicilar").once("value")).val() || {}, yon = Object.keys(U).find(k => U[k] && U[k].kullanici === "patron" && U[k].yonetici === true), ANA = "ejEWsJWKvwakvYJ1bK3akWC6utJ2";
+      if (!yon) throw new Error("sınama için yönetici bulunamadı");
+      const ct = await admin.auth().createCustomToken(yon), x = await (await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=" + env("WEB_KEY"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: ct, returnSecureToken: true }) })).json();
+      if (!x.idToken) throw new Error("sınama jetonu alınamadı");
+      const wu = String((await D.ref("ayarlar/push/url").once("value")).val() || "").replace(/\/+$/, "");
+      const cagri = async (yol, g) => { const r = await fetch(wu + yol, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + x.idToken }, body: JSON.stringify(g) }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+      const ad = "zzsina" + Math.random().toString(36).slice(2, 8);
+      const a = await cagri("/hesap-ac", { k: ad, sifre: "SinamaSifre-12345" });
+      log(`1) sunucudan hesap açma: HTTP ${a.s} ${a.j.ok ? "✅ açıldı" : "❌ " + String(a.j.hata || "").slice(0, 120)} (kalan hak: ${a.j.kalan})`);
+      if (!a.j.ok) hata++;
+      if (a.j.uid) {
+        const var1 = await admin.auth().getUser(a.j.uid).then(() => true, () => false);
+        log(`2) giriş hesabı gerçekten oluştu: ${var1 ? "✅" : "❌"}`); if (!var1) hata++;
+        const gir = await (await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + env("WEB_KEY"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: ad + "@mag-sevkiyat.com", password: "SinamaSifre-12345", returnSecureToken: true }) })).json();
+        log(`3) yeni hesapla giriş yapılabiliyor: ${gir.idToken ? "✅" : "❌"}`); if (!gir.idToken) hata++;
+        const sil = await cagri("/uye-sil", { uid: a.j.uid });
+        const yok = await admin.auth().getUser(a.j.uid).then(() => false, () => true);
+        log(`4) üyelik silme (kaydı olmayan hesap): HTTP ${sil.s} ${sil.j.ok && yok ? "✅ silindi" : "❌ " + String(sil.j.hata || "")}`); if (!(sil.j.ok && yok)) hata++;
+      }
+      const b = await cagri("/sifre", { uid: ANA, sifre: "Deneme12345" }), c = await cagri("/uye-sil", { uid: ANA });
+      log(`5) ana yöneticinin şifresini sıfırlama denemesi: HTTP ${b.s} ${b.s === 403 ? "✅ reddedildi" : "❌ REDDEDİLMEDİ"}`); if (b.s !== 403) hata++;
+      log(`6) ana yönetici hesabını silme denemesi: HTTP ${c.s} ${c.s === 403 ? "✅ reddedildi" : "❌ REDDEDİLMEDİ"}`); if (c.s !== 403) hata++;
+      const z = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + env("WEB_KEY"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "zzdisari" + Math.random().toString(36).slice(2, 8) + "@mag-sevkiyat.com", password: "SinamaSifre-12345", returnSecureToken: true }) });
+      const zj = await z.json().catch(() => ({}));
+      log(`7) dışarıdan (herkese açık) hesap açma: HTTP ${z.status} ${z.ok ? "AÇIK (hesap açıldı, siliniyor)" : "KAPALI ✅ (" + String((zj.error || {}).message || "").slice(0, 60) + ")"}`);
+      if (z.ok && zj.localId) await admin.auth().deleteUser(zj.localId).catch(() => { });
+    } catch (e) { hata++; log("❌ Sınama durdu:", e.message); }
+  }
 }
 
 /* ---------------- Cloudflare ---------------- */

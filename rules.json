@@ -4,8 +4,8 @@
       ".read": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
-        ".validate": "newData.hasChildren(['onay', 'yonetici'])",
+        ".write": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true) && ($uid !== 'ejEWsJWKvwakvYJ1bK3akWC6utJ2' || (auth.uid === 'ejEWsJWKvwakvYJ1bK3akWC6utJ2' && newData.exists()))",
+        ".validate": "newData.hasChildren(['onay', 'yonetici']) && ($uid !== 'ejEWsJWKvwakvYJ1bK3akWC6utJ2' || (newData.child('onay').val() === true && newData.child('yonetici').val() === true))",
         "ad": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
@@ -780,7 +780,7 @@
         "zaman"
       ],
       "$id": {
-        ".write": "(root.child('kullanicilar').child(auth.uid).child('onay').val() === true && !data.exists()) || (root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
+        ".write": "(root.child('kullanicilar').child(auth.uid).child('onay').val() === true && !data.exists()) || auth.uid === 'ejEWsJWKvwakvYJ1bK3akWC6utJ2'",
         ".validate": "newData.hasChildren(['tur', 'kim', 'uid', 'zaman']) && newData.child('uid').val() === auth.uid",
         "tur": {
           ".validate": "newData.isString() && newData.val().length <= 20"
@@ -936,7 +936,7 @@
     "bildirimOku": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && root.child('kullanicilar').child(auth.uid).child('onay').val() === true",
         "son": {
           ".validate": "newData.isNumber() && newData.val() <= now + 600000"
         },
@@ -980,7 +980,7 @@
         "t"
       ],
       "$k": {
-        ".write": "auth != null && !data.exists()",
+        ".write": "root.child('kullanicilar').child(auth.uid).child('onay').val() === true && !data.exists()",
         ".validate": "newData.hasChildren(['t','m']) && newData.child('m').isString() && newData.child('m').val().length <= 400 && newData.child('u').val() === auth.uid"
       }
     },
@@ -1070,9 +1070,9 @@
       ".read": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
+        ".write": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true) && $uid !== 'ejEWsJWKvwakvYJ1bK3akWC6utJ2'",
         "$sid": {
-          ".write": "auth != null && auth.uid === $uid && (data.exists() || newData.hasChild('t'))",
+          ".write": "root.child('kullanicilar').child(auth.uid).child('onay').val() === true && auth.uid === $uid && (data.exists() || newData.hasChild('t'))",
           ".validate": "newData.hasChildren(['t','son']) && $sid.length <= 40",
           "t": {
             ".validate": "newData.isNumber() && newData.val() <= now + 60000"
