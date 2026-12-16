@@ -18,6 +18,8 @@
      POST /sina      -> kendi telefonlarıma deneme bildirimi; yönetici {herkes:true} ile TÜM telefonlara
      POST /alindi    -> (giriş gerekmez) telefon bildirimi aldığında haber verir {endpoint, test}; «ulaştı» zamanı tutulur
      POST /liste     -> (yalnız yönetici) kimin kaç telefonu kayıtlı, son bildirim ne zaman ulaştı
+     POST /hesap-ac  -> (v191, yalnız yönetici) Firebase giriş hesabı açar {k, sifre}; yönetici başına GÜNDE EN ÇOK 3, toplam 10 (KV sayacı). Kayıt (kullanicilar/<uid>) uygulamada yazılır.
+     POST /uye-sil   -> (v191, yalnız yönetici) {uid, bild?}: üyeliği kaldırılan kişinin telefon bildirimlerini keser; kullanıcı KAYDI artık yoksa giriş hesabını da siler. ANA YÖNETİCİ ASLA.
      POST /sifre     -> (v134, yalnız yönetici) başka kullanıcının şifresini sıfırlar {uid, sifre}; eski oturumlarını kapatır.
                         Gizli değişken FB_SA = Firebase hizmet hesabı JSON'u (GitHub «Yönetim» → bildirim-yayinla koyar). Ücretli Cloud Functions GEREKMEZ.
    Güvenlik: her istekte Firebase giriş jetonu (ID token) Google'ın açık anahtarlarıyla doğrulanır;
@@ -29,6 +31,10 @@ const DB_URL = "https://sevkiyat-fc22b-default-rtdb.firebaseio.com";
 const IZINLI_SITELER = ["https://sevkiyat-fc22b.web.app", "https://sevkiyat-fc22b.firebaseapp.com", "https://xfranerx53.github.io"];
 const VAPID_SUB = "mailto:xfranerxx@gmail.com";
 const ASAMALAR = ["etiket", "ekstruder", "baski", "kesim", "depo"];
+/* v191: ana yönetici (ÖMER BOSTAN @mag) — şifresi sıfırlanamaz, hesabı silinemez. rules.json ve app.js ANA_UID ile AYNI. */
+const ANA_UID = "ejEWsJWKvwakvYJ1bK3akWC6utJ2";
+const MAIL_ALAN = "@mag-sevkiyat.com", HESAP_GUNLUK = 3, HESAP_GENEL = 10;
+const trGun = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 /* app.js YETKI tablosunun kopyası — rol/izin değişirse BURASI da güncellenir */
 const YETKI = {
   "Depo Görevlisi":      { mod: ["is", "uretim", "stok", "sevk"], asama: ["etiket", "depo"] },
@@ -324,12 +330,49 @@ export default {
         if (kayit.yonetici !== true) return cevap({ hata: "Bu işlem için yönetici olmalısınız." }, 403, origin);
         const hedef = String(g.uid || ""), sifre = String(g.sifre || "");
         if (!/^[\w-]{10,128}$/.test(hedef) || sifre.length < 6 || sifre.length > 128) return cevap({ hata: "Geçersiz bilgi (şifre en az 6 karakter)." }, 400, origin);
+        if (hedef === ANA_UID && uid !== ANA_UID) return cevap({ hata: "Ana yönetici hesabında değişiklik yapılamaz." }, 403, origin);
         if (hedef === uid) return cevap({ hata: "Kendi şifrenizi «Şifremi değiştir» ile değiştirin." }, 400, origin);
         if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
         const t = await saJeton(env);
         const r = await fetch("https://identitytoolkit.googleapis.com/v1/projects/" + PROJE + "/accounts:update", { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" },
           body: JSON.stringify({ localId: hedef, password: sifre, validSince: String(Math.floor(Date.now() / 1000)) }) });
         if (!r.ok) { const m = ((await r.json().catch(() => ({}))).error || {}).message || r.status; return cevap({ hata: /USER_NOT_FOUND/.test(m) ? "Kullanıcı bulunamadı." : /WEAK_PASSWORD/.test(m) ? "Şifre çok zayıf (en az 6 karakter)." : "Şifre değiştirilemedi (" + m + ")" }, 400, origin); }
+        return cevap({ ok: true }, 200, origin);
+      }
+      if (yol === "/hesap-ac") {
+        if (kayit.yonetici !== true) return cevap({ hata: "Bu işlem için yönetici olmalısınız." }, 403, origin);
+        const k = String(g.k || "").toLowerCase(), sifre = String(g.sifre || "");
+        if (!/^[a-z0-9._-]{3,20}$/.test(k) || sifre.length < 6 || sifre.length > 128) return cevap({ hata: "Geçersiz bilgi (kullanıcı adı 3-20 harf/rakam, şifre en az 6 karakter)." }, 400, origin);
+        if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
+        const gun = trGun(), a1 = "hesap:" + uid + ":" + gun, a2 = "hesap:*:" + gun;
+        const n1 = +(await env.KV.get(a1)) || 0, n2 = +(await env.KV.get(a2)) || 0;
+        if (n1 >= HESAP_GUNLUK) return cevap({ hata: "Güvenlik sınırı: bir yönetici günde en çok " + HESAP_GUNLUK + " hesap açabilir (bugün " + n1 + " açıldı). Yarın tekrar deneyin.", kota: true }, 429, origin);
+        if (n2 >= HESAP_GENEL) return cevap({ hata: "Güvenlik sınırı: bugün toplam " + HESAP_GENEL + " hesap açıldı. Yarın tekrar deneyin.", kota: true }, 429, origin);
+        const t = await saJeton(env);
+        const r = await fetch("https://identitytoolkit.googleapis.com/v1/projects/" + PROJE + "/accounts", { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ email: k + MAIL_ALAN, password: sifre, emailVerified: false }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.localId) { const m = (j.error || {}).message || r.status, var_ = /EMAIL_EXISTS/.test(m); return cevap({ hata: var_ ? "Bu kullanıcı adı zaten var." : /WEAK_PASSWORD/.test(m) ? "Şifre çok zayıf (en az 6 karakter)." : "Hesap açılamadı (" + m + ")", kod: var_ ? "var" : "" }, var_ ? 409 : 400, origin); }
+        await env.KV.put(a1, String(n1 + 1), { expirationTtl: 172800 }); await env.KV.put(a2, String(n2 + 1), { expirationTtl: 172800 });
+        return cevap({ ok: true, uid: j.localId, kalan: HESAP_GUNLUK - n1 - 1 }, 200, origin);
+      }
+      if (yol === "/uye-sil") {
+        if (kayit.yonetici !== true) return cevap({ hata: "Bu işlem için yönetici olmalısınız." }, 403, origin);
+        const hedef = String(g.uid || "");
+        if (!/^[\w-]{10,128}$/.test(hedef)) return cevap({ hata: "Geçersiz bilgi." }, 400, origin);
+        if (hedef === ANA_UID || hedef === uid) return cevap({ hata: "Bu hesap silinemez." }, 403, origin);
+        /* telefon bildirim kayıtları: engellenen/çıkarılan kişiye fabrika bildirimi gitmesin */
+        const A = await aboneOku(env); let degisti = false;
+        Object.keys(A).forEach(e => { if (A[e] && A[e].uid === hedef) { delete A[e]; degisti = true; } });
+        if (degisti) await aboneYaz(env, A);
+        if (g.bild) return cevap({ ok: true }, 200, origin);
+        /* giriş hesabı YALNIZ kullanıcı kaydı artık yoksa silinir (kayıtlı bir üyenin hesabı bu yolla gitmez) */
+        const kr = await fetch(DB_URL + "/kullanicilar/" + encodeURIComponent(hedef) + ".json?auth=" + encodeURIComponent(jeton));
+        if (!kr.ok) return cevap({ hata: "Kullanıcı kaydı okunamadı." }, 500, origin);
+        if ((await kr.json()) !== null) return cevap({ hata: "Önce üyelik kaldırılmalı (kullanıcı kaydı hâlâ var)." }, 409, origin);
+        if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
+        const t = await saJeton(env);
+        const r = await fetch("https://identitytoolkit.googleapis.com/v1/projects/" + PROJE + "/accounts:delete", { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ localId: hedef }) });
+        if (!r.ok) { const m = ((await r.json().catch(() => ({}))).error || {}).message || r.status; if (!/USER_NOT_FOUND/.test(m)) return cevap({ hata: "Hesap silinemedi (" + m + ")" }, 400, origin); }
         return cevap({ ok: true }, 200, origin);
       }
 
