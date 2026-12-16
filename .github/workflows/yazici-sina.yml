@@ -17,6 +17,8 @@ jobs:
         run: |
           $kur = (Resolve-Path '${{ inputs.kur }}').Path
           Write-Host ('PowerShell ' + $PSVersionTable.PSVersion + ' | ' + [Environment]::OSVersion.VersionString)
+          function Cevap($adres, $sure) { try { $q = [System.Net.HttpWebRequest]::Create($adres); $q.Proxy = $null; $q.Timeout = $sure; $c = $q.GetResponse(); $o = New-Object System.IO.StreamReader($c.GetResponseStream()); $t = $o.ReadToEnd(); $o.Close(); $c.Close(); return ($t | ConvertFrom-Json) } catch { return $null } }
+          function Yardimcilar { return @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*yardimci.ps1*' -and $_.ProcessId -ne $PID }) }
           function Temizle($local) {
             Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*yardimci.ps1*' -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
             Start-Sleep -Seconds 1
@@ -55,3 +57,13 @@ jobs:
           # 4) Windows Script Host kapali -> kisayol (.lnk) ile baslatma
           $wshAnahtar = 'HKCU:\SOFTWARE\Microsoft\Windows Script Host\Settings'
           Dene 'WSH kapali' $tr { New-Item -Path $wshAnahtar -Force | Out-Null; New-ItemProperty -Path $wshAnahtar -Name Enabled -Value 0 -PropertyType DWord -Force | Out-Null } { Remove-ItemProperty -Path $wshAnahtar -Name Enabled -ErrorAction SilentlyContinue }
+          # 5) bilgisayar yeniden acilinca: Startup'taki vbs Turkce harfli yolda yardimciyi baslatiyor mu?
+          Dene 'Acilista vbs' $tr $null {
+            Yardimcilar | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+            Start-Sleep -Seconds 2
+            $oncekiYok = $null -eq (Cevap 'http://127.0.0.1:9187/ping' 2000)
+            Write-Host ('   (yardimci durduruldu, cevap yok: ' + $oncekiYok + ')')
+            Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + (Join-Path ([Environment]::GetFolderPath('Startup')) 'MAG-Etiket-Yazici.vbs') + '"')
+            Start-Sleep -Seconds 8
+          }
+
