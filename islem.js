@@ -22,7 +22,9 @@
   /* kullanıcı eylemi grubu: aynı kişinin 2 sn içindeki kayıtları tek işlem sayılır */
   var gSay=0,gSon=0,gOn=Math.random().toString(36).slice(2,7),gZorla=null;
   function grup(){var n=Date.now();if(gZorla)return gZorla;if(n-gSon>2000)gSay++;gSon=n;return gOn+"-"+gSay}
-  function ekran(){var s="";try{if(typeof mod!=="undefined"&&mod)s=String(mod)}catch(e){}try{var t=typeof isTab!=="undefined"?isTab:"";if(t&&(s==="is"||s==="uretim"))s+="/"+t}catch(e){}return s.slice(0,40)}
+  /* v185: ekran = açık bölüm (panel); eskiden «mod» (hep sevk/stok) yazılıyordu */
+  function ekran(){var s="";try{if(typeof panel!=="undefined"&&panel)s=String(panel);else if(typeof mod!=="undefined"&&mod)s=String(mod)}catch(e){}
+    try{var t=s==="is"?(typeof iTab!=="undefined"?iTab:""):s==="uretim"?(typeof uTab!=="undefined"?uTab:""):"";if(t)s+="/"+t}catch(e){}return s.slice(0,40)}
   /* yolun şu anki değeri: önbellekte varsa ANINDA (senkron) döner */
   function aninda(p){var v,ok=false;try{firebase.database().ref(p).once("value",function(s){v=s.val();ok=true},function(){})}catch(e){}return ok?{v:v}:null}
   function okuBekle(p){return new Promise(function(res){var bitti=false;var t=setTimeout(function(){if(!bitti){bitti=true;res(null)}},2500);

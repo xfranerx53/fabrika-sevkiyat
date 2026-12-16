@@ -81,7 +81,12 @@
     var b=document.createElement("button");b.className="menuBtn";b.id="mFire";b.type="button";b.style.background="#9a3412";
     b.innerHTML='<span class="ic">⚠️</span><div>FİRE / ARIZA<small>Fire kg, makine arızası ve duruş süresi — sesle de yazılır</small></div>';b.onclick=ac;ref.insertAdjacentElement("afterend",b);
     /* şoför menüsünde gerekmez */
-    var gz=function(){b.style.display=R().rol==="Sevkiyat Sorumlusu"&&!yon()?"none":""};gz();setInterval(gz,5000)}
+    /* v185: Ekstruder/Matbaa/Kesim operatörleri menüyü hiç görmez (doğrudan Üretim açılır) → aynı düğme Üretim ekranının üstünde de durur */
+    var u=g("pUr"),q=g("uq"),b2=null;
+    if(u&&q&&!g("uFire")){b2=document.createElement("button");b2.id="uFire";b2.type="button";b2.className="btn big";b2.style.cssText="background:#9a3412;margin:0 0 8px";
+      b2.textContent="⚠️ Fire / Arıza kaydet";b2.onclick=ac;u.insertBefore(b2,q)}
+    var gz=function(){var r=R().rol;b.style.display=r==="Sevkiyat Sorumlusu"&&!yon()?"none":"";
+      if(b2)b2.style.display=!yon()&&(r==="Ekstruder Operatörü"||r==="Matbaa Operatörü"||r==="Kesim Operatörü")?"":"none"};gz();setInterval(gz,5000)}
   window.fireAc=ac;
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
 })();

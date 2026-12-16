@@ -20,17 +20,19 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 ## Sınama (telefon yok — dürüstçe «canlıda denenmedi» de)
 - Playwright + sahte Firebase ile: repoyu bir klasöre kopyala, `python3 -m http.server 8765` ile sun, `firebase-app.js` isteğini sahte Firebase'e yönlendir (window.__DB / window.__UID). Sahte Firebase repoda: `test-fakefb.js` (sitede yüklenmez, sadece sınama için) (auth + database: ref/child/once/on/off/set/update/remove/push/transaction, sorgular, Reference.prototype + toString/root, ServerValue.TIMESTAMP).
 - Ekran görüntüsü al, bak, sonra yayınla.
+- Kurallara karşı gerçek sınama: özel depo `mag-yonetim/araclar/kural-sina` (Firebase emülatörü, GitHub Actions «Kural sınama»; canlı veriye yazmaz).
 
 ## Kullanıcının kalıcı istekleri
 - Her şeyi Claude yapsın; kullanıcıya yükleme/yapıştırma işi bırakma.
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (14.12.2026, v184)
+## Şu anki durum (16.12.2026, v185)
 Son eklenenler (ayrıntı günlükte):
 - v174–175 oturum yönetimi + çevrimiçi durumu · v176 sütunlar yerinde kalır + ölçüye ayrı fiyat · v177–178 formda TERMİN / SP. NO (kalın)
 - v179 «⤴ Başka aşamaya gönder» + Tüm fişler tüm aşamalar · v180 fişler en yeni en üstte · v181 «Form» yerine «Fişler» ızgarası
 - v182 tek **⚙️ Ayarlar** penceresi (ayarlar.js) · v183 telefonda tek sütun fiş + telefonun GERİ tuşu menüye döner
+- v185 çalışanlara vermeden önce tam kontrol: 7 rol tarandı, emülatörde kural sınaması 39/39 (mag-yonetim/araclar/kural-sina). Operatörlere Üretim ekranında «⚠️ Fire / Arıza kaydet».
 - v184 **🕘 İşlem geçmişi ve geri al** (islem.js; Ayarlar › Yönetici). Bütün yazmalar sarılır, `islemler/` altına eski/yeni değer yazılır.
 
 Bekleyen / ertelenen konular (14.12.2026: patron «Mikro tam oturduktan sonra, ileride bakarız» dedi; kendisi istemeden açma):
