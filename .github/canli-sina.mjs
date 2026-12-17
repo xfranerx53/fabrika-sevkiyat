@@ -128,15 +128,15 @@ try {
   const f1 = d1 && await poll(async () => await get("dosyaFoto/" + d1[0] + "/irsaliye"), 8);
   ok("İrsaliye fotoğrafı yazıldı", !!f1);
   const j1 = await get("isEmirleri/" + J.j1);
-  ok("İş emrinde teslimK=40, iş tamamlandı SAYILMADI", j1 && j1.teslimK && j1.teslimK[0] === 40 && !j1.aktarildi, JSON.stringify(j1 && j1.teslimK));
+  ok("İş emrinde teslimK=40, iş tamamlandı SAYILMADI", j1 && j1.teslimK && j1.teslimK[0].kg === 40 && !j1.aktarildi, JSON.stringify(j1 && j1.teslimK));
 
   // A2 kalan 60 kg
-  await A.evaluate(n => { eldenAc(window.isE.find(e => e.no === n)); return 1; }, NO.j1); await bekle(600);
+  await A.evaluate(n => { { const e = window.isE.find(x => x.no === n); eldenAc(e, depoKalem(e)); } return 1; }, NO.j1); await bekle(600);
   const kalan = await A.inputValue('#elRows [data-f="kg"]').catch(() => "?");
   ok("İkinci teslimde kalan 60 kg hazır geliyor", String(kalan) === "60", String(kalan));
   await A.click("#elOk");
   const j1b = await poll(async () => { const j = await get("isEmirleri/" + J.j1); return j && j.aktarildi ? j : null; });
-  ok("Kalan teslim → iş tamamlandı (aktarildi)", !!j1b && j1b.teslimK[0] === 100, j1b ? "" : "aktarildi yok");
+  ok("Kalan teslim → iş tamamlandı (aktarildi)", !!j1b && j1b.teslimK[0].kg === 100, j1b ? "" : "aktarildi yok");
   ok("Dosyalar'da 2 teslim kaydı", (await dosyaBul()).length === 2);
 
   // A3 iade
@@ -178,7 +178,7 @@ try {
   const irs = u2 && await poll(async () => await get("urunler/" + u2[0] + "/irsaliye"), 10);
   ok("Fotoğraf kayıttan SONRA yazıldı (kural yolu)", !!irs);
   const j2 = await get("isEmirleri/" + J.j2);
-  ok("Depo görevlisi teslimK yazabildi", !!(j2 && j2.teslimK && j2.teslimK[0] === 30));
+  ok("Depo görevlisi teslimK yazabildi", !!(j2 && j2.teslimK && j2.teslimK[0].kg === 30));
   const sil = await B.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/iptal").set({ neden: "x" }).then(() => "YAZILDI", e => "RED"), J.j2);
   ok("Yönetici olmayan iptal YAZAMIYOR (canlı kural)", sil === "RED", sil);
   const dos = await B.evaluate(id => firebase.database().ref("dosyalar/" + id).set({ musteri: "x" }).then(() => "YAZILDI", e => "RED"), "zz-izinsiz-" + RUN);
