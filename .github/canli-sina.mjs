@@ -1,0 +1,210 @@
+// CANLI SİNAMA (v199) — gerçek siteye test hesaplarıyla girer, teslim akışlarını gerçek arayüz + gerçek kurallarla dener, SONRA KENDİ KAYITLARINI SİLER.
+// DİKKAT: Depo herkese açık → log'a yalnız sınama adları ve ✅/❌ yazılır; müşteri/kişi bilgisi ASLA yazdırılmaz. Ekran görüntüsü/yükleme yapılmaz.
+// Gerçek çalışanlara bildirim gitmesin diye: bildirim/ yazmaları ve bildirim sunucusu (workers.dev) çağrıları sayfada ENGELLENİR.
+// Kullanım: node canli-sina.mjs [sina|temizle]   (sina her zaman sonunda temizler)
+import admin from "firebase-admin";
+import { chromium } from "playwright";
+
+const env = k => (process.env[k] || "").trim();
+const MOD = process.argv[2] || "sina";
+const SITE = env("SITE") || "https://sevkiyat-fc22b.web.app/";
+const DB_URL = env("DB_URL") || "https://sevkiyat-fc22b-default-rtdb.firebaseio.com";
+const ISARET = "ZZ SINAMA";                  // tüm test kayıtlarının müşteri adı bununla başlar
+const UID = { adm: "zz-sina-adm", dep: "zz-sina-dep", eks: "zz-sina-eks" };
+const TUM_UID = Object.values(UID);
+const RUN = Date.now().toString(36);
+const log = (...a) => console.log(...a);
+let bad = 0, say = 0;
+const ok = (t, c, ek) => { say++; if (!c) bad++; log((c ? "✅ " : "❌ ") + t + (c || !ek ? "" : " → " + ek)); };
+
+const sa = JSON.parse(env("SA"));
+admin.initializeApp({ credential: admin.credential.cert(sa), databaseURL: DB_URL });
+const D = admin.database();
+const get = async p => (await D.ref(p).once("value")).val();
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+async function poll(f, sn = 12) { for (let i = 0; i < sn * 2; i++) { try { const v = await f(); if (v) return v; } catch (e) { } await bekle(500); } return null; }
+
+/* ------------------------------ TEMİZLİK ------------------------------ */
+async function temizle() {
+  let n = { is: 0, urun: 0, dosya: 0, diger: 0, kul: 0 };
+  const zz = m => typeof m === "string" && m.startsWith(ISARET);
+  const sil = async (yol, say) => { await D.ref(yol).remove(); n[say]++; };
+  // son kayıtları tara (test kayıtları en yenidir)
+  const iss = (await D.ref("isEmirleri").orderByKey().limitToLast(300).once("value")).val() || {};
+  for (const [k, v] of Object.entries(iss)) if (v && zz(v.musteri)) await sil("isEmirleri/" + k, "is");
+  for (const kok of ["urunler", "dosyalar"]) {
+    const v = (await D.ref(kok).orderByKey().limitToLast(400).once("value")).val() || {};
+    for (const [k, r] of Object.entries(v)) if (r && zz(r.musteri)) { await sil(kok + "/" + k, kok === "urunler" ? "urun" : "dosya"); for (const f of ["dosyaFoto", "fotoTam", "fotolar"]) await D.ref(f + "/" + k).remove().catch(() => { }); }
+  }
+  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay"]) {
+    const v = (await D.ref(kok).orderByKey().limitToLast(500).once("value")).val() || {};
+    for (const [k, r] of Object.entries(v)) {
+      const s = JSON.stringify(r || {});
+      if (r && (TUM_UID.includes(r.uid) || TUM_UID.includes(r.u) || TUM_UID.includes(r.ku) || s.includes(ISARET))) await sil(kok + "/" + k, "diger");
+    }
+  }
+  const b = (await D.ref("bildirim").once("value")).val() || {};
+  for (const [kn, ic] of Object.entries(b)) for (const [k, r] of Object.entries(ic || {})) if (r && TUM_UID.includes(r.ku)) await sil(`bildirim/${kn}/${k}`, "diger");
+  for (const u of TUM_UID) {
+    for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/"]) await D.ref(y + u).remove().catch(() => { });
+    await admin.auth().deleteUser(u).then(() => n.kul++, () => { });
+  }
+  log(`🧹 Temizlik: iş emri ${n.is}, hazır ürün ${n.urun}, dosya ${n.dosya}, diğer kayıt ${n.diger}, test hesabı ${n.kul}`);
+  return n;
+}
+
+if (MOD === "temizle") { await temizle(); process.exit(0); }
+
+/* ------------------------------ HAZIRLIK ------------------------------ */
+const KUL = {
+  adm: { ad: "SINAMA (Claude) Yönetici", kullanici: "zzsinaadm", onay: true, rol: "Depo Görevlisi", yonetici: true },
+  dep: { ad: "SINAMA (Claude) Depo", kullanici: "zzsinadep", onay: true, rol: "Depo Görevlisi", yonetici: false },
+  eks: { ad: "SINAMA (Claude) Ekstruder", kullanici: "zzsinaeks", onay: true, rol: "Ekstruder Operatörü", yonetici: false },
+};
+const IS = (no, asama, extra = {}) => ({
+  no, musteri: `${ISARET} ${RUN}`, asama, baskiVar: false, isAdi: "SINAMA", urunAdi: "SINAMA", stok: "SINAMA", formul: "SINAMA", fx: "X-PEŞİN", fiyat: 1,
+  kdvDahil: false, renk: "", notB: "", notU: "", spNo: "", spTarih: "2026-12-17", ekleyen: KUL.adm.ad, ekleyenUid: UID.adm, eklenmeTarihi: Date.now(),
+  siparis: [{ en: "10", boy: "10", mikron: "1", korona: "BOMSUZ", kg: 100, urunAdi: "SINAMA" }],
+  log: { etiket: { kim: "x", zaman: Date.now() - 3600e3 } }, ...extra,
+});
+const J = { j1: "zz-j1-" + RUN, j2: "zz-j2-" + RUN, j3: "zz-j3-" + RUN, j4: "zz-j4-" + RUN, j5: "zz-j5-" + RUN };
+const NO = { j1: "ZZ-1" + RUN, j2: "ZZ-2" + RUN, j3: "ZZ-3" + RUN, j4: "ZZ-4" + RUN, j5: "ZZ-5" + RUN };
+
+let tarayici;
+try {
+  await temizle();                      // önceki yarım kalmış sınama varsa
+  for (const [r, u] of Object.entries(UID)) await D.ref("kullanicilar/" + u).set(KUL[r]);
+  await D.ref("isEmirleri/" + J.j1).set(IS(NO.j1, "depo"));
+  await D.ref("isEmirleri/" + J.j2).set(IS(NO.j2, "depo"));
+  await D.ref("isEmirleri/" + J.j3).set(IS(NO.j3, "ekstruder"));
+  await D.ref("isEmirleri/" + J.j4).set(IS(NO.j4, "ekstruder"));
+  await D.ref("isEmirleri/" + J.j5).set(IS(NO.j5, "bitti", { bekleAktar: true, log: { depo: { kalem: [{ kg: 100, paket: 5 }], kg: 100, paket: 5, kim: "x", zaman: Date.now() - 86400e3 * 4 } } }));
+  log(`🧪 Hazırlık tamam: ${TUM_UID.length} test hesabı, 5 test işi (sürüm denetimi aşağıda)`);
+
+  tarayici = await chromium.launch({ args: ["--no-sandbox"] });
+
+  async function giris(rol, mobil = true) {
+    const ctx = await tarayici.newContext({ viewport: mobil ? { width: 390, height: 844 } : { width: 1200, height: 900 }, serviceWorkers: "block" });
+    const pg = await ctx.newPage();
+    pg.hatalar = []; pg.on("pageerror", e => pg.hatalar.push(String(e.message).slice(0, 120)));
+    pg.on("dialog", d => d.accept().catch(() => { }));
+    await pg.route(/workers\.dev/, r => r.abort());             // push sunucusu çağrılmaz
+    await pg.goto(SITE, { waitUntil: "domcontentloaded" });
+    await pg.waitForFunction(() => window.firebase && firebase.apps && firebase.apps.length, null, { timeout: 30000 });
+    const tok = await admin.auth().createCustomToken(UID[rol]);
+    await pg.evaluate(t => firebase.auth().signInWithCustomToken(t), tok);
+    await pg.waitForFunction(() => window.rec !== undefined ? true : !!document.querySelector("#vApp:not(.hide), #vMenu:not(.hide)"), null, { timeout: 30000 });
+    // bildirim yazmalarını sayfada sustur
+    await pg.evaluate(() => { const R = firebase.database.Reference.prototype, s = R.set; R.set = function () { if (String(this).indexOf("/bildirim/") > -1) return Promise.resolve(); return s.apply(this, arguments); }; });
+    return pg;
+  }
+  const isHazir = async (pg, no) => {
+    await pg.evaluate(() => { try { if (window.modSec) modSec("uretim"); } catch (e) { } });
+    return pg.waitForFunction(n => window.isE && isE.some(e => e.no === n), no, { timeout: 25000 }).then(() => true, () => false);
+  };
+  const E = (pg, no, ifade) => pg.evaluate(([n, f]) => { const e = window.isE.find(x => x.no === n); return eval(f); }, [no, ifade]);
+  const dosyaBul = async () => { const v = (await D.ref("dosyalar").orderByKey().limitToLast(50).once("value")).val() || {}; return Object.entries(v).filter(([, r]) => r && r.musteri === `${ISARET} ${RUN}`); };
+  const urunBul = async () => { const v = (await D.ref("urunler").orderByKey().limitToLast(50).once("value")).val() || {}; return Object.entries(v).filter(([, r]) => r && r.musteri === `${ISARET} ${RUN}`); };
+  const jpg = "/tmp/sina.jpg";
+  { const px = await tarayici.newPage(); const b64 = await px.evaluate(() => { const c = document.createElement("canvas"); c.width = 300; c.height = 200; const x = c.getContext("2d"); x.fillStyle = "#888"; x.fillRect(0, 0, 300, 200); x.fillStyle = "#fff"; x.font = "30px sans-serif"; x.fillText("SINAMA", 20, 110); return c.toDataURL("image/jpeg", 0.8).split(",")[1]; }); (await import("node:fs")).writeFileSync(jpg, Buffer.from(b64, "base64")); await px.close(); }
+
+  /* ===== A) YÖNETİCİ ===== */
+  log("— A) Yönetici (ana ekran + kurallar canlıda) —");
+  const A = await giris("adm");
+  const surum = await A.evaluate(() => { const s = document.querySelector('script[src*="teslim.js"]'); return s ? s.getAttribute("src") : "YOK"; });
+  ok("Canlı sitede teslim.js yayında (" + surum + ")", /teslim\.js\?v=\d+/.test(surum));
+  ok("Yönetici işleri ekranda görüyor", await isHazir(A, NO.j1));
+
+  // A1 depo + elden, KISMİ (100 → 40 kg) + foto
+  await A.evaluate(n => { depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j1); await bekle(500);
+  await A.fill('#dpRows [data-f="kg"]', "100"); await A.fill('#dpRows [data-f="paket"]', "5"); await A.check("#dpEl"); await A.click("#dpOk");
+  ok("Depo girişi → elden teslim penceresi açıldı", await A.waitForSelector("#dElden[open]", { timeout: 10000 }).then(() => true, () => false));
+  await A.fill('#elRows [data-f="kg"]', "40"); await A.fill('#elRows [data-f="paket"]', "2");
+  await A.selectOption("#elTur", { index: 1 }); await A.fill("#elKim", "Sinama Alici"); await A.fill("#elTel", "5550000000"); await A.fill("#elPlaka", "34 ZZ 000");
+  await A.setInputFiles("#elFoto", jpg); await bekle(1200); await A.click("#elOk");
+  const d1 = await poll(async () => (await dosyaBul())[0]);
+  ok("Kısmi elden teslim → Dosyalar'a yazıldı (40 kg, kısmi)", !!d1 && d1[1].kg === 40 && d1[1].kismi === true, d1 ? JSON.stringify({ kg: d1[1].kg, kismi: d1[1].kismi }) : "kayıt yok");
+  ok("Teslim alan bilgisi (tel/plaka) kaydedildi", !!d1 && d1[1].teslimAlanTel === "5550000000" && d1[1].teslimPlaka === "34 ZZ 000");
+  const f1 = d1 && await poll(async () => await get("dosyaFoto/" + d1[0] + "/irsaliye"), 8);
+  ok("İrsaliye fotoğrafı yazıldı", !!f1);
+  const j1 = await get("isEmirleri/" + J.j1);
+  ok("İş emrinde teslimK=40, iş tamamlandı SAYILMADI", j1 && j1.teslimK && j1.teslimK[0] === 40 && !j1.aktarildi, JSON.stringify(j1 && j1.teslimK));
+
+  // A2 kalan 60 kg
+  await A.evaluate(n => { eldenAc(window.isE.find(e => e.no === n)); return 1; }, NO.j1); await bekle(600);
+  const kalan = await A.inputValue('#elRows [data-f="kg"]').catch(() => "?");
+  ok("İkinci teslimde kalan 60 kg hazır geliyor", String(kalan) === "60", String(kalan));
+  await A.click("#elOk");
+  const j1b = await poll(async () => { const j = await get("isEmirleri/" + J.j1); return j && j.aktarildi ? j : null; });
+  ok("Kalan teslim → iş tamamlandı (aktarildi)", !!j1b && j1b.teslimK[0] === 100, j1b ? "" : "aktarildi yok");
+  ok("Dosyalar'da 2 teslim kaydı", (await dosyaBul()).length === 2);
+
+  // A3 iade
+  const dk = (await dosyaBul())[0];
+  await A.evaluate(o => { iadeAl(o); return 1; }, Object.assign({ id: dk[0] }, dk[1])); await bekle(500);
+  await A.fill('dialog[open] [data-k="kg"]', "5"); await A.selectOption('dialog[open] [data-k="neden"]', { index: 0 }); await A.click("dialog[open] [data-ok]");
+  const iade = await poll(async () => (await urunBul()).find(([, r]) => r.iade === true));
+  ok("İade → hazır ürünlere yeni kayıt (5 kg)", !!iade && iade[1].kg === 5 && iade[1].durum === "hazir");
+  const iadeler = await get("dosyalar/" + dk[0] + "/iadeler");
+  ok("İade dosya kaydına not düştü", !!iadeler && Object.keys(iadeler).length === 1);
+
+  // A4 iptal / iptali kaldır
+  await isHazir(A, NO.j4);
+  await A.evaluate(n => { tAks("iptal", window.isE.find(e => e.no === n)); return 1; }, NO.j4); await bekle(500);
+  await A.selectOption('dialog[open] [data-k="neden"]', { index: 0 }); await A.click("dialog[open] [data-ok]");
+  ok("İptal yazıldı", !!(await poll(async () => (await get("isEmirleri/" + J.j4 + "/iptal")))));
+  await A.evaluate(n => { tAks("iptalgeri", window.isE.find(e => e.no === n)); return 1; }, NO.j4);
+  ok("İptal geri alındı", !!(await poll(async () => (await get("isEmirleri/" + J.j4 + "/iptal")) === null)));
+
+  // A5 ödeme bekleyen
+  await A.evaluate(n => { tAks("odeme", window.isE.find(e => e.no === n)); return 1; }, NO.j5); await bekle(500);
+  await A.fill('dialog[open] [data-k="not"]', "sinama"); await A.click("dialog[open] [data-ok]");
+  ok("Ödeme bekliyor işareti yazıldı", !!(await poll(async () => { const o = await get("isEmirleri/" + J.j5 + "/odeme"); return o && o.bekle === true; })));
+  await A.evaluate(n => { tAks("odemealindi", window.isE.find(e => e.no === n)); return 1; }, NO.j5);
+  ok("Ödeme alındı", !!(await poll(async () => { const o = await get("isEmirleri/" + J.j5 + "/odeme"); return o && o.bekle === false; })));
+  ok("Yönetici sayfasında JS hatası yok", A.hatalar.length === 0, A.hatalar.join(" | "));
+
+  /* ===== B) YÖNETİCİ OLMAYAN DEPO GÖREVLİSİ ===== */
+  log("— B) Yönetici olmayan depo görevlisi (kurallar!) —");
+  const B = await giris("dep");
+  ok("Depo görevlisi işi görüyor", await isHazir(B, NO.j2));
+  await B.evaluate(n => { depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j2); await bekle(500);
+  await B.fill('#dpRows [data-f="kg"]', "80"); await B.fill('#dpRows [data-f="paket"]', "4"); await B.check("#dpEl"); await B.click("#dpOk");
+  await B.waitForSelector("#dElden[open]", { timeout: 10000 }).catch(() => { });
+  await B.fill('#elRows [data-f="kg"]', "30"); await B.fill('#elRows [data-f="paket"]', "2"); await B.selectOption("#elTur", { index: 1 });
+  await B.setInputFiles("#elFoto", jpg); await bekle(1200); await B.click("#elOk");
+  const u2 = await poll(async () => (await urunBul()).find(([, r]) => r.kismi === true && r.kg === 30));
+  ok("Kısmi elden → Sevk edilenler'e (yönetici onayı bekler) yazıldı", !!u2);
+  const irs = u2 && await poll(async () => await get("urunler/" + u2[0] + "/irsaliye"), 10);
+  ok("Fotoğraf kayıttan SONRA yazıldı (kural yolu)", !!irs);
+  const j2 = await get("isEmirleri/" + J.j2);
+  ok("Depo görevlisi teslimK yazabildi", !!(j2 && j2.teslimK && j2.teslimK[0] === 30));
+  const sil = await B.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/iptal").set({ neden: "x" }).then(() => "YAZILDI", e => "RED"), J.j2);
+  ok("Yönetici olmayan iptal YAZAMIYOR (canlı kural)", sil === "RED", sil);
+  const dos = await B.evaluate(id => firebase.database().ref("dosyalar/" + id).set({ musteri: "x" }).then(() => "YAZILDI", e => "RED"), "zz-izinsiz-" + RUN);
+  ok("Yönetici olmayan dosyalar'a YAZAMIYOR (canlı kural)", dos === "RED", dos);
+  if (dos === "YAZILDI") await D.ref("dosyalar/zz-izinsiz-" + RUN).remove();
+  ok("Depo görevlisi sayfasında JS hatası yok", B.hatalar.length === 0, B.hatalar.join(" | "));
+
+  /* ===== C) EKSTRUDER OPERATÖRÜ ===== */
+  log("— C) Ekstruder operatörü (fason + yetki sınırı) —");
+  const C = await giris("eks", true);
+  ok("Operatör işi görüyor", await isHazir(C, NO.j3));
+  await C.evaluate(n => { tAks("fason", window.isE.find(e => e.no === n)); return 1; }, NO.j3); await bekle(500);
+  await C.fill('dialog[open] [data-k="firma"]', "Sinama Fason"); await C.click("dialog[open] [data-ok]");
+  ok("Fasona gönderildi (operatör yazabildi)", !!(await poll(async () => { const f = await get("isEmirleri/" + J.j3 + "/fason"); return f && f.aktif === true; })));
+  await C.evaluate(n => { tAks("fasongeldi", window.isE.find(e => e.no === n)); return 1; }, NO.j3);
+  ok("Fasondan geldi", !!(await poll(async () => { const f = await get("isEmirleri/" + J.j3 + "/fason"); return f && f.aktif === false; })));
+  const tk = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/teslimK").set({ 0: 1 }).then(() => "YAZILDI", e => "RED"), J.j3);
+  ok("Operatör teslimK YAZAMIYOR (canlı kural)", tk === "RED", tk);
+  const od = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/odeme").set({ bekle: true }).then(() => "YAZILDI", e => "RED"), J.j3);
+  ok("Operatör ödeme işareti YAZAMIYOR (canlı kural)", od === "RED", od);
+  ok("Operatör sayfasında JS hatası yok", C.hatalar.length === 0, C.hatalar.join(" | "));
+} catch (e) {
+  bad++; log("❌ Sınama durdu: " + String(e.message).split("\n")[0].slice(0, 200));
+} finally {
+  try { if (tarayici) await tarayici.close(); } catch (e) { }
+  try { await temizle(); } catch (e) { bad++; log("❌ TEMİZLİK HATASI (elle bak): " + String(e.message).slice(0, 160)); }
+}
+log(`\nSONUÇ: ${say} kontrol, ${bad} sorun`);
+process.exit(bad ? 1 : 0);

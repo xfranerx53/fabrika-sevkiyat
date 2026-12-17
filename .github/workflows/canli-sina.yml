@@ -1,0 +1,29 @@
+# Canlı sınama (v199): gerçek siteye test hesaplarıyla girer, teslim akışlarını dener, SONRA kendi kayıtlarını siler.
+# Elle: Actions → "Canlı sınama" → Run workflow. Otomatik çalışmaz. Log'a müşteri/kişi bilgisi yazılmaz.
+name: Canlı sınama
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: canli-sina
+jobs:
+  sina:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      DB_URL: https://sevkiyat-fc22b-default-rtdb.firebaseio.com
+      SITE: https://sevkiyat-fc22b.web.app/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
+      - run: npx playwright install --with-deps chromium
+      - name: Sına
+        run: node .github/canli-sina.mjs sina
+      - name: Temizlik (her durumda)
+        if: always()
+        run: node .github/canli-sina.mjs temizle
