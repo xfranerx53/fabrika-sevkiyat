@@ -16,9 +16,9 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script src="hatakayit.js?v=197"></script>
-<link rel="stylesheet" href="style.css?v=197">
-<script src="yazi.js?v=197"></script>
+<script src="hatakayit.js?v=198"></script>
+<link rel="stylesheet" href="style.css?v=198">
+<script src="yazi.js?v=198"></script>
 </head>
 <body>
 <input type="file" id="irsF" accept="image/*" capture="environment" class="hide">
@@ -726,8 +726,22 @@
   <h3 id="dpT" style="margin-bottom:4px">Depoya giriş</h3>
   <p class="mut" style="font-size:13px;margin-bottom:8px">Her sipariş sütunu için depoya giren kg ve paket / koli sayısını yazın. Boş bıraktığınız sütun kaydedilmez.</p>
   <div id="dpRows"></div>
+  <label id="dpElW" class="hide" style="display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:2px 0 8px;padding:8px;border:1.5px dashed #0e7490;border-radius:8px;background:#ecfeff"><input type="checkbox" id="dpEl" style="width:auto;margin-top:3px"><span><b>🤝 Müşteri kendisi / şoförü alacak</b><br><span class="mut" style="font-size:13px">Sevkiyata hiç girmesin, kaydettikten sonra doğrudan Dosyalar'a geçsin.</span></span></label>
   <div class="err" id="dpE" style="margin-top:6px"></div>
   <div style="display:flex;gap:8px"><button class="btn b6" id="dpNo">Vazgeç</button><button class="btn b3" id="dpOk">Kaydet → BİTEN</button></div>
+</dialog>
+<dialog id="dElden">
+  <h3 id="elT" style="margin-bottom:4px">🤝 Elden teslim</h3>
+  <p class="mut" style="font-size:13px;margin-bottom:8px">Bu iş Sevkiyat'a hiç girmeden doğrudan <b>Dosyalar</b>'a alınır (müşteri kendisi gelip aldığında ya da şoförünü gönderdiğinde).</p>
+  <div id="elOz" class="note" style="margin-bottom:8px"></div>
+  <label class="s">Kim teslim aldı?</label>
+  <select id="elTur"><option value="Müşteri kendisi aldı">Müşteri kendisi aldı</option><option value="Müşterinin şoförü / aracı aldı">Müşterinin şoförü / aracı aldı</option><option value="Nakliye / kargo aldı">Nakliye / kargo aldı</option><option value="Diğer">Diğer</option></select>
+  <label class="s">Teslim alanın adı / araç plakası (isteğe bağlı)</label>
+  <input id="elKim" maxlength="60" placeholder="Örn: Ahmet Yılmaz · 34 ABC 123">
+  <label class="s">Not (isteğe bağlı)</label>
+  <input id="elNot" maxlength="120" placeholder="Örn: irsaliye müşteride kaldı">
+  <div class="err" id="elE" style="margin-top:6px"></div>
+  <div style="display:flex;gap:8px"><button class="btn b6" id="elNo">Vazgeç</button><button class="btn b3" id="elOk">🤝 Teslim edildi → Dosyalar</button></div>
 </dialog>
 <dialog id="qrDlg" style="width:min(520px,95vw)">
   <h3 style="margin-bottom:8px">📷 QR ile açılan iş emri</h3>
@@ -743,19 +757,19 @@
   <input id="qtM" placeholder="Örn: MG-0945" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn b6" id="qtX" type="button">Vazgeç</button><button class="btn b3" id="qtOk" type="button">Aç</button></div>
 </dialog>
-<script src="xlsx-yaz.js?v=197"></script>
-<script src="raporlar.js?v=197"></script>
+<script src="xlsx-yaz.js?v=198"></script>
+<script src="raporlar.js?v=198"></script>
 
 <div id="toast"></div>
 
-<script src="logo.js?v=197"></script>
-<script src="app.js?v=197"></script>
+<script src="logo.js?v=198"></script>
+<script src="app.js?v=198"></script>
 <!-- FOTO BÜYÜTME + İNDİRME (bağımsız blok: ana koddan ayrı, hata olsa bile uygulamayı etkilemez) -->
 <div id="fvBox"><img id="fvImg" alt="Fotoğraf"><div class="fvb"><a id="fvDl" download="foto.jpg" href="#">⬇️ İndir</a><button id="fvCl" type="button">✖ Kapat</button></div><small>İndirme çalışmazsa fotoğrafa uzun basıp "Kaydet" seçin.</small></div>
-<script src="foto-onizleme.js?v=197"></script>
-<script src="saat.js?v=197"></script>
+<script src="foto-onizleme.js?v=198"></script>
+<script src="saat.js?v=198"></script>
 <div id="prn"></div>
-<script src="diyalog.js?v=197"></script>
+<script src="diyalog.js?v=198"></script>
 <!-- ===================== ETİKET AŞAMASI (Godex / etiket yazıcı) ===================== -->
 <dialog id="lbDlg">
   <h3 id="lbT" style="margin-bottom:4px">🏷️ Etiket hazırla</h3>
@@ -826,9 +840,9 @@
   <button class="btn b6" id="lbWX" type="button">Vazgeç</button>
 </dialog>
 <div id="lprn"></div>
-<script src="qr.js?v=197"></script>
-<script src="etkyazici.js?v=197"></script>
-<script src="etiket.js?v=197"></script>
+<script src="qr.js?v=198"></script>
+<script src="etkyazici.js?v=198"></script>
+<script src="etiket.js?v=198"></script>
 <dialog id="gDlg" style="width:min(520px,95vw);max-height:90vh;overflow:auto">
   <h3 style="margin-bottom:4px">📋 Getir — geçmişte yazılan ebatlar</h3>
   <p style="font-size:13px;color:#64748b;margin-bottom:6px">Müşteri adını yazın: o müşteriye yazılmış her ayrı ebat ayrı satırda gelir. İstediklerinizi tikleyin (en çok 3), «Getir»e basın. Seri no ve tarih yeniden verilir.</p>
@@ -838,35 +852,35 @@
   <div id="gtL"></div>
   <div style="position:sticky;bottom:0;background:#fff;padding-top:6px;display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="btn b3" id="gOk" type="button" disabled>Ebat seçin</button><button class="btn b6" id="gX" type="button">Kapat</button></div>
 </dialog>
-<script src="adrsec.js?v=197"></script>
-<script src="talimat.js?v=197"></script>
-<script src="tahsilat.js?v=197"></script>
-<script src="bildirim.js?v=197"></script>
-<script src="surum.js?v=197"></script>
-<script src="maliyet.js?v=197"></script>
-<script src="granul.js?v=197"></script>
-<script src="arama.js?v=197"></script>
-<script src="israpor.js?v=197"></script>
-<script src="fotookut.js?v=197"></script>
-<script src="sesasistan.js?v=197"></script>
-<script src="pano.js?v=197"></script>
-<script src="stokaktar.js?v=197"></script>
-<script src="baglanti.js?v=197"></script>
-<script src="hesap.js?v=197"></script>
-<script src="yz.js?v=197"></script>
-<script src="adrtam.js?v=197"></script>
-<script src="yzmesaj.js?v=197"></script>
-<script src="kurulum.js?v=197"></script>
-<script src="sevkmesaj.js?v=197"></script>
-<script src="musteri.js?v=197"></script>
-<script src="musterikrm.js?v=197"></script>
-<script src="mikroozet.js?v=197"></script>
-<script src="oturum.js?v=197"></script>
-<script src="vardiya.js?v=197"></script>
-<script src="ayarlar.js?v=197"></script>
-<script src="islem.js?v=197"></script>
-<script src="fire.js?v=197"></script>
-<script src="yzcek.js?v=197"></script>
-<script src="sw-kayit.js?v=197"></script>
+<script src="adrsec.js?v=198"></script>
+<script src="talimat.js?v=198"></script>
+<script src="tahsilat.js?v=198"></script>
+<script src="bildirim.js?v=198"></script>
+<script src="surum.js?v=198"></script>
+<script src="maliyet.js?v=198"></script>
+<script src="granul.js?v=198"></script>
+<script src="arama.js?v=198"></script>
+<script src="israpor.js?v=198"></script>
+<script src="fotookut.js?v=198"></script>
+<script src="sesasistan.js?v=198"></script>
+<script src="pano.js?v=198"></script>
+<script src="stokaktar.js?v=198"></script>
+<script src="baglanti.js?v=198"></script>
+<script src="hesap.js?v=198"></script>
+<script src="yz.js?v=198"></script>
+<script src="adrtam.js?v=198"></script>
+<script src="yzmesaj.js?v=198"></script>
+<script src="kurulum.js?v=198"></script>
+<script src="sevkmesaj.js?v=198"></script>
+<script src="musteri.js?v=198"></script>
+<script src="musterikrm.js?v=198"></script>
+<script src="mikroozet.js?v=198"></script>
+<script src="oturum.js?v=198"></script>
+<script src="vardiya.js?v=198"></script>
+<script src="ayarlar.js?v=198"></script>
+<script src="islem.js?v=198"></script>
+<script src="fire.js?v=198"></script>
+<script src="yzcek.js?v=198"></script>
+<script src="sw-kayit.js?v=198"></script>
 </body>
 </html>
