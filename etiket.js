@@ -33,21 +33,28 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   /* QR: etiketi okutan telefon / okuyucu uygulamayı bu iş emriyle açar */
   var qrMemo={};
   function qrUrl(no){return location.href.split(/[?#]/)[0].replace(/index\.html$/,"")+"?is="+encodeURIComponent(no)}
+  /* İş emrine bağlı etiket: QR = iş emri bağlantısı. «Yeni etiket» (iş emri yok): QR = etiketin kendi yazısı (işin adı, ürün, ebat, kg) — yazı değişince QR de güncellenir */
+  function qrVeri(o){if(cur&&cur.no)return qrUrl(cur.no);
+    var kg=o&&o.kg>0?N(o.kg)+" KG":"",L=[];
+    if(!o||!(T(o.isAdi)||T(o.urun)||T(o.ebat)))return"";
+    if(T(o.isAdi))L.push(T(o.isAdi));if(T(o.urun))L.push("ÜRÜN: "+T(o.urun));if(T(o.ebat))L.push("EBAT: "+T(o.ebat));if(kg)L.push("KG: "+kg);
+    return L.join("\n")}
   function qrSvg(t){if(qrMemo[t])return qrMemo[t];
-    var q=new window.QRLib(-1,0);q.addData(t);q.make();var n=q.getModuleCount(),m=2,d="";
+    var n0=0;for(var k0 in qrMemo)n0++;if(n0>150)qrMemo={};
+    var q=new window.QRLib(-1,0);q.addData(unescape(encodeURIComponent(t)));q.make();var n=q.getModuleCount(),m=2,d="";
     for(var r=0;r<n;r++){var c=0;while(c<n){if(q.isDark(r,c)){var s=c;while(c<n&&q.isDark(r,c))c++;d+="M"+(s+m)+" "+(r+m)+"h"+(c-s)+"v1h-"+(c-s)+"z"}else c++}}
     var z=n+2*m;return qrMemo[t]='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+z+' '+z+'" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet"><rect width="'+z+'" height="'+z+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
-  function qrRow(c,o){if(!c.qr||!cur||!cur.no)return"";
-    return'<div class="lbq"><div class="qrc">'+qrSvg(qrUrl(cur.no))+'</div><div class="qt"><div class="lbc qa" data-w="1"><span>'+X(T(o.isAdi))+'</span></div></div></div>'}
+  function qrRow(c,o){var v=c.qr?qrVeri(o):"";if(!v)return"";
+    return'<div class="lbq"><div class="qrc">'+qrSvg(v)+'</div><div class="qt"><div class="lbc qa" data-w="1"><span>'+X(T(o.isAdi))+'</span></div></div></div>'}
   function lblSmall(o,c){
-    var kg=o.kg>0?N(o.kg)+" KG":"",rows=row(o.isAdi,"",1)+row(o.urun,"")+row(o.ebat,"")+row(kg,""),q=!!(c.qr&&cur&&cur.no),one,
+    var kg=o.kg>0?N(o.kg)+" KG":"",rows=row(o.isAdi,"",1)+row(o.urun,"")+row(o.ebat,"")+row(kg,""),qv=c.qr?qrVeri(o):"",q=!!qv,one,
       lg=c.mag?'<div class="lbc blk lgs"><img src="'+LG_B+'" alt=""></div>':"";
     if(c.rot){/* yatay yazım: 50×30 mm tasarım, 90° döndürülüp 30×50 hücreye oturur */
-      one='<div class="ls lso"><div class="lsr"><div class="lbx lh">'+lg+row(o.isAdi,"",1)+'<div class="lhb">'+(q?'<div class="lbq sq"><div class="qrc">'+qrSvg(qrUrl(cur.no))+'</div></div>':"")+'<div class="lhr">'+row(o.urun,"")+row(o.ebat,"")+row(kg,"")+'</div></div></div></div></div>';
+      one='<div class="ls lso"><div class="lsr"><div class="lbx lh">'+lg+row(o.isAdi,"",1)+'<div class="lhb">'+(q?'<div class="lbq sq"><div class="qrc">'+qrSvg(qv)+'</div></div>':"")+'<div class="lhr">'+row(o.urun,"")+row(o.ebat,"")+row(kg,"")+'</div></div></div></div></div>';
       return'<div class="lb sm3" style="width:'+c.w+'mm;height:'+(c.h-0.3)+'mm;--cw:'+(c.w/3)+'mm;--ch:'+c.h+'mm">'+one+one+one+'</div>';
     }
     one='<div class="ls"><div class="lbx">'+lg;
-    if(q)one+='<div class="lbq sq"><div class="qrc">'+qrSvg(qrUrl(cur.no))+'</div></div>';
+    if(q)one+='<div class="lbq sq"><div class="qrc">'+qrSvg(qv)+'</div></div>';
     one+=rows+'</div></div>';
     return'<div class="lb sm3" style="width:'+c.w+'mm;height:'+(c.h-0.3)+'mm;--cw:'+(c.w/3)+'mm;--ch:'+c.h+'mm">'+one+one+one+'</div>';
   }
@@ -62,7 +69,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     var kg=o.kg>0?N(o.kg)+" KG":"";
     var h='<div class="lb" style="width:'+c.w+'mm;height:'+(c.h-0.3)+'mm">';
     if(c.mag)h+='<div class="lbh"><div class="lbc blk"><img src="'+LG_A+'" alt=""></div><div class="lbhm"><div class="lbc" data-g="h"><span>MAG AMBALAJ</span></div><div class="lbc" data-g="h"><span>A.Ş.</span></div></div><div class="lbc blk"><img src="'+LG_B+'" alt=""></div></div>';
-    var qrOn=!!(c.qr&&cur&&cur.no);
+    var qrOn=!!(c.qr&&qrVeri(o));
     h+='<div class="lbx">'+qrRow(c,o)+(qrOn?"":row(o.isAdi,"",1))+row(o.urun,"ÜRÜN")+row(o.ebat,"EBAT")+row(kg,"KG")+'</div>';
     if(c.mag)h+='<div class="lbf"><div class="lbc" data-g="f"><span>Cumhuriyet Mahallesi Meclis Caddesi No:62 Silivri/İSTANBUL</span></div><div class="lbc" data-g="f"><span>info@magambalaj.com</span></div><div class="lbc" data-g="f"><span>www.magambalaj.com</span></div></div>';
     return h+'</div>';
