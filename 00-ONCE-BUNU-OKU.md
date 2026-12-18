@@ -28,8 +28,9 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (18.12.2026, v204)
+## Şu anki durum (18.12.2026, v205)
 Son eklenenler (ayrıntı günlükte):
+- v205 **Fabrika işleyişi** (fabrika.js): makine planı, vardiya teslimi, 🏭 MAKİNELER (verim, bakım, fire hedefi, hammadde, vardiya notları, kalite), depo girişinde kalite kontrol.
 - v204 **Mesajlar herkese + cevap + 🔧 makine arızası (fotoğraftan seçilir)**; fire.js'te artık yalnız fire. Makine listesi mesaj.js MAK, fotoğraflar makine/.
 - v203 **✉️ Yönetici mesajları** (mesaj.js): kişiye/herkese mesaj, program içi bağlantı (sekme, rota, iş emri, web), gönderilenlerde kim okudu.
 - v202 **Sevkiyatta araç yükü + rota**: araç başına toplam kg ve renkli doluluk çubuğu (Isuzu 5.500, Ford 3.000 kg — app.js ARAC_KAP), araç başına rota (otomatik en kısa + elle ↑↓, kaydedilen sıra şoförde de görünür, Google Haritalar'da açılır). rules.json: urunler/$id/rotaSira.

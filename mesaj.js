@@ -37,7 +37,7 @@
   function basla(){var u=me();if(!u||typeof rec==="undefined"||!rec||rec.onay!==true){if(kRef){kRef.off();kRef=null;kUid=null;KUTU={}}if(yRef){yRef.off();yRef=null}return}
     if(kUid===u)return;if(kRef)kRef.off();if(yRef)yRef.off();kUid=u;KUTU={};
     kRef=db.ref("mesajKutu/"+u).orderByChild("z").limitToLast(80);
-    kRef.on("value",function(s){KUTU=s.val()||{};rozet();var d=el("dMsj");if(d&&d.open&&(sekme==="kutu"||sekme==="ariza"))ciz();var t=el("dMsjOku");if(t&&t.open&&t.dataset.ust)konusma(t.dataset.ust)},function(){KUTU={}});
+    kRef.on("value",function(s){KUTU=s.val()||{};rozet();var d=el("dMsjK");if(d&&d.open&&(sekme==="kutu"||sekme==="ariza"))ciz();var t=el("dMsjOku");if(t&&t.open&&t.dataset.ust)konusma(t.dataset.ust)},function(){KUTU={}});
     yRef=db.ref("yoneticiListe");yRef.on("value",function(s){YON=s.val()||{}},function(){YON={}});
     if(adm())setTimeout(yonYaz,4000)}
   async function yonYaz(){try{var v=(await db.ref("kullanicilar").once("value")).val()||{},o={};K=v;
@@ -59,7 +59,7 @@
   function yonUidler(){return Object.keys(YON).filter(function(u){return u!==me()})}
 
   /* ---------------- pencere ---------------- */
-  function dlg(){var d=el("dMsj");if(d)return d;d=document.createElement("dialog");d.id="dMsj";d.style.cssText="width:min(540px,96vw);border:0;border-radius:14px;padding:0";
+  function dlg(){var d=el("dMsjK");if(d)return d;d=document.createElement("dialog");d.id="dMsjK";d.style.cssText="width:min(540px,96vw);border:0;border-radius:14px;padding:0";
     d.innerHTML='<div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb"><b style="font-size:18px">✉️ Mesajlar</b><button type="button" id="msjX" style="font-size:20px;background:none;border:0;cursor:pointer">✕</button></div>'+
       '<div style="display:flex;gap:6px;padding:10px 16px 0"><button type="button" class="btn sm" data-ms="yeni" style="margin:0;flex:1;padding:8px 4px">✏️ Yaz</button><button type="button" class="btn sm" data-ms="ariza" style="margin:0;flex:1;padding:8px 4px">🔧 Arıza bildir</button><button type="button" class="btn sm" data-ms="kutu" style="margin:0;flex:1;padding:8px 4px">📥 Mesajlarım</button></div>'+
       '<div id="msjB" style="padding:10px 16px 16px;max-height:76vh;overflow:auto"></div>';
@@ -67,7 +67,7 @@
     d.querySelectorAll("[data-ms]").forEach(function(b){b.onclick=function(){sekme=b.dataset.ms;ciz()}});return d}
   async function ac(s){basla();var d=dlg();sekme=s||(adm()?"yeni":"kutu");if(!d.open)d.showModal();el("msjB").textContent="Yükleniyor…";
     if(adm())try{K=(await db.ref("kullanicilar").once("value")).val()||{}}catch(er){K={}}ciz()}
-  function ciz(){document.querySelectorAll("#dMsj [data-ms]").forEach(function(b){b.className="btn sm "+(b.dataset.ms===sekme?"b2":"b6")});
+  function ciz(){document.querySelectorAll("#dMsjK [data-ms]").forEach(function(b){b.className="btn sm "+(b.dataset.ms===sekme?"b2":"b6")});
     if(sekme==="ariza")return arizaCiz();if(sekme==="kutu")return kutuCiz();return adm()?yeniYon():yeniCal()}
   function kisiler(){return Object.keys(K).filter(function(k){var v=K[k];return v&&v.onay===true&&k!==me()&&!/^🤖/.test(v.ad||"")})
     .sort(function(a,b){var x=K[a],y=K[b];return String(x.rol||"").localeCompare(String(y.rol||""),"tr")||String(x.ad||"").localeCompare(String(y.ad||""),"tr")})}
@@ -83,19 +83,19 @@
       metinHtml()+
       '<label for="msjG" style="font-weight:800;margin-top:10px;display:block">Dokununca açılsın (isteğe bağlı)</label><select id="msjG">'+GIT.map(function(x){return'<option value="'+x[0]+'">'+e(x[1])+'</option>'}).join("")+'</select>'+
       '<input id="msjR" class="hide" maxlength="300" style="margin-top:6px"><div class="err" id="msjE" style="margin-top:6px"></div>'+
-      '<button type="button" class="btn b2" id="msjOk" style="width:100%;margin-top:8px">📨 Gönder</button>';
+      '<button type="button" class="btn b2" id="msjGon" style="width:100%;margin-top:8px">📨 Gönder</button>';
     var hep=el("msjHep"),kut=function(){return[].slice.call(B.querySelectorAll("[data-uid]"))};
     hep.onchange=function(){el("msjKisi").style.opacity=hep.checked?".4":"1";kut().forEach(function(c){c.disabled=hep.checked})};
     B.querySelectorAll("[data-rol]").forEach(function(b){b.onclick=function(){var l=roller[b.dataset.rol]||[],cs=kut().filter(function(c){return l.indexOf(c.dataset.uid)>=0}),hepsi=cs.every(function(c){return c.checked});cs.forEach(function(c){c.checked=!hepsi})}});
     metinBagla();
     el("msjG").onchange=function(){var g=el("msjG").value,r=el("msjR");r.classList.toggle("hide",g!=="isno"&&g!=="url");r.value="";r.placeholder=g==="url"?"https://…":"İş emri no (örn. MG-1035)";if(!r.classList.contains("hide"))r.focus()};
-    el("msjOk").onclick=async function(){var E=el("msjE"),m=el("msjM").value.trim(),g=el("msjG").value,r=el("msjR").value.trim(),hp=el("msjHep").checked;
+    el("msjGon").onclick=async function(){var E=el("msjE"),m=el("msjM").value.trim(),g=el("msjG").value,r=el("msjR").value.trim(),hp=el("msjHep").checked;
       var A=hp?L.slice():kut().filter(function(c){return c.checked}).map(function(c){return c.dataset.uid});
       if(!A.length){E.textContent="Kime gönderileceğini seçin.";return}if(!m){E.textContent="Mesaj yazın.";return}
       if(g==="isno"&&!r){E.textContent="İş emri numarasını yazın.";return}
       if(g==="url"&&!/^https?:\/\/\S+$/i.test(r)){E.textContent="Geçerli bir web adresi yapıştırın (https:// ile başlamalı).";return}
       var al={};if(hp)al.genel=true;else A.forEach(function(u){al[u]=true});
-      var b=el("msjOk");b.disabled=true;
+      var b=el("msjGon");b.disabled=true;
       try{await yolla(A,{tur:"mesaj",b:m.split("\n")[0].slice(0,110),m:m.slice(0,600),al:al,git:g==="isno"?"is":g,r:(g==="isno"||g==="url")?r.slice(0,300):""},hp?["genel"]:A.map(function(u){return"u_"+u}));
         toast("✓ Mesaj gönderildi ("+(hp?"herkese":A.length+" kişiye")+")");sekme="kutu";ciz()}
       catch(er){b.disabled=false;E.textContent="Gönderilemedi: "+hata(er)}}}
@@ -105,12 +105,12 @@
   /* ---- çalışan: yönetime yaz ---- */
   function yeniCal(){var B=el("msjB"),Y=yonUidler();
     B.innerHTML='<div style="background:#eff6ff;border-radius:10px;padding:8px 10px;font-weight:700">Kime: 🛡 Yönetim ('+(Y.length?Y.map(function(u){return e(kisiAd(u))}).join(", "):"yönetici listesi yükleniyor…")+')</div>'+
-      metinHtml("Ne yazmak istiyorsunuz?")+'<div class="err" id="msjE" style="margin-top:6px"></div><button type="button" class="btn b2" id="msjOk" style="width:100%;margin-top:8px">📨 Gönder</button>'+
+      metinHtml("Ne yazmak istiyorsunuz?")+'<div class="err" id="msjE" style="margin-top:6px"></div><button type="button" class="btn b2" id="msjGon" style="width:100%;margin-top:8px">📨 Gönder</button>'+
       '<div style="font-size:13px;color:#667085;margin-top:8px">Makine arızası için «🔧 Arıza bildir» sekmesini kullanın.</div>';
     metinBagla();
-    el("msjOk").onclick=async function(){var E=el("msjE"),m=el("msjM").value.trim(),Y2=yonUidler();if(!m){E.textContent="Mesaj yazın.";return}
+    el("msjGon").onclick=async function(){var E=el("msjE"),m=el("msjM").value.trim(),Y2=yonUidler();if(!m){E.textContent="Mesaj yazın.";return}
       if(!Y2.length){E.textContent="Yönetici listesi henüz yok; bir yönetici programı açınca dolar. Biraz sonra tekrar deneyin.";return}
-      var b=el("msjOk");b.disabled=true;
+      var b=el("msjGon");b.disabled=true;
       try{await yolla(Y2,{tur:"mesaj",b:m.split("\n")[0].slice(0,110),m:m.slice(0,600),al:{yon:true}},["yon"]);toast("✓ Yönetime gönderildi");sekme="kutu";ciz()}
       catch(er){b.disabled=false;E.textContent="Gönderilemedi: "+hata(er)}}}
 
@@ -167,21 +167,21 @@
     var h='<div style="padding:12px 16px;background:'+renk+';color:#fff;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+bas+'</b><button type="button" id="kKap" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">✕</button></div><div style="padding:12px 16px;max-height:72vh;overflow:auto">';
     if(ar)h+='<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">'+(mk?'<img src="makine/'+mk.id+'.jpg" alt="" style="width:110px;height:80px;object-fit:contain;background:#f8fafc;border-radius:8px;flex:none">':'')+'<div><b style="font-size:17px">'+e(i.mad||"Makine")+'</b><br>'+(i.durdu?'<span style="color:#b91c1c;font-weight:800">🛑 Makine durdu</span>':'<span style="color:#b45309;font-weight:800">⚠️ Çalışıyor, sorunlu</span>')+'<br><small style="color:#667085">'+(acik?'Açık: '+sure((Date.now()-(+i.z||0))/6e4):'Duruş: '+sure(((+i.gz||0)-(+i.z||0))/6e4)+(i.gk?' · gideren: '+e(i.gk):''))+'</small></div></div>';
     h+=L.map(function(x){var ben=x.ku===me();return'<div style="margin:6px 0;display:flex;'+(ben?'justify-content:flex-end':'')+'"><div style="max-width:88%;padding:8px 10px;border-radius:12px;background:'+(ben?'#ede9fe':'#f1f5f9')+'"><div style="font-size:12px;color:#667085">'+(ben?"Siz":e(x.k||"?"))+' · '+e(zf(x.z))+'</div><div style="white-space:pre-wrap;font-size:15px">'+e(x.m||x.b)+'</div></div></div>'}).join("");
-    h+='<div id="kOk"></div>';
+    h+='<div id="kOkundu"></div>';
     var lnk=i.git&&i.git!=="msj";
     if(lnk)h+='<button type="button" class="btn b2" id="kGit" style="width:100%;margin:6px 0">➡️ '+e((GAD[i.git==="is"&&i.r?"isno":i.git]||"Aç").replace(/^\S+\s/,""))+(i.git==="is"&&i.r?" "+e(i.r):"")+'</button>';
     if(acik&&(adm()||i.ku===me()))h+='<button type="button" class="btn b3" id="kGid" style="width:100%;margin:6px 0;font-size:16px">✅ Arıza giderildi</button>';
-    h+='<div style="display:flex;gap:6px;margin-top:8px"><textarea id="kCv" rows="2" maxlength="600" placeholder="Cevap yazın…" style="flex:1"></textarea><button type="button" class="btn b2" id="kCvOk" style="width:auto;margin:0">↩️ Gönder</button></div><div class="err" id="kE"></div></div>';
+    h+='<div style="display:flex;gap:6px;margin-top:8px"><textarea id="kCv" rows="2" maxlength="600" placeholder="Cevap yazın…" style="flex:1"></textarea><button type="button" class="btn b2" id="kCvOk" style="width:auto;margin:0">↩️ Gönder</button></div><div class="err" id="kMsjE"></div></div>';
     d.innerHTML=h;d.dataset.ust=ust;el("kCv").value=tx;
     d.querySelector("#kKap").onclick=function(){d.close()};
-    if(lnk)d.querySelector("#kGit").onclick=function(){d.close();var x=el("dMsj");if(x&&x.open)x.close();if(window.bilGit)bilGit({git:i.git,r:i.r,_ac:1})};
+    if(lnk)d.querySelector("#kGit").onclick=function(){d.close();var x=el("dMsjK");if(x&&x.open)x.close();if(window.bilGit)bilGit({git:i.git,r:i.r,_ac:1})};
     var gb=d.querySelector("#kGid");if(gb)gb.onclick=function(){gider(i,gb)};
     d.querySelector("#kCvOk").onclick=function(){cevapla(i,this)};
     if(!d.open)d.showModal();
-    okunduHtml(i).then(function(x){var o=d.querySelector("#kOk");if(o&&d.dataset.ust===ust)o.innerHTML=x}).catch(function(){})}
+    okunduHtml(i).then(function(x){var o=d.querySelector("#kOkundu");if(o&&d.dataset.ust===ust)o.innerHTML=x}).catch(function(){})}
   function katilimcilar(i){/* konuşmadaki kişiler (ben hariç) */var S={};if(i.ku)S[i.ku]=1;var al=i.al||{};
     if(al.yon)yonUidler().forEach(function(u){S[u]=1});Object.keys(al).forEach(function(u){if(u!=="yon"&&u!=="genel")S[u]=1});delete S[me()];return Object.keys(S)}
-  async function cevapla(i,b){var t=el("kCv"),m=t.value.trim(),E=el("kE");if(!m){E.textContent="Cevap yazın.";return}
+  async function cevapla(i,b){var t=el("kCv"),m=t.value.trim(),E=el("kMsjE");if(!m){E.textContent="Cevap yazın.";return}
     /* herkese giden duyuruya cevap yalnız gönderene gider; diğerlerinde konuşmadaki herkese */
     var A=i.al&&i.al.genel?(i.ku!==me()?[i.ku]:[]):katilimcilar(i);
     if(!adm())A=A.filter(function(u){return YON[u]});

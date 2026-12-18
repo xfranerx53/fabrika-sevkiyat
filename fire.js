@@ -18,7 +18,7 @@
     d.innerHTML='<h3 style="margin-bottom:6px">🗑 Fire kaydı</h3><div style="font-size:13px;color:#667085;margin-bottom:6px">Makine arızası için: ✉️ Mesajlar › 🔧 Arıza bildir</div>'+
       '<div class="hide" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" data-ft="fire" style="flex:1;margin:0">🗑 Fire</button><button type="button" class="btn" data-ft="ariza" style="flex:1;margin:0">🔧 Arıza / duruş</button></div>'+
       '<div class="grid"><div><label for="frAs">Bölüm</label><select id="frAs">'+Object.keys(AS).map(function(k){return'<option value="'+k+'">'+AS[k]+'</option>'}).join("")+'</select></div>'+
-      '<div><label for="frMk">Makine</label><input id="frMk" list="frMkL" maxlength="40" placeholder="Örn: Ekstruder 2"><datalist id="frMkL"></datalist></div></div>'+
+      '<div><label for="frMk">Makine</label><select id="frMk"></select><datalist id="frMkL"></datalist></div></div>'+
       '<div class="grid" style="margin-top:6px"><div id="frKgW"><label for="frKg">Fire (kg)</label><input id="frKg" inputmode="decimal" placeholder="0"></div><div id="frDkW" class="hide"><label for="frDk">Duruş (dakika)</label><input id="frDk" inputmode="numeric" placeholder="0"></div>'+
       '<div><label for="frIs">İş emri no (varsa)</label><input id="frIs" list="frIsL" maxlength="20" placeholder="MG-0945"><datalist id="frIsL"></datalist></div></div>'+
       '<label for="frSb" style="margin-top:6px">Neden</label><div id="frCh" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px"></div>'+
@@ -73,9 +73,11 @@
     catch(x){oz.innerHTML='<div class="mut">Kayıtlar okunamadı: '+e(errText(x))+'</div>';L.innerHTML=""}}
   async function isListesi(){try{var v=(await db.ref("isEmirleri").orderByChild("eklenmeTarihi").limitToLast(80).once("value")).val()||{};
     g("frIsL").innerHTML=Object.keys(v).map(function(k){var x=v[k]||{};return x.no&&x.asama!=="bitti"?'<option value="'+e(x.no)+'">'+e((x.musteri||"")+" · "+(AS[x.asama]||x.asama||""))+'</option>':""}).join("")}catch(x){}}
+  /* v205: makine listesi (mesaj.js MAKINELER) — bölüme göre */
+  function mkDoldur(as,v){var M=(window.MAKINELER||[]).filter(function(x){return x.as===as}),s=g("frMk");s.innerHTML='<option value="">— Makine seçin —</option>'+M.map(function(x){return'<option value="'+e(x.ad)+'">'+e(x.ad)+'</option>'}).join("");s.value=v||"";if(s.value!==(v||""))s.value=""}
   function ac(){var d=dlg();turSec("fire");var as=ROL[R().rol]||"ekstruder";g("frAs").value=as;
-    var m="";try{m=localStorage.getItem("frMk_"+as)||""}catch(x){}g("frMk").value=m;g("frE").textContent="";g("frSb").value="";g("frKg").value="";g("frDk").value="";g("frIs").value="";
-    g("frAs").onchange=function(){var m2="";try{m2=localStorage.getItem("frMk_"+g("frAs").value)||""}catch(x){}g("frMk").value=m2};
+    var m="";try{m=localStorage.getItem("frMk_"+as)||""}catch(x){}mkDoldur(as,m);g("frE").textContent="";g("frSb").value="";g("frKg").value="";g("frDk").value="";g("frIs").value="";
+    g("frAs").onchange=function(){var m2="";try{m2=localStorage.getItem("frMk_"+g("frAs").value)||""}catch(x){}mkDoldur(g("frAs").value,m2)};
     d.showModal();liste();isListesi()}
   function dugme(){if(g("mFire"))return;var ref=document.querySelector('.menuBtn[data-go="uretim"]');if(!ref)return;
     var b=document.createElement("button");b.className="menuBtn";b.id="mFire";b.type="button";b.style.background="#9a3412";
