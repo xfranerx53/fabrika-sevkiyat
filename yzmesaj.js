@@ -28,7 +28,7 @@
   async function gemini(metin){var a=await anahtar();if(!a)return null;var ad=adresler().map(function(x){return x.ad}).slice(0,400);
     var p="Bir ambalaj fabrikasının sevkiyat programısın. Aşağıdaki mesaj şoföre verilecek bir iş. SADECE JSON döndür: {\"tur\":\"talimat\"|\"tahsilat\",\"firma\":\"<listeden birebir ad ya da boş>\",\"metin\":\"<şoför için kısa, net iş cümlesi>\",\"tutar\":<sayı ya da null>}. "+
       "firma MUTLAKA aşağıdaki kayıtlı adres listesinden birebir seçilmeli; mesajdaki firma listede yoksa boş bırak, ASLA uydurma. Çek/ödeme/para almak = tahsilat; mal götürmek/almak, başka işler = talimat.\nKAYITLI ADRESLER:\n"+ad.join("\n")+"\n\nMESAJ:\n"+metin;
-    var M=[a.model,"gemini-flash-latest","gemini-2.5-flash","gemini-2.5-flash-lite"].filter(function(m,i,x){return m&&x.indexOf(m)===i}).slice(0,3);
+    var M=[a.model,"gemini-flash-latest","gemini-2.5-flash"].filter(function(m,i,x){return m&&x.indexOf(m)===i});if(window.gmModeller)M=await gmModeller(a.anahtar,M);M=M.slice(0,4); /* v208 güncel model listesi */
     for(var i=0;i<M.length;i++){try{var ctl=new AbortController(),zt=setTimeout(function(){ctl.abort()},20000);
       var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(M[i])+":generateContent",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":a.anahtar},
         body:JSON.stringify({contents:[{parts:[{text:p}]}],generationConfig:{temperature:0,responseMimeType:"application/json"}})});clearTimeout(zt);
