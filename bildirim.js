@@ -38,9 +38,10 @@
         L.push(c)});
       if(!L.length)return;
       var key=db.ref("bildirim").push().key,v={t:ks(o.t||"genel",12),b:ks(o.b,120),k:ks((rec&&rec.ad)||"?",100),ku:me(),z:TS()};
-      if(o.m)v.m=ks(o.m,400);if(o.ik)v.ik=ks(o.ik,8);if(o.git)v.git=ks(o.git,20);if(o.r)v.r=ks(o.r,100);
+      if(o.m)v.m=ks(o.m,400);if(o.ik)v.ik=ks(o.ik,8);if(o.git)v.git=ks(o.git,20);if(o.r)v.r=ks(o.r,300);
       L.forEach(function(c){try{db.ref("bildirim/"+c+"/"+key).set(v).catch(function(){})}catch(e){}});
       pushYolla(L,{t:v.t,b:v.b,m:v.m||"",ik:v.ik||"",git:v.git||"",r:v.r||"",key:key});
+      return key;
     }catch(e){}
   }
   window.bil=bil;
@@ -236,6 +237,7 @@
   /* ---------------- GİT (bildirime dokununca ilgili ekran) ---------------- */
   function git(x){
     var g=String(x.git||""),d=$("dBild");if(d&&d.open)d.close();kapatPop();
+    if(x.t==="mesaj"&&!x._ac&&window.mesajGoster)return mesajGoster(x,function(y){git(Object.assign({},y,{_ac:1}))}); /* v203: önce mesajın tamamı */
     var ac=function(m){menuOk=true;modSec(m);show("vApp");window.scrollTo(0,0)};
     try{
       if(g==="is"&&x.r){if(isVeriGor())qrIsle(x.r);else toast("İş emirlerine erişim yetkiniz yok.");return}
@@ -246,6 +248,11 @@
       if(g==="granul"){if(!modGor("granul"))return toast("Granül bölümüne erişim yetkiniz yok.");ac("granul");return}
       if(g==="dos"){if(!modGor("dos"))return toast("Dosyalar bölümüne erişim yetkiniz yok.");ac("dos");return}
       if(g==="hes"){var h=document.querySelector("[data-hes]");if(h)h.click();return}
+      /* v203: yönetici mesajlarındaki bağlantılar */
+      if(g==="url"){if(/^https?:\/\//i.test(x.r||""))window.open(x.r,"_blank","noopener");return}
+      if(g.indexOf("rota:")===0){if(!modGor("sevk"))return toast("Sevkiyat bölümüne erişim yetkiniz yok.");ac("sevk");vTabSet("sev");var sb=document.querySelector('#tabs button[data-t="sevk_edilecek"]');if(sb)sb.click();if(window.aracRotaAc)setTimeout(function(){aracRotaAc(g.slice(5))},300);return}
+      if(g==="yz"){if(window.yzAc)yzAc();return}
+      if(g==="is"||g==="uretim"||g==="rap"){if(!modGor(g))return toast("Bu bölüme erişim yetkiniz yok.");ac(g);return}
     }catch(e){toast(errText(e))}
   }
   function bilAcKey(k){var x=LISTE.find(function(y){return y.key===k});if(x){okuIsaretle(+x.z);git(x)}else panelAc()}
@@ -276,7 +283,7 @@
     if(okHata)uy.push('<div class="note" style="margin:0 0 8px">⚠️ Okundu bilgisi kaydedilemiyor: '+esc(okHata)+'</div>');
     $("bdUy").innerHTML=uy.join("");
     d.innerHTML=G.length?G.map(function(x){var y=+x.z>acikSon;
-      return '<button type="button" class="bli'+(y?" yeni":"")+'" data-k="'+esc(x.key)+'"><span class="bik">'+esc(x.ik||"🔔")+'</span><span class="bim"><b>'+esc(sade(x.b))+'</b>'+(x.m?'<span class="sub">'+esc(x.m)+'</span>':"")+'<span class="who">'+esc(x.k||"")+(x.k?" · ":"")+esc(zmn(x.z))+'</span></span>'+(y?'<span class="bnk"></span>':"")+'</button>'}).join("")
+      return '<button type="button" class="bli'+(y?" yeni":"")+(x.t==="mesaj"?" msj":"")+'" data-k="'+esc(x.key)+'"><span class="bik">'+esc(x.ik||"🔔")+'</span><span class="bim"><b>'+esc(sade(x.b))+'</b>'+(x.m?'<span class="sub">'+esc(x.m)+'</span>':"")+'<span class="who">'+esc(x.k||"")+(x.k?" · ":"")+esc(zmn(x.z))+'</span></span>'+(y?'<span class="bnk"></span>':"")+'</button>'}).join("")
       :'<p class="mut" style="margin:6px 0 10px">'+(sekme==="yeni"?"Okunmamış bildirim yok.":"Henüz bildirim yok. Sizi ilgilendiren bir şey olduğunda burada görünür.")+'</p>';
     telDurum();
   }
