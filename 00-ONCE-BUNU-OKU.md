@@ -27,8 +27,9 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (17.12.2026, v199)
+## Şu anki durum (18.12.2026, v200)
 Son eklenenler (ayrıntı günlükte):
+- v200 **İş emri formunda KLİŞE alanı**; form sırası fişteki gibi (Boy yukarı, Baskı rengi aşağı). rules.json değişti → kural-yayinla.
 - v199 **13 senaryo (teslim.js)**: kısmi teslim, bekleyen mal günü, iptal/stoğa al, eksik-fazla teslim, iade, numune/hediye/iç kullanım, toplu elden, kesimsiz iş, fason, teslim alan+foto, depo düzeltme, ödeme bekleyen. rules.json değişti → push sonrası kural-yayinla.
 - v174–175 oturum yönetimi + çevrimiçi durumu · v176 sütunlar yerinde kalır + ölçüye ayrı fiyat · v177–178 formda TERMİN / SP. NO (kalın)
 - v179 «⤴ Başka aşamaya gönder» + Tüm fişler tüm aşamalar · v180 fişler en yeni en üstte · v181 «Form» yerine «Fişler» ızgarası

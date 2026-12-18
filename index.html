@@ -16,9 +16,9 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script src="hatakayit.js?v=199"></script>
-<link rel="stylesheet" href="style.css?v=199">
-<script src="yazi.js?v=199"></script>
+<script src="hatakayit.js?v=200"></script>
+<link rel="stylesheet" href="style.css?v=200">
+<script src="yazi.js?v=200"></script>
 </head>
 <body>
 <input type="file" id="irsF" accept="image/*" capture="environment" class="hide">
@@ -629,6 +629,7 @@
    <tr><th>TERMİN :</th><td><input id="iTermin" type="date"><small style="color:#64748b;display:block">teslim tarihi (isteğe bağlı) — formun solunda yazar</small></td><th>SP. NO :</th><td><input id="iSpNo" placeholder="Sipariş no" maxlength="40"></td></tr>
    <tr><th>İŞİN ADI :</th><td><input id="iAdi" placeholder="İşin adı (MTB)"></td><th>F/X :</th><td><select id="iFx"><option value="X-PEŞİN">X-PEŞİN</option><option value="F-PEŞİN">F-PEŞİN</option><option value="-">-</option></select></td></tr>
    <tr><th>STOK ADI :</th><td><input id="iSt" placeholder="OR.LDPE BASKILI TORBA"></td><th id="iFyL"></th><td id="iFyT"><div id="iFyW" class="hide"><div class="ifx"><input id="iFy" inputmode="decimal" placeholder="Fiyat"><select id="iPb"><option value="TRY">₺ TL</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select><label class="chip"><input type="checkbox" id="iKd">+KDV</label></div><button type="button" class="btn sm b6" id="iFySB" style="margin:4px 0 0;padding:3px 8px;font-size:12px">＋ Ölçüye ayrı fiyat</button><div id="iFySW" class="hide ifs"><input id="iFyS0" inputmode="decimal" placeholder="1. ölçü fiyatı"><input id="iFyS1" inputmode="decimal" placeholder="2. ölçü fiyatı"><input id="iFyS2" inputmode="decimal" placeholder="3. ölçü fiyatı"><small>Boş bırakılan ölçü üstteki fiyatı kullanır.</small></div></div></td></tr>
+   <tr><th>KLİŞE :</th><td colspan="3"><input id="iKl" maxlength="60" placeholder="Klişe (yoksa boş bırakın)"></td></tr>
   </table>
   <table class="ifm">
    <colgroup><col style="width:21%"><col style="width:26.3%"><col style="width:26.3%"><col style="width:26.4%"></colgroup>
@@ -644,8 +645,8 @@
    <tr><th class="ihd" colspan="4">BASKI - KESİM İŞ TAKİP FORMU <label class="chip"><input type="checkbox" id="iBv">Baskılı iş (matbaaya gider)</label> <label class="chip"><input type="checkbox" id="iKy">Kesimsiz (kesim aşaması atlanır)</label></th></tr>
    
    <tr><th>ÜRÜN ADI :</th><td><input data-c="0" data-f="urunAdi" list="dl_urunAdi" placeholder="ATLET"></td><td><input data-c="1" data-f="urunAdi" list="dl_urunAdi" placeholder="Ürün adı"></td><td><input data-c="2" data-f="urunAdi" list="dl_urunAdi" placeholder="Ürün adı"></td></tr>
-   <tr><th>BASKI RENGİ :</th><td><input data-c="0" data-f="renk" list="dl_renk" placeholder="1. baskı rengi"></td><td><input data-c="1" data-f="renk" list="dl_renk" placeholder="2. baskı rengi"></td><td><input data-c="2" data-f="renk" list="dl_renk" placeholder="3. baskı rengi"></td></tr>
    <tr><th>BOY / KAZAN :</th><td><input data-c="0" data-f="boy" list="dl_boy" placeholder="Boy (cm)"></td><td><input data-c="1" data-f="boy" list="dl_boy" placeholder="Boy (cm)"></td><td><input data-c="2" data-f="boy" list="dl_boy" placeholder="Boy (cm)"></td></tr>
+   <tr><th>BASKI RENGİ :</th><td><input data-c="0" data-f="renk" list="dl_renk" placeholder="1. baskı rengi"></td><td><input data-c="1" data-f="renk" list="dl_renk" placeholder="2. baskı rengi"></td><td><input data-c="2" data-f="renk" list="dl_renk" placeholder="3. baskı rengi"></td></tr>
    <tr><th>NOT :</th><td><input data-c="0" data-f="notB" maxlength="200" value="-" placeholder="1. ölçü notu"></td><td><input data-c="1" data-f="notB" maxlength="200" value="-" placeholder="2. ölçü notu"></td><td><input data-c="2" data-f="notB" maxlength="200" value="-" placeholder="3. ölçü notu"></td></tr>
      <tr><th>PAKET / KG :</th><td><input data-c="0" data-f="paketKg" maxlength="40" inputmode="decimal" placeholder="1. paket kg"></td><td><input data-c="1" data-f="paketKg" maxlength="40" inputmode="decimal" placeholder="2. paket kg"></td><td><input data-c="2" data-f="paketKg" maxlength="40" inputmode="decimal" placeholder="3. paket kg"></td></tr>
   </table>
@@ -765,19 +766,19 @@
   <input id="qtM" placeholder="Örn: MG-0945" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn b6" id="qtX" type="button">Vazgeç</button><button class="btn b3" id="qtOk" type="button">Aç</button></div>
 </dialog>
-<script src="xlsx-yaz.js?v=199"></script>
-<script src="raporlar.js?v=199"></script>
+<script src="xlsx-yaz.js?v=200"></script>
+<script src="raporlar.js?v=200"></script>
 
 <div id="toast"></div>
 
-<script src="logo.js?v=199"></script>
-<script src="app.js?v=199"></script>
+<script src="logo.js?v=200"></script>
+<script src="app.js?v=200"></script>
 <!-- FOTO BÜYÜTME + İNDİRME (bağımsız blok: ana koddan ayrı, hata olsa bile uygulamayı etkilemez) -->
 <div id="fvBox"><img id="fvImg" alt="Fotoğraf"><div class="fvb"><a id="fvDl" download="foto.jpg" href="#">⬇️ İndir</a><button id="fvCl" type="button">✖ Kapat</button></div><small>İndirme çalışmazsa fotoğrafa uzun basıp "Kaydet" seçin.</small></div>
-<script src="foto-onizleme.js?v=199"></script>
-<script src="saat.js?v=199"></script>
+<script src="foto-onizleme.js?v=200"></script>
+<script src="saat.js?v=200"></script>
 <div id="prn"></div>
-<script src="diyalog.js?v=199"></script>
+<script src="diyalog.js?v=200"></script>
 <!-- ===================== ETİKET AŞAMASI (Godex / etiket yazıcı) ===================== -->
 <dialog id="lbDlg">
   <h3 id="lbT" style="margin-bottom:4px">🏷️ Etiket hazırla</h3>
@@ -848,9 +849,9 @@
   <button class="btn b6" id="lbWX" type="button">Vazgeç</button>
 </dialog>
 <div id="lprn"></div>
-<script src="qr.js?v=199"></script>
-<script src="etkyazici.js?v=199"></script>
-<script src="etiket.js?v=199"></script>
+<script src="qr.js?v=200"></script>
+<script src="etkyazici.js?v=200"></script>
+<script src="etiket.js?v=200"></script>
 <dialog id="gDlg" style="width:min(520px,95vw);max-height:90vh;overflow:auto">
   <h3 style="margin-bottom:4px">📋 Getir — geçmişte yazılan ebatlar</h3>
   <p style="font-size:13px;color:#64748b;margin-bottom:6px">Müşteri adını yazın: o müşteriye yazılmış her ayrı ebat ayrı satırda gelir. İstediklerinizi tikleyin (en çok 3), «Getir»e basın. Seri no ve tarih yeniden verilir.</p>
@@ -860,36 +861,36 @@
   <div id="gtL"></div>
   <div style="position:sticky;bottom:0;background:#fff;padding-top:6px;display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="btn b3" id="gOk" type="button" disabled>Ebat seçin</button><button class="btn b6" id="gX" type="button">Kapat</button></div>
 </dialog>
-<script src="adrsec.js?v=199"></script>
-<script src="talimat.js?v=199"></script>
-<script src="tahsilat.js?v=199"></script>
-<script src="bildirim.js?v=199"></script>
-<script src="surum.js?v=199"></script>
-<script src="maliyet.js?v=199"></script>
-<script src="granul.js?v=199"></script>
-<script src="arama.js?v=199"></script>
-<script src="teslim.js?v=199"></script>
-<script src="israpor.js?v=199"></script>
-<script src="fotookut.js?v=199"></script>
-<script src="sesasistan.js?v=199"></script>
-<script src="pano.js?v=199"></script>
-<script src="stokaktar.js?v=199"></script>
-<script src="baglanti.js?v=199"></script>
-<script src="hesap.js?v=199"></script>
-<script src="yz.js?v=199"></script>
-<script src="adrtam.js?v=199"></script>
-<script src="yzmesaj.js?v=199"></script>
-<script src="kurulum.js?v=199"></script>
-<script src="sevkmesaj.js?v=199"></script>
-<script src="musteri.js?v=199"></script>
-<script src="musterikrm.js?v=199"></script>
-<script src="mikroozet.js?v=199"></script>
-<script src="oturum.js?v=199"></script>
-<script src="vardiya.js?v=199"></script>
-<script src="ayarlar.js?v=199"></script>
-<script src="islem.js?v=199"></script>
-<script src="fire.js?v=199"></script>
-<script src="yzcek.js?v=199"></script>
-<script src="sw-kayit.js?v=199"></script>
+<script src="adrsec.js?v=200"></script>
+<script src="talimat.js?v=200"></script>
+<script src="tahsilat.js?v=200"></script>
+<script src="bildirim.js?v=200"></script>
+<script src="surum.js?v=200"></script>
+<script src="maliyet.js?v=200"></script>
+<script src="granul.js?v=200"></script>
+<script src="arama.js?v=200"></script>
+<script src="teslim.js?v=200"></script>
+<script src="israpor.js?v=200"></script>
+<script src="fotookut.js?v=200"></script>
+<script src="sesasistan.js?v=200"></script>
+<script src="pano.js?v=200"></script>
+<script src="stokaktar.js?v=200"></script>
+<script src="baglanti.js?v=200"></script>
+<script src="hesap.js?v=200"></script>
+<script src="yz.js?v=200"></script>
+<script src="adrtam.js?v=200"></script>
+<script src="yzmesaj.js?v=200"></script>
+<script src="kurulum.js?v=200"></script>
+<script src="sevkmesaj.js?v=200"></script>
+<script src="musteri.js?v=200"></script>
+<script src="musterikrm.js?v=200"></script>
+<script src="mikroozet.js?v=200"></script>
+<script src="oturum.js?v=200"></script>
+<script src="vardiya.js?v=200"></script>
+<script src="ayarlar.js?v=200"></script>
+<script src="islem.js?v=200"></script>
+<script src="fire.js?v=200"></script>
+<script src="yzcek.js?v=200"></script>
+<script src="sw-kayit.js?v=200"></script>
 </body>
 </html>
