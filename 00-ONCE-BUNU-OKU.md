@@ -28,8 +28,9 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (18.12.2026, v202)
+## Şu anki durum (18.12.2026, v203)
 Son eklenenler (ayrıntı günlükte):
+- v203 **✉️ Yönetici mesajları** (mesaj.js): kişiye/herkese mesaj, program içi bağlantı (sekme, rota, iş emri, web), gönderilenlerde kim okudu.
 - v202 **Sevkiyatta araç yükü + rota**: araç başına toplam kg ve renkli doluluk çubuğu (Isuzu 5.500, Ford 3.000 kg — app.js ARAC_KAP), araç başına rota (otomatik en kısa + elle ↑↓, kaydedilen sıra şoförde de görünür, Google Haritalar'da açılır). rules.json: urunler/$id/rotaSira.
 - **21.12.2026 Pazartesi: program tüm fabrikada yürürlüğe girdi.** Bundan sonra çalışanların göreceği her değişiklik önce sahibe sorulur; hata düzeltmeleri bekleyen/ altına yama. Veri tüketimi canlı sınamada ölçülür (18.12: açılışta yönetici ~0,9 MB, depo ~0,4 MB, ekstruder ~0,1 MB → aylık tahmin 10 GB ücretsiz sınırın çok altında). Google Monitoring kota ölçümü faturalandırma istediği için çalışmıyor (zararsız uyarı).
 - v201 **Deneme öncesi sağlamlaştırma**: güncelleme sonrası bağlantı kopunca uygulamanın açılmaması (sw.js) düzeldi; zararsız ResizeObserver kaydı yok; **günlük tam veritabanı yedeği** özel depoda `yedek/fabrika/` (son 30 gün, teşhisle birlikte alınır).

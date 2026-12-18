@@ -950,7 +950,7 @@
             ".validate": "newData.isString() && newData.val().length <= 400"
           },
           "t": {
-            ".validate": "newData.isString() && newData.val().matches(/^(is|asama|sevk|talimat|tahsilat|stok|granul|hesap|duyuru|genel)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(is|asama|sevk|talimat|tahsilat|stok|granul|hesap|duyuru|genel|mesaj)$/)"
           },
           "ik": {
             ".validate": "newData.isString() && newData.val().length <= 8"
@@ -959,7 +959,7 @@
             ".validate": "newData.isString() && newData.val().length <= 20"
           },
           "r": {
-            ".validate": "newData.isString() && newData.val().length <= 100"
+            ".validate": "newData.isString() && newData.val().length <= 300"
           },
           "k": {
             ".validate": "newData.isString() && newData.val().length <= 100"
@@ -978,7 +978,7 @@
     },
     "bildirimOku": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
+        ".read": "auth != null && (auth.uid === $uid || (root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true))",
         ".write": "auth != null && auth.uid === $uid && root.child('kullanicilar').child(auth.uid).child('onay').val() === true",
         "son": {
           ".validate": "newData.isNumber() && newData.val() <= now + 600000"
@@ -1281,6 +1281,42 @@
         ".validate": "!newData.exists() || newData.hasChildren(['u','z','d'])",
         "z": {
           ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        }
+      }
+    },
+    "mesajGiden": {
+      ".read": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true",
+      ".indexOn": [
+        "z"
+      ],
+      "$id": {
+        ".write": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true",
+        ".validate": "newData.hasChildren(['b','m','al','z'])",
+        "b": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "m": {
+          ".validate": "newData.isString() && newData.val().length <= 400"
+        },
+        "git": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "r": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "k": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "z": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "al": {
+          "$u": {
+            ".validate": "newData.val() === true"
+          }
+        },
+        "$other": {
+          ".validate": "false"
         }
       }
     }
