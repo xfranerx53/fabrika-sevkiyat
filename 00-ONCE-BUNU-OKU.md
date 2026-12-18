@@ -28,8 +28,9 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (18.12.2026, v206)
+## Şu anki durum (18.12.2026, v207)
 Son eklenenler (ayrıntı günlükte):
+- v207 **❓ Yardım asistanı** (yardim.js, yardim-kilavuz.txt, bildirim sunucusu /yardim). Çalışan ekranında bir şey değişince **yardim-kilavuz.txt** ve **dil-sozluk.js** de güncellenir.
 - v206 **🌐 Dil seçeneği** (dil.js, dil-sozluk.js): TR/EN/AR/Darice/Peştuca, çalışan ekranları; yeni çalışan ekranı metni eklerken dil-sozluk.js'e de satır ekle.
 - v205 **Fabrika işleyişi** (fabrika.js): makine planı, vardiya teslimi, 🏭 MAKİNELER (verim, bakım, fire hedefi, hammadde, vardiya notları, kalite), depo girişinde kalite kontrol.
 - v204 **Mesajlar herkese + cevap + 🔧 makine arızası (fotoğraftan seçilir)**; fire.js'te artık yalnız fire. Makine listesi mesaj.js MAK, fotoğraflar makine/.

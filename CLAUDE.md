@@ -11,6 +11,8 @@ MAG AMBALAJ fabrika stok ve sevkiyat programı. Sahibi kod bilmez, Türkçe yaza
 4. Bildirim sunucusu kodunda (`cloudflare/` klasörü) sahibinin iletişim bilgisi var: o dosyayı shell ile okuma/arama, Read ve Edit araçlarını kullan; bu bilgiyi komuta veya adrese yazma.
 5. Engellenen eylemi başka yoldan deneme; sahibine söyle.
 
+**Çalışan ekranı değiştiyse:** yardım asistanının kılavuzu `yardim-kilavuz.txt` ve dil sözlüğü `dil-sozluk.js` de güncellenir.
+
 **İş bitti sayılır:** `node kontrol.js` → «Sorun yok» + (varsa) emülatör kural sınaması geçti + sınama yapıldıysa söyle, yapılmadıysa «canlıda denenmedi» de.
 
 **Büyük/belirsiz işte** (ör. Mikro'ya yazma, yeni modül): koda girmeden önce sahibine en fazla 3 kısa soru sor; tasarımda tek çıktı yerine 2-3 seçenek göster.

@@ -1530,6 +1530,40 @@
       "$other": {
         ".validate": "false"
       }
+    },
+    "yardimSoru": {
+      ".read": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true",
+      ".indexOn": [
+        "z"
+      ],
+      "$id": {
+        ".write": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && ((!data.exists() && newData.child('uid').val() === auth.uid) || (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true && !newData.exists()))",
+        ".validate": "newData.hasChildren(['uid', 'soru', 'z'])",
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "k": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "rol": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "dil": {
+          ".validate": "newData.isString() && newData.val().length <= 4"
+        },
+        "soru": {
+          ".validate": "newData.isString() && newData.val().length <= 600"
+        },
+        "cevap": {
+          ".validate": "newData.isString() && newData.val().length <= 1500"
+        },
+        "z": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
     }
   }
 }

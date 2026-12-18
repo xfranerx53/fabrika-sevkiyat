@@ -209,6 +209,10 @@
     d.querySelector("#msjTm").onclick=function(){d.close()};if(lnk)d.querySelector("#msjGit").onclick=function(){d.close();if(window.bilGit)bilGit(Object.assign({},x,{_ac:1}))};
     d.dataset.ust="";d.showModal()};
   window.mesajAc=ac;window.arizaAc=function(){ac("ariza")};
+  /* v207: yardım asistanından «Yönetime sor» */
+  window.yonetimeYaz=async function(m){basla();var Y=yonUidler();if(!Y.length){await new Promise(function(r){setTimeout(r,1500)});Y=yonUidler()}
+    if(!Y.length&&!adm())throw new Error("Yönetici listesi henüz yok; birazdan tekrar deneyin.");
+    m=String(m||"").trim().slice(0,600);return yolla(Y,{tur:"mesaj",b:m.split("\n")[0].slice(0,110),m:m,al:{yon:true}},["yon"])};
 
   /* ---------------- düğmeler ---------------- */
   function dugme(){if(el("bMsj"))return;var bell=el("bBell");if(!bell)return;var b=document.createElement("button");b.className="btn b6 sm";b.id="bMsj";b.type="button";b.textContent="✉️";b.title="Mesajlar · Arıza bildir";b.onclick=function(){ac()};bell.parentNode.insertBefore(b,bell);

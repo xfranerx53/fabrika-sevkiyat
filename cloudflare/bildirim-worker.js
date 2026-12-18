@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v192
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v207
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -15,6 +15,9 @@
      POST /abone     -> bu telefonu kaydet   {sub, cihaz, kapat:[...]}       (Firebase giriş jetonu gerekir)
      POST /sil       -> bu telefonun kaydını sil {endpoint}                  (Firebase giriş jetonu gerekir)
      POST /gonder    -> bildirimi ilgili telefonlara gönder {kanallar:[...], b, m, ik, git, key, t}
+     POST /yardim    -> (v207) ❓ program yardım asistanı {soru, dil, rol, ekran, gecmis, hatalar} -> {cevap, yonetim}. Gemini anahtarı
+                        sunucuda okunur (okumaAyar, hizmet hesabıyla) — çalışanın telefonuna anahtar gitmez. Kılavuz: site/yardim-kilavuz.txt.
+                        Kişi başı günde 60, toplam 1500 soru (KV sayacı).
      POST /sina      -> kendi telefonlarıma deneme bildirimi; yönetici {herkes:true} ile TÜM telefonlara
      POST /alindi    -> (giriş gerekmez) telefon bildirimi aldığında haber verir {endpoint, test}; «ulaştı» zamanı tutulur
      POST /liste     -> (yalnız yönetici) kimin kaç telefonu kayıtlı, son bildirim ne zaman ulaştı
@@ -299,6 +302,65 @@ async function konumlar(env, liste, iz) {
   return { ok: true, konum: o };
 }
 
+/* ---------------- v207: ❓ YARDIM ASİSTANI ---------------- */
+let DBJ = null, DBJ_T = 0, KLV = null, KLV_T = 0, GKEY = null, GKEY_T = 0;
+async function dbJeton(env) {
+  if (DBJ && Date.now() - DBJ_T < 50 * 60e3) return DBJ;
+  const sa = JSON.parse(env.FB_SA), simdi = Math.floor(Date.now() / 1000);
+  const pem = String(sa.private_key).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const k = await crypto.subtle.importKey("pkcs8", b64uDec(pem.replace(/\+/g, "-").replace(/\//g, "_")), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const bas = b64u(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" }))), yuk = b64u(enc.encode(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email", aud: "https://oauth2.googleapis.com/token", iat: simdi, exp: simdi + 3600 })));
+  const imza = b64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", k, enc.encode(bas + "." + yuk)));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + bas + "." + yuk + "." + imza });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error("veritabanı erişim jetonu alınamadı");
+  DBJ = j.access_token; DBJ_T = Date.now(); return DBJ;
+}
+async function geminiAyar(env) {
+  if (GKEY && Date.now() - GKEY_T < 3600e3) return GKEY;
+  const r = await fetch(DB_URL + "/okumaAyar.json?access_token=" + encodeURIComponent(await dbJeton(env)));
+  const v = r.ok ? await r.json() : null;
+  if (!v || !v.anahtar) throw new Error("yapay zekâ anahtarı yok");
+  GKEY = { anahtar: String(v.anahtar), model: String(v.model || "") }; GKEY_T = Date.now(); return GKEY;
+}
+async function kilavuz() {
+  if (KLV && Date.now() - KLV_T < 600e3) return KLV;
+  try { const r = await fetch(IZINLI_SITELER[0] + "/yardim-kilavuz.txt?t=" + Math.floor(Date.now() / 600e3), { cf: { cacheTtl: 300 } }); if (r.ok) { KLV = (await r.text()).slice(0, 60000); KLV_T = Date.now(); } } catch (e) { }
+  return KLV || "";
+}
+const DILAD = { tr: "Türkçe", en: "English", ar: "العربية (Modern Standard Arabic, simple words)", fa: "دری (Afghan Dari Persian, simple words)", ps: "پښتو (Pashto, simple words)" };
+async function yardim(env, uid, kayit, g) {
+  const gun = trGun(), a1 = "yardim:" + uid + ":" + gun, a2 = "yardim:*:" + gun;
+  const n1 = +(await env.KV.get(a1)) || 0, n2 = +(await env.KV.get(a2)) || 0;
+  if (n1 >= 60 || n2 >= 1500) return { ok: false, hata: "kota", yonetim: true };
+  const soru = String(g.soru || "").trim().slice(0, 600); if (!soru) return { ok: false, hata: "soru yok" };
+  const dil = DILAD[g.dil] ? g.dil : "tr", klv = await kilavuz();
+  const ctx = ["Kullanıcı rolü: " + String(kayit.rol || "?") + (kayit.yonetici === true ? " (YÖNETİCİ)" : ""), "Açık bölümleri: " + String(g.bolum || "").slice(0, 200), "Şu an ekranı: " + String(g.ekran || "").slice(0, 200),
+    (Array.isArray(g.hatalar) && g.hatalar.length ? "Son hata mesajları (telefonunda): " + g.hatalar.slice(0, 4).map(x => String(x).slice(0, 160)).join(" | ") : "")].filter(Boolean).join("\n");
+  const sistem = "Sen MAG AMBALAJ fabrikasının 'Fabrika Stok & Sevkiyat' programının YARDIM ASİSTANISIN. Fabrika çalışanlarına programın NASIL KULLANILACAĞINI anlatırsın.\n" +
+    "KURALLAR:\n1) YALNIZ aşağıdaki KILAVUZ'a dayan. Kılavuzda olmayan bir düğme, ekran ya da özellik UYDURMA.\n2) Cevabı MUTLAKA şu dilde yaz: " + DILAD[dil] + ". Çok basit kelimeler, kısa cümleler kullan (okuma yazması az olabilir).\n" +
+    "3) Adım adım yaz (1, 2, 3 …), en çok 6 adım. Her düğmenin başındaki SİMGEYİ (emoji) mutlaka yaz (örn. 🔧, ✉️, 🔁, 🗑, ✓) — kullanıcı düğmeyi simgeden bulur. Düğme adını kullanıcının dilinde yaz.\n" +
+    "4) Kullanıcının rolünü dikkate al: rolünün göremediği bölümü önerme; yetkisi yoksa 'bunu yönetici yapar' de.\n5) Program dışı soru (maaş, izin, kişisel konu, makine tamiri tekniği) ise kibarca 'bunu yöneticinize sorun' de.\n" +
+    "6) Cevabı bilmiyorsan ya da kullanıcının sorunu programla çözülemiyorsa sonuna tek başına bir satır olarak [YONETIM] yaz (yönetime sor düğmesi çıkar).\n7) Şifre, anahtar, başka kişinin bilgisi gibi şeyleri asla verme.\n\nKILAVUZ:\n" + klv;
+  const icerik = [];
+  (Array.isArray(g.gecmis) ? g.gecmis.slice(-6) : []).forEach(x => { if (x && (x.r === "user" || x.r === "model") && x.t) icerik.push({ role: x.r, parts: [{ text: String(x.t).slice(0, 800) }] }); });
+  icerik.push({ role: "user", parts: [{ text: ctx + "\n\nSORU: " + soru }] });
+  const A = await geminiAyar(env), M = [A.model, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter((m, i, a) => m && a.indexOf(m) === i);
+  let son = "";
+  for (const m of M) {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": A.anahtar },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sistem }] }, contents: icerik, generationConfig: { temperature: 0.2, maxOutputTokens: 900 } }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { son = (j.error && j.error.message) || ("HTTP " + r.status); if (r.status === 404 || r.status === 429 || r.status >= 500 || /not found|quota|overload/i.test(son)) continue; break; }
+    const t = (((j.candidates || [])[0] || {}).content || {}).parts || [], metin = t.map(p => p.text || "").join("").trim();
+    if (!metin) { son = "boş cevap"; continue; }
+    await env.KV.put(a1, String(n1 + 1), { expirationTtl: 2 * 864e2 }); await env.KV.put(a2, String(n2 + 1), { expirationTtl: 2 * 864e2 });
+    const yonetim = /\[YONETIM\]/.test(metin);
+    return { ok: true, cevap: metin.replace(/\s*\[YONETIM\]\s*/g, "\n").trim(), yonetim, model: m };
+  }
+  return { ok: false, hata: "yapay zekâ cevap vermedi: " + String(son).slice(0, 120), yonetim: true };
+}
+
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
@@ -326,6 +388,7 @@ export default {
       if (!kayit || kayit.onay !== true) return cevap({ hata: "hesap onaylı değil" }, 403, origin);
       const g = await req.json().catch(() => ({}));
       if (yol === "/konum") return cevap(await konumlar(env, g.u, g.iz === 1), 200, origin);
+      if (yol === "/yardim") { if (!env.FB_SA) return cevap({ ok: false, hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA).", yonetim: true }, 200, origin); try { return cevap(await yardim(env, uid, kayit, g), 200, origin); } catch (e) { return cevap({ ok: false, hata: String(e.message || e).slice(0, 160), yonetim: true }, 200, origin); } }
       if (yol === "/sifre") {
         if (kayit.yonetici !== true) return cevap({ hata: "Bu işlem için yönetici olmalısınız." }, 403, origin);
         const hedef = String(g.uid || ""), sifre = String(g.sifre || "");

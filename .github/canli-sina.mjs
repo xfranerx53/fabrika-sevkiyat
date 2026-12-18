@@ -36,7 +36,7 @@ async function temizle() {
     const v = (await D.ref(kok).orderByKey().limitToLast(400).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) if (r && zz(r.musteri)) { await sil(kok + "/" + k, kok === "urunler" ? "urun" : "dosya"); for (const f of ["dosyaFoto", "fotoTam", "fotolar"]) await D.ref(f + "/" + k).remove().catch(() => { }); }
   }
-  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay"]) {
+  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay", "yardimSoru"]) {
     const v = (await D.ref(kok).orderByKey().limitToLast(500).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) {
       const s = JSON.stringify(r || {});
@@ -91,7 +91,7 @@ try {
     pg.hatalar = []; pg.on("pageerror", e => pg.hatalar.push(String(e.message).slice(0, 120)));
     pg.wsBayt = 0; pg.on("websocket", ws => ws.on("framereceived", f => { pg.wsBayt += Buffer.byteLength(f.payload || ""); }));
     pg.on("dialog", d => d.accept().catch(() => { }));
-    await pg.route(/workers\.dev/, r => r.abort());             // push sunucusu çağrılmaz
+    await pg.route(/workers\.dev/, r => /\/(yardim|konum)$/.test(new URL(r.request().url()).pathname) ? r.continue() : r.abort()); // push sunucusu çağrılmaz (yardım/konum serbest)
     await pg.goto(SITE, { waitUntil: "domcontentloaded" });
     await pg.waitForFunction(() => window.firebase && firebase.apps && firebase.apps.length, null, { timeout: 30000 });
     const tok = await admin.auth().createCustomToken(UID[rol]);
@@ -212,6 +212,18 @@ try {
   const od = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/odeme").set({ bekle: true }).then(() => "YAZILDI", e => "RED"), J.j3);
   ok("Operatör ödeme işareti YAZAMIYOR (canlı kural)", od === "RED", od);
   ok("Operatör sayfasında JS hatası yok", C.hatalar.length === 0, C.hatalar.join(" | "));
+
+  /* ===== D) ❓ YARDIM ASİSTANI (gerçek sunucu + yapay zekâ; Arapça ve Türkçe) ===== */
+  log("— D) Yardım asistanı —");
+  for (const [dl, soru, harf] of [["ar", "كيف أبلّغ عن عطل في الآلة؟", /[\u0600-\u06FF]/], ["tr", "Vardiya teslim notunu nasıl yazarım?", /[a-zçğıöşü]/i]]) {
+    await C.evaluate(d => { localStorage.setItem("dil", d); window.dilSec && dilSec(d); localStorage.removeItem("yardimGecmis_" + firebase.auth().currentUser.uid); return 1; }, dl);
+    await C.evaluate(q => { yardimAc(); document.getElementById("ydS").value = q; document.getElementById("ydOk").click(); return 1; }, soru);
+    const cev = await poll(() => C.evaluate(() => { const b = [...document.querySelectorAll("#ydL [data-noi18n]")]; return b.length >= 2 && !/⏳/.test(document.getElementById("ydL").innerText) ? b[b.length - 1].innerText : null; }), 45);
+    const yedek = cev && /(لا يستطيع المساعد|Asistan şu an cevap veremiyor)/.test(cev);
+    ok(`Yardım asistanı cevap verdi (${dl})`, !!cev && !yedek && harf.test(cev), String(cev || "cevap yok").slice(0, 160));
+    log(`   ${dl}: ${String(cev || "").replace(/\s+/g, " ").slice(0, 220)}`);
+    await C.evaluate(() => { document.getElementById("dYardim").close(); return 1; });
+  }
 } catch (e) {
   bad++; log("❌ Sınama durdu: " + String(e.message).split("\n")[0].slice(0, 200));
 } finally {
