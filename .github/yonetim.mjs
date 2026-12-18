@@ -93,6 +93,19 @@ if (env("SA")) {
     if (yaz) await admin.database().ref(KOKY + "ayarlar/depolama").set({ mb: MB(top), oran, zaman: Date.now(), buyuk: sirali.slice(0, 4).map(([k, b]) => k + " " + MB(b) + " MB").join(" • ") });
     return { top, oran };
   }
+  /* v201: aylık İNDİRME kotası (ücretsiz planda 10 GB/ay; aşılırsa veritabanı ay sonuna kadar durur). Google Cloud Monitoring'den son 30 gün. */
+  async function indirmeOlc(yaz) {
+    const t = (await admin.app().options.credential.getAccessToken()).access_token, son = new Date(), bas = new Date(Date.now() - 30 * 864e5);
+    const q = new URLSearchParams({ filter: 'metric.type="firebasedatabase.googleapis.com/network/sent_bytes_count"', "interval.startTime": bas.toISOString(), "interval.endTime": son.toISOString(), "aggregation.alignmentPeriod": "86400s", "aggregation.perSeriesAligner": "ALIGN_SUM", "aggregation.crossSeriesReducer": "REDUCE_SUM" });
+    const r = await fetch(`https://monitoring.googleapis.com/v3/projects/${sa.project_id}/timeSeries?${q}`, { headers: { Authorization: "Bearer " + t } }), j = await r.json().catch(() => ({}));
+    if (!r.ok) { log(`⚠ İndirme kotası okunamadı (HTTP ${r.status}): ${String((j.error || {}).message || "").slice(0, 160)}`); return null; }
+    const gun = ((j.timeSeries || [])[0] || {}).points || [], B = gun.map(p => Number(p.value.int64Value || p.value.doubleValue || 0)), top = B.reduce((a, b) => a + b, 0);
+    const gb = Math.round(top / 1073741824 * 100) / 100, gunluk = gun.length ? Math.round(top / gun.length / 1048576) : 0, enCok = Math.round(Math.max(0, ...B) / 1048576);
+    log(`📶 İndirme (son ${gun.length} gün): ${gb} GB / 10 GB ücretsiz aylık sınır • günlük ortalama ${gunluk} MB, en yoğun gün ${enCok} MB • 22 iş günlük tahmin ${Math.round(gunluk * 22 / 1024 * 10) / 10} GB`);
+    if (gb >= 8) log("🚨 İndirme 8 GB'ı aştı — ay sonundan önce kota dolabilir"); else if (gunluk * 30 / 1024 >= 7) log("⚠ Bu hızla ay sonunda 7 GB'ı geçer — izlenmeli");
+    if (yaz) await admin.database().ref(KOKY + "ayarlar/indirme").set({ gb30: gb, gunlukMB: gunluk, enCokMB: enCok, zaman: Date.now() });
+    return gb;
+  }
   async function authHepsi() { const o = []; let t; do { const r = await admin.auth().listUsers(1000, t); o.push(...r.users); t = r.pageToken; } while (t); return o; }
   async function yetimTemizle(uygula) {
     const K = (await admin.database().ref(KOKY + "kullanicilar").once("value")).val() || {}, kayitli = new Set(Object.keys(K));
@@ -120,10 +133,12 @@ if (env("SA")) {
   }
   if (islem === "teshis") {
     try { await depolamaOlc(true); } catch (e) { log("⚠ Depolama ölçülemedi:", e.message); }
+    try { await indirmeOlc(true); } catch (e) { log("⚠ İndirme ölçülemedi:", e.message); }
     try { await yetimTemizle(true); } catch (e) { log("⚠ Yetim hesap temizliği yapılamadı:", e.message); }
   }
   if (islem === "kota-durum") {
     try { await depolamaOlc(true); } catch (e) { hata++; log("❌ Depolama ölçülemedi:", e.message); }
+    try { await indirmeOlc(false); } catch (e) { log("⚠ İndirme ölçülemedi:", e.message); }
     try { await yetimTemizle(false); } catch (e) { hata++; log("❌ Hesap sayımı yapılamadı:", e.message); }
     try { await kayitAyar(false); } catch (e) { hata++; log("❌ Kimlik ayarı okunamadı:", e.message); }
   }
