@@ -1319,6 +1319,86 @@
           ".validate": "false"
         }
       }
+    },
+    "yoneticiListe": {
+      ".read": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true",
+      ".write": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true",
+      "$uid": {
+        "ad": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "mesajKutu": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".indexOn": [
+          "z"
+        ],
+        "$key": {
+          ".write": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && ((root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true) || $uid === auth.uid || root.child('kullanicilar/' + $uid).child('yonetici').val() === true)",
+          ".validate": "newData.hasChildren(['b', 'ku', 'z'])",
+          "tur": {
+            ".validate": "newData.isString() && newData.val().matches(/^(mesaj|cevap|ariza)$/)"
+          },
+          "b": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+          },
+          "m": {
+            ".validate": "newData.isString() && newData.val().length <= 600"
+          },
+          "ku": {
+            ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "z": {
+            ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() === now)"
+          },
+          "al": {
+            "$u": {
+              ".validate": "newData.val() === true"
+            }
+          },
+          "ust": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "git": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "r": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "mk": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "mad": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "as": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "durdu": {
+            ".validate": "newData.isBoolean()"
+          },
+          "durum": {
+            ".validate": "newData.isString() && newData.val().matches(/^(acik|giderildi)$/)"
+          },
+          "gz": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "gk": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
     }
   }
 }

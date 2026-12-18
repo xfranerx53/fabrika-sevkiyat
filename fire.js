@@ -1,4 +1,4 @@
-/* fire.js — (v134) ⚠️ FİRE / ARIZA kaydı.
+/* fire.js — (v134) 🗑 FİRE kaydı. v204: ARIZA buradan KALDIRILDI → ✉️ Mesajlar › 🔧 Arıza bildir (mesaj.js, makine fotoğrafından).
    Operatör tek ekrandan: «🗑 Fire» (kaç kg, neden) ya da «🔧 Arıza / duruş» (hangi makine, kaç dakika, neden) yazar; 🎤 ile söyleyebilir.
    Veri: uretimOlay/{id} {tur:fire|ariza, asama, makine, isNo, kg, dk, sebep, kim, uid, zaman}. Herkes son 7 günü görür; silme yalnız yönetici.
    Mag Pazar gece ajanı bu kayıtlardan makine/aşama başına fire kg, duruş saati ve fire maliyetini çıkarır (Kazanç Panosu, Fabrika sayfası).
@@ -15,8 +15,8 @@
   var R=function(){return(typeof rec!=="undefined"&&rec)||{}},yon=function(){return typeof isAdmin==="function"&&isAdmin()};
   var sayi=function(v){v=String(v||"").replace(",",".").replace(/[^\d.]/g,"");var n=parseFloat(v);return isFinite(n)&&n>0?Math.round(n*100)/100:0};
   function dlg(){var d=g("dFire");if(d)return d;d=document.createElement("dialog");d.id="dFire";d.style.width="min(520px,96vw)";
-    d.innerHTML='<h3 style="margin-bottom:6px">⚠️ Fire / Arıza kaydı</h3>'+
-      '<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" data-ft="fire" style="flex:1;margin:0">🗑 Fire</button><button type="button" class="btn" data-ft="ariza" style="flex:1;margin:0">🔧 Arıza / duruş</button></div>'+
+    d.innerHTML='<h3 style="margin-bottom:6px">🗑 Fire kaydı</h3><div style="font-size:13px;color:#667085;margin-bottom:6px">Makine arızası için: ✉️ Mesajlar › 🔧 Arıza bildir</div>'+
+      '<div class="hide" style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" data-ft="fire" style="flex:1;margin:0">🗑 Fire</button><button type="button" class="btn" data-ft="ariza" style="flex:1;margin:0">🔧 Arıza / duruş</button></div>'+
       '<div class="grid"><div><label for="frAs">Bölüm</label><select id="frAs">'+Object.keys(AS).map(function(k){return'<option value="'+k+'">'+AS[k]+'</option>'}).join("")+'</select></div>'+
       '<div><label for="frMk">Makine</label><input id="frMk" list="frMkL" maxlength="40" placeholder="Örn: Ekstruder 2"><datalist id="frMkL"></datalist></div></div>'+
       '<div class="grid" style="margin-top:6px"><div id="frKgW"><label for="frKg">Fire (kg)</label><input id="frKg" inputmode="decimal" placeholder="0"></div><div id="frDkW" class="hide"><label for="frDk">Duruş (dakika)</label><input id="frDk" inputmode="numeric" placeholder="0"></div>'+
@@ -79,12 +79,12 @@
     d.showModal();liste();isListesi()}
   function dugme(){if(g("mFire"))return;var ref=document.querySelector('.menuBtn[data-go="uretim"]');if(!ref)return;
     var b=document.createElement("button");b.className="menuBtn";b.id="mFire";b.type="button";b.style.background="#9a3412";
-    b.innerHTML='<span class="ic">⚠️</span><div>FİRE / ARIZA<small>Fire kg, makine arızası ve duruş süresi — sesle de yazılır</small></div>';b.onclick=ac;ref.insertAdjacentElement("afterend",b);
+    b.innerHTML='<span class="ic">🗑</span><div>FİRE<small>Fire kg ve nedeni — sesle de yazılır</small></div>';b.onclick=ac;ref.insertAdjacentElement("afterend",b);
     /* şoför menüsünde gerekmez */
     /* v185: Ekstruder/Matbaa/Kesim operatörleri menüyü hiç görmez (doğrudan Üretim açılır) → aynı düğme Üretim ekranının üstünde de durur */
     var u=g("pUr"),q=g("uq"),b2=null;
     if(u&&q&&!g("uFire")){b2=document.createElement("button");b2.id="uFire";b2.type="button";b2.className="btn big";b2.style.cssText="background:#9a3412;margin:0 0 8px";
-      b2.textContent="⚠️ Fire / Arıza kaydet";b2.onclick=ac;u.insertBefore(b2,q)}
+      b2.textContent="🗑 Fire kaydet";b2.onclick=ac;u.insertBefore(b2,q)}
     var gz=function(){var r=R().rol;b.style.display=r==="Sevkiyat Sorumlusu"&&!yon()?"none":"";
       if(b2)b2.style.display=!yon()&&(r==="Ekstruder Operatörü"||r==="Matbaa Operatörü"||r==="Kesim Operatörü")?"":"none"};gz();setInterval(gz,5000)}
   window.fireAc=ac;
