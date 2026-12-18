@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v207
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v208
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -303,7 +303,7 @@ async function konumlar(env, liste, iz) {
 }
 
 /* ---------------- v207: ❓ YARDIM ASİSTANI ---------------- */
-let DBJ = null, DBJ_T = 0, KLV = null, KLV_T = 0, GKEY = null, GKEY_T = 0;
+let DBJ = null, DBJ_T = 0, KLV = null, KLV_T = 0, GKEY = null, GKEY_T = 0, GMOD = "", GMOD_L = null, GMOD_T = 0;
 async function dbJeton(env) {
   if (DBJ && Date.now() - DBJ_T < 50 * 60e3) return DBJ;
   const sa = JSON.parse(env.FB_SA), simdi = Math.floor(Date.now() / 1000);
@@ -345,20 +345,29 @@ async function yardim(env, uid, kayit, g) {
   const icerik = [];
   (Array.isArray(g.gecmis) ? g.gecmis.slice(-6) : []).forEach(x => { if (x && (x.r === "user" || x.r === "model") && x.t) icerik.push({ role: x.r, parts: [{ text: String(x.t).slice(0, 800) }] }); });
   icerik.push({ role: "user", parts: [{ text: ctx + "\n\nSORU: " + soru }] });
-  const A = await geminiAyar(env), M = [A.model, "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter((m, i, a) => m && a.indexOf(m) === i);
-  let son = "";
+  const A = await geminiAyar(env);
+  /* v208: sabit model adları Google'da kaldırılabiliyor → çalışan modeli Google'ın listesinden seç (6 saat önbellek) */
+  let M = [GMOD, A.model, "gemini-flash-latest", "gemini-2.5-flash"].filter((m, i, a) => m && a.indexOf(m) === i);
+  if (!GMOD_L || Date.now() - GMOD_T > 6 * 3600e3) {
+    try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": A.anahtar } }), j = await r.json();
+      GMOD_L = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes("generateContent") && /flash/i.test(x.name) && !/image|tts|audio|live|thinking|exp|preview|embed/i.test(x.name)).map(x => x.name.replace(/^models\//, ""))
+        .sort((a, b) => (/latest/.test(b) - /latest/.test(a)) || (/lite/.test(a) - /lite/.test(b)) || b.localeCompare(a, "en", { numeric: true })); GMOD_T = Date.now(); } catch (e) { GMOD_L = GMOD_L || []; }
+  }
+  M = M.concat(GMOD_L || []).filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 6);
+  let son = "", denenen = [];
   for (const m of M) {
+    denenen.push(m);
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(m) + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": A.anahtar },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: sistem }] }, contents: icerik, generationConfig: { temperature: 0.2, maxOutputTokens: 900 } }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { son = (j.error && j.error.message) || ("HTTP " + r.status); if (r.status === 404 || r.status === 429 || r.status >= 500 || /not found|quota|overload/i.test(son)) continue; break; }
+    if (!r.ok) { son = (j.error && j.error.message) || ("HTTP " + r.status); if (r.status === 400 || r.status === 403 || r.status === 404 || r.status === 429 || r.status >= 500 || /not found|quota|overload|no longer available|not supported/i.test(son)) continue; break; }
     const t = (((j.candidates || [])[0] || {}).content || {}).parts || [], metin = t.map(p => p.text || "").join("").trim();
     if (!metin) { son = "boş cevap"; continue; }
     await env.KV.put(a1, String(n1 + 1), { expirationTtl: 2 * 864e2 }); await env.KV.put(a2, String(n2 + 1), { expirationTtl: 2 * 864e2 });
-    const yonetim = /\[YONETIM\]/.test(metin);
+    GMOD = m; const yonetim = /\[YONETIM\]/.test(metin);
     return { ok: true, cevap: metin.replace(/\s*\[YONETIM\]\s*/g, "\n").trim(), yonetim, model: m };
   }
-  return { ok: false, hata: "yapay zekâ cevap vermedi: " + String(son).slice(0, 120), yonetim: true };
+  return { ok: false, hata: "yapay zekâ cevap vermedi (" + denenen.join(", ") + "): " + String(son).slice(0, 160), yonetim: true };
 }
 
 export default {
