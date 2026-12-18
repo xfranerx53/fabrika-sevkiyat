@@ -56,5 +56,16 @@ jobs:
           if [ -z "$TOKEN" ]; then echo "YONETIM_TOKEN yok — teşhis özel depoya yazılamadı"; exit 1; fi
           git clone -q --depth 1 "https://x-access-token:$TOKEN@github.com/xfranerx53/mag-yonetim.git" yon
           mkdir -p "yon/fabrika-sevkiyat" && cp teshis/* "yon/fabrika-sevkiyat/" 2>/dev/null || true
+          # v201: günlük tam yedek → yedek/fabrika/ (son 30 dosya kalır)
+          if ls teshis-yedek/*.gz >/dev/null 2>&1; then mkdir -p yon/yedek/fabrika && cp teshis-yedek/*.gz yon/yedek/fabrika/ && (cd yon/yedek/fabrika && ls -1 fabrika-*.json.gz | sort -r | tail -n +31 | xargs -r rm -f); fi
           cd yon && git config user.name "mag-ajan" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && (git commit -q -m "teşhis fabrika-sevkiyat $(TZ=Europe/Istanbul date +%F_%H%M)" && git push -q && echo "✅ Teşhis özel depoya yazıldı") || echo "Değişiklik yok"
+          git add -A
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git commit -q -m "teşhis fabrika-sevkiyat $(TZ=Europe/Istanbul date +%F_%H%M)"
+          # İki işlem aynı anda yazarsa biri reddedilir: güncelini alıp yeniden dene (teşhis/yedek sessizce kaybolmasın)
+          for i in 1 2 3 4; do
+            if git push -q; then echo "✅ Teşhis özel depoya yazıldı"; exit 0; fi
+            echo "Gönderilemedi — yeniden deneniyor ($i)"; sleep $((i * 5))
+            git pull -q --rebase || { git rebase --abort; echo "❌ Birleştirilemedi"; exit 1; }
+          done
+          echo "❌ Teşhis özel depoya yazılamadı"; exit 1

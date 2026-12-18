@@ -9,7 +9,8 @@
     if(son&&son.m===m&&Date.now()-son.t<120000){son.n=(son.n||1)+1}else l.push({t:Date.now(),tur:tur,m:m,s:String(s||"").slice(0,800),v:V,ekran:(document.querySelector(".view:not([hidden]),[id^=v].show")||{}).id||"",cihaz:cihaz()});
     localStorage.setItem(K,JSON.stringify(l.slice(-40)))}catch(e){}}
   window.hataKaydet=ekle;
-  window.addEventListener("error",function(e){if(!e.message)return;ekle("hata",e.message+(e.filename?" @"+String(e.filename).split("/").pop().split("?")[0]+":"+e.lineno+":"+e.colno:""),e.error&&e.error.stack)});
+  /* v201: zararsız tarayıcı uyarıları kaydedilmez (gerçek hataları gölgeliyordu) */
+  window.addEventListener("error",function(e){if(!e.message||/ResizeObserver loop/.test(e.message))return;ekle("hata",e.message+(e.filename?" @"+String(e.filename).split("/").pop().split("?")[0]+":"+e.lineno+":"+e.colno:""),e.error&&e.error.stack)});
   window.addEventListener("unhandledrejection",function(e){var r=e.reason||{};ekle("hata",(r.code?r.code+" ":"")+(r.message||String(r)),r.stack)});
   var A=window.alert;window.alert=function(m){ekle("uyari",m);return A.apply(this,arguments)};
   function sar(){/* kullanıcıya gösterilen hata metinleri (app.js errText) */

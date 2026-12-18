@@ -46,6 +46,17 @@ if (env("SA")) {
     let silinen = 0; for (const [id, h] of Object.entries(H)) if (h && h.t && Date.now() - h.t > 30 * 864e5) { await admin.database().ref(hy + "/" + id).remove().catch(() => { }); delete H[id]; silinen++; }
     fs.mkdirSync("teshis", { recursive: true });
     fs.writeFileSync("teshis/veri.json", JSON.stringify(sirala(cikti), null, 1));
+    /* v201: GÜNLÜK TAM YEDEK (geri yüklenebilir: fotoğraflar dahil, kesme yok). Yalnız şifre/anahtar alanları çıkarılır.
+       Özel depoda yedek/fabrika/fabrika-YYYY-MM-DD.json.gz olarak durur, son 30 gün tutulur. Geri yükleme: Claude «komut» ile. */
+    try {
+      const tam = (await admin.database().ref(kok || "/").once("value")).val() || {};
+      const sil = v => { if (Array.isArray(v)) return v.map(sil); if (v && typeof v === "object") { const o = {}; for (const k in v) if (k !== "sifre" && k !== "anahtar") o[k] = sil(v[k]); return o; } return v; };
+      const g = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+      fs.mkdirSync("teshis-yedek", { recursive: true });
+      const veri = (await import("node:zlib")).gzipSync(JSON.stringify(sil(tam)));
+      fs.writeFileSync(`teshis-yedek/fabrika-${g}.json.gz`, veri);
+      log(`🗄 Günlük yedek hazır: ${Object.keys(tam).length} bölüm, ${(veri.length / 1048576).toFixed(2)} MB (sıkıştırılmış)`);
+    } catch (e) { log("⚠ Günlük yedek alınamadı:", e.message); }
     const hl = Object.values(H).filter(Boolean).sort((a, b) => b.t - a.t);
     const md = [`# Teşhis — ${sa.project_id} — ${new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}`, "", "## Kayıt sayıları", ...Object.entries(say).map(([k, n]) => `- ${k}: ${n}`), "",
       `## Son hatalar (${hl.length}, 30 günden eskiler silindi: ${silinen})`, ...hl.slice(0, 80).map(h => `- ${new Date(h.t).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })} • ${h.tur || ""}${h.n > 1 ? " ×" + h.n : ""} • ${h.v || ""} • ${h.ekran || ""} • ${h.cihaz || ""} • u:${h.u || ""}\n  ${h.m}${h.s ? "\n  ```\n  " + String(h.s).split("\n").slice(0, 4).join("\n  ") + "\n  ```" : ""}`)];
