@@ -30,6 +30,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 
 ## Şu anki durum (18.12.2026, v201)
 Son eklenenler (ayrıntı günlükte):
+- **21.12.2026 Pazartesi: program tüm fabrikada yürürlüğe girdi.** Bundan sonra çalışanların göreceği her değişiklik önce sahibe sorulur; hata düzeltmeleri bekleyen/ altına yama. Veri tüketimi canlı sınamada ölçülür (18.12: açılışta yönetici ~0,9 MB, depo ~0,4 MB, ekstruder ~0,1 MB → aylık tahmin 10 GB ücretsiz sınırın çok altında). Google Monitoring kota ölçümü faturalandırma istediği için çalışmıyor (zararsız uyarı).
 - v201 **Deneme öncesi sağlamlaştırma**: güncelleme sonrası bağlantı kopunca uygulamanın açılmaması (sw.js) düzeldi; zararsız ResizeObserver kaydı yok; **günlük tam veritabanı yedeği** özel depoda `yedek/fabrika/` (son 30 gün, teşhisle birlikte alınır).
 - v200 **İş emri formunda KLİŞE alanı**; form sırası fişteki gibi (Boy yukarı, Baskı rengi aşağı). rules.json değişti → kural-yayinla.
 - v199 **13 senaryo (teslim.js)**: kısmi teslim, bekleyen mal günü, iptal/stoğa al, eksik-fazla teslim, iade, numune/hediye/iç kullanım, toplu elden, kesimsiz iş, fason, teslim alan+foto, depo düzeltme, ödeme bekleyen. rules.json değişti → push sonrası kural-yayinla.
