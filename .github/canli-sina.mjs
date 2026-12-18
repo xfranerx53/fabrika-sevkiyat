@@ -40,7 +40,9 @@ async function temizle() {
     const v = (await D.ref(kok).orderByKey().limitToLast(500).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) {
       const s = JSON.stringify(r || {});
-      if (r && (TUM_UID.includes(r.uid) || TUM_UID.includes(r.u) || TUM_UID.includes(r.ku) || s.includes(ISARET))) await sil(kok + "/" + k, "diger");
+      // isHareket iç içedir ({işId}/{push}: {uid,kim,...}) → üst nesnede uid yok; test işlerinin anahtarı «zz-» ile başlar (v200 sabah kontrolü bulgusu)
+      const ic = kok === "isHareket" && r && typeof r === "object" && (k.startsWith("zz-") || Object.values(r).some(h => h && TUM_UID.includes(h.uid)));
+      if (r && (ic || TUM_UID.includes(r.uid) || TUM_UID.includes(r.u) || TUM_UID.includes(r.ku) || s.includes(ISARET))) await sil(kok + "/" + k, "diger");
     }
   }
   const b = (await D.ref("bildirim").once("value")).val() || {};
