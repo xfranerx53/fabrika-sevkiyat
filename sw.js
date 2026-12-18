@@ -1,5 +1,5 @@
-const CACHE = 'fabrika-v200';
-const V = '?v=200';
+const CACHE = 'fabrika-v201';
+const V = '?v=201';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './style.css'+V, './raporlar.js'+V, './xlsx-yaz.js'+V, './logo.js'+V, './app.js'+V, './hatakayit.js'+V, './yz.js'+V, './adrtam.js'+V, './yzmesaj.js'+V, './kurulum.js'+V, './sevkmesaj.js'+V, './musteri.js'+V, './musterikrm.js'+V, './mikroozet.js'+V, './oturum.js'+V, './vardiya.js'+V, './ayarlar.js'+V, './islem.js'+V, './fire.js'+V, './yzcek.js'+V, './foto-onizleme.js'+V, './saat.js'+V, './diyalog.js'+V,
   './qr.js'+V, './etkyazici.js'+V, './etiket.js'+V, './arama.js'+V, './teslim.js'+V, './israpor.js'+V, './fotookut.js'+V, './sesasistan.js'+V, './adrsec.js'+V, './talimat.js'+V, './tahsilat.js'+V, './bildirim.js'+V, './surum.js'+V, './maliyet.js'+V, './granul.js'+V, './pano.js'+V, './stokaktar.js'+V, './baglanti.js'+V, './sw-kayit.js'+V, './yazi.js'+V, './hesap.js'+V,
@@ -16,19 +16,29 @@ self.addEventListener('activate', e => {
   );
 });
 
+let sonKopma = 0; // v201: son başarısız yeniden denemenin zamanı
 // Sadece kendi dosyalarımızı yönet; Firebase (veritabanı/giriş) istekleri aynen ağa gider.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  // Ağ öncelikli: güncel sürüm gelsin, internet yoksa önbellekten aç
+  // Ağ öncelikli: güncel sürüm gelsin, internet yoksa önbellekten aç.
+  // v201: (1) yalnız başarılı yanıt önbelleğe girer; (2) ağ başarısızsa önce önbelleğe bakılır, orada YOKSA (örn. yeni
+  // sürümün dosyası) 0,7 sn sonra bir kez daha ağdan denenir; (3) index.html yedeği YALNIZ sayfa açılışında verilir —
+  // eskiden .js isteğine de HTML veriliyordu, güncellemeden hemen sonra bağlantı kopunca «Unexpected token '<'» hataları
+  // çıkıyor, uygulama açılmıyordu (16.12 kayıtları).
+  const sayfa = req.mode === 'navigate';
+  const ag = () => fetch(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  });
+  const tekrar = () => (sayfa || Date.now() - sonKopma < 5000) ? Promise.reject()
+    : new Promise(z => setTimeout(z, 700)).then(ag).catch(x => { sonKopma = Date.now(); throw x; });
   e.respondWith(
-    fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+    ag().catch(() => caches.match(req).then(r => r || tekrar()
+      .catch(() => (sayfa ? caches.match('./index.html') : undefined))
+      .then(r2 => r2 || Response.error())))
   );
 });
 
