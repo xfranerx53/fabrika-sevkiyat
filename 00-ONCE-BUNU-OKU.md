@@ -21,6 +21,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Playwright + sahte Firebase ile: repoyu bir klasöre kopyala, `python3 -m http.server 8765` ile sun, `firebase-app.js` isteğini sahte Firebase'e yönlendir (window.__DB / window.__UID). Sahte Firebase repoda: `test-fakefb.js` (sitede yüklenmez, sadece sınama için) (auth + database: ref/child/once/on/off/set/update/remove/push/transaction, sorgular, Reference.prototype + toString/root, ServerValue.TIMESTAMP).
 - Ekran görüntüsü al, bak, sonra yayınla.
 - Kurallara karşı gerçek sınama: özel depo `mag-yonetim/araclar/kural-sina` (Firebase emülatörü, GitHub Actions «Kural sınama»; canlı veriye yazmaz).
+- **Canlı sınama** (v199): Actions › «Canlı sınama» (gerçek siteye test hesaplarıyla girer, akışları dener, kendi kayıtlarını siler; bildirim gitmez). Yalnız temizlik için `mod=temizle`. Yeni özellik eklenince `.github/canli-sina.mjs`'ye adım ekle. Sabah kontrolü ajanı günlük rapor verir (mag-yonetim/fabrika-sevkiyat/OZET.md); bulduğu yamalar `mag-yonetim/bekleyen/` altında sahip onayı bekler.
 
 ## Kullanıcının kalıcı istekleri
 - Her şeyi Claude yapsın; kullanıcıya yükleme/yapıştırma işi bırakma.
