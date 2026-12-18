@@ -5,7 +5,7 @@
   /* v133: Yapay Zekâ (✕) dahil HER pencere kapanır: önce Vazgeç/İptal, yoksa Kapat/✕/Geç düğmesine basılmış gibi; hiçbiri yoksa doğrudan kapatılır. */
   var SIRA=["Vazgeç","İptal","Kapat","✕","×","✖","Geç"];
   var vazgec=function(d){var bl=Array.prototype.filter.call(d.querySelectorAll("button"),function(b){return b.offsetParent!==null||b.getClientRects().length});
-    for(var i=0;i<SIRA.length;i++){var f=bl.find(function(b){return b.textContent.trim()===SIRA[i]});if(f)return f}return null};
+    for(var i=0;i<SIRA.length;i++){var f=bl.find(function(b){var t=b.textContent.trim();return t===SIRA[i]||(window.dilCevir&&t===dilCevir(SIRA[i])) /* v206: dil çevirisi */});if(f)return f}return null};
   var basla=null;
   document.addEventListener("pointerdown",function(e){var d=e.target;basla=(d&&d.tagName==="DIALOG"&&d.open&&dis(d,e))?d:null},true);
   document.addEventListener("click",function(e){
