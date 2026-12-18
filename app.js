@@ -2462,8 +2462,8 @@ function isForm(e,fy,tk){
   ${tr(td(R.tt,`<small>TERMİN:</small><br>${e.termin?esc(trDate(e.termin)):"-"}`,{cl:"v tm2",mx:10})+td(R.tt,"ÜRETİM İŞ TAKİP FORMU",{cs:2,cl:"tt2",mx:16})+td(R.tt,`<small>SP. NO:</small><br>${U(e.spNo)}`,{cl:"v tm2",mx:10}))}
   ${tr(th(R.mus,"MÜŞTERİ :")+td(R.mus,U(e.musteri),{cl:"v",mx:15})+th(R.mus,"SP.<br>TARİHİ:",{mx:8.5})+td(R.mus,esc(trDate(e.spTarih)),{cl:"v",mx:13}))}
   ${tr(th(R.isa,"İŞİN ADI :")+td(R.isa,U(e.isAdi),{cl:"v",mx:15})+(fy?th(R.isa,"F/X :",{mx:8.5})+td(R.isa,U(e.fx),{cl:"v",mx:13}):th(R.isa,"")+td(R.isa,"",{cl:"v"})))}
-  ${fyT?tr(th(2*R.stk,"STOK ADI :",{rs:2})+td(2*R.stk,U(e.stok),{rs:2,cl:"v",mx:13})+th(R.stk,"FİYAT :",{mx:8.5})+td(R.stk,fyT,{cl:"v",mx:12}))+tr(th(R.stk,"KLİŞE :",{mx:8.5})+td(R.stk,"-",{cl:"v",mx:11}))
-      :tr(th(2*R.stk,"STOK ADI :",{rs:2})+td(2*R.stk,U(e.stok),{rs:2,cl:"v",mx:13})+th(2*R.stk,"KLİŞE :",{rs:2,mx:8.5})+td(2*R.stk,"-",{rs:2,cl:"v",mx:11}))+"<tr></tr>"}
+  ${fyT?tr(th(2*R.stk,"STOK ADI :",{rs:2})+td(2*R.stk,U(e.stok),{rs:2,cl:"v",mx:13})+th(R.stk,"FİYAT :",{mx:8.5})+td(R.stk,fyT,{cl:"v",mx:12}))+tr(th(R.stk,"KLİŞE :",{mx:8.5})+td(R.stk,U(e.klise||"-"),{cl:"v",mx:11}))
+      :tr(th(2*R.stk,"STOK ADI :",{rs:2})+td(2*R.stk,U(e.stok),{rs:2,cl:"v",mx:13})+th(2*R.stk,"KLİŞE :",{rs:2,mx:8.5})+td(2*R.stk,U(e.klise||"-"),{rs:2,cl:"v",mx:11}))+"<tr></tr>"}
   </table>
   <table class="px2">${cols}
   ${tr(th(R.sip,"SİPARİŞ<br>MİKTARI :")+pair(R.sip,"kg","Kg"))}
@@ -2512,7 +2512,7 @@ function iAc(e){
   iEdit=e||null;const v=e||{},C=e?icolsTum(e):[];$("iT").textContent=e?"İş emrini düzenle":"Yeni iş emri";$("iGet").style.display=e?"none":"";$("iE").textContent="";
   [["iNo","no"],["iMu","musteri"],["iAdi","isAdi"],["iSt","stok"],["iFx","fx"],["iFo","formul"]].forEach(([i,f])=>$(i).value=v[f]||"");
   if(!e)$("iNo").value=iNext();iDL();
-  $("iTr").value=v.spTarih||bugun();$("iTermin").value=v.termin||"";$("iSpNo").value=v.spNo||"";$("iBv").checked=!!v.baskiVar;$("iKy").checked=!!v.kesimYok;
+  $("iTr").value=v.spTarih||bugun();$("iTermin").value=v.termin||"";$("iSpNo").value=v.spNo||"";$("iBv").checked=!!v.baskiVar;$("iKy").checked=!!v.kesimYok;$("iKl").value=v.klise||"";
   $("iFyW").classList.toggle("hide",!islemYap("fiyat"));$("iFyL").textContent=islemYap("fiyat")?"FİYAT :":"";$("iPb").value=PB[v.paraBirimi]?v.paraBirimi:"TRY";$("iFy").value=v.fiyat!=null?String(v.fiyat).replace(".",","):"";
   {const fs=v.fiyatS||{};let var_=false;[0,1,2].forEach(n=>{const x=fs[n];$("iFyS"+n).value=x>0?String(x).replace(".",","):"";if(x>0)var_=true});$("iFySW").classList.toggle("hide",!var_);$("iFySB").textContent=var_?"− Gizle":"＋ Ölçüye ayrı fiyat"}
   {const sx=$("iFx");[...sx.options].forEach(o=>{if(o.dataset.ek)o.remove()});
@@ -2539,7 +2539,7 @@ $("iOk").onclick=async()=>{
   const SK=SL.map(c=>c||{_bos:1}); /* v176: boş bırakılan ara sütun YERİNDE kalır (1. ve 3. doluysa 3. sütun 2.'ye kaymaz) */
   if(!S.length)return err("En az bir ebat için kg veya en girin.");
   {const vm=(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id):"";if(vm)return err(vm)}
-  const d={no,musteri:g("iMu"),isAdi:g("iAdi"),stok:g("iSt"),fx:g("iFx"),spTarih:g("iTr"),formul:g("iFo"),spNo:g("iSpNo"),notU:"",baskiVar:$("iBv").checked,kesimYok:$("iKy").checked,urunAdi:(S.find(c=>c.urunAdi)||{}).urunAdi||"",renk:(S.find(c=>c.renk)||{}).renk||"",notB:"",siparis:SK};
+  const d={no,musteri:g("iMu"),isAdi:g("iAdi"),stok:g("iSt"),fx:g("iFx"),spTarih:g("iTr"),formul:g("iFo"),spNo:g("iSpNo"),klise:g("iKl").slice(0,60),notU:"",baskiVar:$("iBv").checked,kesimYok:$("iKy").checked,urunAdi:(S.find(c=>c.urunAdi)||{}).urunAdi||"",renk:(S.find(c=>c.renk)||{}).renk||"",notB:"",siparis:SK};
   {const tm=g("iTermin");if(iEdit?tm!==(iEdit.termin||""):tm)d.termin=tm} /* termin yalnızca değiştiyse yazılır (eski kurallarla uyum) */
   if(islemYap("fiyat")){const fy=parseFloat(g("iFy").replace(",","."));d.fiyat=fy>0?fy:null;d.kdvDahil=!(/^F/i.test(g("iFx"))&&$("iKd").checked);d.paraBirimi=$("iPb").value;
     /* v176: ölçüye (sütuna) ayrı fiyat — boş olan sütun ana fiyatı kullanır */
