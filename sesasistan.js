@@ -84,7 +84,7 @@
     }catch(e){clearTimeout(zt);return{st:(e&&e.name==="AbortError")?"zaman":"ag"}}}
   async function gemini(metin){
     var ls="";try{ls=localStorage.getItem("okSon")||""}catch(e){}
-    var M=[ayar.model,ls,"gemini-flash-latest","gemini-2.5-flash","gemini-2.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i}).slice(0,3);
+    var M=[ayar.model,ls,"gemini-flash-latest","gemini-2.5-flash"].filter(function(m,i,a){return m&&a.indexOf(m)===i});if(window.gmModeller)M=await gmModeller(ayar.anahtar,M);M=M.slice(0,4); /* v208 güncel model listesi */
     for(var i=0;i<M.length;i++){
       var cf=dusunme(M[i]),sn=null;
       for(var c=0;c<cf.length;c++){
