@@ -215,6 +215,9 @@ try {
 
   /* ===== D) ❓ YARDIM ASİSTANI (gerçek sunucu + yapay zekâ; Arapça ve Türkçe) ===== */
   log("— D) Yardım asistanı —");
+  const ham = await C.evaluate(async () => { try { const u = String((await firebase.database().ref("ayarlar/push/url").once("value")).val() || "").replace(/\/+$/, ""); const t = await firebase.auth().currentUser.getIdToken();
+    const r = await fetch(u + "/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "Fire nasıl kaydedilir?", dil: "tr" }) }); return r.status + " " + (await r.text()).slice(0, 300); } catch (e) { return "HATA " + e.message; } });
+  log("   sunucu ham cevap: " + String(ham).replace(/\s+/g, " ").slice(0, 300));
   for (const [dl, soru, harf] of [["ar", "كيف أبلّغ عن عطل في الآلة؟", /[\u0600-\u06FF]/], ["tr", "Vardiya teslim notunu nasıl yazarım?", /[a-zçğıöşü]/i]]) {
     await C.evaluate(d => { localStorage.setItem("dil", d); window.dilSec && dilSec(d); localStorage.removeItem("yardimGecmis_" + firebase.auth().currentUser.uid); return 1; }, dl);
     await C.evaluate(q => { yardimAc(); document.getElementById("ydS").value = q; document.getElementById("ydOk").click(); return 1; }, soru);
