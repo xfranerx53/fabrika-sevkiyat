@@ -3,6 +3,10 @@
 name: Canlı sınama
 on:
   workflow_dispatch:
+    inputs:
+      mod:
+        description: 'sina = tam sınama (sonunda temizler) | temizle = yalnız test artıklarını sil'
+        default: sina
 permissions:
   contents: read
 concurrency:
@@ -23,7 +27,7 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
       - run: npx playwright install --with-deps chromium
       - name: Sına
-        run: node .github/canli-sina.mjs sina
+        run: node .github/canli-sina.mjs ${{ github.event.inputs.mod || 'sina' }}
       - name: Temizlik (her durumda)
         if: always()
         run: node .github/canli-sina.mjs temizle
