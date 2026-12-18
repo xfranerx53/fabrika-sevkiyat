@@ -1,0 +1,97 @@
+MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
+Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+
+=== GENEL ===
+- Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (Hazır ürünler → Sevk edilecekler → Sevk edilenler) → Dosyalar.
+- Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) yalnız SEVKİYAT'ı görür. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Yönetici her şeyi görür.
+- Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🌐 (dil seçimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ Ayarlar. Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
+- Kırmızı «📴 İnternet yok» şeridi çıkarsa: internet gidince yapılan kayıtlar telefonda bekler, internet gelince kendiliğinden gönderilir. O sırada uygulamayı KAPATMAYIN. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
+- Sol altta «● Çevrimiçi» yeşil ise bağlantı var, «● Bağlantı yok» kırmızı ise yok.
+
+=== GİRİŞ, ŞİFRE, DİL, YAZI BOYUTU ===
+- Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan yöneticiye söyler, yönetici yeni şifre verir.
+- Şifre değiştirme: ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir.
+- Dil: üst çubukta 🌐 (TR/EN/AR/FA/PS yazar) düğmesine ya da Menü'deki «🌐 Dil · Language» düğmesine basın; Türkçe, English, العربية, دری (Darice), پښتو (Peştuca) seçilir. Giriş ekranında da dil düğmeleri vardır. Seçim o telefonda kalır. Müşteri adları, ürün adları ve yazılan notlar çevrilmez.
+- Yazı boyutu: ⚙️ Ayarlar › 👤 Hesabım › Yazı boyutu (Normal / Büyük / Çok büyük).
+- Çıkış: Menü'de «Çıkış» ya da Ayarlar'da «🚪 Çıkış yap».
+
+=== BİLDİRİMLER (🔔) ===
+- Size gelen işler, mesajlar, arızalar zilde görünür; kırmızı sayı okunmamış bildirim sayısıdır. Bildirime dokununca ilgili ekran açılır.
+- Telefona bildirim gelmesi için: 🔔 › «Telefon bildirimlerini aç» ve telefonun sorduğu izne «İzin ver». İzin daha önce reddedildiyse: Chrome › ⋮ › Ayarlar › Site ayarları › Bildirimler › bu site › İzin ver. (Ana ekrandaki uygulama ise: simgeye uzun basın › Uygulama bilgisi › Bildirimler.)
+- ⚙️ Ayarlar › 🔔 Bildirimler bölümünde konular açılıp kapatılabilir, ses açılıp kapatılabilir.
+
+=== ÜRETİM EKRANI (operatörler: Ekstruder, Matbaa, Kesim) ===
+- Operatör programı açınca doğrudan ÜRETİM açılır. Üstte aşama sekmeleri vardır (örn. 🏭 EKSTRUDER (14) = bu aşamada 14 iş var).
+- «📋 Benim işlerim — sizi bekleyen N iş»: kısa liste. Her kartta iş no (MG-…), müşteri, ürün, en/mikron/boy, kg ve notlar yazar. Kırmızı «N gündür bekliyor» iş uzun süredir bekliyor demektir. Üstte kırmızı kutuda geciken işler (termini geçenler) yazar.
+- İşi bitirmek: kartta yeşil «✓ Bitti → (sonraki aşama)» düğmesine basın, çıkan soruya «Tamam» deyin. İş bir sonraki aşamaya (örn. Kesim'e) geçer ve oradaki operatöre bildirim gider. Baskı aşamasında formda tik konmamış satır varsa uyarı çıkar; tik koymak için «🧾 Formu aç».
+- «🧾 Formu aç (tik, yazdır, düzenle)»: işin tam iş takip formunu gösterir (müşteri, ürün adı, formül, en, mikron, boy, korona, baskı rengi, klişe, notlar). Satırlara tik konur. «▲ Kısa görünüme dön» ile kapanır.
+- Görünüm düğmeleri: «📋 Kısa liste», «🧾 Fişler», «🗂 Tüm fişler». Arama kutusu: seri no, müşteri, stok adı ile arar.
+- «⤴ Başka aşamaya gönder…»: işi başka bir aşamaya göndermek için (yetkisi olan). «🏭 Fasona gönder»: işi dışarıdaki fason atölyeye göndermek için.
+- İşi geri almak (yanlışlıkla ilerletildiyse): yalnız yetkili/yönetici geri alır; operatör yöneticisine söyler.
+- Etiket: «🏷️ Etiket hazırla» etiket aşamasındaki işler için (depo/muhasebe). Ekstruder'den önce etiket hazırlanmalıdır.
+
+=== 🏭 MAKİNEM (makine planı) ===
+- Üretim ekranında «🏭 Makinem» satırında kendi makinenize dokunun (örn. Yeni Kung Hsing Ekstruder). O makineye verilmiş işler listede en üste gelir. «Hepsi» seçilirse normal sıra.
+- İş kartında «🏭 Makine seçilmemiş» yazıyorsa: «Makine seç» ile makineyi fotoğrafından seçin ya da «➕ (makinem)'e al» ile işi kendi makinenize alın. Makine bilgisi verim raporunda kullanılır.
+- Makineler: Ekstruder: Yeni Kung Hsing, Eski Kung Hsing, F2 LDPE. Matbaa: Büyük Matbaa, Küçük Matbaa. Kesim: Roll-o-matic Atlet Kesim, Eminiş Atlet Kesim, Esmak Torba Kesim, Hemingstone Kulplu Kesim.
+
+=== 🔁 VARDİYA TESLİMİ ===
+- Vardiya biterken: Üretim ekranında yeşil «🔁 Vardiya teslim notu» düğmesi → 1) makineyi fotoğrafından seçin 2) makinede şu an hangi iş var (ya da «Makine boş») 3) bu işten kalan yaklaşık kg 4) makine durumu «✅ Sorunsuz» ya da «⚠️ Dikkat edilecek var» 5) not (ayar, malzeme, yarım kalan iş) → «💾 Teslim notunu kaydet». «Dikkat» seçildiyse not yazmak zorunludur.
+- Vardiyaya başlarken: aynı bölümden önceki vardiyanın notu varsa program açılınca «🔁 Önceki vardiyadan teslim» penceresi çıkar. Okuyup «✓ Okudum, işe başlıyorum»a basmadan geçilmez.
+
+=== 🛠 BAKIM ===
+- Makinenin bakım zamanı geldiyse Üretim ekranının üstünde sarı kutuda yazar (örn. «🛠 Yağlama (rulman, zincir) — F2 LDPE Ekstruder · 3 gün geçti»). Bakımı yaptıktan sonra «✓ Yapıldı»ya basın.
+- Bakım listesini (hangi bakım kaç günde bir) yönetici 🏭 MAKİNELER › 🛠 Bakım'dan düzenler.
+
+=== 🔧 ARIZA BİLDİRME ===
+- Makine arızalanınca: Üretim ekranında kırmızı «🔧 Makine arızası bildir» düğmesi (ya da üst çubukta ✉️ › «🔧 Arıza bildir» sekmesi).
+- 1) Arızalı makinenin FOTOĞRAFINA dokunun (kırmızı çerçeve olur). 2) «🛑 Makine DURDU» ya da «⚠️ Çalışıyor, sorunlu» seçin. 3) Ne oldu: hazır nedenlere dokunun (Mekanik arıza, Elektrik arızası, Isıtıcı / rezistans, Bıçak / kaynak, Motor / redüktör, Hava / pnömatik, Elektrik kesintisi, Hammadde yok, Ayar sorunu) ya da yazın (klavyedeki 🎤 ile konuşarak da yazılır). 4) «🔧 Arızayı bildir».
+- Yöneticilere bildirim gider. Arıza «AÇIK ARIZA» olarak kalır. Yönetici cevap yazabilir; cevap 🔔 ve ✉️ › 📥 Mesajlarım'da görünür.
+- Arıza giderilince: arıza kartında «✅ Arıza giderildi» (arızayı bildiren ya da yönetici basar). Makinenin ne kadar durduğu otomatik hesaplanır.
+- Her operatör yalnız kendi bölümünün makinelerini görür.
+
+=== ✉️ MESAJLAR ===
+- Üst çubukta ✉️ ya da Menü'de «✉️ Mesajlar · 🔧 Arıza bildir».
+- «✏️ Yaz»: çalışan YÖNETİME (yöneticilere) mesaj yazar → «📨 Gönder». Çalışanlar birbirine mesaj yazamaz; yalnız yönetime.
+- «📥 Mesajlarım»: gelen ve giden konuşmalar. Bir konuşmaya dokununca açılır; altta «Cevap yazın…» kutusuna yazıp «↩️ Gönder» ile cevap verilir.
+- Yöneticiden gelen mesajda «➡️ …» düğmesi varsa dokununca programın ilgili yeri açılır (örn. sevkiyat sekmesi, bir iş emri, araç rotası).
+- Herkese giden duyuruya cevap yazılamaz; yeni mesaj yazılır.
+
+=== 🗑 FİRE ===
+- Fire (hurda, kopma, ayar firesi) kaydı: Üretim ekranında «🗑 Fire kaydet» ya da Menü'de «🗑 FİRE». Bölüm ve makine seçilir, fire kg yazılır, iş emri no (varsa), neden çiplerine dokunulur (Ayar / başlangıç firesi, Kopma, Kalınlık-mikron hatası, Baskı hatası, Kesim / kaynak hatası, Rulo sonu, Renk tutmadı) → «Kaydet». 🎤 ile «20 kilo kopma» gibi söylenebilir.
+- Altta son 7 günün fire toplamı görünür. Fire hedefi aşılırsa yönetici uyarı alır.
+
+=== 📦 DEPO GİRİŞİ ve ✅ KALİTE KONTROL (depo görevlisi) ===
+- Depo aşamasındaki işte «📦 Depoya girişi kaydet → BİTEN»: her sipariş sütunu için depoya giren kg ve paket/koli sayısı yazılır.
+- ✅ Kalite kontrol: 4 madde işaretlenmeli — 📏 Ebat ve mikron doğru, 🎨 Baskı / renk düzgün, ✂️ Kaynak / kesim sağlam, 📦 Temiz ve düzgün paketlendi. Sorun varsa «⚠️ Sorun var» işaretlenip sorun yazılır (yöneticiye bildirim gider). Bunlar yapılmadan kayıt olmaz.
+- «🤝 Müşteri kendisi / şoförü alacak» işaretlenirse sevkiyata girmeden elden teslim bilgisi istenir.
+- BİTEN'e geçen iş «📦 Hazır ürünlere aktar» ile sevkiyata gider.
+
+=== 🚚 SEVKİYAT (depo, ofis ve şoför) ===
+- Sekmeler: HAZIR ÜRÜNLER (sevke hazır), SEVK EDİLECEKLER (araca verilmiş), SEVK EDİLENLER (teslim edilmiş).
+- Sevke almak (ofis/depo): hazır üründe «➡️ Sevk Listesine Al» → sevkiyat sorumlusu ve araç seçilir. Pencerede iki aracın doluluğu görünür: Isuzu Kamyon en çok 5.500 kg, Ford Minibüs en çok 3.000 kg. Çubuk beyaz→sarı→turuncu→kırmızı olur; aşarsa «kg FAZLA» yazar. Şoför sevk listesine ALAMAZ.
+- SEVK EDİLECEKLER'de üstte araç düğmeleri (🚛 ISUZU KAMYON, 🚐 FORD MİNİBÜS) ve her aracın toplam kg / doluluk çubuğu vardır.
+- 🗺 Rota: seçili aracın altında «🗺 Bu aracın rotası (sırala · haritada aç)». Program fabrikadan çıkıp fabrikaya dönen en kısa sırayı hazırlar; ↑ ↓ ile sıra elle değiştirilir; «💾 Sırayı kaydet» ile kaydedilir (şoför de aynı sırayı görür). «🤖 En iyi sırayı bul» yeniden hesaplar, «📍 Bulunduğum yerden» telefonun konumundan sıralar (konum izni gerekir). «🗺 Bu sırayla Google Haritalar'da aç» yol tarifini açar; 10'dan çok durak varsa parça parça açılır. Konumu olmayan müşteri sona eklenir ve «⚠️ konum yok» yazar.
+- Kartlarda «🔢 Rotada N. durak», «🚀 Yol Tarifi Al» (tek müşterinin yol tarifi), «📲 WhatsApp ile paylaş» vardır.
+- Teslim (şoför): kartta «✓ Teslim Edildi» → «📄 İmzalı irsaliye» ya da «📝 Diğer» (ne olduğu yazılır: hasarlı teslim, müşteri yoktu, eksik mal…) → «📸 Kamerayı aç» → «📸 FOTOĞRAFI ÇEK». Fotoğraf kaydedilir, kayıt SEVK EDİLENLER'e geçer.
+- Şoför başka şoföre verilmiş sevki teslim edemez, sevki iptal edemez (yalnız ofis iptal eder). Yanlış teslimi geri almak için ofise söyler.
+- Şoföre yeni sevk verilince ya da aracı değişince bildirim gelir.
+
+=== 🤖 YAPAY ZEKÂ (Menü) ===
+- Bugünkü iş sırası (aşama başına önerilen sıra, aynı formül ve renk art arda), sevkiyat rotası, stok uyarıları. Operatör kendi aşamasının sırasını görür, şoför rotayı görür.
+
+=== 🏭 MAKİNELER (yönetici ve depo) ===
+- 📊 Verim: makine başına iş sayısı, kg, arıza/duruş, fire (son 7 / 30 gün). 🛠 Bakım: bakım listesi, «✨ Önerilen bakım listesini ekle», «✓ Yapıldı». 🎯 Fire hedefi (varsayılan ekstruder %3, baskı %2, kesim %4). 🧪 Hammadde: bekleyen işlerin granül ihtiyacı ile stok karşılaştırması. 🔁 Vardiya notları. ✅ Kalite: sorunlu kontroller.
+
+=== SIK SORULANLAR ===
+- «Düğme yok / işi göremiyorum»: o aşama sizin rolünüzde olmayabilir ya da iş başka aşamadadır. Arama kutusunda iş numarasını yazın. Göremiyorsanız yöneticiye sorun (yetkiyi yönetici verir).
+- «Kaydedilemedi», «PERMISSION_DENIED», «yetkiniz yok»: o işlem için yetkiniz yok ya da iş başka aşamaya geçmiş. Sayfayı yenileyin; tekrar olursa yöneticiye ✉️ ile yazın.
+- «İnternet yok» şeridi: kayıtlarınız kaybolmaz, internet gelince gider; uygulamayı kapatmayın.
+- Bildirim gelmiyor: 🔔 › Telefon bildirimlerini aç; telefon ayarlarından bildirim izni verin.
+- Program eski görünüyor / açılmıyor: «⟳ Sayfayı yenile» ya da uygulamayı kapatıp açın. Yeni sürüm gelince kendiliğinden yenilenir.
+- Yanlış işi ilerlettim: yöneticiye ✉️ ile yazın, o geri alır.
+- Makine arızalandı: 🔧 Makine arızası bildir (yukarıdaki adımlar).
+- Vardiya bitti: 🔁 Vardiya teslim notu.
+- Dil değiştirmek: 🌐 düğmesi.
+- Yazılar küçük: ⚙️ Ayarlar › Hesabım › Yazı boyutu.
+- Kişisel konular (maaş, izin, mesai): program dışıdır, yöneticiye sorulur.
