@@ -255,6 +255,7 @@
       if(g==="is"||g==="uretim"||g==="rap"){if(!modGor(g))return toast("Bu bölüme erişim yetkiniz yok.");ac(g);return}
     }catch(e){toast(errText(e))}
   }
+  window.bilGit=git;
   function bilAcKey(k){var x=LISTE.find(function(y){return y.key===k});if(x){okuIsaretle(+x.z);git(x)}else panelAc()}
   /* telefon bildirimine dokunulunca (sw.js mesajı veya #bil= adresi) */
   try{if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",function(ev){var d=ev.data||{};if(d.bil!==undefined){if(LISTE.length)bilAcKey(d.bil);else bekleyenKey=d.bil}})}catch(e){}
