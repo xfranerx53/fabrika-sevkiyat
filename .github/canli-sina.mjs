@@ -89,6 +89,7 @@ try {
     const ctx = await tarayici.newContext({ viewport: mobil ? { width: 390, height: 844 } : { width: 1200, height: 900 }, serviceWorkers: "block" });
     const pg = await ctx.newPage();
     pg.hatalar = []; pg.on("pageerror", e => pg.hatalar.push(String(e.message).slice(0, 120)));
+    pg.wsBayt = 0; pg.on("websocket", ws => ws.on("framereceived", f => { pg.wsBayt += Buffer.byteLength(f.payload || ""); }));
     pg.on("dialog", d => d.accept().catch(() => { }));
     await pg.route(/workers\.dev/, r => r.abort());             // push sunucusu çağrılmaz
     await pg.goto(SITE, { waitUntil: "domcontentloaded" });
@@ -109,6 +110,15 @@ try {
   const urunBul = async () => { const v = (await D.ref("urunler").orderByKey().limitToLast(50).once("value")).val() || {}; return Object.entries(v).filter(([, r]) => r && r.musteri === `${ISARET} ${RUN}`); };
   const jpg = "/tmp/sina.jpg";
   { const px = await tarayici.newPage(); const b64 = await px.evaluate(() => { const c = document.createElement("canvas"); c.width = 300; c.height = 200; const x = c.getContext("2d"); x.fillStyle = "#888"; x.fillRect(0, 0, 300, 200); x.fillStyle = "#fff"; x.font = "30px sans-serif"; x.fillText("SINAMA", 20, 110); return c.toDataURL("image/jpeg", 0.8).split(",")[1]; }); (await import("node:fs")).writeFileSync(jpg, Buffer.from(b64, "base64")); await px.close(); }
+
+  /* ===== 0) VERİ TÜKETİMİ (v201): her rol uygulamayı açınca veritabanından kaç KB indiriyor — ücretsiz 10 GB/ay kotası tahmini ===== */
+  {
+    const olc = {};
+    for (const r of ["adm", "dep", "eks"]) { const pg = await giris(r); await bekle(25000); olc[r] = Math.round(pg.wsBayt / 1024); await pg.context().close(); }
+    const ay = kb => Math.round(kb * 25 * 22 / 1048576 * 10) / 10;
+    log(`📶 Açılışta indirilen veri: yönetici ${olc.adm} KB • depo ${olc.dep} KB • ekstruder ${olc.eks} KB`);
+    log(`📶 Kaba aylık tahmin (25 kişi × günde 1 tam açılış × 22 gün, yönetici değerinde): ${ay(olc.adm)} GB / 10 GB — her yeniden açılış (sayfa yenileme, uygulamayı kapatıp açma) bir açılış daha sayılır`);
+  }
 
   /* ===== A) YÖNETİCİ ===== */
   log("— A) Yönetici (ana ekran + kurallar canlıda) —");
