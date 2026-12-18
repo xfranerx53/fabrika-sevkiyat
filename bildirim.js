@@ -252,6 +252,7 @@
       if(g==="url"){if(/^https?:\/\//i.test(x.r||""))window.open(x.r,"_blank","noopener");return}
       if(g.indexOf("rota:")===0){if(!modGor("sevk"))return toast("Sevkiyat bölümüne erişim yetkiniz yok.");ac("sevk");vTabSet("sev");var sb=document.querySelector('#tabs button[data-t="sevk_edilecek"]');if(sb)sb.click();if(window.aracRotaAc)setTimeout(function(){aracRotaAc(g.slice(5))},300);return}
       if(g==="yz"){if(window.yzAc)yzAc();return}
+      if(g==="mak"){if(window.makPanelAc)makPanelAc();return}
       if(g==="is"||g==="uretim"||g==="rap"){if(!modGor(g))return toast("Bu bölüme erişim yetkiniz yok.");ac(g);return}
     }catch(e){toast(errText(e))}
   }
@@ -398,6 +399,7 @@
       }
     }catch(e){}
     try{if(isAdmin()&&window.bkDbT!==undefined){var g=Math.floor((Date.now()-(+window.bkDbT||0))/864e5);if(!window.bkDbT||g>=3)H.push({ik:"💾",b:window.bkDbT?"Son yedek "+g+" gün önce":"Henüz yedek alınmamış",m:"Yönetici paneli > Yedekleme",git:""})}}catch(e){}
+    try{if(window.fabHatirlat){var FH=await fabHatirlat();FH.forEach(function(x){H.push(x)})}}catch(e){} /* v205 makine/bakım/fire/hammadde */
     hatirlatmalar.SK=SK;
     return H}
   async function hatirlatCiz(){
