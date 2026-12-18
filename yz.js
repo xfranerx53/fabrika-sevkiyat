@@ -11,8 +11,8 @@
   function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function ts(t){var d=new Date(t||0);return d.toLocaleDateString("tr-TR")+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}
   function dlg(){var d=document.getElementById("dYz");if(d)return d;d=document.createElement("dialog");d.id="dYz";d.style.cssText="max-width:680px;width:94vw;border:0;border-radius:14px;padding:0";
-    d.innerHTML='<div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb"><b style="font-size:18px">🤖 Yapay Zekâ — bugünkü iş</b><button type="button" id="yzKap" style="font-size:20px;background:none;border:0">✕</button></div><div id="yzB" style="padding:12px 16px;max-height:75vh;overflow:auto">Yükleniyor…</div>';
-    document.body.appendChild(d);d.querySelector("#yzKap").onclick=function(){d.close()};d.addEventListener("close",function(){dinleBirak();ROTA.el=null});return d}
+    d.innerHTML='<div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb"><b style="font-size:18px" id="yzBas">🤖 Yapay Zekâ — bugünkü iş</b><button type="button" id="yzKap" style="font-size:20px;background:none;border:0">✕</button></div><div id="yzB" style="padding:12px 16px;max-height:75vh;overflow:auto">Yükleniyor…</div>';
+    document.body.appendChild(d);d.querySelector("#yzKap").onclick=function(){d.close()};d.addEventListener("close",function(){dinleBirak();ROTA.el=null;ROTA.arac=null;ROTA.sira=null});return d}
   function kuyrukHtml(q,a){var l=(q&&q[a])||[];if(!l.length)return'<div style="color:#667085">Sırada iş yok.</div>';
     return'<ol style="margin:4px 0 0 18px;padding:0">'+l.map(function(x){return'<li style="margin:4px 0"><b>'+e(x.no)+'</b> — '+e(x.musteri)+' <span style="color:#667085">'+(x.urun?"• "+e(x.urun):"")+(x.kg?" • "+x.kg+" kg":"")+(x.formul?" • "+e(x.formul):"")+(x.renk?" • "+e(x.renk):"")+(x.gun>10?' • <b style="color:#b42318">'+x.gun+' gündür bekliyor</b>':"")+'</span></li>'}).join("")+'</ol>'}
   /* ================= 🚚 SEVKİYAT ROTASI (v137 canlı · v138 anlık güncelleme, konumdan yeniden hesap, yaklaşınca uyarı, bölge, yol üstü alacak) ================= */
@@ -97,16 +97,16 @@
     bag(db.ref("sevkAdresleri"),"a")}
   async function topla(ham){var uid=(firebase.auth().currentUser||{}).uid,adm=typeof isAdmin==="function"&&isAdmin(),D=[];
     ROTA.A=ham.a||[];
-    ham.u.forEach(function(u){D.push({id:"u/"+u.__id,tur:"sevk",ad:u.musteri||"",not:((u.kg?u.kg+" kg ":"")+String(u.urun||"").split("\n")[0]).trim(),kg:+u.kg||0,adres:u.adres||"",harita:u.haritaUrl||"",adresAd:""})});
-    ham.t.forEach(function(x){if(x.durum==="yapildi")return;if(!(adm||x.hedefUid==="*"||x.hedefUid===uid||x.atayanUid===uid||!rolSofor()))return;if(!(x.adres||x.haritaUrl||x.adresAd))return;
+    ham.u.forEach(function(u){if(ROTA.arac&&u.arac!==ROTA.arac)return;D.push({id:"u/"+u.__id,rs:+u.rotaSira||0,tur:"sevk",ad:u.musteri||"",not:((u.kg?u.kg+" kg ":"")+String(u.urun||"").split("\n")[0]).trim(),kg:+u.kg||0,adres:u.adres||"",harita:u.haritaUrl||"",adresAd:""})});
+    if(!ROTA.arac)ham.t.forEach(function(x){if(x.durum==="yapildi")return;if(!(adm||x.hedefUid==="*"||x.hedefUid===uid||x.atayanUid===uid||!rolSofor()))return;if(!(x.adres||x.haritaUrl||x.adresAd))return;
       D.push({id:"t/"+x.__id,tur:"talimat",ad:x.adresAd||String(x.metin||"Talimat").split("\n")[0].slice(0,40),not:String(x.metin||"").split("\n")[0].slice(0,90),adres:x.adres||"",harita:x.haritaUrl||"",adresAd:x.adresAd||""})});
-    ham.h.forEach(function(x){if(x.durum!=="bekliyor")return;D.push({id:"h/"+x.__id,tur:"tahsilat",ad:x.cari||x.adresAd||"",not:String(x.not||"").slice(0,90),adres:x.adres||"",harita:x.haritaUrl||"",adresAd:x.adresAd||""})});
+    if(!ROTA.arac)ham.h.forEach(function(x){if(x.durum!=="bekliyor")return;D.push({id:"h/"+x.__id,tur:"tahsilat",ad:x.cari||x.adresAd||"",not:String(x.not||"").slice(0,90),adres:x.adres||"",harita:x.haritaUrl||"",adresAd:x.adresAd||""})});
     D.forEach(function(d){d.k=koord(d.harita);var mt=!d.k&&window.musteriTeslim?musteriTeslim(d.adresAd||d.ad,{kendi:d.tur!=="sevk"}):null;/* v142: önce Müşterilerim (sevk → teslim yeri/ambar, diğer → kendi yeri) */
       var a=(mt&&mt.adres)||adresBul(ROTA.A,[d.adresAd,d.ad]);if(!a)return;if(mt&&mt.ambar&&d.tur==="sevk")d.not=(d.not?d.not+" • ":"")+"🚚 "+a.ad+(mt.not?" ("+mt.not+")":"");d.kayit=a.ad;d.cariKod=a.cariKod||"";
       if(!d.adres)d.adres=a.adres||"";if(!d.k){var ak=adrKonum(a);if(ak)d.k=ak;else if(!d.harita||!/^https?:/i.test(d.harita))d.harita=a.haritaUrl||d.harita}});
     await konumlariBul(D);
     D.forEach(function(d,i){d.i=i;if(ROTA.sec[d.id]===undefined){ROTA.sec[d.id]=ROTA.ilk?d.tur==="sevk":true;if(!ROTA.ilk){ROTA.yeni.push(d.ad||"durak");sesli("🚚 Rotaya yeni durak eklendi: "+(d.ad||""));if(ROTA.aktif)telBildir("🚚 Rotaya yeni durak",(d.ad||"")+" — rotayı yeniden hesaplayın")}}d.sec=ROTA.sec[d.id]});
-    ROTA.ilk=false;ROTA.D=D;
+    ROTA.ilk=false;ROTA.D=D;if(ROTA.arac)aracSira();
     if(ROTA.el&&document.body.contains(ROTA.el))ciz(ROTA.el)}
   function rolSofor(){return typeof rec!=="undefined"&&rec&&rec.rol==="Sevkiyat Sorumlusu"&&!(typeof isAdmin==="function"&&isAdmin())}
 
@@ -119,7 +119,7 @@
     return o.sort(function(x,y){return y.b.acik-x.b.acik}).slice(0,6)}
   function para(n){return Math.round(+n||0).toLocaleString("tr-TR")+" ₺"}
 
-  function ciz(el){var D=ROTA.D,adm=typeof isAdmin==="function"&&isAdmin(),h='<h3 style="margin:14px 0 6px">🚚 Sevkiyat rotası</h3>';
+  function ciz(el){if(ROTA.arac)return cizArac(el);var D=ROTA.D,adm=typeof isAdmin==="function"&&isAdmin(),h='<h3 style="margin:14px 0 6px">🚚 Sevkiyat rotası</h3>';
     h+='<div style="font-size:13px;color:#667085;margin-bottom:6px">Bugün gideceğiniz yerleri işaretleyin, «Rotayı oluştur»a basın. Rota en kısa sırayla dolaşır, fabrikaya döner. Bu ekran açıkken yeni iş gelirse kendiliğinden eklenir.</div>';
     if(ROTA.yeni.length)h+='<div style="background:#fef3c7;border-radius:10px;padding:8px 10px;margin-bottom:6px">🆕 Yeni eklenen: <b>'+e(ROTA.yeni.join(", "))+'</b> — işaretli. Rotayı yeniden oluşturun.</div>';
     if(ROTA.aktif)h+='<div style="background:#dcfce7;border-radius:10px;padding:8px 10px;margin-bottom:6px">🟢 Rota takipte: bir durağa 350 m yaklaşınca o adresteki bütün işler hatırlatılır (uygulama açıkken). <button type="button" class="btn b6 sm" id="yzBit" style="margin-left:6px">🏁 Rotayı bitir</button></div>';
@@ -183,8 +183,59 @@
     try{await firebase.database().ref("ayarlar/fabrika").set({lat:Math.round(k.lat*1e6)/1e6,lon:Math.round(k.lon*1e6)/1e6,url:v.slice(0,500),z:firebase.database.ServerValue.TIMESTAMP});
       ROTA.fab=k;ROTA.fabKayit=true;ROTA.url=v;if(typeof toast==="function")toast("✓ Fabrika konumu kaydedildi");ciz(el)}
     catch(er){u.innerHTML='<span style="color:#b42318">Kaydedilemedi: '+e(er&&er.message||er)+'</span>'}}
+  /* ================= v202: ARAÇ BAŞINA ROTA — sevk listesindeki «Bu aracın rotası» ================
+     Yalnız o araca verilmiş sevkler. Sıra: kayıtlı sıra (urunler/rotaSira, ofis ya da şoför kaydeder) → yoksa otomatik en kısa tur
+     (fabrikadan çıkış, fabrikaya dönüş). ↑↓ ile elle düzenlenir; «En iyi sıra» yeniden hesaplar; harita bu sırayla açılır. */
+  function aracSira(){var D=ROTA.D,var_={};D.forEach(function(d){var_[d.id]=d});
+    if(ROTA.sira){var o=ROTA.sira.filter(function(id){return var_[id]});D.forEach(function(d){if(o.indexOf(d.id)<0)o.push(d.id)});ROTA.sira=o;return}
+    var hepsi=D.length&&D.every(function(d){return d.rs>0});
+    if(hepsi){ROTA.sira=D.slice().sort(function(a,b){return a.rs-b.rs}).map(function(d){return d.id});ROTA.kirli=false;return}
+    var kay=D.filter(function(d){return d.rs>0}).sort(function(a,b){return a.rs-b.rs});
+    if(kay.length){/* kayıtlı elle sıra korunur; sonradan eklenen duraklar yola en az uzatan yere girer */
+      var o=kay.slice(),F=ROTA.fab;D.filter(function(d){return!(d.rs>0)}).forEach(function(d){if(!d.k){o.push(d);return}var en=o.length,eu=1e18;
+        for(var i=0;i<=o.length;i++){var a=i?(o[i-1].k||null):F,c=i<o.length?(o[i].k||null):F;if(!a||!c)continue;var u=km(a,d.k)+km(d.k,c)-km(a,c);if(u<eu){eu=u;en=i}}o.splice(en,0,d)});
+      ROTA.sira=o.map(function(d){return d.id});ROTA.kirli=true;return}
+    otoSira(ROTA.fab);ROTA.kirli=D.length>0}
+  function otoSira(S){var D=ROTA.D,K=sirala(S,ROTA.fab,D.filter(function(d){return d.k}));ROTA.sira=K.concat(D.filter(function(d){return!d.k})).map(function(d){return d.id})}
+  function sirali(){var var_={};ROTA.D.forEach(function(d){var_[d.id]=d});return(ROTA.sira||[]).map(function(id){return var_[id]}).filter(Boolean)}
+  function yetkiYaz(){var r=(typeof rec!=="undefined"&&rec)||{},iz=r.izin||{};return(typeof isAdmin==="function"&&isAdmin())||iz.sevk===true||(iz.sevk!==false&&(r.rol==="Depo Görevlisi"||r.rol==="Sevkiyat Sorumlusu"))}
+  function cizArac(el){var A=ROTA.arac,L=sirali(),kap=(window.ARAC_KAP||{})[A]||0,kg=L.reduce(function(t,d){return t+(d.kg||0)},0),K=L.filter(function(d){return d.k});
+    var km_=K.length?turUzun(ROTA.bas||ROTA.fab,ROTA.fab,K):0,yol=Math.round(km_*1.3),dk=Math.round(yol/40*60+L.length*15);
+    var h='<div style="font-size:13px;color:#667085;margin-bottom:6px">Sıra otomatik en kısa yola göre hazırlanır; isterseniz ↑ ↓ ile değiştirin ve <b>Sırayı kaydet</b>e basın — şoför de aynı sırayı görür.</div>';
+    if(kap&&window.yukBar)h+=yukBar(kg,kap);
+    if(!ROTA.fabKayit)h+='<div style="color:#b42318;font-size:13px">⚠️ Fabrika konumu girilmemiş; geçici bir nokta kullanılıyor.</div>';
+    if(!L.length)h+='<div style="color:#667085">Bu araca verilmiş sevk yok.</div>';
+    else{h+='<div style="margin:6px 0;color:#334155;font-size:14px">🏭 Fabrikadan çıkış → <b>'+L.length+'</b> durak → 🏭 dönüş'+(K.length?' • ≈ <b>'+yol+' km</b>, ≈ <b>'+(dk>=60?Math.floor(dk/60)+' sa '+(dk%60)+' dk':dk+' dk')+'</b> <span style="color:#667085">(durak başı 15 dk dahil, tahmini)</span>':'')+'</div>';
+      h+=L.map(function(d,i){var b=bolge(d.k),dur=d.k?'<span style="color:#16a34a">📍 '+(b?e(b[1]):"konum var")+'</span>':d.adres?'<span style="color:#b45309">⚠️ konum yok — adresle aranacak</span>':'<span style="color:#b42318">⚠️ konum yok, adres yok</span>';
+        return'<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9"><span style="flex:none;width:30px;height:30px;border-radius:50%;background:#7c3aed;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span><span style="flex:1;min-width:0"><b>'+e(d.ad||"-")+'</b> <span style="color:#667085">'+e(d.not||"")+'</span><br><small>'+dur+(d.adres?' <span style="color:#667085">• '+e(d.adres)+'</span>':'')+'</small></span>'+
+          '<span style="flex:none;display:flex;flex-direction:column;gap:2px"><button type="button" class="btn b6 sm" data-ry="'+i+'" style="margin:0;padding:4px 10px"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn b6 sm" data-ra="'+i+'" style="margin:0;padding:4px 10px"'+(i<L.length-1?'':' disabled')+'>↓</button></span></div>'}).join("");
+      h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" class="btn b6" id="rtOto" style="margin:0">🤖 En iyi sırayı bul</button><button type="button" class="btn b6" id="rtKon" style="margin:0">📍 Bulunduğum yerden</button></div>';
+      if(ROTA.kirli&&yetkiYaz())h+='<button type="button" class="btn b2" id="rtKay" style="margin:6px 0 0;width:100%">💾 Sırayı kaydet (şoför de görsün)</button>';
+      else if(!ROTA.kirli)h+='<div style="color:#16a34a;font-size:13px;margin-top:6px">✓ Bu sıra kayıtlı</div>';
+      h+='<button type="button" id="rtAc" style="display:block;width:100%;margin-top:8px;padding:12px 14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:16px;cursor:pointer">🗺 Bu sırayla Google Haritalar\'da aç</button><div id="rtSon"></div>'}
+    el.innerHTML=h;
+    var tas=function(i,j){var s_=ROTA.sira,t=s_[i];s_[i]=s_[j];s_[j]=t;ROTA.kirli=true;cizArac(el)};
+    el.querySelectorAll("[data-ry]").forEach(function(b){b.onclick=function(){var i=+b.dataset.ry;if(i>0)tas(i,i-1)}});
+    el.querySelectorAll("[data-ra]").forEach(function(b){b.onclick=function(){var i=+b.dataset.ra;tas(i,i+1)}});
+    var q=function(id){return el.querySelector(id)};
+    if(q("#rtOto"))q("#rtOto").onclick=function(){ROTA.bas=null;otoSira(ROTA.fab);ROTA.kirli=true;cizArac(el);if(typeof toast==="function")toast("✓ En kısa sıra hesaplandı — beğendiyseniz kaydedin")};
+    if(q("#rtKon"))q("#rtKon").onclick=function(){if(!navigator.geolocation){alert("Bu cihazda konum alınamıyor.");return}q("#rtSon").innerHTML='<div style="color:#667085;margin-top:6px">📍 Konum alınıyor…</div>';
+      navigator.geolocation.getCurrentPosition(function(p){ROTA.bas={lat:p.coords.latitude,lon:p.coords.longitude};otoSira(ROTA.bas);ROTA.kirli=true;cizArac(el);if(typeof toast==="function")toast("✓ Bulunduğunuz yerden sıralandı")},
+        function(er){q("#rtSon").innerHTML='<div style="color:#b42318;margin-top:6px">Konum alınamadı'+(er&&er.code===1?': konum izni kapalı.':'.')+'</div>'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
+    if(q("#rtKay"))q("#rtKay").onclick=async function(){var b=q("#rtKay");b.disabled=true;
+      try{var up={};sirali().forEach(function(d,i){up[d.id.slice(2)+"/rotaSira"]=i+1});await firebase.database().ref("urunler").update(up);ROTA.kirli=false;cizArac(el);if(typeof toast==="function")toast("✓ Rota sırası kaydedildi")}
+      catch(er){b.disabled=false;alert("Kaydedilemedi: "+(er&&er.message||er))}};
+    if(q("#rtAc"))q("#rtAc").onclick=function(){var S=ROTA.bas||ROTA.fab,F=ROTA.fab,L2=sirali().filter(function(d){return d.k||d.adres});
+      if(!L2.length){q("#rtSon").innerHTML='<div style="color:#b42318;margin-top:6px">Durakların konumu ya da adresi yok; harita açılamaz.</div>';return}
+      var nok=[S.lat+","+S.lon].concat(L2.map(function(d){return d.k?(d.k.yer?encodeURIComponent(d.k.yer):d.k.lat+","+d.k.lon):encodeURIComponent(d.adres)}),[F.lat+","+F.lon]),LL=linkler(nok);
+      window.open(LL[0],"_blank","noopener");
+      q("#rtSon").innerHTML=LL.length>1?'<div style="margin-top:6px;font-size:13px;color:#667085">Google tek seferde en çok 10 nokta alır; rota parçalara bölündü:</div>'+LL.map(function(u,i){return'<a href="'+e(u)+'" target="_blank" rel="noopener" style="display:inline-block;margin:6px 6px 0 0;padding:8px 12px;border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700">🗺 '+(i+1)+'. parça</a>'}).join(""):"";
+      takipBasla()}}
+  window.aracRotaAc=function(arac){var d=dlg();ROTA.arac=arac;ROTA.sira=null;ROTA.bas=null;ROTA.kirli=false;
+    d.querySelector("#yzBas").textContent="🗺 "+(((window.ARACLAR||{})[arac])||"Araç")+" — rota";d.showModal();
+    var B=d.querySelector("#yzB");B.innerHTML='<div id="yzRota"></div>';rotaKur(B.querySelector("#yzRota"))};
   window.yzRotaTest={koord:koord,sirala:sirala,linkler:linkler,adresBul:adresBul,turUzun:turUzun,bolge:bolge,ROTA:ROTA};
-  async function ac(){var d=dlg();d.showModal();var B=d.querySelector("#yzB");B.textContent="Yükleniyor…";
+  async function ac(){ROTA.arac=null;ROTA.sira=null;var d=dlg();d.querySelector("#yzBas").textContent="🤖 Yapay Zekâ — bugünkü iş";d.showModal();var B=d.querySelector("#yzB");B.textContent="Yükleniyor…";
     try{var s=await firebase.database().ref("ai").once("value").catch(function(){return null}),v=(s&&s.val())||null;
       /* v167: plan gece ajanının son turundan gelir; arada SİLİNEN ya da ilerletilen iş emirleri gösterilmesin, yeni açılanlar sona eklensin (canlı veriyle süzülür) */
       if(v)try{var AS5=["etiket","ekstruder","baski","kesim","depo"],CA={};
