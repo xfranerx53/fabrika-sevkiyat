@@ -4,6 +4,8 @@ MAG AMBALAJ fabrika stok ve sevkiyat programı. Sahibi kod bilmez, Türkçe yaza
 
 **Önce oku:** `00-ONCE-BUNU-OKU.md` (yayın akışı, sınama, kalıcı istekler). Ayrıntı gerekirse `PROJE-NOTLARI.md` (Bölüm 0, 8.5 ve en alttaki son ~30 günlük satırı). `ARSIV-GUNLUK.md` eski geçmiş: gerekmedikçe okuma.
 
+**Kullanım tasarrufu (Claude Pro sınırı):** yeni iş = yeni sohbet. Büyük dosya/log/JSON'u sohbete dökme: `grep`, `head`, `tail`, `| cut -c1-200` ile yalnız gereken kısmı oku. Teşhis için `yonetim` iş akışı (teshis/komut). Canlı sınamayı yalnız canlıyı etkileyen değişiklikten sonra çalıştır. Günlük kayıtlar arşivde kalır, okunmaz.
+
 **Değişmez kurallar**
 1. Mikro muhasebe: yalnız okuma/rapor. Mikro'ya kayıt, ayar veya veri yazma; yazma gerekirse önce sahibinin açık izni, yedek ve test şirketi.
 2. Canlı veriyi silme/yazma işinde: önce kaç kayıt olduğunu say ve göster → yap → sonra yine say. Kendi açtığın deneme kayıtlarını kendin temizle.
