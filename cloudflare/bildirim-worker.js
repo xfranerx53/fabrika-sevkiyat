@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v208
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v209
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -18,6 +18,7 @@
      POST /yardim    -> (v207) ❓ program yardım asistanı {soru, dil, rol, ekran, gecmis, hatalar} -> {cevap, yonetim}. Gemini anahtarı
                         sunucuda okunur (okumaAyar, hizmet hesabıyla) — çalışanın telefonuna anahtar gitmez. Kılavuz: site/yardim-kilavuz.txt.
                         Kişi başı günde 60, toplam 1500 soru (KV sayacı).
+     GET  /yedek-liste, /yedek-indir -> (v209) ofis bilgisayarının günlük yedek indirmesi (X-Yedek anahtarı; ayrıntı yedekUc üstünde)
      POST /sina      -> kendi telefonlarıma deneme bildirimi; yönetici {herkes:true} ile TÜM telefonlara
      POST /alindi    -> (giriş gerekmez) telefon bildirimi aldığında haber verir {endpoint, test}; «ulaştı» zamanı tutulur
      POST /liste     -> (yalnız yönetici) kimin kaç telefonu kayıtlı, son bildirim ne zaman ulaştı
@@ -370,6 +371,38 @@ async function yardim(env, uid, kayit, g) {
   return { ok: false, hata: "yapay zekâ cevap vermedi (" + denenen.join(", ") + "): " + String(son).slice(0, 160), yonetim: true };
 }
 
+/* v209: 🗄 BİLGİSAYARA GÜNLÜK YEDEK. Yedekler özel GitHub deposunun (mag-yonetim) «yedek-YYYY-AA» sürüm eklerinde durur
+   (git geçmişini şişirmez, ücretsiz). Ofis bilgisayarındaki zamanlanmış görev X-Yedek başlığında anahtarıyla sorar;
+   sunucu yalnız anahtarın SHA-256 özetini bilir. GH_YEDEK = GitHub okuma jetonu (bildirim-yayinla koyar).
+     GET /yedek-liste           -> {dosyalar:[{ad, id, boyut}]}
+     GET /yedek-indir?id=<ek>   -> {url} (GitHub'ın birkaç dakika geçerli indirme adresi) */
+const YEDEK_OZET = "ecc11c0d9558431140c00601fb2685bb62c60158c8113a2b0e22488c50099974";
+const YEDEK_DEPO = "xfranerx53/mag-yonetim";
+async function yedekUc(req, env, yol, url, origin) {
+  const k = req.headers.get("X-Yedek") || "";
+  const oz = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(k)))).map(b => b.toString(16).padStart(2, "0")).join("");
+  if (!k || oz !== YEDEK_OZET) return cevap({ hata: "yetkisiz" }, 403, origin);
+  if (!env.GH_YEDEK) return cevap({ hata: "Sunucuda GitHub okuma jetonu yok (GH_YEDEK)." }, 501, origin);
+  const H = { Authorization: "Bearer " + env.GH_YEDEK, "User-Agent": "mag-bildirim", Accept: "application/vnd.github+json" };
+  if (yol === "/yedek-liste") {
+    const L = [];
+    for (let s = 1; s <= 10; s++) {
+      const r = await fetch("https://api.github.com/repos/" + YEDEK_DEPO + "/releases?per_page=100&page=" + s, { headers: H });
+      if (!r.ok) return cevap({ hata: "GitHub listesi okunamadı (" + r.status + ")" }, 502, origin);
+      const R = await r.json();
+      for (const x of R) if (/^yedek-/.test(x.tag_name || "")) for (const a of x.assets || []) L.push({ ad: a.name, id: a.id, boyut: a.size });
+      if (R.length < 100) break;
+    }
+    return cevap({ ok: true, dosyalar: L }, 200, origin);
+  }
+  const id = String(url.searchParams.get("id") || "");
+  if (!/^\d{1,15}$/.test(id)) return cevap({ hata: "geçersiz id" }, 400, origin);
+  const r = await fetch("https://api.github.com/repos/" + YEDEK_DEPO + "/releases/assets/" + id, { headers: { ...H, Accept: "application/octet-stream" }, redirect: "manual" });
+  const yer = r.headers.get("Location");
+  if (!yer) return cevap({ hata: "indirme adresi alınamadı (" + r.status + ")" }, 502, origin);
+  return cevap({ ok: true, url: yer }, 200, origin);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
@@ -379,6 +412,7 @@ export default {
       if (req.method === "GET" && yol === "/") { const A = await aboneOku(env); return cevap("MAG AMBALAJ bildirim sunucusu çalışıyor ✓ (kayıtlı telefon: " + Object.keys(A).length + ")", 200, origin); }
       if (req.method === "GET" && yol === "/vapid") return cevap({ pub: (await vapid(env)).pub }, 200, origin);
       if (req.method === "GET" && yol === "/kur") return cevap(await tcmbKur(env), 200, origin);
+      if (req.method === "GET" && (yol === "/yedek-liste" || yol === "/yedek-indir")) return await yedekUc(req, env, yol, url, origin);
       if (req.method !== "POST") return cevap("bulunamadı", 404, origin);
       if (yol === "/alindi") {
         /* telefonun sw.js'i bildirimi gösterince çağırır. Yalnız kayıtlı aboneliklerin zamanı yazılır; KV yazma sınırı için

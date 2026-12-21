@@ -56,6 +56,9 @@ if (env("SA")) {
       const veri = (await import("node:zlib")).gzipSync(JSON.stringify(sil(tam)));
       fs.writeFileSync(`teshis-yedek/fabrika-${g}.json.gz`, veri);
       log(`🗄 Günlük yedek hazır: ${Object.keys(tam).length} bölüm, ${(veri.length / 1048576).toFixed(2)} MB (sıkıştırılmış)`);
+      /* v209: «Dosyalar» bölümü okunur Excel olarak (her gün o günkü tam liste). Bilgisayara ve GitHub sürüm eklerine gider. */
+      try { const n = await dosyalarExcel(tam.dosyalar || {}, `teshis-yedek/dosyalar-${g}.xlsx`); log(`📗 Dosyalar Excel hazır: ${n} kayıt`); }
+      catch (e) { log("⚠ Dosyalar Excel yapılamadı:", e.message); }
     } catch (e) { log("⚠ Günlük yedek alınamadı:", e.message); }
     const hl = Object.values(H).filter(Boolean).sort((a, b) => b.t - a.t);
     const md = [`# Teşhis — ${sa.project_id} — ${new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}`, "", "## Kayıt sayıları", ...Object.entries(say).map(([k, n]) => `- ${k}: ${n}`), "",
@@ -215,6 +218,9 @@ if (islem === "bildirim-yayinla") {
   if (!j.success) { log("❌ Bildirim sunucusu yüklenemedi:", JSON.stringify(j.errors || r.status).slice(0, 300)); process.exit(1); }
   r = await fetch(u + "/secrets", { method: "PUT", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ name: "FB_SA", text: env("SA"), type: "secret_text" }) }); j = await r.json().catch(() => ({}));
   if (!j.success) { log("❌ Hizmet anahtarı sunucuya konamadı:", JSON.stringify(j.errors || r.status).slice(0, 200)); process.exit(1); }
+  /* v209: bilgisayara yedek indirme ucu için GitHub okuma jetonu (özel depo mag-yonetim sürüm ekleri) */
+  if (env("YONETIM_TOKEN")) { r = await fetch(u + "/secrets", { method: "PUT", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ name: "GH_YEDEK", text: env("YONETIM_TOKEN"), type: "secret_text" }) }); j = await r.json().catch(() => ({}));
+    log(j.success ? "✅ Yedek indirme jetonu sunucuda" : "⚠ Yedek indirme jetonu konamadı: " + JSON.stringify(j.errors || r.status).slice(0, 200)); }
   r = await fetch(u + "/settings", { headers: H }); const st2 = ((await r.json().catch(() => ({}))).result) || {};
   log("✅ Bildirim sunucusu v" + ds + " yayında • bağlantılar: " + (st2.bindings || []).map(b => b.type + ":" + b.name).join(", "));
   const sd = await fetch(`https://api.cloudflare.com/client/v4/accounts/${A}/workers/subdomain`, { headers: H }).then(x => x.json()).catch(() => ({}));
@@ -544,3 +550,30 @@ if (islem === "link-coz") {
 }
 
 process.exit(hata ? 1 : 0);
+
+/* v209: Dosyalar bölümü → Excel (exceljs). Bilinen alanlar Türkçe başlıkla önde, bilinmeyen düz alanlar sonda. */
+async function dosyalarExcel(D, dosya) {
+  const ExcelJS = (await import("exceljs")).default;
+  const S = [["tarihx", "Tarih"], ["tur", "Tür"], ["musteri", "Müşteri"], ["cari", "Cari / Firma"], ["urun", "Ürün / Ebat"], ["kg", "Kg"], ["paket", "Paket"], ["adet", "Adet"],
+    ["adresAd", "Adres adı"], ["adres", "Adres"], ["teslimEden", "Teslim eden"], ["alan", "Teslim alan"], ["ekleyen", "Ekleyen"], ["onaylayan", "Onaylayan"], ["onayTarihi", "Onay zamanı"],
+    ["isEmriNo", "İş emri no"], ["irsaliyeTarihi", "İrsaliye tarihi"], ["irsNot", "İrsaliye notu"], ["not", "Not"], ["alanNot", "Alan notu"], ["nakit", "Nakit ₺"], ["cek", "Çek ₺"], ["makbuzNo", "Makbuz no"], ["alinmaZaman", "Tahsil zamanı"],
+    ["metin", "Talimat"], ["atayan", "Atayan"], ["yapan", "Yapan"], ["yapilmaZaman", "Yapılma zamanı"], ["talepEden", "Talep eden"], ["durum", "Durum"], ["fotoSayi", "Fotoğraf sayısı"], ["haritaUrl", "Harita"], ["id", "Kayıt no"]];
+  const bilinen = new Set(S.map(x => x[0]).concat(["zaman", "tarih", "kaynak", "teslimTur", "satisTur", "irsTur"]));
+  const tur = d => d.kaynak === "talimat" ? "Talimat" : d.kaynak === "tahsilat" ? "Tahsilat" : d.teslimTur === "elden" ? ({ numune: "Numune (elden)", hediye: "Hediye (elden)", ic: "Fabrika iç kullanımı" }[d.satisTur] || "Elden teslim") : (d.irsTur === "fatura" ? "Fatura" : "İrsaliye / sevkiyat");
+  const zam = v => typeof v === "number" && v > 1e12 ? new Date(v + 3 * 3600e3) : v; /* Excel saat dilimi bilmez: İstanbul saatine çevrilir */
+  const L = Object.entries(D).filter(([, d]) => d && typeof d === "object").map(([id, d]) => ({ id, ...d }));
+  const ek = new Set(); L.forEach(d => Object.keys(d).forEach(k => { const v = d[k]; if (!bilinen.has(k) && !/Uid$|^foto|Foto/.test(k) && v != null && typeof v !== "object") ek.add(k); }));
+  const K = S.concat([...ek].sort().map(k => [k, k]));
+  const tx = d => { const t = typeof d.tarih === "string" && /^\d{4}-\d\d-\d\d/.test(d.tarih) ? new Date(d.tarih.slice(0, 10) + "T00:00:00Z") : zam(d.onayTarihi || d.zaman || d.yapilmaZaman || 0); return t instanceof Date && +t ? t : null; };
+  L.sort((a, b) => (tx(b) || 0) - (tx(a) || 0));
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Dosyalar", { views: [{ state: "frozen", ySplit: 1 }] });
+  ws.columns = K.map(([k, b]) => ({ header: b, key: k, width: /urun|adres|metin|not|Not|haritaUrl/.test(k) ? 40 : /tarih|Tarihi|Zaman/.test(k) ? 18 : 16 }));
+  for (const d of L) {
+    const r = {}; for (const [k] of K) { let v = k === "tarihx" ? tx(d) : k === "tur" ? tur(d) : d[k]; if (/Tarihi$|Zaman$|^zaman$/.test(k)) v = zam(v); if (v != null && typeof v === "object" && !(v instanceof Date)) v = JSON.stringify(v).slice(0, 500); r[k] = v; }
+    ws.addRow(r);
+  }
+  ws.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } }; ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F766E" } };
+  K.forEach(([k], i) => { const c = ws.getColumn(i + 1); if (k === "tarihx" || k === "irsaliyeTarihi") c.numFmt = "dd.mm.yyyy"; else if (/Tarihi$|Zaman$/.test(k)) c.numFmt = "dd.mm.yyyy hh:mm"; else if (/^(kg|nakit|cek)$/.test(k)) c.numFmt = "#,##0.##"; if (/urun|adres|metin|not|Not/i.test(k)) c.alignment = { wrapText: true, vertical: "top" }; });
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: K.length } };
+  await wb.xlsx.writeFile(dosya); return L.length;
+}

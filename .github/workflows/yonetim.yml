@@ -27,11 +27,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12 exceljs@4
       - name: İşlemi belirle
+        env:
+          GH_TOKEN: ${{ secrets.YONETIM_TOKEN }}
         run: |
           ISLEM="${{ github.event.inputs.islem }}"
           if [ "${{ github.event_name }}" = "schedule" ]; then ISLEM=teshis; if [ "${{ github.event.schedule }}" = "*/10 * * * *" ]; then ISLEM=adres-konum; fi; fi
+          # v209: sabah 06:41 zamanlaması GitHub'da bazen hiç çalışmıyor → 10 dakikalık turda bugünün yedeği yoksa (07:00-23:00) teşhis+yedek burada alınır
+          if [ "$ISLEM" = "adres-konum" ] && [ -n "$GH_TOKEN" ]; then
+            SAAT=$(TZ=Europe/Istanbul date +%H); GUN=$(TZ=Europe/Istanbul date +%F); AY=$(TZ=Europe/Istanbul date +%Y-%m)
+            if [ "$SAAT" -ge 7 ] && [ "$SAAT" -le 23 ] && ! gh release view "yedek-$AY" -R xfranerx53/mag-yonetim --json assets -q '.assets[].name' 2>/dev/null | grep -q "fabrika-$GUN.json.gz"; then ISLEM=teshis; echo "ℹ Bugünün yedeği yok — teşhis ve yedek şimdi alınıyor"; fi
+          fi
           if [ -z "$ISLEM" ]; then ISLEM=$(head -1 .github/yonetim-istek.txt | tr -d '\r '); fi
           echo "ISLEM=$ISLEM" >> "$GITHUB_ENV"
       - name: Çalıştır
@@ -56,8 +63,6 @@ jobs:
           if [ -z "$TOKEN" ]; then echo "YONETIM_TOKEN yok — teşhis özel depoya yazılamadı"; exit 1; fi
           git clone -q --depth 1 "https://x-access-token:$TOKEN@github.com/xfranerx53/mag-yonetim.git" yon
           mkdir -p "yon/fabrika-sevkiyat" && cp teshis/* "yon/fabrika-sevkiyat/" 2>/dev/null || true
-          # v201: günlük tam yedek → yedek/fabrika/ (son 30 dosya kalır)
-          if ls teshis-yedek/*.gz >/dev/null 2>&1; then mkdir -p yon/yedek/fabrika && cp teshis-yedek/*.gz yon/yedek/fabrika/ && (cd yon/yedek/fabrika && ls -1 fabrika-*.json.gz | sort -r | tail -n +31 | xargs -r rm -f); fi
           cd yon && git config user.name "mag-ajan" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
@@ -69,3 +74,14 @@ jobs:
             git pull -q --rebase || { git rebase --abort; echo "❌ Birleştirilemedi"; exit 1; }
           done
           echo "❌ Teşhis özel depoya yazılamadı"; exit 1
+      - name: Yedeği GitHub sürüm ekine yükle (v209)
+        if: env.ISLEM == 'teshis'
+        env:
+          GH_TOKEN: ${{ secrets.YONETIM_TOKEN }}
+        run: |
+          # Git geçmişini şişirmez; ücretsiz, süresiz. Aylık sürüm «yedek-YYYY-AA», içinde günlük dosyalar. Hiçbiri silinmez.
+          ls teshis-yedek/* >/dev/null 2>&1 || { echo "❌ Yüklenecek yedek yok"; exit 1; }
+          AY=$(TZ=Europe/Istanbul date +%Y-%m); R=xfranerx53/mag-yonetim
+          gh release view "yedek-$AY" -R $R >/dev/null 2>&1 || gh release create "yedek-$AY" -R $R --title "Fabrika yedekleri $AY" --notes "Her gün: fabrika-GÜN.json.gz (tam yedek, geri yüklenebilir) ve dosyalar-GÜN.xlsx (Dosyalar bölümü)." >/dev/null
+          for i in 1 2 3; do gh release upload "yedek-$AY" teshis-yedek/* -R $R --clobber && { echo "✅ Yedek yüklendi: $(ls teshis-yedek | tr '\n' ' ')"; exit 0; }; sleep $((i*10)); done
+          echo "❌ Yedek yüklenemedi"; exit 1
