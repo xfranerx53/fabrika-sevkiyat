@@ -94,6 +94,10 @@ try {
     await pg.route(/workers\.dev/, r => /\/(yardim|konum)$/.test(new URL(r.request().url()).pathname) ? r.continue() : r.abort()); // push sunucusu çağrılmaz (yardım/konum serbest)
     await pg.goto(SITE, { waitUntil: "domcontentloaded" });
     await pg.waitForFunction(() => window.firebase && firebase.apps && firebase.apps.length, null, { timeout: 30000 });
+    // izin reddi alan okumaları yol adıyla topla (yalnız teşhis; davranışı değiştirmez)
+    await pg.evaluate(() => { window.__izin = []; const Q = firebase.database.Query.prototype, on = Q.on, once = Q.once, yol = q => { try { return decodeURIComponent(String(q.ref).replace(/^https?:\/\/[^/]+/, "")); } catch (e) { return "?"; } };
+      Q.on = function (ev, cb, c, x) { const y = yol(this); const c2 = e => { window.__izin.push("on " + y); if (typeof c === "function") return c.call(x, e); }; return typeof c === "function" ? on.call(this, ev, cb, c2, x) : on.call(this, ev, cb, c2, c); };
+      Q.once = function () { const y = yol(this); const p = once.apply(this, arguments); p.catch(() => window.__izin.push("once " + y)); return p; }; });
     const tok = await admin.auth().createCustomToken(UID[rol]);
     await pg.evaluate(t => firebase.auth().signInWithCustomToken(t), tok);
     await pg.waitForFunction(() => window.rec !== undefined ? true : !!document.querySelector("#vApp:not(.hide), #vMenu:not(.hide)"), null, { timeout: 30000 });
@@ -114,7 +118,7 @@ try {
   /* ===== 0) VERİ TÜKETİMİ (v201): her rol uygulamayı açınca veritabanından kaç KB indiriyor — ücretsiz 10 GB/ay kotası tahmini ===== */
   {
     const olc = {};
-    for (const r of ["adm", "dep", "eks"]) { const pg = await giris(r); await bekle(25000); olc[r] = Math.round(pg.wsBayt / 1024); await pg.context().close(); }
+    for (const r of ["adm", "dep", "eks"]) { const pg = await giris(r); await bekle(25000); olc[r] = Math.round(pg.wsBayt / 1024); const iz = await pg.evaluate(() => [...new Set(window.__izin || [])]); if (iz.length) log(`   ⚠️ izin reddi (${r}): ${iz.join(" • ")}`); await pg.context().close(); }
     const ay = kb => Math.round(kb * 25 * 22 / 1048576 * 10) / 10;
     log(`📶 Açılışta indirilen veri: yönetici ${olc.adm} KB • depo ${olc.dep} KB • ekstruder ${olc.eks} KB`);
     log(`📶 Kaba aylık tahmin (25 kişi × günde 1 tam açılış × 22 gün, yönetici değerinde): ${ay(olc.adm)} GB / 10 GB — her yeniden açılış (sayfa yenileme, uygulamayı kapatıp açma) bir açılış daha sayılır`);
