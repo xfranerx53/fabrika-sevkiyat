@@ -606,3 +606,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v226: girişte 👁 şifreyi göster; ana menü sayıları veri tasarruflu (menüye dönüşte, en çok 30 sn'de bir; açık dururken 10 dk'da bir); depo görevlisinde cariBakiye izin reddi giderildi.
 - 2026-12-22 v227: yeni iş emri seri no'su kişinin kendi serisinden devam eder (biri AS-7043 açınca MG serisini kullanana da AS-7044 öneriliyordu); dar telefonda «Getir» penceresi taşması. Uçtan uca deneme (iş emri → 3 aşama → depo → sevk → şoför) sanal ortamda sorunsuz.
 - 2026-12-22 v228: bilgisayarda (≥900 px) iş ve sevkiyat kartları yan yana; «📦 Depoya girişi kaydet» (→ BİTEN yazısı kalktı).
+- 2026-12-22 (v228 kural): stokHareket indexOn zaman eklendi (rapor bütün hareketleri indirmesin).
