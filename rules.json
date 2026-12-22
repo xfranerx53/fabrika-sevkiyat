@@ -796,6 +796,17 @@
           ".validate": "false"
         }
       },
+      "siparisForm": {
+        ".read": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true",
+        ".write": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true",
+        ".validate": "newData.hasChildren(['ust'])",
+        "ust": { ".validate": "newData.isString() && newData.val().length <= 600" },
+        "sart": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+        "alt": { ".validate": "newData.isString() && newData.val().length <= 600" },
+        "kim": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "z": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": "false" }
+      },
       "fabrika": {
         ".read": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true",
         ".write": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true",

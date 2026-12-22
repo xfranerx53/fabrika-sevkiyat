@@ -94,3 +94,11 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Vardiya bitti: 🔁 Vardiya teslim notu.
 - Yazılar küçük: ⚙️ Ayarlar › Hesabım › Yazı boyutu.
 - Kişisel konular (maaş, izin, mesai): program dışıdır, yöneticiye sorulur.
+
+=== 📦 STOK & SİPARİŞ (depo, muhasebe, yönetici) ===
+- Üç sekme: 📦 KALEMLER (stoktaki ürünler), 🧾 SİPARİŞLER, 🏢 TEDARİKÇİLER. Üstteki kutulara (AZALAN, TÜKENEN, SİPARİŞTE) dokununca o liste açılır.
+- Stok giriş / çıkış: KALEMLER'de ürüne dokunun → «＋ Giriş» ya da «− Çıkış».
+- Yeni sipariş: SİPARİŞLER → «＋ Yeni sipariş oluştur» → tedarikçi, teslim tarihi, ödeme şekli → ürün, birim, miktar, özellikler → «Kaydet ve formu aç». Ürün listede yoksa «🆕 Listede yok, yeni ürün».
+- Sipariş formu: kayıttan sonra kendisi açılır; sonra sipariş kartındaki «🧾 Form» ile açılır. «📤 Paylaş» (telefonda WhatsApp / e-posta), «📄 PDF indir», «🖨️ Yazdır», «✉️ E-posta».
+- Aynı siparişi yeniden vermek: kartta «🔁 Tekrarla». Mal gelince: «✅ Geldi — Stokta» → gelen miktarı yazın; stok kendisi artar. Teslim günü geçen sipariş kırmızı «GECİKTİ» yazar.
+- Fiyatları yalnız yönetici görür ve yazar.
