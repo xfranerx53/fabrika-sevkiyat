@@ -1215,7 +1215,9 @@ $("tOk").onclick=async()=>{
   if((!tEdit||tEdit.firma.toLowerCase()!==d.firma.toLowerCase())&&sTed.some(x=>(x.firma||"").toLowerCase()===d.firma.toLowerCase())&&!confirm("Bu isimde bir tedarikçi zaten var. Yine de eklensin mi?"))return;
   $("tOk").disabled=true;
   try{
-    if(tEdit)await db.ref("tedarikciler/"+tEdit.id).update(Object.assign(d,{duzenleyen:ad()}));
+    if(tEdit){const id=tEdit.id,esk=(tEdit.firma||"").trim();await db.ref("tedarikciler/"+id).update(Object.assign(d,{duzenleyen:ad()}));
+      /* v219: firma adı değişince stok kalemlerindeki tedarikçi adı da değişir (yoksa siparişte «bu firmanın ürünleri» kopuyordu) */
+      if(esk&&esk!==d.firma&&!sTed.some(x=>x.id!==id&&(x.firma||"").trim()===esk)){const up={};sKalem.forEach(k=>{if((k.tedarikci||"").trim()===esk)up["stokKalem/"+k.id+"/tedarikci"]=d.firma});if(Object.keys(up).length)await db.ref().update(up).catch(()=>toast("Tedarikçi kaydedildi; stok kalemlerindeki ad güncellenemedi."))}}
     else await db.ref("tedarikciler").push().set(Object.assign(d,{ekleyen:ad(),ekleyenUid:user.uid,eklenmeTarihi:firebase.database.ServerValue.TIMESTAMP}));
     $("dTed").close();toast("Kaydedildi");
   }catch(e){err(errText(e))}
