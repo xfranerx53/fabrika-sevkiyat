@@ -13,7 +13,7 @@ MAG AMBALAJ fabrika stok ve sevkiyat programı. Sahibi kod bilmez, Türkçe yaza
 4. Bildirim sunucusu kodunda (`cloudflare/` klasörü) sahibinin iletişim bilgisi var: o dosyayı shell ile okuma/arama, Read ve Edit araçlarını kullan; bu bilgiyi komuta veya adrese yazma.
 5. Engellenen eylemi başka yoldan deneme; sahibine söyle.
 
-**Çalışan ekranı değiştiyse:** yardım asistanının kılavuzu `yardim-kilavuz.txt` ve dil sözlüğü `dil-sozluk.js` de güncellenir.
+**Çalışan ekranı değiştiyse:** yardım asistanının kılavuzu `yardim-kilavuz.txt` de güncellenir. Program yalnız Türkçe (dil seçeneği 22.12.2026'da sahibin isteğiyle kaldırıldı).
 
 **İş bitti sayılır:** `node kontrol.js` → «Sorun yok» + (varsa) emülatör kural sınaması geçti + sınama yapıldıysa söyle, yapılmadıysa «canlıda denenmedi» de.
 

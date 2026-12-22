@@ -44,7 +44,22 @@
     var ch=function(id,t,n){var on=s===id;return'<button type="button" data-makch="'+e(id)+'" data-as="'+T+'" class="btn sm '+(on?"b3":"b6")+'" style="width:auto;margin:0;padding:6px 10px">'+t+(n!=null?' <b>('+n+')</b>':'')+'</button>'};
     return'<div style="margin:0 0 8px;padding:8px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0"><div style="font-weight:800;margin-bottom:6px">🏭 '+(benimAs()===T&&!adm()?'Makinem':'Makine')+' <span style="font-weight:400;color:#667085;font-size:13px">— seçince o makinenin işleri en üstte</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
       ch("","Hepsi",null)+M.map(function(x){return ch(x.id,e(x.ad),say(x.id))}).join("")+(bos?'<span style="align-self:center;font-size:13px;color:#b45309">· atanmamış '+bos+'</span>':'')+'</div></div>'};
-  window.makRozet=function(j){var T=j.asama;if(URAS.indexOf(T)<0)return"";var m=isMak(j,T),x=m&&mBul(m),s=secili(T),sx=s&&mBul(s),can=atayabilir(T);
+  /* v209: üretime almadan önce makine planı (iş emri formu + «Etiket» aşamasındaki fiş). Boş = makinesiz. */
+  var planAs=function(bv,ky){return URAS.filter(function(a){return(a!=="baski"||bv)&&(a!=="kesim"||!ky)})};
+  function secimHtml(a,cur){return'<label style="flex:1;min-width:170px;font-weight:700">'+ASAD[a]+'<select data-maks="'+a+'" style="margin-top:4px"><option value="">— Makinesiz —</option>'+MAK().filter(function(x){return x.as===a}).map(function(x){return'<option value="'+e(x.id)+'"'+(x.id===cur?' selected':'')+'>'+e(x.ad)+'</option>'}).join("")+'</select></label>'}
+  function planYetki(){return yonDepo()||(typeof canIsAc==="function"&&canIsAc())}
+  window.makFormCiz=function(j){var k=el("iMak");if(!k)return;if(!planYetki()){k.innerHTML="";return}
+    k.innerHTML='<div style="font-weight:800;margin:10px 0 4px">🏭 MAKİNE <span style="font-weight:400;color:#667085">(isteğe bağlı)</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+URAS.map(function(a){return secimHtml(a,isMak(j,a))}).join("")+'</div>';makFormGoster()};
+  function makFormGoster(){var k=el("iMak");if(!k)return;var G=planAs(el("iBv").checked,el("iKy").checked);k.querySelectorAll("[data-maks]").forEach(function(s){s.parentNode.style.display=G.indexOf(s.dataset.maks)<0?"none":""})}
+  document.addEventListener("change",function(ev){var t=ev.target;if(t&&(t.id==="iBv"||t.id==="iKy"))makFormGoster()});
+  /* formdan yalnız değişen seçimler: {aşama: makine id | null} */
+  window.makFormOku=function(j){var k=el("iMak"),o={};if(!k)return o;k.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks,v=s.parentNode.style.display==="none"?"":s.value;if(v!==isMak(j,a))o[a]=v||null});return o};
+  function planSec(id){var j=(window.isE||[]).find(function(x){return x.id===id});if(!j)return;var d=dlg("dMakSec","min(460px,95vw)");
+    d.innerHTML=baslik("🏭 "+e(j.no)+" — makine seç","dMakSec")+'<div style="padding:12px 16px;display:grid;gap:10px">'+planAs(j.baskiVar,j.kesimYok).map(function(a){return secimHtml(a,isMak(j,a))}).join("")+'<button type="button" class="btn b2" id="mpOk" style="width:100%;margin:0">Kaydet</button></div>';
+    el("mpOk").onclick=async function(){var up={};d.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks;if(s.value!==isMak(j,a))up["isEmirleri/"+id+"/mak/"+a]=s.value||null});d.close();if(!Object.keys(up).length)return;try{await db.ref().update(up);toast("✓ Makine seçimi kaydedildi");var z=el("izDlg");if(z&&z.open&&typeof izgaraAc==="function")setTimeout(function(){izgaraAc(id)},200)}catch(er){toast(hata(er))}};d.showModal()}
+  function planRozet(j){var A=planAs(j.baskiVar,j.kesimYok).map(function(a){var x=mBul(isMak(j,a));return x?e(x.ad):""}).filter(Boolean);
+    return'<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-weight:800;color:'+(A.length?'#0f766e':'#667085')+'">🏭 '+(A.length?A.join(" · "):'Makinesiz')+'</span>'+(planYetki()?'<button type="button" class="btn b6 sm" data-makplan="'+e(j.id)+'" style="width:auto;margin:0;padding:5px 10px">'+(A.length?'Değiştir':'Makine seç')+'</button>':'')+'</div>'}
+  window.makRozet=function(j){var T=j.asama;if(T==="etiket"&&!j.aktarildi)return planRozet(j);if(URAS.indexOf(T)<0)return"";var m=isMak(j,T),x=m&&mBul(m),s=secili(T),sx=s&&mBul(s),can=atayabilir(T);
     var h='<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-weight:800;color:'+(x?'#0f766e':'#b45309')+'">🏭 '+(x?e(x.ad):'Makine seçilmemiş')+'</span>';
     if(can&&sx&&m!==s)h+='<button type="button" class="btn b3 sm" data-makal="'+e(j.id)+'" data-m="'+e(s)+'" style="width:auto;margin:0;padding:5px 10px">➕ '+e(sx.ad)+'\'e al</button>';
     if(can)h+='<button type="button" class="btn b6 sm" data-makata="'+e(j.id)+'" style="width:auto;margin:0;padding:5px 10px">'+(x?'Değiştir':'Makine seç')+'</button>';
@@ -54,10 +69,10 @@
     d.innerHTML=baslik("🏭 "+e(j.no)+" — makine seç","dMakSec")+'<div style="padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+M.map(function(x){var on=x.id===cur;return'<button type="button" data-ms="'+x.id+'" style="padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;border:'+(on?'4px solid #0f766e':'2px solid #e2e8f0')+'"><img src="makine/'+x.id+'.jpg" alt="" style="width:100%;height:96px;object-fit:contain;background:#f8fafc;display:block"><div style="padding:6px 4px;font-weight:800;font-size:14px">'+(on?'✓ ':'')+e(x.ad)+'</div></button>'}).join("")+'</div>'+
       (cur?'<div style="padding:0 16px 14px"><button type="button" class="btn b6" data-ms="" style="width:100%;margin:0">Makineyi kaldır</button></div>':'');
     d.querySelectorAll("[data-ms]").forEach(function(b){b.onclick=function(){d.close();makYaz(id,T,b.dataset.ms)}});d.showModal()}
-  document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-makch],[data-makal],[data-makata]");if(!t)return;ev.preventDefault();ev.stopPropagation();
+  document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-makch],[data-makal],[data-makata],[data-makplan]");if(!t)return;ev.preventDefault();ev.stopPropagation();
     if(t.dataset.makch!==undefined){seciliYaz(t.dataset.as,t.dataset.makch);if(typeof isListele==="function")isListele();return}
     if(t.dataset.makal){var j=(window.isE||[]).find(function(x){return x.id===t.dataset.makal});if(j)makYaz(j.id,j.asama,t.dataset.m);return}
-    if(t.dataset.makata)makSec(t.dataset.makata)},true);
+    if(t.dataset.makata)makSec(t.dataset.makata);if(t.dataset.makplan)planSec(t.dataset.makplan)},true);
 
   /* ================= 2) VARDİYA TESLİMİ ================= */
   var teslimBakildi={};

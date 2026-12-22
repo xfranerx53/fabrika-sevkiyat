@@ -4,14 +4,13 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (Hazır ürünler → Sevk edilecekler → Sevk edilenler) → Dosyalar.
 - Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) yalnız SEVKİYAT'ı görür. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Yönetici her şeyi görür.
-- Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🌐 (dil seçimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ Ayarlar. Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
+- Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ Ayarlar. Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
 - Kırmızı «📴 İnternet yok» şeridi çıkarsa: internet gidince yapılan kayıtlar telefonda bekler, internet gelince kendiliğinden gönderilir. O sırada uygulamayı KAPATMAYIN. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
 - Sol altta «● Çevrimiçi» yeşil ise bağlantı var, «● Bağlantı yok» kırmızı ise yok.
 
-=== GİRİŞ, ŞİFRE, DİL, YAZI BOYUTU ===
+=== GİRİŞ, ŞİFRE, YAZI BOYUTU ===
 - Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan yöneticiye söyler, yönetici yeni şifre verir.
 - Şifre değiştirme: ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir.
-- Dil: üst çubukta 🌐 (TR/EN/AR/FA/PS yazar) düğmesine ya da Menü'deki «🌐 Dil · Language» düğmesine basın; Türkçe, English, العربية, دری (Darice), پښتو (Peştuca) seçilir. Giriş ekranında da dil düğmeleri vardır. Seçim o telefonda kalır. Müşteri adları, ürün adları ve yazılan notlar çevrilmez.
 - Yazı boyutu: ⚙️ Ayarlar › 👤 Hesabım › Yazı boyutu (Normal / Büyük / Çok büyük).
 - Çıkış: Menü'de «Çıkış» ya da Ayarlar'da «🚪 Çıkış yap».
 
@@ -34,6 +33,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Üretim ekranında «🏭 Makinem» satırında kendi makinenize dokunun (örn. Yeni Kung Hsing Ekstruder). O makineye verilmiş işler listede en üste gelir. «Hepsi» seçilirse normal sıra.
 - İş kartında «🏭 Makine seçilmemiş» yazıyorsa: «Makine seç» ile makineyi fotoğrafından seçin ya da «➕ (makinem)'e al» ile işi kendi makinenize alın. Makine bilgisi verim raporunda kullanılır.
 - Makineler: Ekstruder: Yeni Kung Hsing, Eski Kung Hsing, F2 LDPE. Matbaa: Büyük Matbaa, Küçük Matbaa. Kesim: Roll-o-matic Atlet Kesim, Eminiş Atlet Kesim, Esmak Torba Kesim, Hemingstone Kulplu Kesim.
+- İş emri açarken formun altındaki «🏭 MAKİNE» satırından her bölüm için makine seçilebilir ya da «Makinesiz» bırakılır. Üretime almadan önce fişteki «🏭 Makine seç» düğmesiyle de seçilir ya da değiştirilir (yönetici, depo, muhasebe).
 
 === 🔁 VARDİYA TESLİMİ ===
 - Vardiya biterken: Üretim ekranında yeşil «🔁 Vardiya teslim notu» düğmesi → 1) makineyi fotoğrafından seçin 2) makinede şu an hangi iş var (ya da «Makine boş») 3) bu işten kalan yaklaşık kg 4) makine durumu «✅ Sorunsuz» ya da «⚠️ Dikkat edilecek var» 5) not (ayar, malzeme, yarım kalan iş) → «💾 Teslim notunu kaydet». «Dikkat» seçildiyse not yazmak zorunludur.
@@ -92,6 +92,5 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Yanlış işi ilerlettim: yöneticiye ✉️ ile yazın, o geri alır.
 - Makine arızalandı: 🔧 Makine arızası bildir (yukarıdaki adımlar).
 - Vardiya bitti: 🔁 Vardiya teslim notu.
-- Dil değiştirmek: 🌐 düğmesi.
 - Yazılar küçük: ⚙️ Ayarlar › Hesabım › Yazı boyutu.
 - Kişisel konular (maaş, izin, mesai): program dışıdır, yöneticiye sorulur.
