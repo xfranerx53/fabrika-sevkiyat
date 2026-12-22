@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v218**
+**GÜNCEL SÜRÜM: v219**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -597,3 +597,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v216: ✉️ SİPARİŞ MAİLİ (sipmail.js): sahibin Outlook mailinin aynısı sabit taslak; Outlook = .eml (X-Unsent, resimler cid, PDF ekli), Gmail = pano + PDF, telefon = paylaş. Sabit yazı/imza ayarlar/siparisForm/mail (cep telefonu yalnız veritabanında), hitap tedarikciler/{id}/hitap. Logolar vektörden yeniden üretildi (siparis/*.png; kaynak SVG mag-yonetim/logo/). 🗑 FİRE kaydı + fire hedefi ve ✅ depo KALİTE KONTROL sahibin isteğiyle ŞİMDİLİK kaldırıldı (fire.js v215'te; granülcü defterindeki ve maliyet hesabındaki fire DURUYOR). bildirim.magambalaj.com → mag-bildirim (yonetim «alt-adres»); ofis PC yedeği önce bu adresi, olmazsa workers.dev'i dener — PDF indirme çalışıyor.
 - 2026-12-22 v217: Sipariş maili Outlook yolu .eml → .msg (msgyap.js: MS-OXMSG + CFB üretir; Outlook 2007'den itibaren klasik sürümler yazma penceresinde açar; Muhammed'in PC'sinde Outlook 2007 var, ofis PC'sinde Outlook hesabı KURULU DEĞİL). Açılmazsa mailto yedeği. Gmail'de önce adım penceresi (Ctrl+V unutulup mail boş gitmişti). KİŞİYE ÖZEL İMZA: mailImza/{uid} {ad,cep,mail}; ortak firma satırlarında {cep} {mail}.
 - 2026-12-22 v218: .msg gövdesi RTF içinde HTML yazılır (PR_RTF_COMPRESSED «MELA» + \fromhtml1, RTF_IN_SYNC); yalnız PR_HTML ile Outlook 2016 «Düz Metin» açıyordu. Ofis PC Outlook 2016+ ile GERÇEKTE denendi: renk, logo, imza resimleri, PDF tamam. Outlook 2007 denenmedi. Outlook ilk paragrafın <p> biçimini düşürür → biçim span içinde.
+- 2026-12-22 v219: tedarikçi adı değişince stokKalem/{id}/tedarikci de güncellenir (tOk). Canlı veri: Mürekkep listesi (Promakim/Matport kodlarıyla), Masterbatch tek kategori, eski tedarikçi adları yenisine bağlandı.
