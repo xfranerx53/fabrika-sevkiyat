@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v227**
+**GÜNCEL SÜRÜM: v228**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -605,3 +605,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v225: v224'ün dar telefon (360 px) ve büyük yazı düzeltmeleri (üst çubuk tek satır, stok sekmeleri).
 - 2026-12-22 v226: girişte 👁 şifreyi göster; ana menü sayıları veri tasarruflu (menüye dönüşte, en çok 30 sn'de bir; açık dururken 10 dk'da bir); depo görevlisinde cariBakiye izin reddi giderildi.
 - 2026-12-22 v227: yeni iş emri seri no'su kişinin kendi serisinden devam eder (biri AS-7043 açınca MG serisini kullanana da AS-7044 öneriliyordu); dar telefonda «Getir» penceresi taşması. Uçtan uca deneme (iş emri → 3 aşama → depo → sevk → şoför) sanal ortamda sorunsuz.
+- 2026-12-22 v228: bilgisayarda (≥900 px) iş ve sevkiyat kartları yan yana; «📦 Depoya girişi kaydet» (→ BİTEN yazısı kalktı).

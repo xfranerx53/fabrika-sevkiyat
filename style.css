@@ -707,3 +707,5 @@ html.byz2 .full{grid-column:auto}
 @media(max-width:400px){.head .u{gap:5px}.head .u .btn{min-width:42px;padding:0 8px}#bHes{width:42px!important}.head strong{max-width:32%}.head strong #mt{font-size:15px}}
 .em2{font-style:normal}@media(max-width:400px){.em2{display:none}.head strong{max-width:86px}.head strong #mt{font-size:14px}}
 .lpW{position:relative}.lpW input{padding-right:52px}#lpG{position:absolute;right:2px;top:2px;width:46px;height:42px;border:0;background:none;font-size:20px;opacity:.6;cursor:pointer}#lpG.on{opacity:1}
+/* v228: bilgisayarda kartlar yan yana (ofis daha az kaydırsın) */
+@media(min-width:900px){#uList,#iList,#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}#uList>*,#iList>*,#liste>*{grid-column:1/-1}#uList>.item,#iList>.item,#liste>.item{grid-column:auto;margin:0}#uList>.item:has([data-kapa]),#iList>.item:has([data-kapa]){grid-column:1/-1}}

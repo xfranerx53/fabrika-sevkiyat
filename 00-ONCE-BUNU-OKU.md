@@ -28,9 +28,9 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (22.12.2026, v227)
+## Şu anki durum (22.12.2026, v228)
 Son eklenenler (ayrıntı günlükte):
-- v222–227 (22.12) **Stok sayımı günü hatırlatması** (sayim.js + bildirim sunucusu «scheduled», ayar ⚙️ Ayarlar › Stok sayımı) ve **her rolün ekranı sadeleşti** (kolay.js; menü kutucukları + bekleyen iş sayısı, operatörde işler önde, depo girişi tek adım, BİTEN'de kısa kart, BASKILI uyarısı, 📲 Davet et). Sahibi bu iş için tam yetki vermişti.
+- v222–228 (22.12) **Stok sayımı günü hatırlatması** (sayim.js + bildirim sunucusu «scheduled», ayar ⚙️ Ayarlar › Stok sayımı) ve **her rolün ekranı sadeleşti** (kolay.js; menü kutucukları + bekleyen iş sayısı, operatörde işler önde, depo girişi tek adım, BİTEN'de kısa kart, BASKILI uyarısı, 📲 Davet et). Sahibi bu iş için tam yetki vermişti.
 - 21.12 Günlük yedek: mag-yonetim sürüm ekleri (yedek-YYYY-AA: tam yedek .json.gz + Dosyalar .xlsx), ofis PC masaüstü «fabrika stok sevkiyat yedek dosyaları» klasörüne Windows görevi «MAG Fabrika Yedek» indirir (sunucu /yedek-liste, /yedek-indir; anahtar PC'de _program/anahtar.txt). Kaçan sabah zamanlaması 10 dk turda telafi edilir.
 - v208 Gemini model adları Google'dan dinamik seçiliyor (sunucu + gemini-model.js); yardım asistanı canlıda çalışıyor.
 - v207 **❓ Yardım asistanı** (yardim.js, yardim-kilavuz.txt, bildirim sunucusu /yardim). Çalışan ekranında bir şey değişince **yardim-kilavuz.txt** de güncellenir.
