@@ -11,9 +11,9 @@
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">⚙️ Ayarlar</h3><button type="button" class="btn b6 sm" data-ayk="1" style="width:auto;margin:0">✕ Kapat</button></div><div id="ayKim" class="sub" style="margin:0 0 8px"></div>`;
   const B={hes:bol("hes","👤 Hesabım — ad, şifre, yazı boyutu"),bil:bol("bil","🔔 Bildirimler — telefon bildirimi, konular, WhatsApp"),
     yhd:null,kul:bol("kul","👥 Kullanıcılar ve oturumlar",1),vrd:bol("vrd","🕘 Vardiya ve çalışma saatleri (deneme)",1),kur:bol("kur","🛟 Çöp kutusu, denetim kaydı, fotoğraf bakımı",1),
-    yed:bol("yed","💾 Yedekleme",1),sun:bol("sun","📡 Bildirim sunucusu ve deneme",1),oku:bol("oku","🔑 Fotoğraftan okuma anahtarı (yapay zekâ)",1)};
+    say:bol("say","📋 Stok sayımı günü ve hatırlatma",1),yed:bol("yed","💾 Yedekleme",1),sun:bol("sun","📡 Bildirim sunucusu ve deneme",1),oku:bol("oku","🔑 Fotoğraftan okuma anahtarı (yapay zekâ)",1)};
   const yh=document.createElement("div");yh.className="ayAdm ayBas";yh.textContent="YÖNETİCİ";
-  [B.hes,B.bil,yh,B.kul,B.vrd,B.kur,B.yed,B.sun,B.oku].forEach(x=>d.appendChild(x));
+  [B.hes,B.bil,yh,B.kul,B.say,B.vrd,B.kur,B.yed,B.sun,B.oku].forEach(x=>d.appendChild(x));
   const I=k=>B[k].querySelector(".ayI");
 
   /* 👤 Hesabım (dHes içeriği) */
@@ -51,6 +51,7 @@
   d.addEventListener("toggle",e=>{const s=e.target;if(!s.open||!s.dataset)return;
     if(s.dataset.ay==="kul"){try{kullanicilar()}catch(er){}}
     if(s.dataset.ay==="vrd"&&window.vrdYoneticiAc){try{vrdYoneticiAc()}catch(er){}}
+    if(s.dataset.ay==="say"&&window.sayimAyar)sayimAyar(s.querySelector(".ayI"));
     if(s.dataset.ay==="yed"){try{bkSonGoster()}catch(er){}}
     if(s.dataset.ay==="bil"&&window.bilAyarHazirla)bilAyarHazirla()},true);
   d.addEventListener("click",e=>{if(e.target.closest("[data-ayk]")){d.close();return}

@@ -245,6 +245,7 @@
         var t=g.split(":")[1];if(t){var b=document.querySelector('#tabs button[data-t="'+t+'"]');if(b)b.click()}return}
       if(g==="tal"||g==="tah"){if(!(g==="tah"?tahsilatGor():tahGor()))return toast("Bu bölüme erişim yetkiniz yok.");ac(modGor("sevk")?"sevk":"tah");vTabSet(g);return}
       if(g==="stok"||g==="sip"){if(!modGor("stok"))return toast("Stok bölümüne erişim yetkiniz yok.");ac("stok");if(g==="sip"&&stokTam()&&typeof sTabSet==="function")sTabSet("sip");return}
+      if(g==="sayim"){if(window.sayimGit)sayimGit();return}
       if(g==="granul"){if(!modGor("granul"))return toast("Granül bölümüne erişim yetkiniz yok.");ac("granul");return}
       if(g==="dos"){if(!modGor("dos"))return toast("Dosyalar bölümüne erişim yetkiniz yok.");ac("dos");return}
       if(g==="hes"){var h=document.querySelector("[data-hes]");if(h)h.click();return}
@@ -334,7 +335,7 @@
   function izinIste(){
     if(!("Notification" in window))return toast("Bu tarayıcı bildirim desteklemiyor.");
     Notification.requestPermission().then(function(p){telDurum();if(p==="granted"){toast("✓ Telefon bildirimleri açıldı");telBildir({b:"🔔 Bildirimler açık",m:"Size gelen işler burada görünecek.",key:""});pushKur(true)}else toast("Bildirim izni verilmedi.")})}
-  $("bdTelAc").onclick=izinIste;
+  $("bdTelAc").onclick=izinIste;window.bilIzinIste=izinIste;
   /* yönetici: sunucu adresi */
   $("bdPushK").onclick=function(){
     if(!isAdmin())return;var u=$("bdPushU").value.trim().replace(/\/+$/,"");

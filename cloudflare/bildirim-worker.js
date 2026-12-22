@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v209
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v222
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -22,6 +22,7 @@
      POST /sina      -> kendi telefonlarıma deneme bildirimi; yönetici {herkes:true} ile TÜM telefonlara
      POST /alindi    -> (giriş gerekmez) telefon bildirimi aldığında haber verir {endpoint, test}; «ulaştı» zamanı tutulur
      POST /liste     -> (yalnız yönetici) kimin kaç telefonu kayıtlı, son bildirim ne zaman ulaştı
+     POST /sayim     -> (v222, yalnız yönetici) stok sayımı hatırlatmasını hemen gönderir. Otomatiği «scheduled» (15 dk'da bir) yapar.
      POST /hesap-ac  -> (v191, yalnız yönetici) Firebase giriş hesabı açar {k, sifre}; yönetici başına GÜNDE EN ÇOK 3, toplam 10 (KV sayacı). Kayıt (kullanicilar/<uid>) uygulamada yazılır.
      POST /uye-sil   -> (v191, yalnız yönetici) {uid, bild?}: üyeliği kaldırılan kişinin telefon bildirimlerini keser; kullanıcı KAYDI artık yoksa giriş hesabını da siler. ANA YÖNETİCİ ASLA.
      POST /sifre     -> (v134, yalnız yönetici) başka kullanıcının şifresini sıfırlar {uid, sifre}; eski oturumlarını kapatır.
@@ -403,7 +404,74 @@ async function yedekUc(req, env, yol, url, origin) {
   return cevap({ ok: true, url: yer }, 200, origin);
 }
 
+/* ---------------- v222: 📋 STOK SAYIMI HATIRLATMASI ----------------
+   Cloudflare zamanlayıcısı 15 dakikada bir «scheduled» çağırır (bildirim-yayinla kurar). Ayar: ayarlar/stokSayim
+   {acik, gun:"5" (1 Pzt … 7 Paz, birden çok olabilir «15»), saat:"09:00", tekrar:"15:00" ya da ""}; yoksa Cuma 09:00 / 15:00.
+   tur 1 = sabah (herkese) · 2 = ikinci hatırlatma (yalnız saymayan bölümün çalışanları + ofise özet) · 3 = yönetici «Şimdi hatırlat» dedi.
+   Kişinin programındaki 🔔 listesine (bildirim/u_<uid>) yazılır; kayıtlı telefonu varsa telefona da gider. Anahtar güne bağlı: iki kez çalışsa da tek bildirim. */
+const SAY_ROL = { "Ekstruder Operatörü": "ekstruder", "Matbaa Operatörü": "baski", "Kesim Operatörü": "kesim" };
+const SAY_AD = { ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim" };
+const SAY_GEC = 3 * 60; /* saat kaçarsa en çok bu kadar dakika sonra yine gönderilir */
+function sayAyar(v) {
+  v = v || {}; const hm = (s, y) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s || "") ? s : y;
+  return { acik: v.acik !== false, gun: /^[1-7]{1,7}$/.test(v.gun || "") ? v.gun : "5", saat: hm(v.saat, "09:00"), tekrar: v.tekrar === "" ? "" : hm(v.tekrar, "15:00") };
+}
+/* şimdi hangi tur gönderilmeli? 0 = hiçbiri */
+function sayTur(a, simdi) {
+  if (!a.acik) return 0;
+  const d = new Date(simdi + 3 * 3600e3), g = d.getUTCDay() || 7, dk = d.getUTCHours() * 60 + d.getUTCMinutes(), m = s => +s.slice(0, 2) * 60 + +s.slice(3);
+  if (!a.gun.includes(String(g))) return 0;
+  if (a.tekrar && m(a.tekrar) > m(a.saat) && dk >= m(a.tekrar)) return dk < m(a.tekrar) + SAY_GEC ? 2 : 0;
+  return dk >= m(a.saat) && dk < m(a.saat) + SAY_GEC ? 1 : 0;
+}
+/* kime ne yazılacak: [{uidler, b, m, ik}] — K kullanicilar, S stokSayim (bölümün son sayımı), gunBas = bugün 00:00 (TR) */
+function sayPlan(tur, K, S, gunBas) {
+  S = S || {}; const bitti = b => !!(S[b] && +S[b].z >= gunBas), eksik = Object.keys(SAY_AD).filter(b => !bitti(b)), G = {};
+  Object.keys(K || {}).forEach(u => {
+    const k = K[u]; if (!k || k.onay !== true || k.kullanici === "magajan") return;
+    const iz = (k.izin && typeof k.izin.stok === "boolean") ? k.izin.stok : undefined, b = k.yonetici === true ? null : SAY_ROL[k.rol];
+    const t = b ? (iz === false ? "" : b) : k.yonetici === true ? "ofis" : iz === false ? "" : (iz === true || ["Depo Görevlisi", "Muhasebe"].includes(k.rol)) ? "ofis" : k.rol === "Sevkiyat Sorumlusu" ? "sevk" : "";
+    if (t) (G[t] = G[t] || []).push(u);
+  });
+  const L = [], ek = (t, b, m, ik) => { if (G[t]) L.push({ uidler: G[t], b, m, ik }); };
+  Object.keys(SAY_AD).forEach(b => {
+    if (bitti(b)) return;
+    if (tur === 1) ek(b, "📋 Bugün stok sayımı günü", SAY_AD[b] + " bölümünün malzemelerini sayıp programa yazın. Buraya dokununca sayım açılır.", "📋");
+    else ek(b, "⏰ Stok sayımı bekleniyor", SAY_AD[b] + " bölümünün bugünkü sayımı henüz yapılmadı. Buraya dokununca sayım açılır.", "⏰");
+  });
+  const adL = eksik.map(b => SAY_AD[b]).join(", "), sayan = Object.keys(SAY_AD).filter(bitti).map(b => SAY_AD[b] + (S[b].kim ? " (" + String(S[b].kim).replace(/\s*\([^)]*\)$/, "") + ")" : "")).join(", ");
+  if (tur === 1) {
+    ek("ofis", "📋 Bugün stok sayımı günü", eksik.length ? "Sayımı beklenen bölümler: " + adL + ". Bölümü olmayan kalemlerin sayımı ofis ve deponun." : "Bütün bölümler bugün saydı ✓ Bölümü olmayan kalemlerin sayımı ofis ve deponun.", "📋");
+    ek("sevk", "📋 Bugün stok sayımı günü", "Bölümler kendi malzemesini sayıyor. Eksik kalan olursa siz de sayıp yazabilirsiniz.", "📋");
+  } else if (tur === 2) ek("ofis", eksik.length ? "⏰ Stok sayımı eksik: " + adL : "✅ Stok sayımı tamamlandı", (sayan ? "Sayan: " + sayan + ". " : "") + (eksik.length ? "Saymayan bölümün çalışanlarına yeniden hatırlatıldı." : ""), eksik.length ? "⏰" : "✅");
+  return L;
+}
+async function sayHatirlat(env, tur, kim) {
+  const j = await dbJeton(env), oku = async y => { const r = await fetch(DB_URL + "/" + y + ".json?access_token=" + encodeURIComponent(j)); if (!r.ok) throw new Error(y + " okunamadı"); return r.json(); };
+  const simdi = Date.now(), gun = trGun(), gunBas = Date.parse(gun + "T00:00:00+03:00");
+  const [K, S] = await Promise.all([oku("kullanicilar"), oku("stokSayim")]), L = sayPlan(tur, K, S, gunBas);
+  const key = "sayim-" + gun.replace(/-/g, "") + "-" + (tur === 3 ? "e" + Math.floor(simdi / 1000) : tur), up = {}; let kisi = 0, tel = 0;
+  L.forEach(x => x.uidler.forEach(u => { kisi++; up["bildirim/u_" + u + "/" + key] = { t: "sayim", b: x.b, m: x.m, ik: x.ik, git: "sayim", k: kim || "Otomatik hatırlatma", ku: "sistem", z: { ".sv": "timestamp" } }; }));
+  if (kisi) {
+    const r = await fetch(DB_URL + "/.json?print=silent&access_token=" + encodeURIComponent(j), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(up) });
+    if (!r.ok) throw new Error("bildirim yazılamadı (" + r.status + ")");
+    const A = await aboneOku(env);
+    for (const x of L) { const E = Object.keys(A).filter(e => x.uidler.includes(A[e].uid)); if (E.length) tel += await dagit(env, E, { b: x.b, m: x.m, ik: x.ik, git: "sayim", r: "", key, t: "sayim" }, "https://bildirim.magambalaj.com"); }
+  }
+  await fetch(DB_URL + "/ayarlar/stokSayim/son.json?print=silent&access_token=" + encodeURIComponent(j), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ z: simdi, tur, kisi, tel }) }).catch(() => { });
+  return { ok: true, kisi, tel };
+}
+async function sayZaman(env) {
+  const r = await fetch(DB_URL + "/ayarlar/stokSayim.json?access_token=" + encodeURIComponent(await dbJeton(env)));
+  if (!r.ok) return;
+  const tur = sayTur(sayAyar(await r.json()), Date.now()); if (!tur) return;
+  const im = "sayim:" + trGun() + ":" + tur; if (await env.KV.get(im)) return;
+  await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+  try { await sayHatirlat(env, tur); } catch (e) { await env.KV.delete(im); throw e; } /* olmadıysa 15 dk sonra yeniden dener */
+}
+
 export default {
+  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) ctx.waitUntil(sayZaman(env)); },
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -508,6 +576,11 @@ export default {
         const L = [];
         for (const e of Object.keys(A)) { const a = A[e]; L.push({ uid: a.uid, cihaz: a.cihaz || "", z: a.z || 0, son: S[await kisaAd(e)] || 0, kanallar: a.kanallar || [] }); }
         return cevap({ ok: true, liste: L }, 200, origin);
+      }
+      if (yol === "/sayim") { /* v222: yönetici «Şimdi hatırlat» — yalnız bugün saymamış bölümlere */
+        if (kayit.yonetici !== true) return cevap({ hata: "yalnız yönetici" }, 403, origin);
+        if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
+        return cevap(await sayHatirlat(env, 3, String(kayit.ad || "").slice(0, 100)), 200, origin);
       }
       if (yol === "/gonder") {
         const K = Array.isArray(g.kanallar) ? g.kanallar.map(String).slice(0, 20) : [];

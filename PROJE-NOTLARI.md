@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v221**
+**GÜNCEL SÜRÜM: v222**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -600,3 +600,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v219: tedarikçi adı değişince stokKalem/{id}/tedarikci de güncellenir (tOk). Canlı veri: Mürekkep listesi (Promakim/Matport kodlarıyla), Masterbatch tek kategori, eski tedarikçi adları yenisine bağlandı.
 - 2026-12-22 v220: STOK İKİYE AYRILDI: stokKalem/{id}/grup "sarf"|"satis" + bolum "ekstruder"|"baski"|"kesim" (yoksa ofis). Kategoriden varsayılan SKAT (app.js); kategoride bir kalem değişince hepsi geçer. YETKİ: stokTam (yönetici/depo/muhasebe/«stok» izni) ve stokSay (yalnız miktar): operatör kendi bolum'ünü (sorgu orderByChild bolum — kural da sorguya bakar), Sevkiyat Sorumlusu hepsini. rules: stokKalem/$id/mik + hk .write, stokHareket, yeni stokSayim/{bolum|ofis} {kim,uid,z,n}. Üretim ekranında «📦 Bölümümün stoğu ve sayımı» (fabrika.js uStok). Sayım parcala.js.
 - 2026-12-22 v221: yeni makine «Adaplasmak ABA Ekstruder» (eks-adaplasmak-aba, ABA 1300; fotoğraf magfabfoto klasöründen). Makine eklemek = mesaj.js MAK + makine/{id}.jpg + yardim-kilavuz.
+- 2026-12-22 v222: STOK SAYIMI HATIRLATMASI. Yeni dosya sayim.js (şeritler, son sayım, Ayarlar bölümü «say»), ayar düğümü ayarlar/stokSayim {acik,gun,saat,tekrar,kim,z,son} (rules: herkes okur, yönetici yazar). Bildirimi bildirim sunucusu gönderir: «scheduled» 15 dk'da bir (cron'u bildirim-yayinla kurar), sabah herkese + ikinci saatte yalnız saymayan bölüme ve ofise özet; bildirim/u_{uid}/sayim-YYYYAAGG-tur, git:"sayim". POST /sayim = yönetici «Şimdi hatırlat». Yarım sayım artık «yapıldı» sayılmaz (parcala.js sayDur/sayBitir, «✓ Sayım bitti»). Telefon bildirimi kapalı olana üstte «🔔 Aç» şeridi (3 gün susturulabilir).
