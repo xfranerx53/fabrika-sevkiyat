@@ -36,7 +36,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 === 🏭 MAKİNEM (makine planı) ===
 - Üretim ekranında «🏭 Makinem» satırında kendi makinenize dokunun (örn. Yeni Kung Hsing Ekstruder). O makineye verilmiş işler listede en üste gelir. «Hepsi» seçilirse normal sıra.
 - İş kartında «🏭 Makine seçilmemiş» yazıyorsa: «Makine seç» ile makineyi fotoğrafından seçin ya da «➕ (makinem)'e al» ile işi kendi makinenize alın. Makine bilgisi verim raporunda kullanılır.
-- Makineler: Ekstruder: Yeni Kung Hsing, Eski Kung Hsing, F2 LDPE. Matbaa: Büyük Matbaa, Küçük Matbaa. Kesim: Roll-o-matic Atlet Kesim, Eminiş Atlet Kesim, Esmak Torba Kesim, Hemingstone Kulplu Kesim.
+- Makineler: Ekstruder: Yeni Kung Hsing, Eski Kung Hsing, F2 LDPE, Adaplasmak ABA. Matbaa: Büyük Matbaa, Küçük Matbaa. Kesim: Roll-o-matic Atlet Kesim, Eminiş Atlet Kesim, Esmak Torba Kesim, Hemingstone Kulplu Kesim.
 - İş emri açarken formun altındaki «🏭 MAKİNE» satırından her bölüm için makine seçilebilir ya da «Makinesiz» bırakılır. Üretime almadan önce fişteki «🏭 Makine seç» düğmesiyle de seçilir ya da değiştirilir (yönetici, depo, muhasebe).
 
 === 🔁 VARDİYA TESLİMİ ===

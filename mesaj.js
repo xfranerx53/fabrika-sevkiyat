@@ -15,7 +15,7 @@
   var GAD={};GIT.forEach(function(x){GAD[x[0]]=x[1]});
   /* makineler: fotoğraflar makine/ klasöründe (sahibin masaüstündeki magfabfoto'dan küçültüldü) */
   var MAK=[
-    {id:"eks-kunghsing-yeni",ad:"Yeni Kung Hsing Ekstruder",as:"ekstruder"},{id:"eks-kunghsing-eski",ad:"Eski Kung Hsing Ekstruder",as:"ekstruder"},{id:"eks-f2-ldpe",ad:"F2 LDPE Ekstruder",as:"ekstruder"},
+    {id:"eks-kunghsing-yeni",ad:"Yeni Kung Hsing Ekstruder",as:"ekstruder"},{id:"eks-kunghsing-eski",ad:"Eski Kung Hsing Ekstruder",as:"ekstruder"},{id:"eks-f2-ldpe",ad:"F2 LDPE Ekstruder",as:"ekstruder"},{id:"eks-adaplasmak-aba",ad:"Adaplasmak ABA Ekstruder",as:"ekstruder"},
     {id:"matbaa-buyuk",ad:"Büyük Matbaa",as:"baski"},{id:"matbaa-kucuk",ad:"Küçük Matbaa",as:"baski"},
     {id:"kesim-rollomatic-atlet",ad:"Roll-o-matic Atlet Kesim",as:"kesim"},{id:"kesim-eminis-atlet",ad:"Eminiş Atlet Kesim",as:"kesim"},{id:"kesim-esmak-torba",ad:"Esmak Torba Kesim",as:"kesim"},{id:"kesim-hemingstone-kulplu",ad:"Hemingstone Kulplu Kesim",as:"kesim"}];
   var ASAD={ekstruder:"🧵 Ekstruder",baski:"🖨 Matbaa",kesim:"✂️ Kesim"};
