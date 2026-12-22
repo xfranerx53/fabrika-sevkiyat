@@ -678,3 +678,5 @@ html.byz2 .full{grid-column:auto}
 #dSml .mlU{display:grid;grid-template-columns:58px 1fr;gap:5px 8px;align-items:center;margin-bottom:8px}#dSml .mlU label,#dSml .mlU input{margin:0}
 #dSml .mlD{display:flex;gap:8px;margin-bottom:8px}#dSml .mlD .btn{margin:0;flex:1}#dSml .mlD small{display:block;font-weight:500;font-size:12px}
 #mlB{border:1px solid #cbd5e1;background:#fff;padding:18px;overflow-x:auto;text-align:left}#mlB img{max-width:none;margin:0;border-radius:0;display:inline;object-fit:fill}
+/* v220: stok sınırlı görünüm (operatör / şoför) */
+#pStok.sinirli #stabs,#pStok.sinirli #sAdd,#pStok.sinirli #sCsv,#pStok.sinirli #sTas,#pStok.sinirli #sYb{display:none!important}#sGrs button{font-size:15px}

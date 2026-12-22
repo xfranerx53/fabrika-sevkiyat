@@ -97,6 +97,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === 📦 STOK & SİPARİŞ (depo, muhasebe, yönetici) ===
 - Üç sekme: 📦 KALEMLER (stoktaki ürünler), 🧾 SİPARİŞLER, 🏢 TEDARİKÇİLER. Üstteki kutulara (AZALAN, TÜKENEN, SİPARİŞTE) dokununca o liste açılır.
+- KALEMLER iki listeye ayrılır: «🏭 SARF MALZEME» (kullandıklarımız: hammadde, masterbatch, mürekkep, vernik, çözücü, alkol, koli, masura, palet) ve «🛒 SATIŞ ÜRÜNLERİ» (alıp ya da üretip sattıklarımız). Yeni kalem eklerken «Hangi listede?» ve «Sayımı hangi bölüm yapar?» seçilir; bilinen kategorilerde kendisi gelir.
 - KALEMLER kategori kategori durur; kategoriye dokununca açılır. Her üründe ad, kalite, ebat ve mevcut miktar yazar. Arama yapınca hepsi açılır.
 - Stok giriş / çıkış: KALEMLER'de ürüne dokunun → «＋ Giriş» ya da «− Çıkış».
 - Yeni sipariş: SİPARİŞLER → «＋ Yeni sipariş oluştur» → ekran kâğıttaki sipariş formunun aynısıdır: FİRMA seçilince İLGİLİ ve İRTİBAT kendisi gelir → ürün, miktar, birim (özellikler kendisi gelir) → ödeme şekli → «Kaydet ve formu aç». Ürün listede yoksa «🆕 Listede yok, yeni ürün».
@@ -104,7 +105,9 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Aynı siparişi yeniden vermek: kartta «🔁 Tekrarla». Mal gelince: «✅ Geldi — Stokta» → gelen miktarı yazın; stok kendisi artar. Teslim günü geçen sipariş kırmızı «GECİKTİ» yazar.
 - Fiyatları yalnız yönetici görür ve yazar.
 
-=== 📋 STOK SAYIMI ===
-- STOK & SİPARİŞ ekranında «📋 Stok sayımı»: kategori seçilir, sayılan miktarlar yazılır, «💾 Bu kategoriyi kaydet». Boş bırakılan kalem değişmez. İkinci kutu kritik miktardır (altına düşünce uyarır). Fark, stok hareketlerine «Sayım» notuyla yazılır.
-- Sipariş maili: Siparişin formunda «✉️ E-posta» → hazır mail açılır (hitap, sabit yazı, logo, imza). «Outlook ile gönder»: inen .msg dosyasına tıklayın, Outlook'un yazma penceresi PDF ekli açılır, Gönder'e basın. «Gmail ile gönder»: çıkan anlatımdaki düğmeye basın, Gmail'de yazı alanında Ctrl+V yapın (yapılmazsa mail boş gider) ve inen PDF'i ekleyin. Telefonda PDF ve yazı birlikte paylaşılır.
-- Mail imzası: herkesin imzası ayrıdır. Mail penceresinde «✍️ İmzam» → ad soyad, cep, e-posta → Kaydet (bir kez yapılır). Ortak yazıyı yönetici «⚙️ Ortak yazıyı değiştir»den düzenler.
+=== 📋 STOK SAYIMI (herkes kendi bölümü) ===
+- Operatör: Üretim ekranında «📦 Bölümümün stoğu ve sayımı» → «📋 Stok sayımı» → saydığı miktarı yazar → «💾 Sayımı kaydet». Boş bırakılan kalem değişmez. Üretime dönmek için «← Üretime dön».
+- Kim neyi sayar: Ekstruder = hammadde (granül), masterbatch. Matbaa = mürekkep, vernik, çözücü, alkol. Kesim = koli, masura, palet. Operatör yalnız kendi bölümünün kalemlerini görür ve değiştirir.
+- Malzeme kullanınca / gelince: kaleme dokunun → «− Çıkış» ya da «＋ Giriş».
+- Yönetici, muhasebe, depo görevlisi ve sevkiyat sorumlusu bütün kalemlerin miktarını değiştirebilir (menüde STOK & SİPARİŞ). Sipariş, tedarikçi, kalem ekleme/düzenleme yalnız yönetici, depo ve muhasebededir.
+- Stok ekranında her bölümün son sayımının ne zaman ve kim tarafından yapıldığı yazar. Sayımda azalan ya da tükenen çıkarsa ofise bildirim gider. Kritik miktarı ofis yazar.

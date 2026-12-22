@@ -103,7 +103,7 @@
     if(modGor("sevk"))K.push("sevk");
     if(rec.rol==="Sevkiyat Sorumlusu")K.push("sor");
     if(modGor("tah"))K.push("muh");
-    if(modGor("stok"))K.push("stok");
+    if(stokTam())K.push("stok");
     if(modGor("granul"))K.push("granul");
     return K}
   var refs=[],D={},hazir={},hata={},okRef=null,son=0,kapat={},okVar=false,imza="",goruldu={},ilkTm=null,bekleyenKey=null,basladi=false,okHata="";
@@ -244,7 +244,7 @@
       if(g.indexOf("sev")===0){if(!modGor("sevk"))return toast("Sevkiyat bölümüne erişim yetkiniz yok.");ac("sevk");vTabSet("sev");
         var t=g.split(":")[1];if(t){var b=document.querySelector('#tabs button[data-t="'+t+'"]');if(b)b.click()}return}
       if(g==="tal"||g==="tah"){if(!(g==="tah"?tahsilatGor():tahGor()))return toast("Bu bölüme erişim yetkiniz yok.");ac(modGor("sevk")?"sevk":"tah");vTabSet(g);return}
-      if(g==="stok"||g==="sip"){if(!modGor("stok"))return toast("Stok bölümüne erişim yetkiniz yok.");ac("stok");if(g==="sip"&&typeof sTabSet==="function")sTabSet("sip");return}
+      if(g==="stok"||g==="sip"){if(!modGor("stok"))return toast("Stok bölümüne erişim yetkiniz yok.");ac("stok");if(g==="sip"&&stokTam()&&typeof sTabSet==="function")sTabSet("sip");return}
       if(g==="granul"){if(!modGor("granul"))return toast("Granül bölümüne erişim yetkiniz yok.");ac("granul");return}
       if(g==="dos"){if(!modGor("dos"))return toast("Dosyalar bölümüne erişim yetkiniz yok.");ac("dos");return}
       if(g==="hes"){var h=document.querySelector("[data-hes]");if(h)h.click();return}
@@ -391,7 +391,7 @@
     }catch(e){}
     var SK=[];
     try{
-      if(modGor("stok")){
+      if(stokTam()){
         SK=(typeof sKalem!=="undefined"&&sKalem.length)?sKalem:[];
         if(!SK.length){var x=await db.ref("stokKalem").once("value"),v2=x.val()||{};SK=Object.keys(v2).map(function(k){return Object.assign({id:k},v2[k])})}
         SK=SK.filter(azMi).sort(function(a,b){return(a.ad||"").localeCompare(b.ad||"","tr")});

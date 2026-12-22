@@ -84,24 +84,39 @@
 
   /* ---------- 📋 stok sayımı ---------- */
   function sayimAc(){var d=$("dSay");if(!d){d=document.createElement("dialog");d.id="dSay";d.style.cssText="width:min(720px,98vw);max-width:98vw;max-height:94vh;overflow:auto;margin:auto";document.body.appendChild(d)}
-    var C=[...new Set(sKalem.map(function(k){return(k.kategori||"").trim()||"Kategorisiz"}))].sort(function(a,b){return a.localeCompare(b,"tr")});
-    d.innerHTML='<h3 style="margin-bottom:4px">📋 Stok sayımı</h3><p class="mut" style="font-size:14px;margin-bottom:8px">Kategoriyi seçin, saydığınız miktarı yazın. Boş bıraktığınız değişmez. «Kritik» yazarsanız altına düşünce uyarır.</p><select id="syK">'+C.map(function(c){return'<option>'+esc(c)+'</option>'}).join("")+'</select><div id="syL" style="margin-top:8px"></div><div class="err" id="syE"></div><div style="display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding:8px 0"><button type="button" class="btn b6" id="syX">Kapat</button><button type="button" class="btn b3" id="syO">💾 Bu kategoriyi kaydet</button></div>';
-    var ciz=function(){$("syL").innerHTML=sKalem.filter(function(k){return((k.kategori||"").trim()||"Kategorisiz")===$("syK").value}).sort(kSirala).map(function(k){var n=norm(k);return'<div style="border-bottom:1px solid #e2e8f0;padding:7px 0"><b>'+esc(k.ad)+'</b>'+(k.ebat?' <small class="mut">'+esc(k.ebat)+'</small>':'')+UN.filter(function(u){return u[0] in n.mik}).map(function(u){return'<div style="display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;align-items:center;margin-top:4px"><span>'+esc(u[1])+'</span><input data-sk="'+esc(k.id)+'" data-u="'+u[0]+'" data-f="m" type="number" inputmode="decimal" min="0" step="any" placeholder="şu an '+esc(fmt(n.mik[u[0]]))+'"><input data-sk="'+esc(k.id)+'" data-u="'+u[0]+'" data-f="n" type="number" inputmode="decimal" min="0" step="any" placeholder="kritik '+(+n.min[u[0]]>0?esc(fmt(n.min[u[0]])):"-")+'"></div>'}).join("")+'</div>'}).join("")};
+    var tam=stokTam(),bl=!tam&&stokBolum(),K0=function(k){return(k.kategori||"").trim()||"Kategorisiz"},grp=function(g){return[...new Set(sKalem.filter(function(k){return bl||sGrup(k)===g}).map(K0))].sort(function(a,b){return a.localeCompare(b,"tr")})},
+      op=function(L){return L.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join("")};
+    if(!sKalem.length)return toast("Sayılacak stok kalemi yok.");
+    d.innerHTML='<h3 style="margin-bottom:4px">📋 Stok sayımı'+(bl?" — "+esc(SBOLUM[bl]):"")+'</h3><p class="mut" style="font-size:14px;margin-bottom:8px">Saydığınız miktarı yazın. Boş bıraktığınız değişmez.'+(tam?" «Kritik» yazarsanız altına düşünce uyarır.":"")+'</p><select id="syK">'+(bl?'<option value="*">Bölümümün hepsi ('+sKalem.length+' kalem)</option>'+op(grp()):'<optgroup label="SARF MALZEME">'+op(grp("sarf"))+'</optgroup><optgroup label="SATIŞ ÜRÜNLERİ">'+op(grp("satis"))+'</optgroup>')+'</select><div id="syL" style="margin-top:8px"></div><div class="err" id="syE"></div><div style="display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding:8px 0"><button type="button" class="btn b6" id="syX">Kapat</button><button type="button" class="btn b3" id="syO">💾 Sayımı kaydet</button></div>';
+    var ciz=function(){var son="",v=$("syK").value;$("syL").innerHTML=sKalem.filter(function(k){return v==="*"||K0(k)===v}).sort(function(a,b){return K0(a).localeCompare(K0(b),"tr")||kSirala(a,b)}).map(function(k){var n=norm(k),h=v==="*"&&K0(k)!==son?'<div style="background:#eff6ff;color:#1e3a8a;font-weight:800;padding:6px 8px;border-radius:8px;margin-top:8px">'+esc(K0(k))+'</div>':"";son=K0(k);
+      return h+'<div style="border-bottom:1px solid #e2e8f0;padding:7px 0"><b>'+esc(k.ad)+'</b>'+([k.kalite,k.ebat].filter(Boolean).length?' <small class="mut">'+esc([k.kalite,k.ebat].filter(Boolean).join(" · "))+'</small>':'')+UN.filter(function(u){return u[0] in n.mik}).map(function(u){return'<div style="display:grid;grid-template-columns:64px 1fr'+(tam?" 1fr":"")+';gap:6px;align-items:center;margin-top:4px"><span>'+esc(u[1])+'</span><input data-sk="'+esc(k.id)+'" data-u="'+u[0]+'" data-f="m" type="number" inputmode="decimal" min="0" step="any" placeholder="şu an '+esc(fmt(n.mik[u[0]]))+'">'+(tam?'<input data-sk="'+esc(k.id)+'" data-u="'+u[0]+'" data-f="n" type="number" inputmode="decimal" min="0" step="any" placeholder="kritik '+(+n.min[u[0]]>0?esc(fmt(n.min[u[0]])):"-")+'">':"")+'</div>'}).join("")+'</div>'}).join("")};
     var dolu=function(){return[].some.call(d.querySelectorAll("[data-sk]"),function(x){return x.value!==""})},onc=$("syK").value;ciz();
     $("syK").onchange=function(){if(dolu()&&!confirm("Kaydedilmemiş sayım var. Kaydetmeden geçilsin mi?")){this.value=onc;return}onc=this.value;ciz()};
     $("syX").onclick=function(){if(dolu()&&!confirm("Kaydedilmemiş sayım var. Kapatılsın mı?"))return;d.close()};
     $("syO").onclick=async function(){var bt=this,G={},h=0;d.querySelectorAll("[data-sk]").forEach(function(x){if(x.value==="")return;var v=parseFloat(x.value);if(!(v>=0)){h=1;return}var g=G[x.dataset.sk]=G[x.dataset.sk]||{m:{},n:{}};g[x.dataset.f][x.dataset.u]=r3(v)});
       if(h)return void($("syE").textContent="Miktarlar 0 veya daha büyük olmalı.");var ids=Object.keys(G);if(!ids.length)return void($("syE").textContent="Önce miktar yazın.");
-      bt.disabled=true;$("syE").textContent="";var n=0,hata=[];
+      bt.disabled=true;$("syE").textContent="";var n=0,hata=[],azl=[],sb={};
       for(var i=0;i<ids.length;i++){var id=ids[i],k=sKalem.find(function(x){return x.id===id}),g=G[id];if(!k)continue;
         try{var up={},b="stokKalem/"+id+"/";
           if(Object.keys(g.m).length){var esk=null,taban=norm(k).mik,r=await db.ref(b+"mik").transaction(function(c){esk=Object.assign({},c||taban);return Object.assign({},esk,g.m)});if(!r.committed)throw new Error("yazılamadı");
             var art={},az={};Object.keys(g.m).forEach(function(u){var f=r3(g.m[u]-(+(esk||{})[u]||0));if(f>0)art[u]=f;else if(f<0)az[u]=-f});
             var H=function(tip,mik){return db.ref("stokHareket").push().set({kalemId:id,ad:k.ad||"",tip:tip,mik:mik,kalan:r.snapshot.val(),not:"📋 Sayım",kullanici:ad(),uid:user.uid,zaman:TS()})};
+            sb[sBolum(k)||"ofis"]=(sb[sBolum(k)||"ofis"]||0)+1;
+            var k2=Object.assign({},k,{mik:r.snapshot.val(),min:norm(k).min,hk:true}),d1=dur(k2);if((d1==="lo"||d1==="no")&&d1!==dur(k))azl.push("• "+(k.ad||"-")+": "+mevTxt(k2)+(d1==="no"?" (TÜKENDİ)":""));
             if(Object.keys(art).length)await H("giris",art);if(Object.keys(az).length)await H("cikis",az);if(!k.hk)up[b+"hk"]=true}
           Object.keys(g.n).forEach(function(u){up[b+"min/"+u]=g.n[u]>0?g.n[u]:null});if(Object.keys(up).length)await db.ref().update(up);n++}
         catch(er){hata.push(k.ad+": "+errText(er))}}
-      bt.disabled=false;setTimeout(ciz,200);toast("✓ "+n+" kalem kaydedildi");if(hata.length)$("syE").textContent="Kaydedilemeyen: "+hata.join(" · ")};
+      /* v220: bölümün son sayımı + azalan/tükenen çıktıysa ofise tek bildirim */
+      try{for(var q in sb)await db.ref("stokSayim/"+q).set({kim:ad().slice(0,100),uid:user.uid,z:TS(),n:sb[q]})}catch(er){}
+      if(azl.length&&window.bil)bil(["stok","yon"],{t:"stok",ik:"⚠️",b:"⚠️ Sayımda "+azl.length+" kalem azaldı / tükendi",m:azl.slice(0,8).join("\n"),git:"stok"});
+      sbT=0;sayimBilgi();
+      bt.disabled=false;setTimeout(ciz,200);toast("✓ "+n+" kalem sayıldı");if(hata.length)$("syE").textContent="Kaydedilemeyen: "+hata.join(" · ")};
     d.showModal()}
+  /* son sayımlar: operatörün düğmesinde kendi bölümü, stok ekranında hepsi */
+  var sbT=0,sbV={};
+  window.sayimBilgi=function(){if(!user||!rec||rec.onay!==true)return;var yaz=function(){var bl=!stokTam()&&stokBolum(),gun=function(z){var g=Math.floor((new Date().setHours(0,0,0,0)-new Date(z).setHours(0,0,0,0))/864e5);return g<=0?"bugün":g===1?"dün":g+" gün önce"},tx=function(b){var x=sbV[b];return x?gun(+x.z)+" ("+String(x.kim||"").replace(/\s*\([^)]*\)$/,"")+")":"hiç yapılmadı"},e=$("uStokS"),y=$("sSayB");
+      if(e)e.textContent=bl?"Son sayım: "+tx(bl):"";
+      if(y)y.innerHTML='<div class="mut" style="font-size:14px;margin:0 0 10px">🕘 Son sayım — '+(bl?[bl]:["ekstruder","baski","kesim"]).map(function(b){return SBOLUM[b]+": <b>"+esc(tx(b))+"</b>"}).join(" · ")+'</div>'};
+    if(Date.now()-sbT<3e5)return yaz();sbT=Date.now();db.ref("stokSayim").once("value").then(function(s){sbV=s.val()||{};yaz()}).catch(function(){})};
   window.sayimAc=sayimAc;var sb=$("sSay");if(sb)sb.onclick=sayimAc;
 })();
