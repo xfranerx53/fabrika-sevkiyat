@@ -1570,6 +1570,25 @@
         ".validate": "false"
       }
     },
+    "mailImza": {
+      "$uid": {
+        ".read": "auth.uid === $uid || (root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true)",
+        ".write": "auth.uid === $uid && root.child('kullanicilar/' + auth.uid).child('onay').val() === true",
+        ".validate": "newData.hasChildren(['ad'])",
+        "ad": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "cep": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "mail": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
     "yardimSoru": {
       ".read": "auth != null && root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true",
       ".indexOn": [
