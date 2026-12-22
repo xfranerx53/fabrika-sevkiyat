@@ -14,7 +14,7 @@
     return o?Math.min(0.99,o/Math.min(A.length,B.length)*0.8+(A[0]===B[0]?0.2:0)):0}
   var AMBAR=/ambar|depo|nakliy|kargo|antrepo|lojistik/;
   var ST={m:"",ad:[],mus:null,yer:null,U:[],sec:{},sor:[]};
-  function izin(){return typeof sevForm==="function"&&sevForm()&&typeof user!=="undefined"&&user}
+  function izin(){return typeof sevForm==="function"&&sevForm()&&modGor("sevk")&&typeof user!=="undefined"&&user}
   function dlg(){var d=$("dSevMsj");if(d)return d;d=document.createElement("dialog");d.id="dSevMsj";d.style.cssText="width:96vw;max-width:640px;border:0;border-radius:14px;padding:0;max-height:92vh";
     d.innerHTML='<div style="padding:12px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">💬 Mesajdan sevk <span style="font-size:12px;color:#7c3aed">(deneme)</span></b><button type="button" id="smX" style="font-size:20px;background:none;border:0">✕</button></div>'+
       '<div style="padding:10px 14px;overflow:auto;max-height:80vh"><textarea id="smT" rows="5" placeholder="WhatsApp\'taki sevk mesajını yapıştırın ya da 🎤 ile söyleyin.&#10;Örn: Güneli&#10;Orta boy 300kg&#10;Büyük boy 300kg"></textarea>'+

@@ -75,7 +75,7 @@
     var isSatir=function(x){return{a:(x.e.no||"-")+" · "+(x.e.musteri||"-"),b:(x.g>0?x.g+" gün gecikti":"bugün teslim")+" · "+(ASL[x.e.asama]||x.e.asama)+(x.e.isAdi?" · "+kes(x.e.isAdi,28):"")}};
     var tah=window.tahOzet?window.tahOzet():null,tal=window.talOzet?window.talOzet():null;
     var kul=S.kul?S.kul.filter(function(k){return k.onay!==true}):null;
-    var stk=S.stok?S.stok.filter(function(k){return dur(k)!=="ok"}).sort(function(a,b){var x=dur(a)==="no"?0:1,y=dur(b)==="no"?0:1;return x-y||String(a.ad||"").localeCompare(String(b.ad||""),"tr")}):null;
+    var stk=S.stok?S.stok.filter(azMi).sort(function(a,b){var x=dur(a)==="no"?0:1,y=dur(b)==="no"?0:1;return x-y||String(a.ad||"").localeCompare(String(b.ad||""),"tr")}):null;
     var ur=S.urun?S.urun.slice().sort(function(a,b){return (+a.eklenmeTarihi||0)-(+b.eklenmeTarihi||0)}):null;
     var yedekEski=!(+S.yedek)||(Date.now()-(+S.yedek))>=7*864e5;
 
