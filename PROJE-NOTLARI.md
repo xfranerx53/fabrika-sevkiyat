@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v224**
+**GÜNCEL SÜRÜM: v225**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -602,3 +602,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v221: yeni makine «Adaplasmak ABA Ekstruder» (eks-adaplasmak-aba, ABA 1300; fotoğraf magfabfoto klasöründen). Makine eklemek = mesaj.js MAK + makine/{id}.jpg + yardim-kilavuz.
 - 2026-12-22 v222: STOK SAYIMI HATIRLATMASI. Yeni dosya sayim.js (şeritler, son sayım, Ayarlar bölümü «say»), ayar düğümü ayarlar/stokSayim {acik,gun,saat,tekrar,kim,z,son} (rules: herkes okur, yönetici yazar). Bildirimi bildirim sunucusu gönderir: «scheduled» 15 dk'da bir (cron'u bildirim-yayinla kurar), sabah herkese + ikinci saatte yalnız saymayan bölüme ve ofise özet; bildirim/u_{uid}/sayim-YYYYAAGG-tur, git:"sayim". POST /sayim = yönetici «Şimdi hatırlat». Yarım sayım artık «yapıldı» sayılmaz (parcala.js sayDur/sayBitir, «✓ Sayım bitti»). Telefon bildirimi kapalı olana üstte «🔔 Aç» şeridi (3 gün susturulabilir).
 - 2026-12-22 v224: ROL ROL İNCELEME (gerçek verinin kopyasıyla 7 rol gezildi). Yeni dosya kolay.js: ana menü telefonda 2, bilgisayarda 3 sütun kutucuk + bölümde bekleyen iş sayısı; operatörde Arıza / Vardiya notu / Stok tek sırada, «⏭ Size gelecek işler», yalnız kendi aşamasının gecikenleri; şoför doğrudan SEVK EDİLECEK'te açılır; Kullanıcılar'da «📲 Davet et» (#k=kullanıcı adı ile giriş ekranı dolu). Depo girişi TEK ADIM: «Kaydedince ne olsun?» (varsayılan sevkiyata hazır; app.js hazirYap). BİTEN'de kısa kart + «🚚 Sevkiyata hazır yap» (eskiden düğme görünmüyordu). Stok adı BASKILI ama kutu boşsa kaydederken sorar (3 iş baskıyı atlamıştı). Sevkiyat'taki elle ekleme formu düğmeyle açılır. Pencereler ortada (dialog margin:auto; `*{margin:0}` hepsini sol üste itiyordu). Tarih süzgeci arama kutusunun yanında 📅. «Çevrimiçi» 4 sn sonra kaybolur. Telefonda etiket penceresi taşması giderildi. Panelde yedek uyarısı düzeldi: .github/yedek-damga.mjs yükleme sonrası ayarlar/yedek yazar. Ana ekrana ekleme şeridi (sayim.js kurGerek). Yerel deneme düzeni: sahte Firebase + veri.json, https://yerel.test yönlendirmesi.
+- 2026-12-22 v225: v224'ün dar telefon (360 px) ve büyük yazı düzeltmeleri (üst çubuk tek satır, stok sekmeleri).

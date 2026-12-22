@@ -26,7 +26,7 @@
   /* ---------- veri (girişten sonra canlı) ---------- */
   function bagla(){if(V.ref.length||!izin())return;var db=firebase.database(),on=function(p,f){var r=db.ref(p);V.ref.push(r);r.on("value",function(s){f(s.val()||{});sifirla();V.hazir=true;if($("dMus")&&$("dMus").open){clearTimeout(V.lz);V.lz=setTimeout(liste,300)}},function(){f({})})};
     on("musteriler",function(v){V.M=v});on("cariler",function(v){V.C=v});on("sevkAdresleri",function(v){V.A=v});
-    db.ref("cariBakiye").once("value").then(function(s){V.B=s.val()||{}},function(){V.B=null})}
+    if(isAdmin()||(rec&&rec.rol==="Muhasebe"))db.ref("cariBakiye").once("value").then(function(s){V.B=s.val()||{}},function(){V.B=null})}
   function birak(){V.ref.forEach(function(r){try{r.off()}catch(x){}});V.ref=[];V.hazir=false}
   /* tüm müşteriler: Mikro (tur m) + elle */
   function hepsi(){var o=[],C=V.C,M=V.M;
