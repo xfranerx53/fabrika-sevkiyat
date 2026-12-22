@@ -64,7 +64,7 @@
     var kim=(t&&S.yedekKim)?" · "+S.yedekKim+(S.yedekBoyut?" · "+S.yedekBoyut:""):"";
     return '<div class="pnK" data-r="'+renk+'"><div class="pnT"><span>💾 Yedek durumu</span></div><div class="sub" style="font-size:14px">'+esc(mesaj+kim)+'</div>'+
       '<div class="pnBt"><button type="button" class="pnG" data-y="1">⬇ Yedek al (fotoğraflı)</button><button type="button" class="pnG" data-y="0">⬇ Hızlı (fotoğrafsız)</button></div>'+
-      '<small class="pnIp">Her gün otomatik yedek için: Firebase Konsolu › Realtime Database › Backups (Blaze planı).</small></div>';
+      '<small class="pnIp">Her gün kendiliğinden yedek alınır ve ofis bilgisayarına da iner. İsterseniz ayrıca buradan da alabilirsiniz.</small></div>';
   }
 
   function ciz(){

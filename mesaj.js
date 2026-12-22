@@ -217,7 +217,7 @@
   /* ---------------- düğmeler ---------------- */
   function dugme(){if(el("bMsj"))return;var bell=el("bBell");if(!bell)return;var b=document.createElement("button");b.className="btn b6 sm";b.id="bMsj";b.type="button";b.textContent="✉️";b.title="Mesajlar · Arıza bildir";b.onclick=function(){ac()};bell.parentNode.insertBefore(b,bell);
     var mb=el("mBell");if(mb){var m=document.createElement("button");m.className="btn b7";m.id="mMsj";m.type="button";m.textContent="✉️ Mesajlar · 🔧 Arıza bildir";m.onclick=function(){ac()};mb.parentNode.insertBefore(m,mb)}
-    var u=el("pUr"),q=el("uq");if(u&&q&&!el("uAriza")){var a=document.createElement("button");a.id="uAriza";a.type="button";a.className="btn big";a.style.cssText="background:#b91c1c;margin:0 0 8px";a.textContent="🔧 Makine arızası bildir";a.onclick=function(){ac("ariza")};u.insertBefore(a,q)}}
+    var u=el("pUr"),q=el("uq");if(q&&q.closest(".fbAra"))q=q.closest(".fbAra");if(u&&q&&!el("uAriza")){var a=document.createElement("button");a.id="uAriza";a.type="button";a.className="btn big";a.style.cssText="background:#b91c1c;margin:0 0 8px";a.textContent="🔧 Makine arızası bildir";a.onclick=function(){ac("ariza")};u.insertBefore(a,q)}}
   function tik(){basla();var a=el("uAriza");if(a){var r=(typeof rec!=="undefined"&&rec&&rec.rol)||"";a.style.display=ROLAS[r]&&!adm()?"":"none"}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
   setInterval(tik,2000);

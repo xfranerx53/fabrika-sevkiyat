@@ -27,15 +27,21 @@
       else{const t="<b>"+(g.bugun?"📋 Bugün stok sayımı günü":"⏰ "+esc(g.ad)+" günkü stok sayımı eksik")+"</b><br>Bekleyen: "+esc(ek.map(b=>SBOLUM[b]).join(", "));
         if(g.bugun)m=kutu("mavi",t,'<button type="button" class="btn b2 sm" data-say="git">Stoğu aç</button>');
         s=kutu(g.bugun?"mavi":"sari",t,isAdmin()?'<button type="button" class="btn b2 sm" data-say="hatirlat">🔔 Hatırlat</button>':"")}}
-    const iz=izinGerek()?kutu("sari","<b>🔔 Telefonunuza bildirim gelsin mi?</b><br>Size iş gelince haber verir. Uygulama kapalıyken de gelir.",'<button type="button" class="btn b3 sm" data-say="izin">Aç</button><button type="button" class="srtX" data-say="sus" aria-label="Şimdi değil">✕</button>'):"";
+    const iz=izinGerek()?kutu("sari","<b>🔔 Telefonunuza bildirim gelsin mi?</b><br>Size iş gelince haber verir. Uygulama kapalıyken de gelir.",'<button type="button" class="btn b3 sm" data-say="izin">Aç</button><button type="button" class="srtX" data-say="sus" aria-label="Şimdi değil">✕</button>'):kurGerek();
     koy(yer("srtUr","pUr"),(anaBolum()?iz:"")+u);
     const mw=document.querySelector("#vMenu .menuWrap");koy(mw&&yer("srtMenu",mw,mw.querySelector(".menuBtn")),iz+m);
     const sb=$("sSayB");koy(sb&&yer("srtStok",sb.parentNode,sb),s)}
   function izinGerek(){try{return"Notification"in window&&Notification.permission==="default"&&!!window.PushManager&&!!window.bilIzinIste&&Date.now()-(+localStorage.getItem("bilSus")||0)>3*864e5}catch(e){return false}}
+  /* telefonda ana ekrana ekleme (uygulama gibi açılsın; iPhone'da bildirim ancak böyle gelir) */
+  let kur=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();kur=e;try{ciz()}catch(x){}});window.addEventListener("appinstalled",()=>{kur=null;try{ciz()}catch(x){}});
+  function kurGerek(){try{const u=navigator.userAgent,ios=/iPhone|iPad/.test(u);if(!(ios||kur&&/Android/.test(u))||navigator.standalone||matchMedia("(display-mode: standalone)").matches||Date.now()-(+localStorage.getItem("kurSus")||0)<7*864e5)return"";
+    return kutu("mavi",ios?"<b>📲 Ana ekrana ekleyin</b><br>Safari'de Paylaş ⬆️ › «Ana Ekrana Ekle». Bildirimler ancak oradan açınca gelir.":"<b>📲 Programı ana ekrana ekleyin</b><br>Uygulama gibi tek dokunuşla açılır.",(ios?"":'<button type="button" class="btn b3 sm" data-say="kur">Ekle</button>')+'<button type="button" class="srtX" data-say="kursus" aria-label="Şimdi değil">✕</button>')}catch(e){return""}}
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-say]");if(!b)return;const k=b.dataset.say;
     if(k==="ac"||k==="git")return sayimGit();
     if(k==="izin"){bilIzinIste();setTimeout(ciz,4000);return}
     if(k==="sus"){try{localStorage.setItem("bilSus",Date.now())}catch(x){}ciz();return}
+    if(k==="kur"){if(kur){kur.prompt();kur=null}setTimeout(ciz,500);return}
+    if(k==="kursus"){try{localStorage.setItem("kurSus",Date.now())}catch(x){}ciz();return}
     if(k==="hatirlat")hatirlat(b)});
   /* bildirime / şeride dokununca: stok ekranı; operatörde sayım penceresi de açılır */
   window.sayimGit=function(){if(!modGor("stok"))return toast("Stok bölümüne erişim yetkiniz yok.");menuOk=true;modSec("stok");show("vApp");window.scrollTo(0,0);

@@ -12,7 +12,9 @@
     if(v==="6")return[iso(new Date(y,m-5,1)),iso(n)];
     if(v==="yil")return[y+"-01-01",iso(n)];
     return[g("rpA").value,g("rpB").value]}
-  window.rapAc=function(){g("rpC").classList.toggle("hide",g("rpS").value!=="ozel");if(!cur&&!g("rpO").innerHTML)g("rpO").innerHTML='<div class="rbos"><i>📊</i><b>Rapor henüz hazırlanmadı</b><span>Yukarıdan dönemi seçip «Raporu getir» düğmesine basın.</span></div>'};
+  window.rapAc=function(){g("rpC").classList.toggle("hide",g("rpS").value!=="ozel");if(!cur&&!g("rpO").innerHTML)g("rpO").innerHTML='<div class="rbos"><i>📊</i><b>Rapor henüz hazırlanmadı</b><span>Yukarıdan dönemi seçip «Raporu getir» düğmesine basın.</span></div>';
+    if(!cur&&!ilk){ilk=1;setTimeout(function(){if(!cur)g("rpOk").click()},150)}}; /* v224: ilk girişte bu ay kendiliğinden gelir */
+  var ilk=0;
   g("rpS").onchange=function(){g("rpC").classList.toggle("hide",g("rpS").value!=="ozel")};
 
   function aylar(f,t){var o=[],p=f.split("-").map(Number),q=t.split("-").map(Number),y=p[0],m=p[1];

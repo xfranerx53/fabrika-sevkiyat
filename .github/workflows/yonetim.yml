@@ -85,6 +85,12 @@ jobs:
           gh release view "yedek-$AY" -R $R >/dev/null 2>&1 || gh release create "yedek-$AY" -R $R --title "Fabrika yedekleri $AY" --notes "Her gün: fabrika-GÜN.json.gz (tam yedek, geri yüklenebilir) ve pdf-GÜN-SAAT.zip (Dosyalar bölümünün yeni/değişen PDF dosyaları)." >/dev/null
           for i in 1 2 3; do gh release upload "yedek-$AY" teshis-yedek/* -R $R --clobber && { echo "✅ Yedek yüklendi: $(ls teshis-yedek | tr '\n' ' ')"; exit 0; }; sleep $((i*10)); done
           echo "❌ Yedek yüklenemedi"; exit 1
+      - name: Yedek zamanını programa yaz (v224)
+        if: env.ISLEM == 'teshis'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DB_URL: https://sevkiyat-fc22b-default-rtdb.firebaseio.com
+        run: node .github/yedek-damga.mjs
       - name: Dosyalar PDF yedeği (yalnız yeni/değişen)
         if: env.ISLEM == 'teshis'
         env:

@@ -1,12 +1,13 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v224 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
-- Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (Hazır ürünler → Sevk edilecekler → Sevk edilenler) → Dosyalar.
-- Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) yalnız SEVKİYAT'ı görür. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Muhasebe etiket ve depo girişini yapar; stok, sevkiyat, tahsilat, granül ve raporları görür. Yönetici her şeyi görür.
-- Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ Ayarlar. Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
+- Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
+- Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) SEVKİYAT'ı ve STOK'u görür; programa girince Sevkiyat'ta doğrudan kendi teslimatları (SEVK EDİLECEK) açılır. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Muhasebe etiket ve depo girişini yapar; stok, sevkiyat, tahsilat, granül ve raporları görür. Yönetici her şeyi görür.
+- Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ (Ayarlar). Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
 - Kırmızı «📴 İnternet yok» şeridi çıkarsa: internet gidince yapılan kayıtlar telefonda bekler, internet gelince kendiliğinden gönderilir. O sırada uygulamayı KAPATMAYIN. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
-- Sol altta «● Çevrimiçi» yeşil ise bağlantı var, «● Bağlantı yok» kırmızı ise yok.
+- Ana menüde düğmelerin üstündeki beyaz yuvarlak sayı ve altındaki yazı, o bölümde sizi bekleyen işi gösterir (örn. «14 iş etiket bekliyor»).
+- Sol altta «● Çevrimiçi» bağlanınca birkaç saniye görünüp kaybolur; «● Bağlantı yok» kırmızı ise internet yoktur.
 
 === GİRİŞ, ŞİFRE, YAZI BOYUTU ===
 - Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan yöneticiye söyler, yönetici yeni şifre verir.
@@ -21,26 +22,28 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === ÜRETİM EKRANI (operatörler: Ekstruder, Matbaa, Kesim) ===
 - Operatör programı açınca doğrudan ÜRETİM açılır. Üstte aşama sekmeleri vardır (örn. 🏭 EKSTRUDER (14) = bu aşamada 14 iş var).
-- «📋 Benim işlerim — sizi bekleyen N iş»: kısa liste. Her kartta iş no (MG-…), müşteri, ürün, en/mikron/boy, kg ve notlar yazar. Kırmızı «N gündür bekliyor» iş uzun süredir bekliyor demektir. Üstte kırmızı kutuda geciken işler (termini geçenler) yazar.
+- Üstte yan yana üç düğme: «🔧 Arıza bildir», «🔁 Vardiya notu», «📦 Stok ve sayım».
+- «Sizi bekleyen N iş»: kısa liste. Her kartta iş no (MG-…), müşteri, ürün, en/mikron/boy, kg ve notlar yazar. Kırmızı «N gündür bekliyor» iş uzun süredir bekliyor demektir. Üstte kırmızı kutuda sizin aşamanızda geciken işler (termini geçenler) yazar.
+- «⏭ Size gelecek işler» (listenin altında): henüz önceki aşamada olan, sonra size gelecek işler. Dokununca fişi açılır; klişe, boya, masura gibi hazırlığı önceden yapabilirsiniz.
 - İşi bitirmek: kartta yeşil «✓ Bitti → (sonraki aşama)» düğmesine basın, çıkan soruya «Tamam» deyin. İş bir sonraki aşamaya (örn. Kesim'e) geçer ve oradaki operatöre bildirim gider. Baskı aşamasında formda tik konmamış satır varsa uyarı çıkar; tik koymak için «🧾 Formu aç».
 - «🧾 Formu aç (tik, yazdır, düzenle)»: işin tam iş takip formunu gösterir (müşteri, ürün adı, formül, en, mikron, boy, korona, baskı rengi, klişe, notlar). Satırlara tik konur. «▲ Kısa görünüme dön» ile kapanır.
-- Görünüm düğmeleri: «📋 Kısa liste», «🧾 Fişler», «🗂 Tüm fişler». Arama kutusu: seri no, müşteri, stok adı ile arar.
-- KISMİ SEVK (iş bitmeden bir kısmını göndermek; örn. 300 kg siparişin 150 kg'ı çıktı): iş kartında «📦 Kısmi sevk (çıkanı ver, iş açık kalsın)» → çıkan kg ve paketi yazın → «📦 Hazır ürünlere ver». Parça Sevkiyat › HAZIR ÜRÜNLER'e düşer, iş emri açık kalır, kartta «150 / 300 kg verildi, kalan 150» yazar. İstediğiniz kadar tekrarlanır. İş bitince depo girişinde yalnız KALANI yazın; kalan yoksa boş bırakıp kaydedin, iş kapanır. Yanlış verilen parça: Hazır ürünlerde «iş emrine geri al» → miktar işe geri eklenir. (Depo, muhasebe, yönetici)
+- Görünüm düğmeleri: 📋 Kısa liste, 🧾 Fişler, 🗂 Tüm fişler (telefonda yalnız simgeleri görünür). Arama kutusu: seri no, müşteri, stok adı ile arar.
+- KISMİ SEVK (iş bitmeden bir kısmını göndermek; örn. 300 kg siparişin 150 kg'ı çıktı): iş kartında «📦 Kısmi sevk (çıkanı ver, iş açık kalsın)» → çıkan kg ve paketi yazın → «📦 Hazır ürünlere ver». Parça Sevkiyat › HAZIR ÜRÜN'e düşer, iş emri açık kalır, kartta «150 / 300 kg verildi, kalan 150» yazar. İstediğiniz kadar tekrarlanır. İş bitince depo girişinde yalnız KALANI yazın; kalan yoksa boş bırakıp kaydedin, iş kapanır. Yanlış verilen parça: Hazır ürünlerde «iş emrine geri al» → miktar işe geri eklenir. (Depo, muhasebe, yönetici)
 - «⤴ Başka aşamaya gönder…»: işi başka bir aşamaya göndermek için (yetkisi olan). «🏭 Fasona gönder»: işi dışarıdaki fason atölyeye göndermek için.
 - Yanlış işte «✓ Bitti»ye basıldıysa: Üretim ekranının üstünde 10 dakika boyunca yeşil satır durur; «↩ Yanlış bastım» deyince iş eski aşamasına döner (basan kişi kendisi yapar). 10 dakika geçtiyse ya da program kapatılıp açıldıysa yetkili/yönetici «⋯ Diğer işlemler › ↩️ Geri al» ile alır.
-- Kartlarda az kullanılan düğmeler (geri al, etiket, geçmiş, QR, sil, iptal, başka aşamaya gönder, fason…) «⋯ Diğer işlemler» altındadır. Tarihe göre arama «📅 Tarihe göre» düğmesiyle açılır.
+- Kartlarda az kullanılan düğmeler (geri al, etiket, geçmiş, QR, sil, iptal, başka aşamaya gönder, fason…) «⋯ Diğer işlemler» altındadır. Tarihe göre arama, arama kutusunun yanındaki 📅 düğmesiyle açılır.
 - Üretimdeki iş iptal edilirken elde kalan üretilmiş mal varsa kg'ı yazılır; o mal Hazır ürünler'e «İPTAL» notuyla düşer.
 - Depo girişi yanlış yazıldıysa yönetici «⋯ Diğer işlemler»den düzeltir; bir kısmı sevkiyata verilmişse toplam, verilenden az yazılamaz.
 - Etiket: «🏷️ Etiket hazırla» etiket aşamasındaki işler için (depo/muhasebe). Ekstruder'den önce etiket hazırlanmalıdır.
 
 === 🏭 MAKİNEM (makine planı) ===
-- Üretim ekranında «🏭 Makinem» satırında kendi makinenize dokunun (örn. Yeni Kung Hsing Ekstruder). O makineye verilmiş işler listede en üste gelir. «Hepsi» seçilirse normal sıra.
+- Üretim ekranında «🏭 Makinem» listesinden kendi makinenizi seçin (örn. Yeni Kung Hsing Ekstruder). O makineye verilmiş işler en üste gelir. «Hepsi» seçilirse normal sıra. Hiçbir işe makine seçilmemişse bu satır görünmez.
 - İş kartında «🏭 Makine seçilmemiş» yazıyorsa: «Makine seç» ile makineyi fotoğrafından seçin ya da «➕ (makinem)'e al» ile işi kendi makinenize alın. Makine bilgisi verim raporunda kullanılır.
 - Makineler: Ekstruder: Yeni Kung Hsing, Eski Kung Hsing, F2 LDPE, Adaplasmak ABA. Matbaa: Büyük Matbaa, Küçük Matbaa. Kesim: Roll-o-matic Atlet Kesim, Eminiş Atlet Kesim, Esmak Torba Kesim, Hemingstone Kulplu Kesim.
 - İş emri açarken formun altındaki «🏭 MAKİNE» satırından her bölüm için makine seçilebilir ya da «Makinesiz» bırakılır. Üretime almadan önce fişteki «🏭 Makine seç» düğmesiyle de seçilir ya da değiştirilir (yönetici, depo, muhasebe).
 
 === 🔁 VARDİYA TESLİMİ ===
-- Vardiya biterken: Üretim ekranında yeşil «🔁 Vardiya teslim notu» düğmesi → 1) makineyi fotoğrafından seçin 2) makinede şu an hangi iş var (ya da «Makine boş») 3) bu işten kalan yaklaşık kg 4) makine durumu «✅ Sorunsuz» ya da «⚠️ Dikkat edilecek var» 5) not (ayar, malzeme, yarım kalan iş) → «💾 Teslim notunu kaydet». «Dikkat» seçildiyse not yazmak zorunludur.
+- Vardiya biterken: Üretim ekranında yeşil «🔁 Vardiya notu» düğmesi → 1) makineyi fotoğrafından seçin 2) makinede şu an hangi iş var (ya da «Makine boş») 3) bu işten kalan yaklaşık kg 4) makine durumu «✅ Sorunsuz» ya da «⚠️ Dikkat edilecek var» 5) not (ayar, malzeme, yarım kalan iş) → «💾 Teslim notunu kaydet». «Dikkat» seçildiyse not yazmak zorunludur.
 - Vardiyaya başlarken: aynı bölümden önceki vardiyanın notu varsa program açılınca «🔁 Önceki vardiyadan teslim» penceresi çıkar. Okuyup «✓ Okudum, işe başlıyorum»a basmadan geçilmez.
 
 === 🛠 BAKIM ===
@@ -48,7 +51,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Bakım listesini (hangi bakım kaç günde bir) yönetici 🏭 MAKİNELER › 🛠 Bakım'dan düzenler.
 
 === 🔧 ARIZA BİLDİRME ===
-- Makine arızalanınca: Üretim ekranında kırmızı «🔧 Makine arızası bildir» düğmesi (ya da üst çubukta ✉️ › «🔧 Arıza bildir» sekmesi).
+- Makine arızalanınca: Üretim ekranında kırmızı «🔧 Arıza bildir» düğmesi (ya da üst çubukta ✉️ › «🔧 Arıza bildir» sekmesi).
 - 1) Arızalı makinenin FOTOĞRAFINA dokunun (kırmızı çerçeve olur). 2) «🛑 Makine DURDU» ya da «⚠️ Çalışıyor, sorunlu» seçin. 3) Ne oldu: hazır nedenlere dokunun (Mekanik arıza, Elektrik arızası, Isıtıcı / rezistans, Bıçak / kaynak, Motor / redüktör, Hava / pnömatik, Elektrik kesintisi, Hammadde yok, Ayar sorunu) ya da yazın (klavyedeki 🎤 ile konuşarak da yazılır). 4) «🔧 Arızayı bildir».
 - Yöneticilere bildirim gider. Arıza «AÇIK ARIZA» olarak kalır. Yönetici cevap yazabilir; cevap 🔔 ve ✉️ › 📥 Mesajlarım'da görünür.
 - Arıza giderilince: arıza kartında «✅ Arıza giderildi» (arızayı bildiren ya da yönetici basar). Makinenin ne kadar durduğu otomatik hesaplanır.
@@ -63,17 +66,18 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === 📦 DEPO GİRİŞİ (depo görevlisi) ===
 - Depo aşamasındaki işte «📦 Depoya girişi kaydet → BİTEN»: her sipariş sütunu için depoya giren kg ve paket/koli sayısı yazılır.
-- «🤝 Müşteri kendisi / şoförü alacak» işaretlenirse sevkiyata girmeden elden teslim bilgisi istenir.
-- BİTEN'e geçen iş «📦 Hazır ürünlere aktar» ile sevkiyata gider.
+- Aynı pencerede «Kaydedince ne olsun?» sorulur: «🚚 Sevkiyata hazır olsun» (kendiliğinden seçili; mal hemen Sevkiyat › HAZIR ÜRÜN'e düşer), «🤝 Müşteri kendisi / şoförü alacak» (elden teslim bilgisi istenir, sevkiyata girmez), «📦 Şimdilik depoda beklesin» (Üretim › BİTEN'de durur).
+- BİTEN'de bekleyen iş kartındaki «🚚 Sevkiyata hazır yap» ile sonradan sevkiyata gider.
 
 === 🚚 SEVKİYAT (depo, ofis ve şoför) ===
-- Sekmeler: HAZIR ÜRÜNLER (sevke hazır), SEVK EDİLECEKLER (araca verilmiş), SEVK EDİLENLER (teslim edilmiş).
+- Sekmeler: HAZIR ÜRÜN (sevke hazır), SEVK EDİLECEK (araca verilmiş), SEVK EDİLEN (teslim edilmiş). Yanındaki sayı kaç kayıt olduğunu gösterir.
+- İş emrinden bağımsız ürünü fotoğrafla eklemek (ofis/depo): «＋ Elle ürün ekle (fotoğrafla)» düğmesi formu açar.
 - Sevke almak (ofis/depo): hazır üründe «➡️ Sevk Listesine Al» → sevkiyat sorumlusu ve araç seçilir. Pencerede iki aracın doluluğu görünür: Isuzu Kamyon en çok 5.500 kg, Ford Minibüs en çok 3.000 kg. Çubuk beyaz→sarı→turuncu→kırmızı olur; aşarsa «kg FAZLA» yazar. Şoför sevk listesine ALAMAZ. Malın hepsi araca sığmıyorsa aynı pencerede «✂️ Hepsi gitmiyor, bir kısmı yüklenecek» işaretlenir, YÜKLENECEK miktar yazılır; kalanı Hazır ürünler'de kalır.
-- SEVK EDİLECEKLER'de üstte araç düğmeleri (🚛 ISUZU KAMYON, 🚐 FORD MİNİBÜS) ve her aracın toplam kg / doluluk çubuğu vardır.
+- SEVK EDİLECEK'te üstte araç düğmeleri (🚛 ISUZU KAMYON, 🚐 FORD MİNİBÜS) ve her aracın toplam kg / doluluk çubuğu vardır.
 - 🗺 Rota: seçili aracın altında «🗺 Bu aracın rotası (sırala · haritada aç)». Program fabrikadan çıkıp fabrikaya dönen en kısa sırayı hazırlar; ↑ ↓ ile sıra elle değiştirilir; «💾 Sırayı kaydet» ile kaydedilir (şoför de aynı sırayı görür). «🤖 En iyi sırayı bul» yeniden hesaplar, «📍 Bulunduğum yerden» telefonun konumundan sıralar (konum izni gerekir). «🗺 Bu sırayla Google Haritalar'da aç» yol tarifini açar; 10'dan çok durak varsa parça parça açılır. Konumu olmayan müşteri sona eklenir ve «⚠️ konum yok» yazar.
 - Kartlarda «🔢 Rotada N. durak», «🚀 Yol Tarifi Al» (tek müşterinin yol tarifi), «📲 WhatsApp ile paylaş» vardır.
-- Teslim (şoför): kartta «✓ Teslim Edildi» → «📄 İmzalı irsaliye» ya da «📝 Diğer» (irsaliyesiz teslim; sebebi yazılır) → «📸 Kamerayı aç» → «📸 FOTOĞRAFI ÇEK». Fotoğraf kaydedilir, kayıt SEVK EDİLENLER'e geçer.
-- Mal geri geldiyse (şoför): «✓ Teslim Edildi» → «↩️ Eksik teslim / teslim edilemedi» → neden seçilir. Hiç teslim edilemediyse kırmızı düğme; bir kısmı geri geldiyse geri gelen kg/paket yazılıp «📸 Kalanı teslim ettim» ile fotoğraf çekilir. Ofise bildirim gider. Ofis, SEVK EDİLENLER'de kırmızı kutudaki «📥 Geri geleni depoya al» ile malı Hazır ürünler'e geri koyar; teslim kaydında yalnız teslim edilen miktar kalır.
+- Teslim (şoför): kartta «✓ Teslim Edildi» → «📄 İmzalı irsaliye» ya da «📝 Diğer» (irsaliyesiz teslim; sebebi yazılır) → «📸 Kamerayı aç» → «📸 FOTOĞRAFI ÇEK». Fotoğraf kaydedilir, kayıt SEVK EDİLEN'e geçer.
+- Mal geri geldiyse (şoför): «✓ Teslim Edildi» → «↩️ Eksik teslim / teslim edilemedi» → neden seçilir. Hiç teslim edilemediyse kırmızı düğme; bir kısmı geri geldiyse geri gelen kg/paket yazılıp «📸 Kalanı teslim ettim» ile fotoğraf çekilir. Ofise bildirim gider. Ofis, SEVK EDİLEN'de kırmızı kutudaki «📥 Geri geleni depoya al» ile malı Hazır ürünler'e geri koyar; teslim kaydında yalnız teslim edilen miktar kalır.
 - Şoför başka şoföre verilmiş sevki teslim edemez, sevki iptal edemez (yalnız ofis iptal eder). Yanlış teslimi geri almak için ofise söyler.
 - Şoföre yeni sevk verilince ya da aracı değişince bildirim gelir.
 
@@ -90,8 +94,10 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Bildirim gelmiyor: 🔔 › Telefon bildirimlerini aç; telefon ayarlarından bildirim izni verin.
 - Program eski görünüyor / açılmıyor: «⟳ Sayfayı yenile» ya da uygulamayı kapatıp açın. Yeni sürüm gelince kendiliğinden yenilenir.
 - Yanlış işi ilerlettim: yöneticiye ✉️ ile yazın, o geri alır.
-- Makine arızalandı: 🔧 Makine arızası bildir (yukarıdaki adımlar).
-- Vardiya bitti: 🔁 Vardiya teslim notu.
+- Makine arızalandı: 🔧 Arıza bildir (yukarıdaki adımlar).
+- Vardiya bitti: 🔁 Vardiya notu.
+- Yeni çalışanı programa almak (yönetici): ⚙️ Ayarlar › 👥 Kullanıcılar › kişinin yanında «📲 Davet et» → WhatsApp'tan bağlantı, kullanıcı adı ve kurulum adımları gider. Şifre mesajda yazmaz, siz söylersiniz.
+- İş emrinde stok adı BASKILI ama «Baskılı iş» işaretli değilse kaydederken sorar; «Tamam» derseniz baskı aşaması eklenir.
 - Yazılar küçük: ⚙️ Ayarlar › Hesabım › Yazı boyutu.
 - Kişisel konular (maaş, izin, mesai): program dışıdır, yöneticiye sorulur.
 
@@ -106,7 +112,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Fiyatları yalnız yönetici görür ve yazar.
 
 === 📋 STOK SAYIMI (herkes kendi bölümü) ===
-- Operatör: Üretim ekranında «📦 Bölümümün stoğu ve sayımı» → «📋 Stok sayımı» → saydığı miktarı yazar → «💾 Sayımı kaydet». Boş bırakılan kalem değişmez. Hepsini yazmadıysanız «✓ Sayım bitti» düğmesi çıkar: kalanlar değişmediyse ona basın. Üretime dönmek için «← Üretime dön».
+- Operatör: Üretim ekranında «📦 Stok ve sayım» → «📋 Stok sayımı» → saydığı miktarı yazar → «💾 Sayımı kaydet». Boş bırakılan kalem değişmez. Hepsini yazmadıysanız «✓ Sayım bitti» düğmesi çıkar: kalanlar değişmediyse ona basın. Üretime dönmek için «← Üretime dön».
 - SAYIM GÜNÜ: sayım günü (normalde Cuma) herkese otomatik bildirim gelir ve Üretim ekranının üstünde «📋 Bugün stok sayımı günü» şeridi çıkar → «Şimdi say». Bölüm sayılınca şerit kaybolur; sayılmazsa ertesi günlerde de durur. Öğleden sonra saymayan bölüme bir kez daha hatırlatılır.
 - Sayım gününü ve saatini YÖNETİCİ değiştirir: ⚙️ Ayarlar › «📋 Stok sayımı günü ve hatırlatma» → günleri seçin, saati yazın → «💾 Kaydet». «🔔 Şimdi hatırlat» o anda saymayan bölümlere bildirim yollar. Aynı yerde kimin telefonunda bildirimin kapalı olduğu yazar.
 - Kim neyi sayar: Ekstruder = hammadde (granül), masterbatch. Matbaa = mürekkep, vernik, çözücü, alkol. Kesim = koli, masura, palet. Operatör yalnız kendi bölümünün kalemlerini görür ve değiştirir.
