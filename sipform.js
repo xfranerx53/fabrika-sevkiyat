@@ -19,17 +19,17 @@
     var t=sTed.find(function(x){return x.id===o.tedId})||{},pf=isAdmin()?(fyat.siparis||{})[o.id]:null,pb=o.pb||"TRY",L=satirlar(o),n=0,top=0,
       a={h:0,k:0,t:0};
     var R=L.map(function(x,i){var p=pf&&pf.f?pf.f[i]:null,q=+x.miktar||0;if(p!=null){n++;top+=p*q;var v=kdvHesap({tutar:+p,kdv:pf.kdv,kdvDahil:pf.kdvDahil},q);a.h+=v.h;a.k+=v.k;a.t+=v.t}
-      return'<tr class="u"><td>'+br(x.ad)+'</td><td>'+br(x.ozellik||x.ebat||"")+'</td><td>'+esc(fmt(q))+'</td><td>'+esc((UL[x.birim]||x.birim||"").toLocaleUpperCase("tr"))+'</td><td>'+(p!=null?esc(pr(p,pb)):"")+'</td><td class="r">'+(p!=null?esc(pr(p*q,pb)):"")+'</td></tr>'});
+      return'<tr class="u"><td>'+br(String(x.ad||"").replace(/^((?:EKO )?magpack) (?=MARKALI)/,"$1\n"))+'</td><td>'+br(x.ozellik||x.ebat||"")+'</td><td>'+esc(fmt(q))+'</td><td>'+esc((UL[x.birim]||x.birim||"").toLocaleUpperCase("tr"))+'</td><td>'+(p!=null?esc(pr(p,pb)):"")+'</td><td class="r">'+(p!=null?esc(pr(p*q,pb)):"")+'</td></tr>'});
     while(R.length<5)R.push('<tr class="u"><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
     var ts=function(l,v){return'<tr class="t"><td colspan="5" class="r"><b>'+l+'</b></td><td class="r">'+v+'</td></tr>'};
     var alt=!n?ts("TOPLAM",""):+pf.kdv>0?ts("ARA TOPLAM",esc(pr(a.h,pb)))+ts("KDV %"+esc(fmt(pf.kdv)),esc(pr(a.k,pb)))+ts("GENEL TOPLAM","<b>"+esc(pr(a.t,pb))+"</b>"):ts("TOPLAM","<b>"+esc(pr(top,pb))+"</b>");
-    var irt=[t.mail,t.tel].filter(Boolean).join("\n"),b2=function(l,v,l2,v2){return'<tr class="b"><td>'+l+'</td><td>'+v+'</td><td colspan="2">'+l2+'</td><td colspan="2">'+v2+'</td></tr>'};
+    var irt=o.irtibat!=null?o.irtibat:(t.mail||t.tel||""),b2=function(l,v,l2,v2){return'<tr class="b"><td>'+l+'</td><td>'+v+'</td><td colspan="2">'+l2+'</td><td colspan="2">'+v2+'</td></tr>'};
     var veren=o.veren||String(o.ekleyen||"").replace(/\s*\([^)]*\)$/,"");
     return'<div class="spf"><table><colgroup><col style="width:28.4%"><col style="width:27.2%"><col style="width:10.8%"><col style="width:8%"><col style="width:10.6%"><col style="width:15%"></colgroup>'+
       '<tr><td colspan="6" class="ust"><div class="us"><img src="siparis/logo-mag.jpg" alt="mag ambalaj"><div>'+br(T("ust"))+'</div><img src="siparis/logo-magpack.jpg" alt="magpack"></div></td></tr>'+
       '<tr><td colspan="6" class="bas">SİPARİŞ FORMU</td></tr>'+
       b2("FİRMA :","<b>"+br(t.unvan||o.firma||"-")+"</b>","SİPARİŞ NO :","<b>"+esc(o.no||"-")+"</b>")+
-      b2("İLGİLİ :",br(t.yetkili||"-"),"SİPARİŞ TARİHİ :",esc(tarih(o.eklenmeTarihi||Date.now())))+
+      b2("İLGİLİ :",br((o.ilgili!=null?o.ilgili:t.yetkili)||"-"),"SİPARİŞ TARİHİ :",esc(tarih(o.eklenmeTarihi||Date.now())))+
       b2("İRTİBAT :",br(irt||"-"),"SİPARİŞİ VEREN :",esc(veren))+
       b2("TESLİM TARİHİ :",o.teslimIst?"<b>"+esc(trDate(o.teslimIst))+"</b>":"-","PARA BİRİMİ :",PAD[pb]||"TL")+
       '<tr class="h"><td>ÜRÜN / HİZMET ADI</td><td>ÖZELLİKLER</td><td>MİKTAR</td><td>BİRİM</td><td>BİRİM FİYAT</td><td>TUTAR</td></tr>'+R.join("")+alt+
@@ -51,12 +51,13 @@
     return d}
   function sigdir(){var o=$("spO"),i=$("spI");if(!o||!o.clientWidth)return;var k=Math.min(1,o.clientWidth/A4W);i.style.transform="scale("+k+")";o.style.height=Math.ceil(i.offsetHeight*k)+"px"}
   window.addEventListener("resize",sigdir);
+  var epo=function(o){var t=sTed.find(function(x){return x.id===o.tedId})||{};return/^\S+@\S+\.\S+$/.test(o.irtibat||"")?o.irtibat:t.mail||""};
   window.sfAc=async function(id){var o=bul(id);if(!o)return toast("Sipariş bulunamadı.");await ayarOku();acikId=id;var d=kutu(),t=sTed.find(function(x){return x.id===o.tedId})||{};
     $("spT").textContent="🧾 Sipariş formu "+(o.no||"");$("spI").innerHTML=html(o);$("spA").classList.toggle("hide",!isAdmin());
     var pf=isAdmin()?(fyat.siparis||{})[id]:null,U=[];
     if(isAdmin()&&satirlar(o).some(function(x,i){return!pf||!pf.f||pf.f[i]==null}))U.push("Fiyatı yazılmamış ürün var.");
     if(!isAdmin())U.push("Fiyatları yalnız yönetici görür; bu formda fiyat sütunları boştur.");
-    if(!t.mail)U.push("Tedarikçinin e-postası kayıtlı değil (Tedarikçiler › ✏️).");
+    if(!epo(o))U.push("Tedarikçinin e-postası kayıtlı değil (Tedarikçiler › ✏️).");
     $("spU").innerHTML=U.length?'<div class="note" style="margin:0 0 8px">'+U.map(esc).join("<br>")+'</div>':"";
     if(!d.open)d.showModal();d.scrollTop=0;sigdir();[].forEach.call(d.querySelectorAll("img"),function(im){im.onload=sigdir})};
 
@@ -72,9 +73,9 @@
   async function paylas(){var o=bul(acikId);toast("PDF hazırlanıyor…");var b=await pdfYap(o),f=new File([b],adi(o),{type:"application/pdf"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Sipariş formu "+(o.no||"")});return}catch(e){if(e.name==="AbortError")return}}
     kaydet(b,f.name);toast("Bu cihaz doğrudan paylaşamıyor — PDF indirildi, WhatsApp'a ya da e-postaya ekleyin.")}
-  async function mail(){var o=bul(acikId),t=sTed.find(function(x){return x.id===o.tedId})||{};if(!t.mail)return toast("Önce tedarikçiye e-posta ekleyin (Tedarikçiler › ✏️).");
+  async function mail(){var o=bul(acikId),t=sTed.find(function(x){return x.id===o.tedId})||{};if(!epo(o))return toast("Önce tedarikçiye e-posta ekleyin (Tedarikçiler › ✏️).");
     kaydet(await pdfYap(o),adi(o));toast("PDF indirildi — açılan e-postaya ekleyin.");
-    location.href="mailto:"+encodeURIComponent(t.mail).replace("%40","@")+"?subject="+encodeURIComponent("MAG AMBALAJ sipariş formu "+(o.no||""))+"&body="+encodeURIComponent("Merhaba"+(t.yetkili?" "+t.yetkili:"")+",\n\n"+(o.no?o.no+" numaralı ":"")+"sipariş formumuz ektedir. Onayınızı ve teslim tarihini bildirmenizi rica ederiz.\n\n"+(o.veren||"")+"\nMAG AMBALAJ A.Ş")}
+    location.href="mailto:"+encodeURIComponent(epo(o)).replace("%40","@")+"?subject="+encodeURIComponent("MAG AMBALAJ sipariş formu "+(o.no||""))+"&body="+encodeURIComponent("Merhaba"+(o.ilgili||t.yetkili?" "+(o.ilgili||t.yetkili):"")+",\n\n"+(o.no?o.no+" numaralı ":"")+"sipariş formumuz ektedir. Onayınızı ve teslim tarihini bildirmenizi rica ederiz.\n\n"+(o.veren||"")+"\nMAG AMBALAJ A.Ş")}
   function yazdir(){var o=bul(acikId),P=$("prn"),s=document.createElement("style"),t=document.title;s.textContent="@media print{@page{size:A4 portrait;margin:0}#prn{height:296mm!important;padding:0!important}#prn .spf{transform-origin:top left}}";
     document.head.appendChild(s);P.innerHTML=html(o);P.classList.add("meas");P.style.width=A4W+"px";var h=P.firstElementChild.offsetHeight;P.classList.remove("meas");P.style.width="";
     if(h>A4H-4)P.firstElementChild.style.transform="scale("+((A4H-4)/h)+")";
