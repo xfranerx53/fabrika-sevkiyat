@@ -65,7 +65,7 @@ Sürüm v224 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Herkese giden duyuruya cevap yazılamaz; yeni mesaj yazılır.
 
 === 📦 DEPO GİRİŞİ (depo görevlisi) ===
-- Depo aşamasındaki işte «📦 Depoya girişi kaydet → BİTEN»: her sipariş sütunu için depoya giren kg ve paket/koli sayısı yazılır.
+- Depo aşamasındaki işte «📦 Depoya girişi kaydet»: her sipariş sütunu için depoya giren kg ve paket/koli sayısı yazılır.
 - Aynı pencerede «Kaydedince ne olsun?» sorulur: «🚚 Sevkiyata hazır olsun» (kendiliğinden seçili; mal hemen Sevkiyat › HAZIR ÜRÜN'e düşer), «🤝 Müşteri kendisi / şoförü alacak» (elden teslim bilgisi istenir, sevkiyata girmez), «📦 Şimdilik depoda beklesin» (Üretim › BİTEN'de durur).
 - BİTEN'de bekleyen iş kartındaki «🚚 Sevkiyata hazır yap» ile sonradan sevkiyata gider.
 
