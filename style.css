@@ -670,3 +670,6 @@ html.byz2 .full{grid-column:auto}
 .orow,.orow.noP{grid-template-columns:1fr 1fr 42px;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:8px}.orow [data-f=k],.orow [data-f=o]{grid-column:1/-1}.orow [data-f=q]{grid-column:1}.orow [data-f=u]{grid-column:2/4}.orow [data-f=p]{grid-column:1}.orow output{grid-column:2}.orow [data-x]{grid-column:3}.orow.noP [data-f=u]{grid-column:2}}
 .kRow .nm{white-space:normal!important;overflow:visible!important}#dSip,#dSpf{margin:auto}
 .badge-bos{background:#e2e8f0;color:#475569}
+/* v215: ⋯ Diğer işlemler */
+.dgr{margin-top:8px}.dgr>summary{cursor:pointer;list-style:none;text-align:center;font-weight:800;color:#475569;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:11px}.dgr>summary::-webkit-details-marker{display:none}.dgr[open]>summary{margin-bottom:6px}.dgr .acts{margin-top:6px}
+.fbar2{flex-wrap:wrap}
