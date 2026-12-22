@@ -223,6 +223,7 @@ $("bG").onclick=async()=>{
     if(!rem)$("lp").value=""
   }catch(e){$("eG").textContent=errText(e)}
 };
+$("lpG").onclick=()=>{const i=$("lp"),g=i.type==="password";i.type=g?"text":"password";$("lpG").classList.toggle("on",g);$("lpG").setAttribute("aria-label",g?"Şifreyi gizle":"Şifreyi göster")};
 $("fG").addEventListener("submit",e=>{e.preventDefault();$("bG").click()});
 try{
   const on=localStorage.getItem("hatirla_on"),k0=localStorage.getItem("hatirla_k");
