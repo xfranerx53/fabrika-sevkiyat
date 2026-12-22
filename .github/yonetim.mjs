@@ -227,6 +227,20 @@ if (islem === "bildirim-yayinla") {
   if (sd.result && sd.result.subdomain) { const t = await fetch(`https://mag-bildirim.${sd.result.subdomain}.workers.dev/`).then(x => x.text()).catch(e => "ulaşılamadı"); log("ℹ Sunucu cevabı:", String(t).replace(/\d+\)/, "…)").slice(0, 80)); }
 }
 
+/* ---------------- 🌐 bildirim.magambalaj.com → mag-bildirim (v216; sahibin onayıyla). Yalnız bu alt adres eklenir; var olan kayıtlara dokunulmaz. ---------------- */
+if (islem === "alt-adres") {
+  const A = env("CF_ACCOUNT"), H = { Authorization: "Bearer " + env("CF_TOKEN"), "Content-Type": "application/json" }, AD = "bildirim.magambalaj.com";
+  const cf = async (p, o) => { const r = await fetch("https://api.cloudflare.com/client/v4/" + p, { headers: H, ...o }); const j = await r.json().catch(() => ({})); return { ok: !!j.success, r: j.result, h: (j.errors || []).map(e => e.code + " " + e.message).join("; ") || r.status }; };
+  const d0 = await cf(`accounts/${A}/workers/domains`); log("ℹ Bağlı alt adresler:", d0.ok ? d0.r.map(x => x.hostname + "→" + x.service).join(", ") || "-" : "okunamadı " + d0.h);
+  const z = await cf("zones?name=magambalaj.com"); log("ℹ Alan adı:", z.ok ? (z.r[0] ? z.r[0].status : "bu hesapta görünmüyor") : "okunamadı " + z.h);
+  if (!(d0.ok && d0.r.some(x => x.hostname === AD))) {
+    const g = { hostname: AD, service: "mag-bildirim", environment: "production" }; if (z.ok && z.r[0]) g.zone_id = z.r[0].id; else g.zone_name = "magambalaj.com";
+    const y = await cf(`accounts/${A}/workers/domains`, { method: "PUT", body: JSON.stringify(g) });
+    if (!y.ok) { log("❌ Alt adres açılamadı:", y.h); process.exit(1); } log("✅ Alt adres açıldı:", y.r.hostname);
+  } else log("✅ Alt adres zaten var");
+  for (let i = 0; i < 12; i++) { const t = await fetch("https://" + AD + "/").then(async x => x.status + " " + (await x.text()).slice(0, 40)).catch(e => "henüz yok"); if (/^200/.test(t)) { log("✅ Cevap veriyor:", t); break; } if (i === 11) log("⚠ Henüz cevap yok:", t); await new Promise(r => setTimeout(r, 10000)); }
+}
+
 /* ---------------- 🧪 Granül defteri: Excel aktarımı (veri ÖZEL depo mag-yonetim/aktar/'tan okunur, log'a sayıdan başka bir şey yazılmaz) ---------------- */
 if (islem === "granul-aktar") {
   const T = env("YONETIM_TOKEN"); if (!T || !env("SA")) { log("❌ YONETIM_TOKEN ya da Firebase anahtarı yok"); process.exit(1); }
