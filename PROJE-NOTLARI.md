@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v219**
+**GÜNCEL SÜRÜM: v220**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -598,3 +598,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v217: Sipariş maili Outlook yolu .eml → .msg (msgyap.js: MS-OXMSG + CFB üretir; Outlook 2007'den itibaren klasik sürümler yazma penceresinde açar; Muhammed'in PC'sinde Outlook 2007 var, ofis PC'sinde Outlook hesabı KURULU DEĞİL). Açılmazsa mailto yedeği. Gmail'de önce adım penceresi (Ctrl+V unutulup mail boş gitmişti). KİŞİYE ÖZEL İMZA: mailImza/{uid} {ad,cep,mail}; ortak firma satırlarında {cep} {mail}.
 - 2026-12-22 v218: .msg gövdesi RTF içinde HTML yazılır (PR_RTF_COMPRESSED «MELA» + \fromhtml1, RTF_IN_SYNC); yalnız PR_HTML ile Outlook 2016 «Düz Metin» açıyordu. Ofis PC Outlook 2016+ ile GERÇEKTE denendi: renk, logo, imza resimleri, PDF tamam. Outlook 2007 denenmedi. Outlook ilk paragrafın <p> biçimini düşürür → biçim span içinde.
 - 2026-12-22 v219: tedarikçi adı değişince stokKalem/{id}/tedarikci de güncellenir (tOk). Canlı veri: Mürekkep listesi (Promakim/Matport kodlarıyla), Masterbatch tek kategori, eski tedarikçi adları yenisine bağlandı.
+- 2026-12-22 v220: STOK İKİYE AYRILDI: stokKalem/{id}/grup "sarf"|"satis" + bolum "ekstruder"|"baski"|"kesim" (yoksa ofis). Kategoriden varsayılan SKAT (app.js); kategoride bir kalem değişince hepsi geçer. YETKİ: stokTam (yönetici/depo/muhasebe/«stok» izni) ve stokSay (yalnız miktar): operatör kendi bolum'ünü (sorgu orderByChild bolum — kural da sorguya bakar), Sevkiyat Sorumlusu hepsini. rules: stokKalem/$id/mik + hk .write, stokHareket, yeni stokSayim/{bolum|ofis} {kim,uid,z,n}. Üretim ekranında «📦 Bölümümün stoğu ve sayımı» (fabrika.js uStok). Sayım parcala.js.

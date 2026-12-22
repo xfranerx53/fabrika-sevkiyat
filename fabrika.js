@@ -121,6 +121,7 @@
   function uretimKur(){var u=el("pUr"),q=el("uq");if(!u||!q||el("fabBan"))return;
     var w=document.createElement("div");w.id="fabBtn";w.style.cssText="display:grid;grid-template-columns:1fr;gap:0";
     var b=document.createElement("button");b.type="button";b.id="uTeslim";b.className="btn big";b.style.cssText="background:#0f766e;margin:0 0 8px";b.textContent="🔁 Vardiya teslim notu";b.onclick=teslimAc;w.appendChild(b);
+    var b3=document.createElement("button");b3.type="button";b3.id="uStok";b3.className="btn big";b3.style.cssText="background:#2563eb;margin:0 0 8px;display:none";b3.innerHTML='📦 Bölümümün stoğu ve sayımı<small id="uStokS" style="display:block;font-weight:500;font-size:13px"></small>';b3.onclick=function(){modSec("stok");window.scrollTo(0,0)};w.appendChild(b3);
     var ban=document.createElement("div");ban.id="fabBan";u.insertBefore(ban,q);u.insertBefore(w,ban)}
   function banner(){var B=el("fabBan");if(!B)return;var as=benimAs(),L=bkDue(adm()?null:as?[as]:[]);if(!as&&!adm()){B.innerHTML="";return}
     if(adm()&&L.length>3){B.innerHTML='<div class="note" style="margin:0 0 8px;background:#fffbeb;border-color:#f59e0b">🛠 <b>'+L.length+' bakımın zamanı geldi</b> — <button type="button" class="btn b6 sm" data-makpanel="bakim" style="width:auto;margin:0;padding:4px 10px">Makineler › Bakım</button></div>';return}
@@ -194,7 +195,7 @@
   /* ================= başlat ================= */
   function menuKur(){if(el("mMak"))return;var ref=document.querySelector('.menuBtn[data-go="uretim"]');if(!ref)return;var b=document.createElement("button");b.className="menuBtn";b.id="mMak";b.type="button";b.style.background="#334155";
     b.innerHTML='<span class="ic">🏭</span><div>MAKİNELER<small>Verim, bakım, hammadde, vardiya notları</small></div>';b.onclick=function(){panelAc()};ref.insertAdjacentElement("afterend",b)}
-  function tik(){uretimKur();menuKur();var m=el("mMak");if(m)m.style.display=yonDepo()?"":"none";var t=el("uTeslim");if(t)t.style.display=(benimAs()||adm())?"":"none";
+  function tik(){uretimKur();menuKur();var m=el("mMak");if(m)m.style.display=yonDepo()?"":"none";var t=el("uTeslim");if(t)t.style.display=(benimAs()||adm())?"":"none";var st=el("uStok");if(st){var sg=opRol()&&modGor("stok");st.style.display=sg?"":"none";if(sg&&window.sayimBilgi)sayimBilgi()}
     if(me()&&R().onay===true){bkDinle();var u=el("pUr");if(u&&!u.classList.contains("hide")&&u.offsetParent!==null){banner();teslimKontrol()}}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tik);else tik();
   setInterval(tik,2500);

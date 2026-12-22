@@ -16,9 +16,9 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script src="hatakayit.js?v=219"></script>
-<link rel="stylesheet" href="style.css?v=219">
-<script src="yazi.js?v=219"></script>
+<script src="hatakayit.js?v=220"></script>
+<link rel="stylesheet" href="style.css?v=220">
+<script src="yazi.js?v=220"></script>
 </head>
 <body>
 <input type="file" id="irsF" accept="image/*" capture="environment" class="hide">
@@ -70,7 +70,7 @@
     <button class="menuBtn" style="background:#b45309" data-go="uretim"><span class="ic">🏭</span><div>ÜRETİM<small>Ekstruder, baskı, kesim, depo, biten</small></div></button>
     <button class="menuBtn" style="background:#ff9f1c" data-go="sevk"><span class="ic">🚚</span><div>SEVKİYAT<small>Hazır ürünler, sevk listesi, adresler</small></div></button>
     <button class="menuBtn hide" style="background:#0e7490" data-go="dos"><span class="ic">📁</span><div>DOSYALAR<small>Onaylanan sevkler, tamamlanan talimat ve tahsilatlar</small></div></button>
-    <button class="menuBtn" style="background:#2563eb" data-go="stok"><span class="ic">📦</span><div>STOK &amp; SİPARİŞ<small>Stok, sipariş formu, tedarikçiler</small></div></button>
+    <button class="menuBtn" style="background:#2563eb" data-go="stok"><span class="ic">📦</span><div>STOK &amp; SİPARİŞ<small>Sarf malzeme, satış ürünleri, sipariş, tedarikçi</small></div></button>
     <button class="menuBtn hide" style="background:#0f766e" data-go="tah"><span class="ic">💰</span><div>TAHSİLAT<small>Tahsilat talepleri, alınan ödemeler, talimatlar</small></div></button>
     <button class="menuBtn hide" style="background:#0f172a" data-go="mal"><span class="ic">🧮</span><div>ADET &amp; MALİYET<small>Maliyet, fiyat listesi, adet hesabı · yalnız yönetici</small></div></button>
     <button class="menuBtn" style="background:#15803d" data-go="granul"><span class="ic">♻️</span><div>GRANÜL<small>Granülcü takibi: giden/gelen kilo, fire, ödeme, bakiye</small></div></button>
@@ -278,19 +278,22 @@
   </div>
   <div id="pStok" class="hide">
     <div class="tabs stabs" id="stabs"><button data-s="kal" class="on">📦 KALEMLER</button><button data-s="sip" id="stO">🧾 SİPARİŞLER</button><button data-s="ted">🏢 TEDARİKÇİLER</button></div>
+    <button class="btn b6 hide" id="sGeri" style="margin:0 0 10px">← Üretime dön</button>
     <div id="sKal">
+    <div class="tabs stabs" id="sGrs"></div>
     <div class="grid stK" style="margin-bottom:12px">
       <div class="hl fl" data-f="" id="sKb"><small>KALEM</small><b id="sK">0</b></div>
       <div class="hl fl" data-f="lo" id="sAb" style="background:#fff7ed;border-color:#ea580c"><small style="color:#c2410c">AZALAN</small><b id="sA" style="color:#9a3412">0</b></div>
       <div class="hl fl" data-f="no" id="sTb" style="background:#fef2f2;border-color:#dc2626"><small style="color:#b91c1c">TÜKENEN</small><b id="sT" style="color:#991b1b">0</b></div>
       <div class="hl" id="sYb" style="background:#eff6ff;border-color:#2563eb;cursor:pointer"><small style="color:#1d4ed8">SİPARİŞTE</small><b id="sY" style="color:#1e3a8a">0</b></div>
     </div>
-    <div class="hl hide" id="sVal" style="margin-bottom:12px;background:#fefce8;border-color:#ca8a04"><small style="color:#854d0e">TOPLAM STOK DEĞERİ (siparişlerdeki son alış fiyatına göre)</small><b id="sVn" style="color:#713f12">0 ₺</b></div>
+    <div class="hl hide" id="sVal" style="margin-bottom:12px;background:#fefce8;border-color:#ca8a04"><small style="color:#854d0e">BU LİSTENİN DEĞERİ (siparişlerdeki son alış fiyatına göre)</small><b id="sVn" style="color:#713f12">0 ₺</b></div>
     <div class="filter">
       <input id="sq" placeholder="🔍 Kalem ara (poşet, bant, koli, masura...)" style="margin-bottom:8px">
       <div style="display:flex;gap:6px"><select id="sc"><option value="">Tüm kategoriler</option></select><select id="sd"><option value="">Tüm durumlar</option><option value="lo">Azalan</option><option value="no">Tükenen</option><option value="bos">Miktarı girilmemiş</option></select></div>
     </div>
     <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn b2 big" style="margin:0" id="sAdd">＋ Yeni kalem ekle</button><button class="btn b3" style="margin:0" id="sSay">📋 Stok sayımı</button><button class="btn b6" style="margin:0;width:auto;padding:0 14px" id="sCsv">Excel</button></div>
+    <div id="sSayB"></div>
     <button class="btn b2 hide" style="margin:0 0 10px" id="sTas"></button>
     <div id="sList"></div>
     </div>
@@ -389,6 +392,7 @@
   <h3 id="kT" style="margin-bottom:6px">Yeni kalem</h3>
   <label for="sad">Kalem adı</label><input id="sad" placeholder="Örn: Koli bandı 45mm şeffaf">
   <label for="skat" style="margin-top:8px">Kategori</label><input id="skat" list="dl" placeholder="Örn: Bant"><datalist id="dl"></datalist>
+  <div class="grid" style="margin-top:8px"><div><label for="sgrp">Hangi listede?</label><select id="sgrp"><option value="sarf">Sarf malzeme (kullandığımız)</option><option value="satis">Satış ürünü (sattığımız)</option></select></div><div><label for="sblm">Sayımı hangi bölüm yapar?</label><select id="sblm"><option value="">Depo / ofis</option><option value="ekstruder">Ekstruder</option><option value="baski">Matbaa</option><option value="kesim">Kesim</option></select></div></div>
   <label for="skal" style="margin-top:8px">Kalite (isteğe bağlı)</label><input id="skal" list="dlk" maxlength="120" placeholder="Örn: BC - B120 S120 S80 S120 T90" autocomplete="off"><datalist id="dlk"></datalist>
   <label for="seb" style="margin-top:8px">Ebat / gramaj (isteğe bağlı)</label><input id="seb" list="dle" maxlength="80" placeholder="Örn: 395X295X265 - 500GR" autocomplete="off"><datalist id="dle"></datalist>
   <label style="margin-top:12px">Takip edilecek birimler (birden fazla seçebilirsiniz)</label>
@@ -787,20 +791,20 @@
   <input id="qtM" placeholder="Örn: MG-0945" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn b6" id="qtX" type="button">Vazgeç</button><button class="btn b3" id="qtOk" type="button">Aç</button></div>
 </dialog>
-<script src="xlsx-yaz.js?v=219"></script>
-<script src="raporlar.js?v=219"></script>
+<script src="xlsx-yaz.js?v=220"></script>
+<script src="raporlar.js?v=220"></script>
 
 <div id="toast"></div>
 
-<script src="qr.js?v=219"></script>
-<script src="logo.js?v=219"></script>
-<script src="app.js?v=219"></script>
+<script src="qr.js?v=220"></script>
+<script src="logo.js?v=220"></script>
+<script src="app.js?v=220"></script>
 <!-- FOTO BÜYÜTME + İNDİRME (bağımsız blok: ana koddan ayrı, hata olsa bile uygulamayı etkilemez) -->
 <div id="fvBox"><img id="fvImg" alt="Fotoğraf"><div class="fvb"><a id="fvDl" download="foto.jpg" href="#">⬇️ İndir</a><button id="fvCl" type="button">✖ Kapat</button></div><small>İndirme çalışmazsa fotoğrafa uzun basıp "Kaydet" seçin.</small></div>
-<script src="foto-onizleme.js?v=219"></script>
-<script src="saat.js?v=219"></script>
+<script src="foto-onizleme.js?v=220"></script>
+<script src="saat.js?v=220"></script>
 <div id="prn"></div>
-<script src="diyalog.js?v=219"></script>
+<script src="diyalog.js?v=220"></script>
 <!-- ===================== ETİKET AŞAMASI (Godex / etiket yazıcı) ===================== -->
 <dialog id="lbDlg">
   <h3 id="lbT" style="margin-bottom:4px">🏷️ Etiket hazırla</h3>
@@ -871,8 +875,8 @@
   <button class="btn b6" id="lbWX" type="button">Vazgeç</button>
 </dialog>
 <div id="lprn"></div>
-<script src="etkyazici.js?v=219"></script>
-<script src="etiket.js?v=219"></script>
+<script src="etkyazici.js?v=220"></script>
+<script src="etiket.js?v=220"></script>
 <dialog id="gDlg" style="width:min(520px,95vw);max-height:90vh;overflow:auto">
   <h3 style="margin-bottom:4px">📋 Getir — geçmişte yazılan ebatlar</h3>
   <p style="font-size:13px;color:#64748b;margin-bottom:6px">Müşteri adını yazın: o müşteriye yazılmış her ayrı ebat ayrı satırda gelir. İstediklerinizi tikleyin (en çok 3), «Getir»e basın. Seri no ve tarih yeniden verilir.</p>
@@ -882,42 +886,42 @@
   <div id="gtL"></div>
   <div style="position:sticky;bottom:0;background:#fff;padding-top:6px;display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="btn b3" id="gOk" type="button" disabled>Ebat seçin</button><button class="btn b6" id="gX" type="button">Kapat</button></div>
 </dialog>
-<script src="adrsec.js?v=219"></script>
-<script src="talimat.js?v=219"></script>
-<script src="tahsilat.js?v=219"></script>
-<script src="bildirim.js?v=219"></script>
-<script src="surum.js?v=219"></script>
-<script src="maliyet.js?v=219"></script>
-<script src="granul.js?v=219"></script>
-<script src="arama.js?v=219"></script>
-<script src="teslim.js?v=219"></script>
-<script src="israpor.js?v=219"></script>
-<script src="fotookut.js?v=219"></script>
-<script src="sesasistan.js?v=219"></script>
-<script src="pano.js?v=219"></script>
-<script src="sipform.js?v=219"></script>
-<script src="msgyap.js?v=219"></script>
-<script src="sipmail.js?v=219"></script>
-<script src="parcala.js?v=219"></script>
-<script src="baglanti.js?v=219"></script>
-<script src="hesap.js?v=219"></script>
-<script src="yz.js?v=219"></script>
-<script src="mesaj.js?v=219"></script>
-<script src="fabrika.js?v=219"></script>
-<script src="yardim.js?v=219"></script>
-<script src="gemini-model.js?v=219"></script>
-<script src="adrtam.js?v=219"></script>
-<script src="yzmesaj.js?v=219"></script>
-<script src="kurulum.js?v=219"></script>
-<script src="sevkmesaj.js?v=219"></script>
-<script src="musteri.js?v=219"></script>
-<script src="musterikrm.js?v=219"></script>
-<script src="mikroozet.js?v=219"></script>
-<script src="oturum.js?v=219"></script>
-<script src="vardiya.js?v=219"></script>
-<script src="ayarlar.js?v=219"></script>
-<script src="islem.js?v=219"></script>
-<script src="yzcek.js?v=219"></script>
-<script src="sw-kayit.js?v=219"></script>
+<script src="adrsec.js?v=220"></script>
+<script src="talimat.js?v=220"></script>
+<script src="tahsilat.js?v=220"></script>
+<script src="bildirim.js?v=220"></script>
+<script src="surum.js?v=220"></script>
+<script src="maliyet.js?v=220"></script>
+<script src="granul.js?v=220"></script>
+<script src="arama.js?v=220"></script>
+<script src="teslim.js?v=220"></script>
+<script src="israpor.js?v=220"></script>
+<script src="fotookut.js?v=220"></script>
+<script src="sesasistan.js?v=220"></script>
+<script src="pano.js?v=220"></script>
+<script src="sipform.js?v=220"></script>
+<script src="msgyap.js?v=220"></script>
+<script src="sipmail.js?v=220"></script>
+<script src="parcala.js?v=220"></script>
+<script src="baglanti.js?v=220"></script>
+<script src="hesap.js?v=220"></script>
+<script src="yz.js?v=220"></script>
+<script src="mesaj.js?v=220"></script>
+<script src="fabrika.js?v=220"></script>
+<script src="yardim.js?v=220"></script>
+<script src="gemini-model.js?v=220"></script>
+<script src="adrtam.js?v=220"></script>
+<script src="yzmesaj.js?v=220"></script>
+<script src="kurulum.js?v=220"></script>
+<script src="sevkmesaj.js?v=220"></script>
+<script src="musteri.js?v=220"></script>
+<script src="musterikrm.js?v=220"></script>
+<script src="mikroozet.js?v=220"></script>
+<script src="oturum.js?v=220"></script>
+<script src="vardiya.js?v=220"></script>
+<script src="ayarlar.js?v=220"></script>
+<script src="islem.js?v=220"></script>
+<script src="yzcek.js?v=220"></script>
+<script src="sw-kayit.js?v=220"></script>
 </body>
 </html>

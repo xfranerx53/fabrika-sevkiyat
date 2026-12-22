@@ -12,9 +12,9 @@
   var me=function(){return typeof user!=="undefined"&&user&&user.uid};
   var dil=function(){return window.dilAktif?dilAktif():"tr"};
   var RTL={ar:1,fa:1,ps:1};
-  var ONER={"Ekstruder Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Makinemi nasıl seçerim?"],
-    "Matbaa Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Formda tik nasıl konur?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?"],
-    "Kesim Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Bakım «Yapıldı» nasıl işaretlenir?"],
+  var ONER={"Ekstruder Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Makinemi nasıl seçerim?","Stok sayımını nasıl yaparım?"],
+    "Matbaa Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Formda tik nasıl konur?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Stok sayımını nasıl yaparım?"],
+    "Kesim Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Bakım «Yapıldı» nasıl işaretlenir?","Stok sayımını nasıl yaparım?"],
     "Sevkiyat Sorumlusu":["Teslimi nasıl kaydederim?","Rotayı haritada nasıl açarım?","İrsaliye fotoğrafı nasıl çekilir?","Bana verilen sevkleri nerede görürüm?"],
     "Depo Görevlisi":["Depo girişini nasıl kaydederim?","Stok sayımı nasıl yapılır?","Sevk listesine nasıl alırım?","Araç doluluğunu nerede görürüm?"]};
   var GENEL=["Bildirimler telefona gelmiyor, ne yapmalıyım?","Yönetime nasıl mesaj yazarım?","Yazılar küçük, nasıl büyütürüm?"];
