@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v222
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v223
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -446,10 +446,11 @@ function sayPlan(tur, K, S, gunBas) {
   } else if (tur === 2) ek("ofis", eksik.length ? "⏰ Stok sayımı eksik: " + adL : "✅ Stok sayımı tamamlandı", (sayan ? "Sayan: " + sayan + ". " : "") + (eksik.length ? "Saymayan bölümün çalışanlarına yeniden hatırlatıldı." : ""), eksik.length ? "⏰" : "✅");
   return L;
 }
-async function sayHatirlat(env, tur, kim) {
+async function sayHatirlat(env, tur, kim, yalniz) {
   const j = await dbJeton(env), oku = async y => { const r = await fetch(DB_URL + "/" + y + ".json?access_token=" + encodeURIComponent(j)); if (!r.ok) throw new Error(y + " okunamadı"); return r.json(); };
   const simdi = Date.now(), gun = trGun(), gunBas = Date.parse(gun + "T00:00:00+03:00");
-  const [K, S] = await Promise.all([oku("kullanicilar"), oku("stokSayim")]), L = sayPlan(tur, K, S, gunBas);
+  const [K0, S] = await Promise.all([oku("kullanicilar"), oku("stokSayim")]);
+  const K = yalniz ? (K0[yalniz] ? { [yalniz]: Object.assign({}, K0[yalniz], { kullanici: "deneme" }) } : {}) : K0, L = sayPlan(tur, K, S, gunBas);
   const key = "sayim-" + gun.replace(/-/g, "") + "-" + (tur === 3 ? "e" + Math.floor(simdi / 1000) : tur), up = {}; let kisi = 0, tel = 0;
   L.forEach(x => x.uidler.forEach(u => { kisi++; up["bildirim/u_" + u + "/" + key] = { t: "sayim", b: x.b, m: x.m, ik: x.ik, git: "sayim", k: kim || "Otomatik hatırlatma", ku: "sistem", z: { ".sv": "timestamp" } }; }));
   if (kisi) {
@@ -464,7 +465,9 @@ async function sayHatirlat(env, tur, kim) {
 async function sayZaman(env) {
   const r = await fetch(DB_URL + "/ayarlar/stokSayim.json?access_token=" + encodeURIComponent(await dbJeton(env)));
   if (!r.ok) return;
-  const tur = sayTur(sayAyar(await r.json()), Date.now()); if (!tur) return;
+  const v = await r.json();
+  if (v && v.dene) { await sayHatirlat(env, 1, "Deneme", String(v.dene)); await fetch(DB_URL + "/ayarlar/stokSayim/dene.json?access_token=" + encodeURIComponent(await dbJeton(env)), { method: "DELETE" }); return; } /* canlı sınama: yalnız bu kişiye, bir kez */
+  const tur = sayTur(sayAyar(v), Date.now()); if (!tur) return;
   const im = "sayim:" + trGun() + ":" + tur; if (await env.KV.get(im)) return;
   await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
   try { await sayHatirlat(env, tur); } catch (e) { await env.KV.delete(im); throw e; } /* olmadıysa 15 dk sonra yeniden dener */
