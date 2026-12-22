@@ -106,4 +106,5 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === 📋 STOK SAYIMI ===
 - STOK & SİPARİŞ ekranında «📋 Stok sayımı»: kategori seçilir, sayılan miktarlar yazılır, «💾 Bu kategoriyi kaydet». Boş bırakılan kalem değişmez. İkinci kutu kritik miktardır (altına düşünce uyarır). Fark, stok hareketlerine «Sayım» notuyla yazılır.
-- Sipariş maili: Siparişin formunda «✉️ E-posta» → hazır mail açılır (hitap, sabit yazı, logo, imza). Bilgisayarda «Outlook ile gönder»: inen dosyayı açın, PDF ekli hazır mail gelir, Gönder'e basın. «Gmail ile gönder»: Gmail açılır, yazı alanında Ctrl+V yapın ve inen PDF'i ekleyin. Telefonda PDF ve yazı birlikte paylaşılır. Sabit yazıyı ve imzayı yönetici «⚙️ Sabit taslağı değiştir»den düzenler.
+- Sipariş maili: Siparişin formunda «✉️ E-posta» → hazır mail açılır (hitap, sabit yazı, logo, imza). «Outlook ile gönder»: inen .msg dosyasına tıklayın, Outlook'un yazma penceresi PDF ekli açılır, Gönder'e basın. «Gmail ile gönder»: çıkan anlatımdaki düğmeye basın, Gmail'de yazı alanında Ctrl+V yapın (yapılmazsa mail boş gider) ve inen PDF'i ekleyin. Telefonda PDF ve yazı birlikte paylaşılır.
+- Mail imzası: herkesin imzası ayrıdır. Mail penceresinde «✍️ İmzam» → ad soyad, cep, e-posta → Kaydet (bir kez yapılır). Ortak yazıyı yönetici «⚙️ Ortak yazıyı değiştir»den düzenler.
