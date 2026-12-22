@@ -87,7 +87,7 @@
     var db=firebase.database(),adm=typeof isAdmin==="function"&&isAdmin();
     try{var f=(await db.ref("ayarlar/fabrika").once("value")).val();ROTA.fabKayit=!!(f&&isFinite(+f.lat)&&isFinite(+f.lon));ROTA.fab=ROTA.fabKayit?{lat:+f.lat,lon:+f.lon}:FAB0;ROTA.url=(f&&f.url)||""}catch(e){ROTA.fab=FAB0;ROTA.fabKayit=false}
     ROTA.C={};try{ROTA.C=(await db.ref("cariler").once("value")).val()||{}}catch(e){}
-    ROTA.B=null;try{ROTA.B=(await db.ref("cariBakiye").once("value")).val()||{}}catch(e){ROTA.B=null}
+    ROTA.B=null;if(isAdmin()||(rec&&rec.rol==="Muhasebe"))try{ROTA.B=(await db.ref("cariBakiye").once("value")).val()||{}}catch(e){ROTA.B=null}
     dinleBirak();var ham={u:null,t:null,h:null,a:null};
     var tetik=function(){if(ham.u&&ham.t&&ham.h&&ham.a){clearTimeout(ROTA.cizZm);ROTA.cizZm=setTimeout(function(){topla(ham)},250)}};
     var bag=function(ref,ad){ROTA.ref.push(ref);ref.on("value",function(s){var o=[];s.forEach(function(c){var v=c.val();if(v){v.__id=c.key;o.push(v)}});ham[ad]=o;tetik()},function(){ham[ad]=[];tetik()})};

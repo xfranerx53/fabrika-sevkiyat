@@ -1030,7 +1030,7 @@ function stokListele(){
   const L0=sKalem.filter(k=>fbEsles(st,[k.ad,k.kategori,k.ebat,k.kalite,k.tedarikci,k.not,k.ekleyen],k.eklenmeTarihi)&&(!fc||k.kategori===fc)&&(!fd||dur(k)===fd)).sort(kSirala),suz=st.aktif||!!fc||!!fd;
   /* arama öbür listede sonuç verdiyse oraya geçilir */
   if(cift&&(st.aktif||fc)&&L0.length&&!L0.some(k=>sGrup(k)===sGr))sGr=sGr==="sarf"?"satis":"sarf";
-  if(cift)$("sGrs").innerHTML=Object.keys(SGRUP).map(g=>`<button type="button" data-g="${g}" class="${g===sGr?"on":""}">${SGRUP[g]} (${L0.filter(k=>sGrup(k)===g).length})</button>`).join("");
+  if(cift)$("sGrs").innerHTML=Object.keys(SGRUP).map(g=>`<button type="button" data-g="${g}" class="${g===sGr?"on":""}">${SGRUP[g].replace(/^(\S+) /,'<i class="em">$1 </i>')} (${L0.filter(k=>sGrup(k)===g).length})</button>`).join("");
   const L=cift?L0.filter(k=>sGrup(k)===sGr):L0;
   fbSay("sq",L.length,cift?sKalem.filter(k=>sGrup(k)===sGr).length:sKalem.length,"kalem");
   $("sList").innerHTML=L.length?kGrupHtml(L,suz):`<div class="empty">${sKalem.length?"Kalem bulunamadı.":stokTam()?'Kalem bulunamadı. "Yeni kalem ekle" ile başlayın.':"Bölümünüze ait stok kalemi yok."}</div>`;
@@ -1270,7 +1270,7 @@ $("oVt").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.o){oView
 function sipListele(){
   const st=fbDurum("oq"),w=st.w,all=sSip.filter(o=>fbEsles({w:[],a:st.a,b:st.b},[],o.eklenmeTarihi)&&(!w.length||satirlar(o).some(x=>oEsles(o,x,w)))),
         bekN=sSip.filter(o=>o.durum==="bekliyor").length;
-  $("stO").textContent="🧾 SİPARİŞLER"+(bekN?" ("+bekN+")":"");fbSay("oq",all.length,sSip.length,"sipariş");
+  $("stO").innerHTML='<i class="em">🧾 </i>SİPARİŞLER'+(bekN?" ("+bekN+")":"");fbSay("oq",all.length,sSip.length,"sipariş");
   document.querySelectorAll("#oVt button").forEach(b=>b.classList.toggle("on",b.dataset.o===oView));
   if(oView==="kat"){$("oList").innerHTML=oKatHtml(all,w);return}
   const B=all.filter(o=>o.durum==="bekliyor").sort((a,b)=>(b.eklenmeTarihi||0)-(a.eklenmeTarihi||0)),
