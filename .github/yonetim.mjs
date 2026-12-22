@@ -29,7 +29,7 @@ if (env("SA")) {
     const e = Object.entries(K).find(([, u]) => u && u.kullanici === env("AJAN_KUL"));
     if (!e) { hata++; log("❌ Ajan hesabı bulunamadı"); }
     else { const [uid, u] = e, once = Object.keys(u.izin || {}).filter(k => u.izin[k]).join(", ") || "-";
-      await admin.database().ref("kullanicilar/" + uid + "/izin").set({ sevk: true });
+      await admin.database().ref("kullanicilar/" + uid + "/izin").set({ sevk: true, a_depo: false, geriAl: false, isSil: false }); /* v213: Muhasebe rolü genişledi, ajan genişlemesin */
       if (u.rol !== "Muhasebe") await admin.database().ref("kullanicilar/" + uid + "/rol").set("Muhasebe");
       await admin.database().ref("denetim").push({ tur: "izin", baslik: "Ajan hesabı izinleri azaltıldı: " + env("AJAN_KUL"), detay: (once + " → sevk").slice(0, 200), kim: "Claude (yönetim)", uid: "claude", yol: "kullanicilar/" + uid + "/izin", zaman: admin.database.ServerValue.TIMESTAMP }).catch(() => { });
       log(`✅ Ajan hesabı izinleri: ${once} → sevk (rol: Muhasebe)`); }

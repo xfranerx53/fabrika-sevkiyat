@@ -46,7 +46,7 @@ const YETKI = {
   "Ekstruder Operatörü": { mod: ["uretim"], asama: ["ekstruder"] },
   "Matbaa Operatörü":    { mod: ["uretim"], asama: ["baski"] },
   "Kesim Operatörü":     { mod: ["uretim"], asama: ["kesim"] },
-  "Muhasebe":            { mod: ["is", "uretim", "stok", "rap", "tah", "granul"], asama: ["etiket"] }
+  "Muhasebe":            { mod: ["is", "uretim", "stok", "sevk", "rap", "tah", "granul"], asama: ["etiket", "depo"] }
 };
 
 /* ---------------- yardımcılar ---------------- */

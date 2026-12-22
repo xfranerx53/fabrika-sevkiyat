@@ -150,7 +150,7 @@ const YETKI={
   "Ekstruder Operatörü":{mod:["uretim"],              asama:["ekstruder"],ana:"uretim",     isAc:false,isDuzenle:false,geriAl:false,isSil:false,fiyat:false},
   "Matbaa Operatörü":   {mod:["uretim"],              asama:["baski"],    ana:"uretim",     isAc:false,isDuzenle:false,geriAl:false,isSil:false,fiyat:false},
   "Kesim Operatörü":    {mod:["uretim"],              asama:["kesim"],    ana:"uretim",     isAc:false,isDuzenle:false,geriAl:false,isSil:false,fiyat:false},
-  "Muhasebe":           {mod:["is","uretim","stok","rap","tah","granul"], asama:["etiket"],                 isAc:true, isDuzenle:true, geriAl:false,isSil:false,fiyat:true}
+  "Muhasebe":           {mod:["is","uretim","stok","sevk","rap","tah","granul"], asama:["etiket","depo"],          isAc:true, isDuzenle:true, geriAl:true, isSil:true, fiyat:true}
 };
 const yRol=()=>(rec&&YETKI[rec.rol])||null;
 const yAcik=()=>isAdmin()||!YETKI_UYGULA;                       /* kısıtlama kapalıysa / yöneticiyse serbest */
