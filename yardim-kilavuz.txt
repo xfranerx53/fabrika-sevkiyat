@@ -10,7 +10,7 @@ Sürüm v224 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Sol altta «● Çevrimiçi» bağlanınca birkaç saniye görünüp kaybolur; «● Bağlantı yok» kırmızı ise internet yoktur.
 
 === GİRİŞ, ŞİFRE, YAZI BOYUTU ===
-- Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan yöneticiye söyler, yönetici yeni şifre verir.
+- Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Şifre kutusundaki 👁 yazdığınız şifreyi gösterir. Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan yöneticiye söyler, yönetici yeni şifre verir.
 - Şifre değiştirme: ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir.
 - Yazı boyutu: ⚙️ Ayarlar › 👤 Hesabım › Yazı boyutu (Normal / Büyük / Çok büyük).
 - Çıkış: Menü'de «Çıkış» ya da Ayarlar'da «🚪 Çıkış yap».
