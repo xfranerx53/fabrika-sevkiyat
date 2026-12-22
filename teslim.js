@@ -219,14 +219,14 @@ window.tRozet=function(e){
 window.ksBtn=function(e){return ksOlur(e)?'<button type="button" class="btn b4" style="grid-column:span 2;padding:12px;font-size:16px;margin:0" data-a="kismi" data-id="'+esc(e.id)+'">'+(e.asama==="bitti"?"📦 Bir kısmını sevkiyata ver":"📦 Kısmi sevk — çıkanı ver, iş açık kalsın")+'</button>':""};
 window.tBtn=function(e){
   var id=esc(e.id),B=function(c,a,t){return '<button type="button" class="btn '+c+'" data-a="'+a+'" data-id="'+id+'">'+t+'</button>'},L=[];
-  if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&isAdmin()&&!e.teslimK)L.push(B("b6","depoduz","✏️ Depo kg düzelt"));
+  if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&isAdmin())L.push(B("b6","depoduz","✏️ Depo kg düzelt"));
   if(!e.aktarildi&&e.asama!=="bitti"&&["ekstruder","baski","kesim"].indexOf(e.asama)>-1&&(asamaYap(e.asama)||isAdmin()))L.push(e.fason&&e.fason.aktif?B("b3","fasongeldi","📥 Fasondan geldi"):B("b6","fason","🏭 Fasona gönder"));
   if(!e.aktarildi&&!e.iptal&&odemeYetki())L.push(odemeBekle(e)?B("b3","odemealindi","✅ Ödeme alındı"):B("b6","odeme","💰 Ödeme bekliyor"));
   if(isAdmin()){if(e.iptal)L.push(B("b6","iptalgeri","↩ İptali kaldır"));else if(!e.aktarildi)L.push(B("b5","iptal","❌ Müşteri vazgeçti / iptal"))}
   return L.length?'<div class="acts" style="margin-top:6px">'+L.join("")+'</div>':""};
 /* Üretim listelerinin üstündeki özet çubukları: fasonda, ödeme bekleyen, depoda bekleyen mal */
 window.tBar=function(T){
-  var h="",ok=function(e){return !e.aktarildi&&(typeof asamaGor!=="function"||asamaGor(e.asama))};
+  var h=window.yanlisBar?yanlisBar():"",ok=function(e){return !e.aktarildi&&(typeof asamaGor!=="function"||asamaGor(e.asama))};
   var F=isE.filter(function(e){return e.fason&&e.fason.aktif&&ok(e)});
   if(F.length)h+='<div class="note" style="background:#fff7ed;border-color:#f97316;margin:0 0 8px"><b>🏭 '+F.length+' iş fasonda</b>'+F.slice(0,6).map(function(e){var g=gunFark(e.fason.giden);return '<div style="font-size:14px">'+esc(e.no)+' · '+esc(e.musteri||"-")+' · '+esc(e.fason.firma||"?")+' · <b>'+(g==null?"":g+" gün")+'</b></div>'}).join("")+'</div>';
   var O=isE.filter(function(e){return odemeBekle(e)&&ok(e)});
@@ -242,7 +242,7 @@ window.tBar=function(T){
 /* ------------------------------------------------------------------ eylemler */
 async function depoDuzelt(e){
   if(!isAdmin()){toast("Depo girişini yalnız yönetici düzeltebilir.");return}
-  if(e.aktarildi||e.teslimK){toast("Bu işte aktarma / teslim başlamış; depo girişi düzeltilemez.");return}
+  if(e.aktarildi){toast("Bu iş kapanmış; önce Hazır ürünlerden iş emrine geri alın.");return}
   if(e.asama!=="bitti"){toast("Yalnız depoya girmiş (BİTEN) işte düzeltilir.");return}
   depoAc(e,true)}
 async function iptalEt(e){
@@ -250,8 +250,9 @@ async function iptalEt(e){
   if(e.aktarildi){toast("Bu iş zaten aktarılmış / teslim edilmiş.");return}
   var P=(e.asama==="bitti"&&e.bekleAktar)?depoKalem(e):[],stokVar=P.length&&P.some(function(x){return x.kg>0||x.paket>0});
   var f=await tForm({t:"❌ "+e.no+" — iptal / müşteri vazgeçti",oz:"<b>"+esc(e.musteri||"-")+"</b> · "+esc(ASL[e.asama]||e.asama)+(stokVar?"<br>Depoda: <b>"+esc(fmt(r3(P.reduce(function(a,x){return a+x.kg},0))))+" kg</b> üretilmiş mal var.":"")+"<br><span class='mut' style='font-size:13px'>İş listelerden kalkar; geri alınabilir («↩ İptali kaldır»).</span>",
-    alan:[{k:"neden",l:"Neden?",tip:"select",opts:["Müşteri vazgeçti","Müşteri ödeme yapmadı","Yanlış / mükerrer sipariş","Üretim sorunu","Diğer"]},{k:"not",l:"Not (isteğe bağlı)",max:120},stokVar?{k:"stok",tip:"check",l:"📦 Üretilen mal stoğa alınsın (Sevkiyat › Hazır ürünler'de durur; başka müşteriye satılınca kaydı düzenleyip müşteriyi değiştirin)",val:true}:null],ok:"❌ İptal et"});
+    alan:[{k:"neden",l:"Neden?",tip:"select",opts:["Müşteri vazgeçti","Müşteri ödeme yapmadı","Yanlış / mükerrer sipariş","Üretim sorunu","Diğer"]},{k:"not",l:"Not (isteğe bağlı)",max:120},stokVar?{k:"stok",tip:"check",l:"📦 Üretilen mal stoğa alınsın (Sevkiyat › Hazır ürünler'de durur; başka müşteriye satılınca kaydı düzenleyip müşteriyi değiştirin)",val:true}:["ekstruder","baski","kesim","depo"].indexOf(e.asama)>-1?{k:"elde",l:"Üretilmiş, elde kalan mal varsa kg (stoğa alınır)",tip:"number",ph:"Yoksa boş bırakın"}:null],ok:"❌ İptal et"});
   if(!f)return;
+  if(!stokVar&&f.elde>0){P=[{i:0,kg:r3(f.elde),paket:0,c:icols(e)[0]||{}}];stokVar=true;f.stok=true}
   var TS=firebase.database.ServerValue.TIMESTAMP,up={},base="isEmirleri/"+e.id+"/";
   up[base+"iptal"]={neden:f.neden,not:f.not||"",kim:ad(),zaman:TS,stok:!!(stokVar&&f.stok)};
   up[base+"aktarildi"]=true;up[base+"aktarTarih"]=TS;
@@ -300,7 +301,8 @@ async function odemeAlindi(e){
 window.tAks=function(a,e){
   if(a==="ileri"&&e.fason&&e.fason.aktif){toast("🏭 Bu iş şu an FASONDA ("+(e.fason.firma||"?")+"). Önce «📥 Fasondan geldi» deyin.");return true}
   if(a==="aktar"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de hazır ürünlere aktarılsın mı?"))return true;
-  var M={kismi:kismiSevk,depoduz:depoDuzelt,iptal:iptalEt,iptalgeri:iptalGeri,fason:fasonGonder,fasongeldi:fasonGeldi,odeme:odemeIsaretle,odemealindi:odemeAlindi};
+  if(a==="kismi"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de sevkiyata verilsin mi?"))return true;
+  var M={yanlis:yanlisGeri,kismi:kismiSevk,depoduz:depoDuzelt,iptal:iptalEt,iptalgeri:iptalGeri,fason:fasonGonder,fasongeldi:fasonGeldi,odeme:odemeIsaretle,odemealindi:odemeAlindi};
   if(!M[a])return false;
   M[a](e).catch(function(er){toast(errText(er))});return true};
 
