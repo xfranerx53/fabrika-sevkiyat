@@ -223,6 +223,9 @@ if (islem === "bildirim-yayinla") {
     log(j.success ? "✅ Yedek indirme jetonu sunucuda" : "⚠ Yedek indirme jetonu konamadı: " + JSON.stringify(j.errors || r.status).slice(0, 200)); }
   r = await fetch(u + "/settings", { headers: H }); const st2 = ((await r.json().catch(() => ({}))).result) || {};
   log("✅ Bildirim sunucusu v" + ds + " yayında • bağlantılar: " + (st2.bindings || []).map(b => b.type + ":" + b.name).join(", "));
+  /* v222: stok sayımı hatırlatması için 15 dakikalık zamanlayıcı (worker «scheduled»). Yalnız bu worker'ın zamanlaması yazılır. */
+  r = await fetch(u + "/schedules", { method: "PUT", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify([{ cron: "*/15 * * * *" }]) }); j = await r.json().catch(() => ({}));
+  if (!j.success) { log("❌ Zamanlayıcı kurulamadı:", JSON.stringify(j.errors || r.status).slice(0, 300)); hata++; } else log("✅ Zamanlayıcı: 15 dakikada bir (stok sayımı hatırlatması)");
   const sd = await fetch(`https://api.cloudflare.com/client/v4/accounts/${A}/workers/subdomain`, { headers: H }).then(x => x.json()).catch(() => ({}));
   if (sd.result && sd.result.subdomain) { const t = await fetch(`https://mag-bildirim.${sd.result.subdomain}.workers.dev/`).then(x => x.text()).catch(e => "ulaşılamadı"); log("ℹ Sunucu cevabı:", String(t).replace(/\d+\)/, "…)").slice(0, 80)); }
 }

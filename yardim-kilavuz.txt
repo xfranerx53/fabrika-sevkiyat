@@ -16,7 +16,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === BİLDİRİMLER (🔔) ===
 - Size gelen işler, mesajlar, arızalar zilde görünür; kırmızı sayı okunmamış bildirim sayısıdır. Bildirime dokununca ilgili ekran açılır.
-- Telefona bildirim gelmesi için: 🔔 › «Telefon bildirimlerini aç» ve telefonun sorduğu izne «İzin ver». İzin daha önce reddedildiyse: Chrome › ⋮ › Ayarlar › Site ayarları › Bildirimler › bu site › İzin ver. (Ana ekrandaki uygulama ise: simgeye uzun basın › Uygulama bilgisi › Bildirimler.)
+- Telefona bildirim gelmesi için: ekranın üstünde «🔔 Telefonunuza bildirim gelsin mi?» şeridi varsa «Aç»; yoksa 🔔 › «Telefon bildirimlerini aç» ve telefonun sorduğu izne «İzin ver». İzin daha önce reddedildiyse: Chrome › ⋮ › Ayarlar › Site ayarları › Bildirimler › bu site › İzin ver. (Ana ekrandaki uygulama ise: simgeye uzun basın › Uygulama bilgisi › Bildirimler.)
 - ⚙️ Ayarlar › 🔔 Bildirimler bölümünde konular açılıp kapatılabilir, ses açılıp kapatılabilir.
 
 === ÜRETİM EKRANI (operatörler: Ekstruder, Matbaa, Kesim) ===
@@ -106,7 +106,9 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Fiyatları yalnız yönetici görür ve yazar.
 
 === 📋 STOK SAYIMI (herkes kendi bölümü) ===
-- Operatör: Üretim ekranında «📦 Bölümümün stoğu ve sayımı» → «📋 Stok sayımı» → saydığı miktarı yazar → «💾 Sayımı kaydet». Boş bırakılan kalem değişmez. Üretime dönmek için «← Üretime dön».
+- Operatör: Üretim ekranında «📦 Bölümümün stoğu ve sayımı» → «📋 Stok sayımı» → saydığı miktarı yazar → «💾 Sayımı kaydet». Boş bırakılan kalem değişmez. Hepsini yazmadıysanız «✓ Sayım bitti» düğmesi çıkar: kalanlar değişmediyse ona basın. Üretime dönmek için «← Üretime dön».
+- SAYIM GÜNÜ: sayım günü (normalde Cuma) herkese otomatik bildirim gelir ve Üretim ekranının üstünde «📋 Bugün stok sayımı günü» şeridi çıkar → «Şimdi say». Bölüm sayılınca şerit kaybolur; sayılmazsa ertesi günlerde de durur. Öğleden sonra saymayan bölüme bir kez daha hatırlatılır.
+- Sayım gününü ve saatini YÖNETİCİ değiştirir: ⚙️ Ayarlar › «📋 Stok sayımı günü ve hatırlatma» → günleri seçin, saati yazın → «💾 Kaydet». «🔔 Şimdi hatırlat» o anda saymayan bölümlere bildirim yollar. Aynı yerde kimin telefonunda bildirimin kapalı olduğu yazar.
 - Kim neyi sayar: Ekstruder = hammadde (granül), masterbatch. Matbaa = mürekkep, vernik, çözücü, alkol. Kesim = koli, masura, palet. Operatör yalnız kendi bölümünün kalemlerini görür ve değiştirir.
 - Malzeme kullanınca / gelince: kaleme dokunun → «− Çıkış» ya da «＋ Giriş».
 - Yönetici, muhasebe, depo görevlisi ve sevkiyat sorumlusu bütün kalemlerin miktarını değiştirebilir (menüde STOK & SİPARİŞ). Sipariş, tedarikçi, kalem ekleme/düzenleme yalnız yönetici, depo ve muhasebededir.
