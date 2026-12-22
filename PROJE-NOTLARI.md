@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v226**
+**GÜNCEL SÜRÜM: v227**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -604,3 +604,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v224: ROL ROL İNCELEME (gerçek verinin kopyasıyla 7 rol gezildi). Yeni dosya kolay.js: ana menü telefonda 2, bilgisayarda 3 sütun kutucuk + bölümde bekleyen iş sayısı; operatörde Arıza / Vardiya notu / Stok tek sırada, «⏭ Size gelecek işler», yalnız kendi aşamasının gecikenleri; şoför doğrudan SEVK EDİLECEK'te açılır; Kullanıcılar'da «📲 Davet et» (#k=kullanıcı adı ile giriş ekranı dolu). Depo girişi TEK ADIM: «Kaydedince ne olsun?» (varsayılan sevkiyata hazır; app.js hazirYap). BİTEN'de kısa kart + «🚚 Sevkiyata hazır yap» (eskiden düğme görünmüyordu). Stok adı BASKILI ama kutu boşsa kaydederken sorar (3 iş baskıyı atlamıştı). Sevkiyat'taki elle ekleme formu düğmeyle açılır. Pencereler ortada (dialog margin:auto; `*{margin:0}` hepsini sol üste itiyordu). Tarih süzgeci arama kutusunun yanında 📅. «Çevrimiçi» 4 sn sonra kaybolur. Telefonda etiket penceresi taşması giderildi. Panelde yedek uyarısı düzeldi: .github/yedek-damga.mjs yükleme sonrası ayarlar/yedek yazar. Ana ekrana ekleme şeridi (sayim.js kurGerek). Yerel deneme düzeni: sahte Firebase + veri.json, https://yerel.test yönlendirmesi.
 - 2026-12-22 v225: v224'ün dar telefon (360 px) ve büyük yazı düzeltmeleri (üst çubuk tek satır, stok sekmeleri).
 - 2026-12-22 v226: girişte 👁 şifreyi göster; ana menü sayıları veri tasarruflu (menüye dönüşte, en çok 30 sn'de bir; açık dururken 10 dk'da bir); depo görevlisinde cariBakiye izin reddi giderildi.
+- 2026-12-22 v227: yeni iş emri seri no'su kişinin kendi serisinden devam eder (biri AS-7043 açınca MG serisini kullanana da AS-7044 öneriliyordu); dar telefonda «Getir» penceresi taşması. Uçtan uca deneme (iş emri → 3 aşama → depo → sevk → şoför) sanal ortamda sorunsuz.

@@ -2515,7 +2515,8 @@ $("dpOk").onclick=async()=>{
 };
 /* Önceki iş emrinden sonraki seri no: MG-0945 -> MG-0946 */
 function iNext(){
-  const son=isE[0]&&isE[0].no;const m=son&&String(son).match(/^(.*?)(\d+)$/);if(!m)return"";
+  /* v227: herkes kendi serisinden devam eder (Muhasebe'de biri MG-…, diğeri AS-… kullanıyor); ilk kez açan son açılanın serisini alır */
+  const ben=isE.find(x=>x.ekleyenUid===user.uid&&/\d$/.test(x.no||""))||isE[0],son=ben&&ben.no;const m=son&&String(son).match(/^(.*?)(\d+)$/);if(!m)return"";
   let n=+m[2];const mk=x=>m[1]+String(x).padStart(m[2].length,"0");
   while(isE.some(x=>x.no===mk(n+1)))n++;return mk(n+1);
 }
