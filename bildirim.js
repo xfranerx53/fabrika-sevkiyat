@@ -394,7 +394,7 @@
       if(modGor("stok")){
         SK=(typeof sKalem!=="undefined"&&sKalem.length)?sKalem:[];
         if(!SK.length){var x=await db.ref("stokKalem").once("value"),v2=x.val()||{};SK=Object.keys(v2).map(function(k){return Object.assign({id:k},v2[k])})}
-        SK=SK.filter(function(k){return dur(k)!=="ok"}).sort(function(a,b){return(a.ad||"").localeCompare(b.ad||"","tr")});
+        SK=SK.filter(azMi).sort(function(a,b){return(a.ad||"").localeCompare(b.ad||"","tr")});
         if(SK.length)H.push({ik:"⚠️",b:SK.length+" stok kalemi azaldı / tükendi",m:SK.slice(0,6).map(function(k){return "• "+(k.ad||"-")+": "+mevTxt(k)+(dur(k)==="no"?" (TÜKENDİ)":"")}).join("\n"),git:"stok",stok:true});
       }
     }catch(e){}

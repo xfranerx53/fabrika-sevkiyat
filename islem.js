@@ -26,7 +26,7 @@
   function ekran(){var s="";try{if(typeof panel!=="undefined"&&panel)s=String(panel);else if(typeof mod!=="undefined"&&mod)s=String(mod)}catch(e){}
     try{var t=s==="is"?(typeof iTab!=="undefined"?iTab:""):s==="uretim"?(typeof uTab!=="undefined"?uTab:""):"";if(t)s+="/"+t}catch(e){}return s.slice(0,40)}
   /* yolun şu anki değeri: önbellekte varsa ANINDA (senkron) döner */
-  function aninda(p){var v,ok=false;try{firebase.database().ref(p).once("value",function(s){v=s.val();ok=true},function(){})}catch(e){}return ok?{v:v}:null}
+  function aninda(p){var v,ok=false;try{var q=firebase.database().ref(p).once("value",function(s){v=s.val();ok=true},function(){});if(q&&q.catch)q.catch(function(){}) /* v212: okuma izni yoksa sessiz (yazma yine yapılır) */}catch(e){}return ok?{v:v}:null}
   function okuBekle(p){return new Promise(function(res){var bitti=false;var t=setTimeout(function(){if(!bitti){bitti=true;res(null)}},2500);
     try{firebase.database().ref(p).once("value").then(function(s){if(!bitti){bitti=true;clearTimeout(t);res({v:s.val()})}},function(){if(!bitti){bitti=true;clearTimeout(t);res(null)}})}catch(e){bitti=true;clearTimeout(t);res(null)}})}
   function gunlukYaz(D,g,ek){

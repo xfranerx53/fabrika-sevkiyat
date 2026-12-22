@@ -374,7 +374,8 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   function gSil(o){
     var id=gzk(o),hata=null;
     var gizle=db.ref("etiketGizli/"+id).set(firebase.database.ServerValue.TIMESTAMP).then(function(){return true},function(er){hata=er;return false});
-    var gercek=o.tur==="s"?silCop("etiketSablon/"+o.m,o.k,"Etiket şablonu").then(function(){return true},function(er){hata=hata||er;return false}):Promise.resolve(false);
+    var sb=o.tur==="s"&&gSab&&gSab[o.m]&&gSab[o.m][o.k];
+    var gercek=o.tur==="s"&&(isAdmin()||sb&&sb.ekleyenUid===user.uid)?silCop("etiketSablon/"+o.m,o.k,"Etiket şablonu").then(function(){return true},function(er){hata=hata||er;return false}):Promise.resolve(false);
     return Promise.all([gizle,gercek]).then(function(r){
       if(!r[0]&&!r[1])throw hata||new Error("Silinemedi");
       gGiz=gGiz||{};gGiz[id]=1;

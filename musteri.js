@@ -20,7 +20,7 @@
     var ilk=es(A[0],B[0])&&A[0].length>=4;return Math.min(0.99,(o/Math.min(A.length,B.length))*0.6+(ilk?0.35:0)+(o>=2?0.1:0))}
   var V={M:{},C:{},B:null,A:{},hazir:false,ref:[]};
   var AMB=/ambar|nakliy|kargo|lojistik|antrepo|depo|trans/;
-  function izin(){return typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&(typeof isAdmin==="function"&&isAdmin()||typeof sevForm==="function"&&sevForm())}
+  function izin(){return typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&(typeof isAdmin==="function"&&isAdmin()||typeof modGor==="function"&&modGor("sevk")&&sevForm()||rec.rol==="Muhasebe")}
   function yaz(){return typeof isAdmin==="function"&&isAdmin()||!!(rec&&rec.onay&&(rec.izin&&rec.izin.sevk===true||(!rec.izin||rec.izin.sevk!==false)&&(rec.rol==="Depo Görevlisi"||rec.rol==="Sevkiyat Sorumlusu")))}
   function konum(a){return a&&window.adrKonum?window.adrKonum(a):null}
   /* ---------- veri (girişten sonra canlı) ---------- */
