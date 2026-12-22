@@ -25,7 +25,7 @@
   var im=function(k,alt){var g=IMG[k];return'<img src="'+new URL("siparis/"+g[0],location.href).href.split("?")[0]+'" width="'+g[1]+'" height="'+g[2]+'" alt="'+alt+'" style="width:'+g[1]+'px;height:'+g[2]+'px;border:0;vertical-align:middle">'};
   function html(hitap){var ad=benim().ad,p=function(s,x){return'<p style="margin:0 0 '+(x||0)+'px;'+F+'font-size:13px;color:#000">'+s+'</p>'};
     return'<div style="'+F+'font-size:13px;color:#000;max-width:760px">'+
-      '<p style="margin:0 0 34px;'+F+'font-size:13px;font-weight:bold;color:#365f91">'+esc((hitap?hitap+" ":"")+"Merhaba,")+'</p>'+
+      '<p style="margin:0 0 34px;'+F+'font-size:13px;font-weight:bold;color:#365f91"><b><span style="'+F+'font-size:13px;color:#365f91">'+esc((hitap?hitap+" ":"")+"Merhaba,")+'</span></b></p>'+
       T("govde").split("\n").filter(function(x){return x.trim()}).map(function(x){return satir(x.trim())}).join("")+
       '<table cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0 25px;border-collapse:collapse"><tr><td colspan="2" style="padding:0 0 40px"><b style="'+F+'font-size:19px;color:#1f497d">İyi çalışmalar...</b></td></tr>'+
       '<tr><td colspan="2" style="padding:0 0 34px">'+im("logo","mag ambalaj")+'</td></tr>'+
@@ -76,7 +76,7 @@
       (im_?"":'<div class="note" style="margin:0 0 8px">✍️ İmzanız henüz kayıtlı değil. «İmzam»a basıp cep ve e-postanızı bir kez yazın.</div>')+'<div class="mut" style="font-size:13px;margin:0 0 4px">📎 '+esc(dosyaAd())+' · Yazıya dokunup bu maile özel düzeltebilirsiniz.</div><div id="mlB" contenteditable="true" spellcheck="false"></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn b7" data-ml="imza" style="margin:0">✍️ İmzam</button>'+(isAdmin()?'<button type="button" class="btn b6" data-ml="ayar" style="margin:0">⚙️ Ortak yazıyı değiştir</button>':"")+'</div>';
     $("mlK").value=/^\S+@\S+\.\S+$/.test(o.irtibat||"")?o.irtibat:t.mail||"";$("mlS").value="MAG AMBALAJ A.Ş. SİPARİŞ "+(o.no||"");$("mlH").value=hitapBul();
     var ciz=function(){$("mlB").innerHTML=html($("mlH").value.trim())};ciz();
-    $("mlH").oninput=function(){var p=$("mlB").querySelector("p");if(p)p.textContent=(this.value.trim()?this.value.trim()+" ":"")+"Merhaba,"};
+    $("mlH").oninput=function(){var p=$("mlB").querySelector("p span");if(p)p.textContent=(this.value.trim()?this.value.trim()+" ":"")+"Merhaba,"};
     if(!d.open)d.showModal();d.scrollTop=0;pdf().catch(function(){PDF=null})};
   function ayar(){var d=$("dSmA");if(!d){d=document.createElement("dialog");d.id="dSmA";document.body.appendChild(d)}
     d.innerHTML='<h3 style="margin-bottom:6px">⚙️ Sabit mail taslağı</h3><label for="sma1">Yazı</label><div class="mut" style="font-size:13px">Satır başına <b>!</b> koyarsanız kırmızı, <b>!!</b> koyarsanız büyük kırmızı olur. <b>[köşeli]</b> içine yazılan sarı işaretlenir.</div><textarea id="sma1" rows="9" maxlength="3000"></textarea><label for="sma3" style="margin-top:8px">İmzadaki firma satırları</label><div class="mut" style="font-size:13px"><b>{cep}</b> ve <b>{mail}</b> yerine gönderen kişinin kendi bilgisi gelir.</div><textarea id="sma3" rows="7" maxlength="800"></textarea><label for="sma4" style="margin-top:8px">Gizlilik yazısı</label><textarea id="sma4" rows="6" maxlength="3000"></textarea><div class="err" id="smaE" style="margin-top:6px"></div><div style="display:flex;gap:8px"><button type="button" class="btn b6" id="smaX">Vazgeç</button><button type="button" class="btn b1" id="smaK">Kaydet</button></div>';
