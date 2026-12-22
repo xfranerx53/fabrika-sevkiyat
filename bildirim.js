@@ -77,7 +77,7 @@
       else if(t==="geri")L.push([["as_"+o.kime,"as_"+o.kimden,"yon"],{t:"asama",ik:"↩️",b:"↩️ "+no+" geri alındı: "+asAd(o.kimden)+" → "+asAd(o.kime),m:oz}]);
       else if(t==="duzenle"){var a=o.kime||e.asama,K=[eu];if(ASAMALAR.indexOf(a)>=0)K.push("as_"+a);if(o.kimden&&o.kimden!==a&&ASAMALAR.indexOf(o.kimden)>=0)K.push("as_"+o.kimden);
         L.push([K,{t:"is",ik:"✏️",b:"✏️ "+no+" iş emri düzenlendi",m:oz+" · şu an: "+asAd(a)+(o.kimden&&o.kimden!==a?" (aşama "+asAd(o.kimden)+" → "+asAd(a)+")":"")}])}
-      else if(t==="aktar"){G="sev:hazir";L.push([["sevk","yon"],{t:"sevk",ik:"📦",b:"📦 Sevke hazır: "+(e.musteri||no),m:no+(o.kg!=null?" · "+fmt(o.kg)+" kg":"")+(o.paket?" · "+fmt(o.paket)+" paket":"")}])}
+      else if(t==="aktar"||t==="kismi"){G="sev:hazir";L.push([["sevk","yon"],{t:"sevk",ik:"📦",b:(t==="kismi"?"📦 Kısmi sevke hazır: ":"📦 Sevke hazır: ")+(e.musteri||no),m:no+(o.kg!=null?" · "+fmt(o.kg)+" kg":"")+(o.paket?" · "+fmt(o.paket)+" paket":"")}])}
       if(!L.length)return;
       var gonder=function(){L.forEach(function(x){x[1].git=x[1].git||G;x[1].r=R;bil(x[0],x[1])})};
       BEK.set(up,(BEK.get(up)||[]).concat([gonder]));
