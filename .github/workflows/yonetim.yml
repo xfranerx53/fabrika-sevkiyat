@@ -21,13 +21,13 @@ concurrency:
 jobs:
   calis:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --no-audit --no-fund firebase-admin@12 exceljs@4
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
       - name: İşlemi belirle
         env:
           GH_TOKEN: ${{ secrets.YONETIM_TOKEN }}
@@ -82,6 +82,25 @@ jobs:
           # Git geçmişini şişirmez; ücretsiz, süresiz. Aylık sürüm «yedek-YYYY-AA», içinde günlük dosyalar. Hiçbiri silinmez.
           ls teshis-yedek/* >/dev/null 2>&1 || { echo "❌ Yüklenecek yedek yok"; exit 1; }
           AY=$(TZ=Europe/Istanbul date +%Y-%m); R=xfranerx53/mag-yonetim
-          gh release view "yedek-$AY" -R $R >/dev/null 2>&1 || gh release create "yedek-$AY" -R $R --title "Fabrika yedekleri $AY" --notes "Her gün: fabrika-GÜN.json.gz (tam yedek, geri yüklenebilir) ve dosyalar-GÜN.xlsx (Dosyalar bölümü)." >/dev/null
+          gh release view "yedek-$AY" -R $R >/dev/null 2>&1 || gh release create "yedek-$AY" -R $R --title "Fabrika yedekleri $AY" --notes "Her gün: fabrika-GÜN.json.gz (tam yedek, geri yüklenebilir) ve pdf-GÜN-SAAT.zip (Dosyalar bölümünün yeni/değişen PDF dosyaları)." >/dev/null
           for i in 1 2 3; do gh release upload "yedek-$AY" teshis-yedek/* -R $R --clobber && { echo "✅ Yedek yüklendi: $(ls teshis-yedek | tr '\n' ' ')"; exit 0; }; sleep $((i*10)); done
           echo "❌ Yedek yüklenemedi"; exit 1
+      - name: Dosyalar PDF yedeği (yalnız yeni/değişen)
+        if: env.ISLEM == 'teshis'
+        env:
+          GH_TOKEN: ${{ secrets.YONETIM_TOKEN }}
+        run: |
+          [ -f teshis-tam/tam.json ] || { echo "❌ PDF için veri yok"; exit 1; }
+          R=xfranerx53/mag-yonetim; AY=$(TZ=Europe/Istanbul date +%Y-%m)
+          # hangi kaydın PDF'i alındı: «pdf-durum» sürüm eki. Sürüm varken indirilemezse dur (yoksa her şey baştan üretilir)
+          if gh release view pdf-durum -R $R >/dev/null 2>&1; then
+            gh release download pdf-durum -R $R -p pdf-durum.json --clobber || { echo "❌ PDF durum dosyası okunamadı"; exit 1; }
+          fi
+          npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node .github/pdf-yedek.mjs teshis-tam/tam.json pdf-durum.json
+          ls teshis-pdf/pdf-*.zip >/dev/null 2>&1 || exit 0
+          gh release upload "yedek-$AY" teshis-pdf/pdf-*.zip -R $R --clobber
+          gh release view pdf-durum -R $R >/dev/null 2>&1 || gh release create pdf-durum -R $R --title "PDF yedek durumu" --notes "Hangi kaydın PDF'i alındı. Silmeyin." >/dev/null
+          gh release upload pdf-durum teshis-pdf/pdf-durum.json -R $R --clobber
+          echo "✅ PDF yedeği yüklendi"
