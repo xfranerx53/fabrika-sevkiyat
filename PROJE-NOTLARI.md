@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v208**
+**GÜNCEL SÜRÜM: v209**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -587,3 +587,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-21 (sürüm değişmedi): 03:41 otomatik teşhis bugün çalışmamıştı → elle teşhis + yedek alındı (fabrika-2026-12-21). Canlı sınamaya izin reddi teşhisi eklendi: hata kayıtlarındaki zz-sina «mesaj ×2» PERMISSION_DENIED'ler sınamanın bilerek yaptığı yasak yazma denemeleri (B/C), gerçek kullanıcı sorunu değil. Ekstruder girişte müşteri verisini (musteri.js) sessizce okumaya çalışıyor; zararsız. Canlı sınama 0 sorun (bir önceki koşuda Türkçe yardım cevabı 45 sn içinde gelmedi, tekrarında geldi).
 - 2026-12-21 (site sürümü değişmedi; bildirim sunucusu v209): 🗄 Günlük yedek artık özel depo mag-yonetim'in aylık sürüm eklerinde (yedek-YYYY-AA): fabrika-GÜN.json.gz (tam) + dosyalar-GÜN.xlsx (Dosyalar bölümü Excel). Git'e yedek yazılmıyor (geçmiş şişmesin), hiçbiri silinmez. 06:41 zamanlaması kaçarsa 10 dakikalık tur 07-23 arası telafi eder. Ofis PC'si (masaüstü «fabrika stok sevkiyat yedek dosyaları») Windows zamanlanmış göreviyle sunucunun /yedek-liste, /yedek-indir uçlarından eksikleri indirir (X-Yedek anahtarı; sunucuda yalnız özeti; GH_YEDEK jetonu bildirim-yayinla koyar).
 - 2026-12-22 (site sürümü değişmedi): 🗄 Günlük yedekte PDF. Yönetim/teshis: tam yedek json.gz aynen; Dosyalar Excel kaldırıldı; `.github/pdf-yedek.mjs` «Dosyalar»ın yeni/değişen kayıtlarını sitedeki `pdfKayit` ile (gizli tarayıcı + test-fakefb.js, canlıya bağlanmadan, tam yedekten) PDF yapar → mag-yonetim «yedek-YYYY-AA» sürüm ekine `pdf-GÜN-SAAT.zip`; hangi kaydın alındığı «pdf-durum» sürüm ekinde. Ofis PC görevi yalnız pdf-*.zip indirip klasöre tür klasörleriyle açar. pdfKayit/pdfAdi/turKey/TUR_KLASOR adları değişirse pdf-yedek.mjs de güncellenir.
+- 2026-12-22 v209: (sahip istedi) 🌐 dil seçeneği TAMAMEN kaldırıldı (dil.js, dil-sozluk.js silindi; program yalnız Türkçe). 🏭 Makine seçimi üretime almadan önce: iş emri formunda «MAKİNE» satırı (her aşama için makine ya da «Makinesiz», baskısız/kesimsiz işte ilgili kutu gizli) + «Etiket» aşamasındaki fişte «Makine seç». rules.json: isEmirleri/$id/mak/* artık muhasebe (isAc) da yazabilir → kural-yayinla.

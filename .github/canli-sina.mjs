@@ -217,13 +217,13 @@ try {
   ok("Operatör ödeme işareti YAZAMIYOR (canlı kural)", od === "RED", od);
   ok("Operatör sayfasında JS hatası yok", C.hatalar.length === 0, C.hatalar.join(" | "));
 
-  /* ===== D) ❓ YARDIM ASİSTANI (gerçek sunucu + yapay zekâ; Arapça ve Türkçe) ===== */
+  /* ===== D) ❓ YARDIM ASİSTANI (gerçek sunucu + yapay zekâ; Türkçe) ===== */
   log("— D) Yardım asistanı —");
   const ham = await C.evaluate(async () => { try { const u = String((await firebase.database().ref("ayarlar/push/url").once("value")).val() || "").replace(/\/+$/, ""); const t = await firebase.auth().currentUser.getIdToken();
     const r = await fetch(u + "/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "Fire nasıl kaydedilir?", dil: "tr" }) }); return r.status + " " + (await r.text()).slice(0, 300); } catch (e) { return "HATA " + e.message; } });
   log("   sunucu ham cevap: " + String(ham).replace(/\s+/g, " ").slice(0, 300));
-  for (const [dl, soru, harf] of [["ar", "كيف أبلّغ عن عطل في الآلة؟", /[\u0600-\u06FF]/], ["tr", "Vardiya teslim notunu nasıl yazarım?", /[a-zçğıöşü]/i]]) {
-    await C.evaluate(d => { localStorage.setItem("dil", d); window.dilSec && dilSec(d); localStorage.removeItem("yardimGecmis_" + firebase.auth().currentUser.uid); return 1; }, dl);
+  for (const [dl, soru, harf] of [["tr", "Vardiya teslim notunu nasıl yazarım?", /[a-zçğıöşü]/i]]) {
+    await C.evaluate(d => { localStorage.removeItem("yardimGecmis_" + firebase.auth().currentUser.uid); return 1; }, dl);
     await C.evaluate(q => { yardimAc(); document.getElementById("ydS").value = q; document.getElementById("ydOk").click(); return 1; }, soru);
     const cev = await poll(() => C.evaluate(() => { const b = [...document.querySelectorAll("#ydL [data-noi18n]")]; return b.length >= 2 && !/⏳/.test(document.getElementById("ydL").innerText) ? b[b.length - 1].innerText : null; }), 45);
     const yedek = cev && /(لا يستطيع المساعد|Asistan şu an cevap veremiyor)/.test(cev);
