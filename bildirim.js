@@ -127,8 +127,6 @@
     pushBaslat();
     if(isAdmin())setTimeout(temizle,30000);
     setTimeout(gunlukHatirlat,9000);
-    if(!localStorage.getItem("bilIpucu")&&"Notification" in window&&Notification.permission==="default")
-      setTimeout(function(){toast("🔔 Bildirimleri telefonda görmek için: 🔔 > «Telefon bildirimlerini aç»");try{localStorage.setItem("bilIpucu","1")}catch(e){}},6000);
   }
   window.bilBaslat=baslat;
   /* yetki/rol değişince kanallar değişir: yeniden abone ol */

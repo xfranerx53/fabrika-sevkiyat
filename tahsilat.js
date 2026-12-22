@@ -76,7 +76,7 @@
     var bit=V.filter(function(x){return x.durum==="alindi"&&uyar(x.alinmaZaman||x.zaman)}).sort(function(a,b){return (b.alinmaZaman||b.zaman)-(a.alinmaZaman||a.zaman)});
     $("tahTB").textContent="⏳ BEKLEYENLER"+(L.filter(function(x){return x.durum!=="alindi"}).length?" ("+L.filter(function(x){return x.durum!=="alindi"}).length+")":"");
     $("tahTA").textContent="✓ ALINANLAR";
-    var bn=L.filter(function(x){return x.durum!=="alindi"}).length;$("vtH").textContent="💰 TAHSİLAT"+(bn?" ("+bn+")":"");
+    var bn=L.filter(function(x){return x.durum!=="alindi"}).length;$("vtH").innerHTML='<i class="em">💰 </i>TAHSİLAT'+(bn?" ("+bn+")":"");
     $("tahTB").classList.toggle("on",sek==="bek");$("tahTA").classList.toggle("on",sek==="alin");
     $("tahDonW").classList.toggle("hide",sek!=="alin");
     if(sek==="bek"){
@@ -99,7 +99,7 @@
   };
   /* yönetici panosu (pano.js): bekleyen tahsilatlar; veri henüz gelmediyse null */
   window.tahOzet=function(){return(canTah()&&yuk)?L.filter(function(x){return x.durum!=="alindi"}).sort(function(a,b){return a.zaman-b.zaman}):null};
-  window.tahDurdur=function(){if(ref){ref.off();ref=null}if(offRef){offRef.off();offRef=null}L=[];yuk=false;if($("tahList"))$("tahList").innerHTML="";if($("vtH"))$("vtH").textContent="💰 TAHSİLAT"};
+  window.tahDurdur=function(){if(ref){ref.off();ref=null}if(offRef){offRef.off();offRef=null}L=[];yuk=false;if($("tahList"))$("tahList").innerHTML="";if($("vtH"))$("vtH").innerHTML='<i class="em">💰 </i>TAHSİLAT'};
 
   $("tahTB").onclick=function(){sek="bek";ciz()};
   $("tahTA").onclick=function(){sek="alin";ciz()};

@@ -69,8 +69,8 @@ const IS = (no, asama, extra = {}) => ({
   siparis: [{ en: "10", boy: "10", mikron: "1", korona: "BOMSUZ", kg: 100, urunAdi: "SINAMA" }],
   log: { etiket: { kim: "x", zaman: Date.now() - 3600e3 } }, ...extra,
 });
-const J = { j1: "zz-j1-" + RUN, j2: "zz-j2-" + RUN, j3: "zz-j3-" + RUN, j4: "zz-j4-" + RUN, j5: "zz-j5-" + RUN };
-const NO = { j1: "ZZ-1" + RUN, j2: "ZZ-2" + RUN, j3: "ZZ-3" + RUN, j4: "ZZ-4" + RUN, j5: "ZZ-5" + RUN };
+const J = { j1: "zz-j1-" + RUN, j2: "zz-j2-" + RUN, j3: "zz-j3-" + RUN, j4: "zz-j4-" + RUN, j5: "zz-j5-" + RUN, j6: "zz-j6-" + RUN };
+const NO = { j1: "ZZ-1" + RUN, j2: "ZZ-2" + RUN, j3: "ZZ-3" + RUN, j4: "ZZ-4" + RUN, j5: "ZZ-5" + RUN, j6: "ZZ-6" + RUN };
 
 let tarayici;
 try {
@@ -78,10 +78,11 @@ try {
   for (const [r, u] of Object.entries(UID)) await D.ref("kullanicilar/" + u).set(KUL[r]);
   await D.ref("isEmirleri/" + J.j1).set(IS(NO.j1, "depo"));
   await D.ref("isEmirleri/" + J.j2).set(IS(NO.j2, "depo"));
+  await D.ref("isEmirleri/" + J.j6).set(IS(NO.j6, "depo"));
   await D.ref("isEmirleri/" + J.j3).set(IS(NO.j3, "ekstruder"));
   await D.ref("isEmirleri/" + J.j4).set(IS(NO.j4, "ekstruder"));
   await D.ref("isEmirleri/" + J.j5).set(IS(NO.j5, "bitti", { bekleAktar: true, log: { depo: { kalem: [{ kg: 100, paket: 5 }], kg: 100, paket: 5, kim: "x", zaman: Date.now() - 86400e3 * 4 } } }));
-  log(`🧪 Hazırlık tamam: ${TUM_UID.length} test hesabı, 5 test işi (sürüm denetimi aşağıda)`);
+  log(`🧪 Hazırlık tamam: ${TUM_UID.length} test hesabı, 6 test işi (sürüm denetimi aşağıda)`);
 
   tarayici = await chromium.launch({ args: ["--no-sandbox"] });
 
@@ -195,6 +196,11 @@ try {
   ok("Fotoğraf kayıttan SONRA yazıldı (kural yolu)", !!irs);
   const j2 = await get("isEmirleri/" + J.j2);
   ok("Depo görevlisi teslimK yazabildi", !!(j2 && j2.teslimK && j2.teslimK[0].kg === 30));
+  /* v224: depo girişi tek adımda sevkiyata hazır (kendiliğinden seçili) */
+  await B.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j6); await bekle(400);
+  await B.fill('#dpRows [data-f="kg"]', "95"); await B.fill('#dpRows [data-f="paket"]', "5"); await B.click("#dpOk");
+  const u6 = await poll(async () => (await urunBul()).find(([, r]) => r.durum === "hazir" && r.kg === 95)), j6 = await get("isEmirleri/" + J.j6);
+  ok("Depo girişi tek adımda Sevkiyat › HAZIR ÜRÜN'e düştü", !!u6 && !!j6 && j6.asama === "bitti" && j6.aktarildi === true, JSON.stringify([!!u6, j6 && j6.asama, j6 && j6.aktarildi]));
   const sil = await B.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/iptal").set({ neden: "x" }).then(() => "YAZILDI", e => "RED"), J.j2);
   ok("Yönetici olmayan iptal YAZAMIYOR (canlı kural)", sil === "RED", sil);
   const dos = await B.evaluate(id => firebase.database().ref("dosyalar/" + id).set({ musteri: "x" }).then(() => "YAZILDI", e => "RED"), "zz-izinsiz-" + RUN);

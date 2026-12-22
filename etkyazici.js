@@ -146,7 +146,10 @@
       yaz("· kontrol ediliyor…","#64748b");
       return X.ping().then(function(p){
         var ind=document.getElementById("lbYzIn");
-        if(!p){yaz("· ⚠️ bu bilgisayarda yardımcı kurulu değil (Chrome ile basılır)","#b45309");d.open=true;var po=d.parentElement&&d.parentElement.closest("details");if(po)po.open=true;ind.style.outline="3px solid #f59e0b";ms.textContent="Bu bilgisayara bir kez kurmak için ⬇️ Yardımcıyı indir'e basın, inen dosyayı çift tıklayın. Kurulana kadar Chrome yazdırması kullanılır.";return}
+        if(!p){yaz("· ⚠️ bu bilgisayarda yardımcı kurulu değil (Chrome ile basılır)","#b45309");
+        /* v224: ayar bölümü yalnız Windows bilgisayarda ve günde bir kez kendiliğinden açılır (telefonda yazıcı yardımcısı zaten kurulmaz) */
+        var bgn=new Date().toDateString(),acl=false;try{acl=/Windows/.test(navigator.userAgent)&&localStorage.getItem("etkYrdGun")!==bgn;if(acl)localStorage.setItem("etkYrdGun",bgn)}catch(e){}
+        if(acl){d.open=true;var po=d.parentElement&&d.parentElement.closest("details");if(po)po.open=true}ind.style.outline="3px solid #f59e0b";ms.textContent="Bu bilgisayara bir kez kurmak için ⬇️ Yardımcıyı indir'e basın, inen dosyayı çift tıklayın. Kurulana kadar Chrome yazdırması kullanılır.";return}
         ind.style.outline="";ms.textContent="";return X.printers().then(function(l){liste(l);var c2=X.cfg();yaz(c2.printer?"· ✅ hazır ("+c2.printer+")":"· ⚠️ yazıcı seçin",c2.printer?"#16a34a":"#b45309")})})};
     if(!d.dataset.bagli){d.dataset.bagli="1";
       d.addEventListener("change",function(ev){var e=ev.target;

@@ -1,0 +1,58 @@
+/* kolay.js — (v224) HER ROLÜN İLK BAKTIĞI YER
+   1) Ana menü: düğmelerin altında o bölümde sizi bekleyen iş (canlı sayı), 4'ten çok düğme varsa kutucuk görünümü; şoförde SEVKİYAT en üstte.
+   2) Operatör: arıza / vardiya notu / stok düğmeleri tek sırada; işler hemen görünür; altta «Size gelecek işler».
+   3) Yönetici › Kullanıcılar: «📲 Davet et» — programı hiç açmamış kişiye bağlantı + kullanıcı adı + kurulum adımları (şifre YAZILMAZ). Bağlantı #k=<kullanıcı adı> ile açılınca giriş ekranında ad dolu gelir.
+   Ortak şeyler (app.js): db, user, rec, isAdmin, modGor, asamaYap, opRol, sofor, stokTam, urunler, isE, asOrd, terminGun, icols, esc, fmt, ASL, izgaraAc */
+(function(){
+  const DEF={},say={},tr=n=>n.toLocaleString("tr-TR");let kim="",son=0;
+  const dug=k=>document.querySelector('.menuBtn[data-go="'+k+'"]');
+  const yaz=(k,t,n)=>{const b=dug(k);if(!b)return;const s=b.querySelector("small");if(!s)return;if(DEF[k]===undefined)DEF[k]=s.textContent;const y=t||DEF[k];if(s.textContent!==y)s.textContent=y;
+    let r=b.querySelector(".mRz");if(!r){r=document.createElement("i");r.className="mRz";b.appendChild(r)}const v=n?(n>99?"99+":String(n)):"";if(r.textContent!==v)r.textContent=v};
+  const menuAcik=()=>!$("vMenu").classList.contains("hide");
+
+  /* ---------- 1) menü ---------- */
+  async function oku(){
+    const y=yRol()||{asama:[]},I={};
+    if(isVeriGor())await Promise.all(["etiket","ekstruder","baski","kesim","depo"].map(a=>db.ref("isEmirleri").orderByChild("asama").equalTo(a).once("value").then(s=>{const v=s.val()||{};I[a]=Object.keys(v).map(k=>v[k]).filter(e=>e&&!e.aktarildi)}).catch(()=>{I[a]=[]})));
+    const n=a=>(I[a]||[]).length;
+    if(modGor("is"))yaz("is",n("etiket")?n("etiket")+" iş etiket bekliyor":"Bekleyen etiket yok",asamaYap("etiket")?n("etiket"):0);
+    if(modGor("uretim")){const ac=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+n(a),0),gec=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+(I[a]||[]).filter(e=>terminGun(e)>0).length,0);
+      yaz("uretim",n("depo")&&asamaYap("depo")?n("depo")+" iş depoya giriş bekliyor"+(gec?" · "+gec+" geciken":""):ac+" açık iş"+(gec?" · "+gec+" geciken":""),asamaYap("depo")?n("depo"):gec)}
+    if(modGor("sevk")){const h=urunler.filter(u=>u.durum==="hazir").length,e=urunler.filter(u=>u.durum==="sevk_edilecek"),b=e.filter(u=>u.sevkSorumluUid===user.uid).length;
+      if(sofor())yaz("sevk",b?b+" teslimat sizi bekliyor":"Size verilen sevkiyat yok",b);
+      else yaz("sevk",h||e.length?h+" hazır · "+e.length+" sevk edilecek":"Hazır ürün yok",h)}
+    if(stokTam()){const s=(await db.ref("siparisler").orderByChild("eklenmeTarihi").limitToLast(200).once("value").catch(()=>null)),v=s&&s.val()||{},b=Object.keys(v).filter(k=>v[k]&&v[k].durum==="bekliyor").length;yaz("stok",b?b+" sipariş yolda":"",0)}
+    if(sofor())yaz("stok","Stoğa bak, giriş / çıkış yaz",0)}
+  function menu(){const w=document.querySelector("#vMenu .menuWrap");if(!w)return;
+    const u=user&&rec&&rec.onay===true?user.uid:"";if(u!==kim){kim=u;son=0;Object.keys(DEF).forEach(k=>yaz(k,"",0))}
+    if(!u||!menuAcik())return;
+    const B=[...w.querySelectorAll(".menuBtn")].filter(b=>!b.classList.contains("hide")&&b.style.display!=="none");w.classList.toggle("cok",B.length>4);
+    const s=dug("sevk");if(s)s.style.order=sofor()?"-1":"";
+    if(Date.now()-son>45000){son=Date.now();oku().catch(()=>{})}}
+
+  /* ---------- 2) operatör ---------- */
+  function operator(){const p=$("pUr"),w=$("fabBtn");if(!p||!w)return;const op=opRol();p.classList.toggle("op",op);
+    const a=$("uAriza"),t=$("uTeslim"),s=$("uStok");if(!a||!t||!s)return;
+    if(op&&a.parentNode!==w){w.insertBefore(a,w.firstChild);a.innerHTML="<i>🔧</i>Arıza bildir";t.innerHTML="<i>🔁</i>Vardiya notu";s.innerHTML='<i>📦</i>Stok ve sayım<small id="uStokS"></small>';if(window.sayimBilgi)sayimBilgi()}}
+  /* kendi aşamasına henüz gelmemiş işler: hazırlık yapabilsin (klişe, boya, masura…) */
+  window.yoldaHtml=function(T){if(!opRol()||!asamaYap(T))return"";
+    const L=isE.filter(e=>{if(e.aktarildi)return false;const o=asOrd(e),i=o.indexOf(e.asama),j=o.indexOf(T);return i>=0&&j>i});if(!L.length)return"";
+    const kg=e=>icols(e).reduce((t,c)=>t+(+c.kg||0),0),o=e=>asOrd(e).indexOf(T)-asOrd(e).indexOf(e.asama);L.sort((x,y)=>o(x)-o(y)||(terminGun(y)||-999)-(terminGun(x)||-999));
+    return'<div class="yolda"><b>⏭ Size gelecek işler ('+L.length+')</b>'+L.slice(0,12).map(e=>'<button type="button" data-yol="'+esc(e.id)+'"><span><b>'+esc(e.no)+'</b> '+esc(e.musteri||"-")+'<small>'+esc([kg(e)?fmt(kg(e))+" kg":"",e.isAdi&&e.isAdi!=="-"?e.isAdi:e.urunAdi,T==="baski"?e.renk:""].filter(Boolean).join(" · "))+'</small></span><em>'+esc(String(ASL[e.asama]||e.asama))+'</em></button>').join("")+(L.length>12?'<small>… ve '+(L.length-12)+' iş daha</small>':"")+'</div>'};
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-yol]");if(b&&window.izgaraAcG)izgaraAcG(b.dataset.yol)});
+
+  /* ---------- 3) davet ---------- */
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-davet]");if(!b||!isAdmin())return;
+    const k=b.dataset.davet,a=b.dataset.dad||"",l=location.origin+location.pathname.replace(/index\.html$/,"")+"#k="+encodeURIComponent(k);
+    const m="Merhaba "+a+",\nMAG AMBALAJ fabrika programı hesabınız hazır.\n\n1) Bu bağlantıyı telefonunuzda Chrome (iPhone'da Safari) ile açın:\n"+l+"\n2) Kullanıcı adınız: "+k+"\n   Şifrenizi yöneticinizden alın.\n3) Açılınca «🔔 Aç» deyip bildirime izin verin.\n4) Ana ekrana ekleyin: Chrome'da ⋮ › Ana ekrana ekle, iPhone'da Paylaş › Ana Ekrana Ekle.\n\nTakılırsanız ekrandaki ❓ düğmesine sorun.";
+    window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank")});
+  try{const m=String(location.hash||"").match(/[#&]k=([^&]+)/);if(m){const k=decodeURIComponent(m[1]).toLowerCase();history.replaceState(null,"",location.pathname+location.search);if(/^[a-z0-9._-]{3,20}$/.test(k)&&!$("lk").value)$("lk").value=k}}catch(e){}
+
+  /* ---------- 4) şoför: doğrudan kendi teslimatları (araç sekmesi de kendi yükü olan araç) ---------- */
+  let sKim="",sArac="";
+  function sof(){const u=user&&rec&&rec.onay===true&&sofor()?user.uid:"";if(!u){sKim=sArac="";return}
+    if(sKim!==u){sKim=u;const b=document.querySelector('#tabs button[data-t="sevk_edilecek"]');if(b)b.click()}
+    if(sArac!==u&&urunler.length){sArac=u;const L=urunler.filter(x=>x.durum==="sevk_edilecek"&&x.sevkSorumluUid===u);if(L.length&&!L.some(x=>x.arac===aracTab)&&ARACLAR[L[0].arac]){aracTab=L[0].arac;listele()}}}
+
+  setInterval(()=>{try{menu();operator();sof()}catch(e){}},1500);
+})();

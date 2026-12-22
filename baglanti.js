@@ -28,7 +28,8 @@
     else if(kesik){ic="● Bağlantı yok";cls="kr"}
     else if(bekle>0){ic="● Gönderiliyor ("+bekle+")";cls="tu"}
     else{ic="● Çevrimiçi";cls="ye"}
-    chip.className=cls;chip.textContent=ic;
+    if(chip.textContent!==ic){clearTimeout(ciz.tm);if(cls==="ye")ciz.tm=setTimeout(function(){chip.classList.add("sus")},4000)}
+    chip.className=cls+(cls==="ye"&&chip.textContent===ic&&chip.classList.contains("sus")?" sus":"");chip.textContent=ic;
     if(pop)ac(chip,false);else chip.style.display="";
 
     var goster=kesik||(bekle>0&&gec>0);

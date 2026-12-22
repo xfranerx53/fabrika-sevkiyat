@@ -40,9 +40,10 @@
     return a.concat(b,c)};
   window.makBar=function(T){if(URAS.indexOf(T)<0)return"";var M=MAK().filter(function(x){return x.as===T});if(!M.length)return"";
     var J=(window.isE||[]).filter(function(j){return j.asama===T&&!j.aktarildi}),s=secili(T),say=function(id){return J.filter(function(j){return isMak(j,T)===id}).length},bos=J.filter(function(j){return!isMak(j,T)}).length;
-    var ch=function(id,t,n){var on=s===id;return'<button type="button" data-makch="'+e(id)+'" data-as="'+T+'" class="btn sm '+(on?"b3":"b6")+'" style="width:auto;margin:0;padding:6px 10px">'+t+(n!=null?' <b>('+n+')</b>':'')+'</button>'};
-    return'<div style="margin:0 0 8px;padding:8px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0"><div style="font-weight:800;margin-bottom:6px">🏭 '+(benimAs()===T&&!adm()?'Makinem':'Makine')+' <span style="font-weight:400;color:#667085;font-size:13px">— seçince o makinenin işleri en üstte</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
-      ch("","Hepsi",null)+M.map(function(x){return ch(x.id,e(x.ad),say(x.id))}).join("")+(bos?'<span style="align-self:center;font-size:13px;color:#b45309">· atanmamış '+bos+'</span>':'')+'</div></div>'};
+    if(!s&&bos===J.length)return""; /* v224: hiçbir işte makine seçili değilse çubuk gereksiz */
+    var op=function(id,t){return'<option value="'+e(id)+'"'+(s===id?' selected':'')+'>'+t+'</option>'};
+    return'<label class="makSec">🏭 <span>'+(benimAs()===T&&!adm()?'Makinem':'Makine')+'</span><select data-makbar="'+T+'">'+op("","Hepsi")+M.map(function(x){return op(x.id,e(x.ad)+' ('+say(x.id)+')')}).join("")+'</select></label>'};
+  document.addEventListener("change",function(ev){var t=ev.target;if(!t||!t.dataset||!t.dataset.makbar)return;seciliYaz(t.dataset.makbar,t.value);if(typeof isListele==="function")isListele()});
   /* v209: üretime almadan önce makine planı (iş emri formu + «Etiket» aşamasındaki fiş). Boş = makinesiz. */
   var planAs=function(bv,ky){return URAS.filter(function(a){return(a!=="baski"||bv)&&(a!=="kesim"||!ky)})};
   function secimHtml(a,cur){return'<label style="flex:1;min-width:170px;font-weight:700">'+ASAD[a]+'<select data-maks="'+a+'" style="margin-top:4px"><option value="">— Makinesiz —</option>'+MAK().filter(function(x){return x.as===a}).map(function(x){return'<option value="'+e(x.id)+'"'+(x.id===cur?' selected':'')+'>'+e(x.ad)+'</option>'}).join("")+'</select></label>'}
@@ -68,8 +69,7 @@
     d.innerHTML=baslik("🏭 "+e(j.no)+" — makine seç","dMakSec")+'<div style="padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+M.map(function(x){var on=x.id===cur;return'<button type="button" data-ms="'+x.id+'" style="padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;border:'+(on?'4px solid #0f766e':'2px solid #e2e8f0')+'"><img src="makine/'+x.id+'.jpg" alt="" style="width:100%;height:96px;object-fit:contain;background:#f8fafc;display:block"><div style="padding:6px 4px;font-weight:800;font-size:14px">'+(on?'✓ ':'')+e(x.ad)+'</div></button>'}).join("")+'</div>'+
       (cur?'<div style="padding:0 16px 14px"><button type="button" class="btn b6" data-ms="" style="width:100%;margin:0">Makineyi kaldır</button></div>':'');
     d.querySelectorAll("[data-ms]").forEach(function(b){b.onclick=function(){d.close();makYaz(id,T,b.dataset.ms)}});d.showModal()}
-  document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-makch],[data-makal],[data-makata],[data-makplan]");if(!t)return;ev.preventDefault();ev.stopPropagation();
-    if(t.dataset.makch!==undefined){seciliYaz(t.dataset.as,t.dataset.makch);if(typeof isListele==="function")isListele();return}
+  document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-makal],[data-makata],[data-makplan]");if(!t)return;ev.preventDefault();ev.stopPropagation();
     if(t.dataset.makal){var j=(window.isE||[]).find(function(x){return x.id===t.dataset.makal});if(j)makYaz(j.id,j.asama,t.dataset.m);return}
     if(t.dataset.makata)makSec(t.dataset.makata);if(t.dataset.makplan)planSec(t.dataset.makplan)},true);
 
@@ -118,7 +118,7 @@
   async function bkYapildi(mk,id,b){b.disabled=true;try{await db.ref("makineBakim/"+mk+"/"+id).update({son:Date.now(),kim:benAd()});toast("✓ Bakım yapıldı olarak kaydedildi")}catch(er){b.disabled=false;toast(hata(er))}}
 
   /* ---- Üretim ekranı: düğmeler + uyarı şeridi ---- */
-  function uretimKur(){var u=el("pUr"),q=el("uq");if(!u||!q||el("fabBan"))return;
+  function uretimKur(){var u=el("pUr"),q=el("uq");if(q&&q.closest(".fbAra"))q=q.closest(".fbAra");if(!u||!q||el("fabBan"))return;
     var w=document.createElement("div");w.id="fabBtn";w.style.cssText="display:grid;grid-template-columns:1fr;gap:0";
     var b=document.createElement("button");b.type="button";b.id="uTeslim";b.className="btn big";b.style.cssText="background:#0f766e;margin:0 0 8px";b.textContent="🔁 Vardiya teslim notu";b.onclick=teslimAc;w.appendChild(b);
     var b3=document.createElement("button");b3.type="button";b3.id="uStok";b3.className="btn big";b3.style.cssText="background:#2563eb;margin:0 0 8px;display:none";b3.innerHTML='📦 Bölümümün stoğu ve sayımı<small id="uStokS" style="display:block;font-weight:500;font-size:13px"></small>';b3.onclick=function(){modSec("stok");window.scrollTo(0,0)};w.appendChild(b3);

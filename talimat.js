@@ -36,7 +36,7 @@
         bit=V.filter(function(x){return x.durum==="yapildi"}).sort(function(a,b){return (b.yapilmaZaman||b.zaman)-(a.yapilmaZaman||a.zaman)});
     $("talYeni").classList.toggle("hide",!canAta());
     $("talH").textContent="📋 TALİMATLAR"+(acik.length?" ("+acik.length+" bekliyor)":"");
-    $("vtT").textContent="📋 TALİMATLAR"+(acik.length?" ("+acik.length+")":"");
+    $("vtT").innerHTML='<i class="em">📋 </i>TALİMAT'+(acik.length?" ("+acik.length+")":"");
     $("talTB").textContent="⏳ BEKLEYENLER"+(acik.length?" ("+acik.length+")":"");
     $("talTA").textContent="✓ TAMAMLANANLAR"+(bit.length?" ("+bit.length+")":"");
     $("talTB").classList.toggle("on",sek==="bek");$("talTA").classList.toggle("on",sek==="bit");
@@ -55,7 +55,7 @@
   };
   /* yönetici panosu (pano.js): bekleyen talimatlar; veri henüz gelmediyse null */
   window.talOzet=function(){return(rec&&rec.onay&&yuk)?L.filter(gorunur).filter(function(x){return x.durum!=="yapildi"}).sort(function(a,b){return a.zaman-b.zaman}):null};
-  window.talDurdur=function(){if(ref){ref.off();ref=null}L=[];yuk=false;var l=$("talList");if(l)l.innerHTML="";var v=$("vtT");if(v)v.textContent="📋 TALİMATLAR"};
+  window.talDurdur=function(){if(ref){ref.off();ref=null}L=[];yuk=false;var l=$("talList");if(l)l.innerHTML="";var v=$("vtT");if(v)v.innerHTML='<i class="em">📋 </i>TALİMAT'};
 
   $("talList").onclick=async function(e){
     var im=e.target.closest("img[data-z]");
