@@ -2429,7 +2429,6 @@ function depoAc(e,duz){
   $("dpRows").innerHTML=(C.length?C:[{}]).map((c,i)=>`<div style="border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px"><b style="font-size:16px">${esc([i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" - "))}${c.kg?" · sipariş "+esc(fmt(c.kg))+" kg":""}</b><div class="grid" style="margin-top:6px"><input data-i="${i}" data-f="kg" type="number" inputmode="decimal" min="0" step="any" placeholder="Kg" value="${duz?esc(String(DK[i]?DK[i].kg:(i===0&&!DK.length?DL.kg||"":"")||"")):""}"><input data-i="${i}" data-f="paket" type="number" inputmode="numeric" min="0" step="1" placeholder="Paket / koli" value="${duz?esc(String(DK[i]?DK[i].paket:(i===0&&!DK.length?DL.paket||"":"")||"")):""}"></div></div>`).join("");
   {const tv=!duz&&e.teslimK?Object.values(e.teslimK).reduce((a,x)=>a+(+(x&&x.kg)||0),0):0;$("dpKs").classList.toggle("hide",!tv);$("dpKs").innerHTML=tv?"📦 Bu işten daha önce <b>"+esc(fmt(tv))+" kg</b> kısmi sevk edildi. Buraya <b>yalnız şimdi gelen KALANI</b> yazın; öncekiler kendisi eklenir. Kalan yoksa boş bırakıp kaydedin, iş kapanır.":""}
   $("dpEl").checked=false;$("dpElW").classList.toggle("hide",duz||!modGor("sevk"));$("dpOk").textContent=duz?"✏️ Düzeltmeyi kaydet":"Kaydet → BİTEN";
-  if(window.kaliteSifirla)kaliteSifirla(duz);
   $("dDepo").showModal();
 }
 $("dpNo").onclick=()=>$("dDepo").close();
@@ -2442,7 +2441,6 @@ $("dpOk").onclick=async()=>{
   const TK=!depoDuz&&e.teslimK||null,bosK=!!TK&&tk<=0&&tp<=0;
   if(tk<=0&&tp<=0&&!bosK){$("dpE").textContent="En az bir sütuna kg veya paket yazın.";return}
   if(bosK&&!confirm("Kalan mal yok; iş emri kısmi sevklerle tamamlandı olarak KAPATILSIN mı?"))return;
-  let KQ={};if(!depoDuz&&!bosK&&window.kaliteOku){KQ=kaliteOku();if(KQ.hata){$("dpE").textContent=KQ.hata;return}} /* v205 kalite kontrol */
   $("dpOk").disabled=true;
   try{
     const TSd=firebase.database.ServerValue.TIMESTAMP,up={},tkr=Math.round(tk*1000)/1000;
@@ -2457,9 +2455,9 @@ $("dpOk").onclick=async()=>{
     const KT=TK?Array.from({length:Math.max(K.length,...Object.keys(TK).map(i=>+i+1))},(_,i)=>{const k=K[i]||{kg:0,paket:0},t=TK[i]||{};return{kg:Math.round((k.kg+(+t.kg||0))*1000)/1000,paket:k.paket+(+t.paket||0)}}):K,
           Tkg=Math.round(KT.reduce((a,x)=>a+x.kg,0)*1000)/1000,Tpk=KT.reduce((a,x)=>a+x.paket,0);
     if(bosK&&modGor("sevk")){up["isEmirleri/"+e.id+"/aktarildi"]=true;up["isEmirleri/"+e.id+"/aktarTarih"]=TSd}
-    up["isEmirleri/"+e.id+"/log/depo"]={kg:Tkg,paket:Tpk,kalem:KT,kim:ad(),zaman:TSd};if(KQ.v)up["isEmirleri/"+e.id+"/kalite"]=KQ.v;
+    up["isEmirleri/"+e.id+"/log/depo"]={kg:Tkg,paket:Tpk,kalem:KT,kim:ad(),zaman:TSd};
     hrkEk(up,e.id,{tur:"ileri",kimden:"depo",kime:"bitti",kg:tkr,paket:tp});
-    await db.ref().update(up);if(window.ileriNot&&!bosK)ileriNot(e,"depo","bitti");if(KQ.v&&window.kaliteBildir)kaliteBildir(e,KQ.v);
+    await db.ref().update(up);if(window.ileriNot&&!bosK)ileriNot(e,"depo","bitti");
     $("dDepo").close();
     if(bosK)toast("✓ "+e.no+" kapatıldı (tamamı kısmi sevklerle verildi)");
     else if($("dpEl").checked&&modGor("sevk")){

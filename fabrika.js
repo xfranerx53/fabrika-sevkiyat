@@ -3,11 +3,10 @@
       «Makinem»i seçer; liste önce kendi makinesinin işleri, sonra atanmamışlar. Kartta «🏭 Makine seç» / «➕ Makineme al».
    2) VARDİYA TESLİMİ: vardiyaTeslim/{id} {uid,k,as,mk,mad,isNo,kalan,durum,not,z,oku:{uid:true}}. Operatör vardiya biterken yazar;
       aynı bölümün sonraki operatörü Üretim'i açınca okumadan geçemez («✓ Okudum»).
-   3) MAKİNE VERİMİ: 🏭 MAKİNELER (yönetici + depo): makine başına iş, kg, duruş (uretimOlay ariza), fire (uretimOlay fire).
+   3) MAKİNE VERİMİ: 🏭 MAKİNELER (yönetici + depo): makine başına iş, kg, duruş (uretimOlay ariza).
    4) BAKIM: makineBakim/{mk}/{id} {ad,gun,son,kim}. Zamanı gelen bakım operatörün Üretim ekranında «✓ Yapıldı» ile kapanır.
    5) HAMMADDE: açık işlerin (etiket+ekstruder) ihtiyacı formüle göre granül kalemleriyle karşılaştırılır.
-   6) FİRE HEDEFİ: fabAyar/fireHedef {ekstruder,baski,kesim} (%). Son 7 gün fire oranı hedefi aşarsa yöneticiye hatırlatma.
-   7) KALİTE KONTROL: Depo girişinde 4 madde (ebat/mikron, baskı, kaynak/kesim, temiz paket) ya da «Sorun var» + not → isEmirleri/{id}/kalite.
+   (v216: fire kaydı/hedefi ve depo kalite kontrolü sahibin isteğiyle ŞİMDİLİK kaldırıldı; eski kod git geçmişinde v215, eski veriler uretimOlay / isEmirleri/{id}/kalite'de durur.)
    Makine listesi mesaj.js (window.MAKINELER) ile ortak; fotoğraflar makine/. */
 (function(){
   var e=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -130,18 +129,17 @@
   document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-makpanel]");if(t)panelAc(t.dataset.makpanel)});
 
   /* ================= 3-7) 🏭 MAKİNELER PANELİ ================= */
-  var FH0={ekstruder:3,baski:2,kesim:4},FH=null,psek="verim",pgun=7,VERI=null;
-  async function fhOku(){if(FH)return FH;try{FH=Object.assign({},FH0,(await db.ref("fabAyar/fireHedef").once("value")).val()||{})}catch(er){FH=Object.assign({},FH0)}return FH}
+  var psek="verim",pgun=7,VERI=null;
   async function veriOku(){var j=(await db.ref("isEmirleri").orderByChild("eklenmeTarihi").limitToLast(800).once("value")).val()||{},o=(await db.ref("uretimOlay").orderByChild("zaman").startAt(Date.now()-31*864e5).once("value")).val()||{};
     VERI={J:Object.keys(j).map(function(k){return Object.assign({id:k},j[k])}),O:Object.keys(o).map(function(k){return o[k]}).filter(Boolean),t:Date.now()};return VERI}
-  function verim(V,gun){var bas=Date.now()-gun*864e5,M={},Sa={},add=function(k,f,n){(M[k]=M[k]||{is:0,kg:0,dk:0,fire:0,ar:0})[f]+=n};
-    URAS.forEach(function(a){Sa[a]={kg:0,fire:0}});
+  function verim(V,gun){var bas=Date.now()-gun*864e5,M={},Sa={},add=function(k,f,n){(M[k]=M[k]||{is:0,kg:0,dk:0,ar:0})[f]+=n};
+    URAS.forEach(function(a){Sa[a]={kg:0}});
     V.J.forEach(function(j){URAS.forEach(function(a){var l=j.log&&j.log[a];if(!l||!(+l.zaman>=bas))return;var kg=(j.log.depo&&+j.log.depo.kg)||kgIs(j),k=isMak(j,a)||"_"+a;add(k,"is",1);add(k,"kg",kg);Sa[a].kg+=kg})});
     var adId={};MAK().forEach(function(m){adId[m.ad]=m.id});
-    V.O.forEach(function(x){if(!(+x.zaman>=bas))return;var k=adId[x.makine]||(x.asama?"_"+x.asama:"_");if(x.tur==="ariza"){add(k,"dk",+x.dk||0);add(k,"ar",1)}else if(x.tur==="fire"){add(k,"fire",+x.kg||0);if(Sa[x.asama])Sa[x.asama].fire+=+x.kg||0}});
+    V.O.forEach(function(x){if(!(+x.zaman>=bas))return;var k=adId[x.makine]||(x.asama?"_"+x.asama:"_");if(x.tur==="ariza"){add(k,"dk",+x.dk||0);add(k,"ar",1)}});
     return{M:M,Sa:Sa}}
-  function hamIhtiyac(V,fh){var H=[["HIŞIR","HDPE"],["HISIR","HDPE"],["F-2","F2"],["F2","F2"],["LLDPE","LLDPE"],["KALS","KALSIT"],["MDPE","MDPE"],["MIDYUM","MDPE"],["BOREAL","BOREALIS"]],G={},B={};
-    V.J.forEach(function(j){if(j.aktarildi||!(j.asama==="etiket"||j.asama==="ekstruder"))return;var f=String(j.formul||"").toLocaleUpperCase("tr-TR"),kg=kgIs(j)*(1+(+fh.ekstruder||0)/100),t=(H.find(function(h){return f.indexOf(h[0])>=0})||[0,"Diğer"])[1];
+  function hamIhtiyac(V){var H=[["HIŞIR","HDPE"],["HISIR","HDPE"],["F-2","F2"],["F2","F2"],["LLDPE","LLDPE"],["KALS","KALSIT"],["MDPE","MDPE"],["MIDYUM","MDPE"],["BOREAL","BOREALIS"]],G={},B={};
+    V.J.forEach(function(j){if(j.aktarildi||!(j.asama==="etiket"||j.asama==="ekstruder"))return;var f=String(j.formul||"").toLocaleUpperCase("tr-TR"),kg=kgIs(j),t=(H.find(function(h){return f.indexOf(h[0])>=0})||[0,"Diğer"])[1];
       G[t]=G[t]||{kg:0,is:0,f:{}};G[t].kg+=kg;G[t].is++;G[t].f[j.formul||"-"]=1});
     V.J.forEach(function(j){if(j.aktarildi||!j.baskiVar||["etiket","ekstruder","baski"].indexOf(j.asama)<0)return;var r=String(j.renk||"Renk yazılmamış").trim()||"Renk yazılmamış";B[r]=(B[r]||0)+kgIs(j)});
     return{G:G,B:B}}
@@ -149,17 +147,17 @@
   async function hamStok(){var v=(await db.ref("stokKalem").once("value")).val()||{},o={};Object.keys(v).forEach(function(k){var x=v[k];if(!x||!/Hammadde|Granül/i.test(x.kategori||""))return;Object.keys(stokEsle).forEach(function(t){if(stokEsle[t].test(x.ad||""))o[t]=(o[t]||0)+(+(x.mik&&x.mik.kg)||0)})});return o}
 
   async function panelAc(s){if(!yonDepo()){toast("Bu bölüm yönetici ve depo içindir.");return}psek=s||psek;var d=dlg("dMakP","min(760px,97vw)");
-    d.innerHTML=baslik("🏭 Makineler","dMakP")+'<div style="display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap" id="mpT">'+[["verim","📊 Verim"],["bakim","🛠 Bakım"],["fire","🎯 Fire hedefi"],["ham","🧪 Hammadde"],["teslim","🔁 Vardiya notları"],["kalite","✅ Kalite"]].map(function(x){return'<button type="button" class="btn sm" data-mp="'+x[0]+'" style="width:auto;margin:0;padding:7px 10px">'+x[1]+'</button>'}).join("")+'</div><div id="mpB" style="padding:12px 16px 16px;max-height:76vh;overflow:auto">Yükleniyor…</div>';
+    d.innerHTML=baslik("🏭 Makineler","dMakP")+'<div style="display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap" id="mpT">'+[["verim","📊 Verim"],["bakim","🛠 Bakım"],["ham","🧪 Hammadde"],["teslim","🔁 Vardiya notları"]].map(function(x){return'<button type="button" class="btn sm" data-mp="'+x[0]+'" style="width:auto;margin:0;padding:7px 10px">'+x[1]+'</button>'}).join("")+'</div><div id="mpB" style="padding:12px 16px 16px;max-height:76vh;overflow:auto">Yükleniyor…</div>';
     d.querySelectorAll("[data-mp]").forEach(function(b){b.onclick=function(){psek=b.dataset.mp;pCiz()}});if(!d.open)d.showModal();bkDinle();pCiz()}
   window.makPanelAc=panelAc;
   async function pCiz(){document.querySelectorAll("#mpT [data-mp]").forEach(function(b){b.className="btn sm "+(b.dataset.mp===psek?"b2":"b6")});var B=el("mpB");B.textContent="Yükleniyor…";
-    try{var fh=await fhOku();if(!VERI||Date.now()-VERI.t>120000)await veriOku();
-      if(psek==="verim")return vCiz(B,fh);if(psek==="bakim")return bCiz(B);if(psek==="fire")return fCiz(B,fh);if(psek==="ham")return hCiz(B,fh);if(psek==="teslim")return tCiz(B);if(psek==="kalite")return kCiz(B)}
+    try{if(!VERI||Date.now()-VERI.t>120000)await veriOku();
+      if(psek==="verim")return vCiz(B);if(psek==="bakim")return bCiz(B);if(psek==="ham")return hCiz(B);if(psek==="teslim")return tCiz(B);}
     catch(er){B.innerHTML='<div class="err">Okunamadı: '+e(hata(er))+'</div>'}}
-  function vCiz(B,fh){var r=verim(VERI,pgun),h='<div style="display:flex;gap:6px;margin-bottom:8px">'+[7,30].map(function(g){return'<button type="button" class="btn sm '+(g===pgun?"b3":"b6")+'" data-pg="'+g+'" style="width:auto;margin:0">Son '+g+' gün</button>'}).join("")+'</div>';
-    URAS.forEach(function(a){var S=r.Sa[a],oran=S.kg?S.fire/S.kg*100:0;h+='<h3 style="margin:12px 0 6px">'+ASAD[a]+' <span style="font-size:14px;font-weight:400;color:#667085">· toplam '+nf(S.kg)+' kg · fire %'+oran.toFixed(1)+' (hedef %'+(+fh[a]||0)+')'+(oran>(+fh[a]||0)&&S.kg?' <b style="color:#b91c1c">⚠️ aşıldı</b>':'')+'</span></h3>';
-      var satir=function(id,ad,img){var x=r.M[id]||{is:0,kg:0,dk:0,fire:0,ar:0};return'<div style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px">'+(img?'<img src="makine/'+id+'.jpg" alt="" style="width:64px;height:48px;object-fit:contain;background:#f8fafc;border-radius:6px;flex:none">':'<span style="width:64px;text-align:center;font-size:24px">❔</span>')+
-        '<div style="flex:1"><b>'+e(ad)+'</b><div style="font-size:14px;display:flex;gap:12px;flex-wrap:wrap"><span>📦 <b>'+x.is+'</b> iş</span><span>⚖️ <b>'+nf(x.kg)+'</b> kg</span><span style="color:'+(x.dk?'#b91c1c':'#16a34a')+'">🔧 '+(x.ar?x.ar+' arıza, '+(Math.round(x.dk/6)/10)+' sa duruş':'arıza yok')+'</span><span>🗑 '+nf(x.fire)+' kg fire</span></div></div></div>'};
+  function vCiz(B){var r=verim(VERI,pgun),h='<div style="display:flex;gap:6px;margin-bottom:8px">'+[7,30].map(function(g){return'<button type="button" class="btn sm '+(g===pgun?"b3":"b6")+'" data-pg="'+g+'" style="width:auto;margin:0">Son '+g+' gün</button>'}).join("")+'</div>';
+    URAS.forEach(function(a){var S=r.Sa[a];h+='<h3 style="margin:12px 0 6px">'+ASAD[a]+' <span style="font-size:14px;font-weight:400;color:#667085">· toplam '+nf(S.kg)+' kg'+'</span></h3>';
+      var satir=function(id,ad,img){var x=r.M[id]||{is:0,kg:0,dk:0,ar:0};return'<div style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px">'+(img?'<img src="makine/'+id+'.jpg" alt="" style="width:64px;height:48px;object-fit:contain;background:#f8fafc;border-radius:6px;flex:none">':'<span style="width:64px;text-align:center;font-size:24px">❔</span>')+
+        '<div style="flex:1"><b>'+e(ad)+'</b><div style="font-size:14px;display:flex;gap:12px;flex-wrap:wrap"><span>📦 <b>'+x.is+'</b> iş</span><span>⚖️ <b>'+nf(x.kg)+'</b> kg</span><span style="color:'+(x.dk?'#b91c1c':'#16a34a')+'">🔧 '+(x.ar?x.ar+' arıza, '+(Math.round(x.dk/6)/10)+' sa duruş':'arıza yok')+'</span></div></div></div>'};
       h+=MAK().filter(function(m){return m.as===a}).map(function(m){return satir(m.id,m.ad,true)}).join("");if(r.M["_"+a])h+=satir("_"+a,"Makine seçilmeden yapılan işler",false)});
     h+='<div style="font-size:13px;color:#667085;margin-top:8px">Kg: işin depo girişi (yoksa sipariş kg). Duruş: «✅ Arıza giderildi» denen arızalar. Makine seçimi Üretim ekranında iş kartından yapılır.</div>';
     B.innerHTML=h;B.querySelectorAll("[data-pg]").forEach(function(b){b.onclick=function(){pgun=+b.dataset.pg;pCiz()}})}
@@ -176,15 +174,8 @@
     B.querySelectorAll("[data-bksil]").forEach(function(b){b.onclick=async function(){if(!confirm("Bu bakım maddesi silinsin mi?"))return;var p=b.dataset.bksil.split("|");try{await db.ref("makineBakim/"+p[0]+"/"+p[1]).remove();setTimeout(pCiz,300)}catch(er){toast(hata(er))}}});
     B.querySelectorAll("[data-bkek]").forEach(function(b){b.onclick=async function(){var ad=prompt("Bakım maddesi (örn. Bıçak değişimi):");if(!ad)return;var g=parseInt(prompt("Kaç günde bir?","14"),10);if(!(g>0))return;
       try{await db.ref("makineBakim/"+b.dataset.bkek).push({ad:ad.trim().slice(0,80),gun:Math.min(g,730),son:Date.now(),kim:benAd()});setTimeout(pCiz,300)}catch(er){toast(hata(er))}}})}
-  function fCiz(B,fh){var r7=verim(VERI,7),r1=verim(VERI,1),h='<div style="font-size:14px;color:#667085;margin-bottom:8px">Fire oranı = fire kg ÷ o bölümde biten işlerin kg\'ı. Hedef aşılırsa yöneticilere günün hatırlatmasında uyarı çıkar.</div>';
-    URAS.forEach(function(a){var o7=r7.Sa[a].kg?r7.Sa[a].fire/r7.Sa[a].kg*100:0,o1=r1.Sa[a].kg?r1.Sa[a].fire/r1.Sa[a].kg*100:0,hd=+fh[a]||0;
-      h+='<div style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px"><div style="flex:1"><b>'+ASAD[a]+'</b><div style="font-size:14px">Bugün: <b style="color:'+(o1>hd?'#b91c1c':'#16a34a')+'">%'+o1.toFixed(1)+'</b> · Son 7 gün: <b style="color:'+(o7>hd?'#b91c1c':'#16a34a')+'">%'+o7.toFixed(1)+'</b> <span style="color:#667085">('+nf(r7.Sa[a].fire)+' / '+nf(r7.Sa[a].kg)+' kg)</span></div></div>'+
-        '<label style="font-size:13px;text-align:center">Hedef %<br><input data-fh="'+a+'" type="number" min="0" max="50" step="0.5" value="'+hd+'" style="width:80px;text-align:center"'+(adm()?'':' disabled')+'></label></div>'});
-    if(adm())h+='<button type="button" class="btn b2" id="fhKay" style="width:100%">💾 Hedefleri kaydet</button>';
-    B.innerHTML=h;var k=el("fhKay");if(k)k.onclick=async function(){var o={};B.querySelectorAll("[data-fh]").forEach(function(i){var v=parseFloat(i.value);o[i.dataset.fh]=isFinite(v)&&v>=0&&v<=50?v:FH0[i.dataset.fh]});
-      try{await db.ref("fabAyar/fireHedef").set(o);FH=Object.assign({},o);toast("✓ Fire hedefleri kaydedildi")}catch(er){toast(hata(er))}}}
-  async function hCiz(B,fh){var I=hamIhtiyac(VERI,fh),S=await hamStok(),ks=Object.keys(I.G).sort(function(a,b){return I.G[b].kg-I.G[a].kg});
-    var h='<div style="font-size:14px;color:#667085;margin-bottom:8px">Henüz ekstruderden geçmemiş açık işlerin (etiket + ekstruder) granül ihtiyacı, ekstruder fire hedefi (%'+(+fh.ekstruder||0)+') eklenerek. Stok: Stok › Hammadde (Granül) kalemleri.</div>';
+  async function hCiz(B){var I=hamIhtiyac(VERI),S=await hamStok(),ks=Object.keys(I.G).sort(function(a,b){return I.G[b].kg-I.G[a].kg});
+    var h='<div style="font-size:14px;color:#667085;margin-bottom:8px">Henüz ekstruderden geçmemiş açık işlerin (etiket + ekstruder) granül ihtiyacı. Stok: Stok › Hammadde (Granül) kalemleri.</div>';
     if(!ks.length)h+='<p class="mut">Ekstruder bekleyen iş yok.</p>';
     h+=ks.map(function(t){var g=I.G[t],st=S[t],eks=st!=null&&st<g.kg;return'<div style="padding:10px;border:1.5px solid '+(eks?'#fecaca':'#e2e8f0')+';border-radius:10px;margin-bottom:8px;background:'+(eks?'#fef2f2':'#fff')+'"><div style="display:flex;justify-content:space-between;gap:6px"><b>'+e(t)+'</b><span>Gereken <b>'+nf(g.kg)+' kg</b> · '+g.is+' iş</span></div>'+
       '<div style="font-size:14px">'+(st==null?'<span style="color:#b45309">Stok kalemi bulunamadı</span>':st<=0?'<span style="color:#b45309">Stok girilmemiş (0 kg) — Stok bölümünden giriş yapılırsa uyarı çalışır</span>':'Stokta <b>'+nf(st)+' kg</b> '+(eks?'<b style="color:#b91c1c">⚠️ '+nf(g.kg-st)+' kg EKSİK — sipariş verin</b>':'<span style="color:#16a34a">✓ yeterli</span>'))+'</div><div style="font-size:12px;color:#667085">'+e(Object.keys(g.f).slice(0,4).join(" · "))+'</div></div>'}).join("");
@@ -192,35 +183,17 @@
     B.innerHTML=h}
   async function tCiz(B){var v=(await db.ref("vardiyaTeslim").orderByChild("z").limitToLast(40).once("value")).val()||{},L=Object.keys(v).map(function(k){return v[k]}).filter(Boolean).sort(function(a,b){return(+b.z||0)-(+a.z||0)});
     B.innerHTML=L.length?L.map(function(x){return tsKart(x)+(x.oku?'<div style="font-size:12px;color:#16a34a;margin:-4px 0 8px">✓ okuyan: '+Object.keys(x.oku).length+' kişi</div>':'')}).join(""):'<p class="mut">Henüz vardiya teslim notu yok.</p>'}
-  function kCiz(B){var L=VERI.J.filter(function(j){return j.kalite&&+j.kalite.z>Date.now()-30*864e5}).sort(function(a,b){return(+b.kalite.z)-(+a.kalite.z)}),S=L.filter(function(j){return j.kalite.sorun});
-    B.innerHTML='<div style="font-size:14px;margin-bottom:8px">Son 30 gün: <b>'+L.length+'</b> kontrol · <b style="color:'+(S.length?'#b91c1c':'#16a34a')+'">'+S.length+' sorunlu</b></div>'+
-      (S.length?S.map(function(j){return'<div style="padding:8px;border:1.5px solid #fecaca;border-radius:10px;margin-bottom:6px;background:#fef2f2"><b>'+e(j.no)+'</b> · '+e(j.musteri||"-")+'<div style="white-space:pre-wrap">⚠️ '+e(j.kalite.not||"")+'</div><div style="font-size:12px;color:#667085">'+e(j.kalite.kim||"")+' · '+e(new Date(+j.kalite.z).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))+'</div></div>'}).join(""):'<p class="mut">Sorunlu kontrol yok.</p>')}
-
   /* ---- yöneticiye günlük hatırlatma (bildirim.js hatirlatmalar) ---- */
   window.fabHatirlat=async function(){var H=[];if(!yonDepo())return H;
     try{bkDinle();if(BK){var d=bkDue(null);if(d.length)H.push({ik:"🛠",b:d.length+" makine bakımının zamanı geldi",m:d.slice(0,4).map(function(x){return"• "+x.m.ad+": "+x.b.ad}).join("\n"),git:"mak"})}}catch(er){}
-    try{if(adm()){var fh=await fhOku();if(!VERI||Date.now()-VERI.t>600000)await veriOku();var r=verim(VERI,7),as=URAS.filter(function(a){var S=r.Sa[a];return S.kg>=200&&S.fire/S.kg*100>(+fh[a]||0)});
-      if(as.length)H.push({ik:"🎯",b:"Fire hedefi aşıldı (son 7 gün)",m:as.map(function(a){var S=r.Sa[a];return"• "+ASAD[a].replace(/^\S+\s/,"")+": %"+(S.fire/S.kg*100).toFixed(1)+" (hedef %"+fh[a]+")"}).join("\n"),git:"mak"});
-      var I=hamIhtiyac(VERI,fh),S2=await hamStok(),ek=Object.keys(I.G).filter(function(t){return S2[t]>0&&S2[t]<I.G[t].kg});
+    try{if(adm()){if(!VERI||Date.now()-VERI.t>600000)await veriOku();
+      var I=hamIhtiyac(VERI),S2=await hamStok(),ek=Object.keys(I.G).filter(function(t){return S2[t]>0&&S2[t]<I.G[t].kg});
       if(ek.length)H.push({ik:"🧪",b:"Hammadde yetmeyecek",m:ek.map(function(t){return"• "+t+": gereken "+nf(I.G[t].kg)+" kg, stok "+nf(S2[t])+" kg"}).join("\n"),git:"mak"})}}catch(er){}
     return H};
 
-  /* ================= 7) KALİTE KONTROL (Depo girişi) ================= */
-  var KM=[["ebat","📏 Ebat ve mikron doğru"],["baski","🎨 Baskı / renk düzgün"],["kaynak","✂️ Kaynak / kesim sağlam"],["paket","📦 Temiz ve düzgün paketlendi"]];
-  function kaliteKur(){var d=el("dDepo"),E=el("dpE");if(!d||!E||el("klW"))return;var w=document.createElement("div");w.id="klW";w.style.cssText="border:1.5px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:8px 10px;margin:4px 0 6px";
-    w.innerHTML='<b>✅ Kalite kontrol</b> <span style="font-size:13px;color:#667085">— hepsini işaretleyin ya da «Sorun var» deyin</span>'+KM.map(function(x){return'<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px;cursor:pointer"><input type="checkbox" data-kl="'+x[0]+'" style="width:22px;height:22px;flex:none"> '+x[1]+'</label>'}).join("")+
-      '<label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px;color:#b91c1c;font-weight:700;cursor:pointer"><input type="checkbox" id="klSor" style="width:22px;height:22px;flex:none"> ⚠️ Sorun var</label><textarea id="klNot" class="hide" rows="2" maxlength="300" placeholder="Sorun nedir? (yöneticiye bildirim gider)"></textarea>';
-    d.insertBefore(w,E);el("klSor").onchange=function(){el("klNot").classList.toggle("hide",!this.checked)}}
-  window.kaliteSifirla=function(duz){kaliteKur();var w=el("klW");if(!w)return;w.classList.toggle("hide",!!duz);w.querySelectorAll("input").forEach(function(i){i.checked=false});el("klNot").value="";el("klNot").classList.add("hide")};
-  window.kaliteOku=function(){var w=el("klW");if(!w||w.classList.contains("hide"))return{};var ok={},hep=true;KM.forEach(function(x){var c=w.querySelector('[data-kl="'+x[0]+'"]').checked;ok[x[0]]=c;if(!c)hep=false});
-    var sor=el("klSor").checked,not=el("klNot").value.trim();
-    if(sor&&!not)return{hata:"Kalite sorununu kısaca yazın."};if(!sor&&!hep)return{hata:"Kalite kontrol: 4 maddeyi de işaretleyin ya da «Sorun var» deyip yazın."};
-    var v={ok:ok,kim:benAd(),uid:me(),z:TS()};if(sor){v.sorun=true;v.not=not.slice(0,300)}return{v:v}};
-  window.kaliteBildir=function(j,v){if(v&&v.sorun&&window.bil)bil(["yon"],{t:"is",ik:"⚠️",b:"⚠️ Kalite sorunu: "+(j.no||""),m:(j.musteri||"-")+" · "+v.not,git:"is",r:j.no||""})};
-
   /* ================= başlat ================= */
   function menuKur(){if(el("mMak"))return;var ref=document.querySelector('.menuBtn[data-go="uretim"]');if(!ref)return;var b=document.createElement("button");b.className="menuBtn";b.id="mMak";b.type="button";b.style.background="#334155";
-    b.innerHTML='<span class="ic">🏭</span><div>MAKİNELER<small>Verim, bakım, fire hedefi, hammadde, vardiya notları, kalite</small></div>';b.onclick=function(){panelAc()};ref.insertAdjacentElement("afterend",b)}
+    b.innerHTML='<span class="ic">🏭</span><div>MAKİNELER<small>Verim, bakım, hammadde, vardiya notları</small></div>';b.onclick=function(){panelAc()};ref.insertAdjacentElement("afterend",b)}
   function tik(){uretimKur();menuKur();var m=el("mMak");if(m)m.style.display=yonDepo()?"":"none";var t=el("uTeslim");if(t)t.style.display=(benimAs()||adm())?"":"none";
     if(me()&&R().onay===true){bkDinle();var u=el("pUr");if(u&&!u.classList.contains("hide")&&u.offsetParent!==null){banner();teslimKontrol()}}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tik);else tik();

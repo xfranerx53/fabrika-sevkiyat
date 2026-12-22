@@ -829,6 +829,7 @@
         ".validate": "newData.hasChildren(['ust'])",
         "ust": { ".validate": "newData.isString() && newData.val().length <= 600" },
         "sart": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+        "mail": { "govde": { ".validate": "newData.isString() && newData.val().length <= 3000" }, "ad": { ".validate": "newData.isString() && newData.val().length <= 80" }, "imza": { ".validate": "newData.isString() && newData.val().length <= 800" }, "uyari": { ".validate": "newData.isString() && newData.val().length <= 3000" }, "$other": { ".validate": "false" } },
         "alt": { ".validate": "newData.isString() && newData.val().length <= 600" },
         "kim": { ".validate": "newData.isString() && newData.val().length <= 100" },
         "z": { ".validate": "newData.isNumber()" },
