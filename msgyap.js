@@ -15,10 +15,16 @@
       else{var b=tip===0x1F?u16(d):d;w.setUint32(8,b.length+(tip===0x1F?2:0),true);C.push(akis("__substg1.0_"+hex8(id*65536+tip),b))}
       E.push([id*65536+tip,e])});
     E.sort(function(a,b){return a[0]-b[0]});C.push(akis("__properties_version1.0",bir([baslik].concat(E.map(function(x){return x[1]})))));return C}
+  /* v218: HTML, Outlook'un kendi sakladığı biçimde yazılır: RTF içinde HTML (MS-OXRTFEX, \\fromhtml1) + PR_RTF_IN_SYNC.
+     Yalnız PR_HTML konunca Outlook 2016 maili «Düz Metin» açıyordu (renk ve resim yok). Etiketler \\*\\htmltag içinde, yazı dışarıda \\uN. */
+  function rtf(h){var kac=function(x){return x.replace(/[\\{}]/g,"\\$&").replace(/\r?\n/g," ")},uni=function(x){return kac(x).replace(/[^\x20-\x7e]/g,function(c){var n=c.charCodeAt(0);return"\\u"+(n>32767?n-65536:n)+"?"})},ent=function(x){return x.replace(/[^\x00-\x7f]/gu,function(c){return"&#"+c.codePointAt(0)+";"})};
+    var g=h.replace(/\u00a0/g,"&nbsp;").split(/(<[^>]*>|&[#\w]+;)/).map(function(x,i){return!x?"":i%2?"{\\*\\htmltag"+(x[0]==="&"?"84":"0")+" "+kac(ent(x))+"}":uni(x)}).join("");
+    var b=ENC.encode("{\\rtf1\\ansi\\ansicpg1252\\fromhtml1 \\deff0{\\fonttbl\r\n{\\f0\\fswiss Arial;}}\r\n{\\colortbl;\\red0\\green0\\blue0;}\r\n\\uc1\\pard\\plain\\deftab360 \\f0\\fs24 "+g+"}"),o=new Uint8Array(b.length+16),w=new DataView(o.buffer);
+    w.setUint32(0,b.length+12,true);w.setUint32(4,b.length,true);w.setUint32(8,0x414C454D,true);w.setUint32(12,0,true);o.set(b,16);return o}
   function msg(m){var S=0x1F,I=0x3,B=0x102,L=0xB,T=0x40,now=Date.now(),bos=function(n){return new Uint8Array(n)};
     var kok=new Uint8Array(32),kw=new DataView(kok.buffer);[8,16].forEach(function(o){kw.setUint32(o,1,true)});kw.setUint32(12,m.ekler.length,true);kw.setUint32(20,m.ekler.length,true);
-    var C=ozellik([[0x001A,S,"IPM.Note"],[0x0037,S,m.konu],[0x0070,S,m.konu],[0x0E1D,S,m.konu],[0x0E04,S,m.kime],[0x1000,S,m.duz],[0x1013,B,ENC.encode(m.html)],[0x0E1F,L,false],[0x3FDE,I,65001],[0x5909,I,2],
-      [0x0E07,I,8|(m.ekler.length?16:0)],[0x0E1B,L,m.ekler.length>0],[0x340D,I,0x40E79],[0x0017,I,1],[0x0FFE,I,5],[0x3007,T,now],[0x3008,T,now]],kok);
+    var C=ozellik([[0x001A,S,"IPM.Note"],[0x0037,S,m.konu],[0x0070,S,m.konu],[0x0E1D,S,m.konu],[0x0E04,S,m.kime],[0x1000,S,m.duz],[0x1009,B,rtf(m.html)],[0x0E1F,L,true],[0x3FDE,I,65001],[0x5909,I,2],
+      [0x0E07,I,8|(m.ekler.length?16:0)],[0x0E1B,L,m.ekler.length>0],[0x340D,I,0x50E79],[0x0017,I,1],[0x0FFE,I,5],[0x3007,T,now],[0x3008,T,now]],kok);
     var oneoff=bir([bos(4),new Uint8Array([0x81,0x2B,0x1F,0xA4,0xBE,0xA3,0x10,0x19,0x9D,0x6E,0x00,0xDD,0x01,0x0F,0x54,0x02,0,0,0x01,0x90]),u16(m.kime+"\0SMTP\0"+m.kime+"\0")]);
     C.push(klasor("__recip_version1.0_#00000000",ozellik([[0x3000,I,0],[0x0C15,I,1],[0x0FFE,I,6],[0x3900,I,0],[0x3001,S,m.kime],[0x5FF6,S,m.kime],[0x3002,S,"SMTP"],[0x3003,S,m.kime],[0x39FE,S,m.kime],[0x0FFF,B,oneoff],[0x300B,B,ENC.encode("SMTP:"+m.kime.toUpperCase()+"\0")],[0x3A40,L,false]],bos(8))));
     m.ekler.forEach(function(x,i){var uz=/\.[^.]+$/.exec(x.ad)[0],P=[[0x0E21,I,i],[0x3705,I,1],[0x0FFE,I,7],[0x370B,I,-1],[0x0E20,I,x.veri.length],[0x3701,B,x.veri],[0x3707,S,x.ad],[0x3704,S,"EK"+(i+1)+uz.slice(0,4)],[0x3703,S,uz],[0x3001,S,x.ad],[0x370E,S,x.tur],[0x0FF9,B,new Uint8Array([i+1,0,0,0])]];
