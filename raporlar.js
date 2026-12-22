@@ -69,7 +69,7 @@
         if(adm){var v=sevkTop(u);if(v){o.h+=v.h;o.fyli++;a.sat+=v.h;T.sat+=v.h;T.fyli++}else T.fysiz++}});
     /* 3) Alış fiyatları (siparişlerden): kalem+birim → [{t,h}] */
     var P={};
-    if(adm)Object.keys(D.sip).forEach(function(id){var o=D.sip[id],pf=(fyat.siparis||{})[id];if(!pf||!pf.f)return;
+    if(adm)Object.keys(D.sip).forEach(function(id){var o=D.sip[id],pf=(fyat.siparis||{})[id];if(!pf||!pf.f||(pf.pb&&pf.pb!=="TRY"))return;
       arr(o.satirlar).forEach(function(x,i){var p=pf.f[i];if(p==null||!x.kalemId)return;var k=x.kalemId+"|"+x.birim;
         (P[k]=P[k]||[]).push({t:o.eklenmeTarihi||0,h:kdvHesap({tutar:+p,kdv:pf.kdv,kdvDahil:pf.kdvDahil},1).h})})});
     Object.keys(P).forEach(function(k){P[k].sort(function(a,b){return a.t-b.t})});
@@ -87,7 +87,7 @@
     if(adm)Object.keys(C).forEach(function(k){if(C[k].fysiz)T.mfysiz++});
     /* 5) Dönem alımı (teslim alınan) + mevcut stok değeri */
     var SV=0,SVn=0;
-    if(adm){Object.keys(D.sip).forEach(function(id){var o=D.sip[id],pf=(fyat.siparis||{})[id];if(!pf||!pf.f)return;
+    if(adm){Object.keys(D.sip).forEach(function(id){var o=D.sip[id],pf=(fyat.siparis||{})[id];if(!pf||!pf.f||(pf.pb&&pf.pb!=="TRY"))return;
         var d=dKey(o.teslimTarihi||o.eklenmeTarihi||0);if(!inR(d))return;
         arr(o.satirlar).forEach(function(x,i){var p=pf.f[i],q=+x.gelen||0;if(p==null||!(q>0))return;
           var v=kdvHesap({tutar:+p,kdv:pf.kdv,kdvDahil:pf.kdvDahil},q).h;A[d.slice(0,7)].alim+=v;T.alim+=v})});
