@@ -26,7 +26,7 @@
     var irt=o.irtibat!=null?o.irtibat:(t.mail||t.tel||""),b2=function(l,v,l2,v2){return'<tr class="b"><td>'+l+'</td><td>'+v+'</td><td colspan="2">'+l2+'</td><td colspan="2">'+v2+'</td></tr>'};
     var veren=o.veren||String(o.ekleyen||"").replace(/\s*\([^)]*\)$/,"");
     return'<div class="spf"><table><colgroup><col style="width:28.4%"><col style="width:27.2%"><col style="width:10.8%"><col style="width:8%"><col style="width:10.6%"><col style="width:15%"></colgroup>'+
-      '<tr><td colspan="6" class="ust"><div class="us"><img src="siparis/logo-mag.jpg" alt="mag ambalaj"><div>'+br(T("ust"))+'</div><img src="siparis/logo-magpack.jpg" alt="magpack"></div></td></tr>'+
+      '<tr><td colspan="6" class="ust"><div class="us"><img src="siparis/logo-mag.png" alt="mag ambalaj"><div>'+br(T("ust"))+'</div><img src="siparis/logo-magpack.png" alt="magpack"></div></td></tr>'+
       '<tr><td colspan="6" class="bas">SİPARİŞ FORMU</td></tr>'+
       b2("FİRMA :","<b>"+br(t.unvan||o.firma||"-")+"</b>","SİPARİŞ NO :","<b>"+esc(o.no||"-")+"</b>")+
       b2("İLGİLİ :",br((o.ilgili!=null?o.ilgili:t.yetkili)||"-"),"SİPARİŞ TARİHİ :",esc(tarih(o.eklenmeTarihi||Date.now())))+
@@ -57,7 +57,7 @@
     var pf=isAdmin()?(fyat.siparis||{})[id]:null,U=[];
     if(isAdmin()&&satirlar(o).some(function(x,i){return!pf||!pf.f||pf.f[i]==null}))U.push("Fiyatı yazılmamış ürün var.");
     if(!isAdmin())U.push("Fiyatları yalnız yönetici görür; bu formda fiyat sütunları boştur.");
-    if(!epo(o))U.push("Tedarikçinin e-postası kayıtlı değil (Tedarikçiler › ✏️).");
+    if(!epo(o))U.push("Tedarikçinin e-postası kayıtlı değil; mail penceresinde yazabilir ya da Tedarikçiler › ✏️ ile kaydedebilirsiniz.");
     $("spU").innerHTML=U.length?'<div class="note" style="margin:0 0 8px">'+U.map(esc).join("<br>")+'</div>':"";
     if(!d.open)d.showModal();d.scrollTop=0;sigdir();[].forEach.call(d.querySelectorAll("img"),function(im){im.onload=sigdir})};
 
@@ -73,9 +73,7 @@
   async function paylas(){var o=bul(acikId);toast("PDF hazırlanıyor…");var b=await pdfYap(o),f=new File([b],adi(o),{type:"application/pdf"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Sipariş formu "+(o.no||"")});return}catch(e){if(e.name==="AbortError")return}}
     kaydet(b,f.name);toast("Bu cihaz doğrudan paylaşamıyor — PDF indirildi, WhatsApp'a ya da e-postaya ekleyin.")}
-  async function mail(){var o=bul(acikId),t=sTed.find(function(x){return x.id===o.tedId})||{};if(!epo(o))return toast("Önce tedarikçiye e-posta ekleyin (Tedarikçiler › ✏️).");
-    kaydet(await pdfYap(o),adi(o));toast("PDF indirildi — açılan e-postaya ekleyin.");
-    location.href="mailto:"+encodeURIComponent(epo(o)).replace("%40","@")+"?subject="+encodeURIComponent("MAG AMBALAJ sipariş formu "+(o.no||""))+"&body="+encodeURIComponent("Merhaba"+(o.ilgili||t.yetkili?" "+(o.ilgili||t.yetkili):"")+",\n\n"+(o.no?o.no+" numaralı ":"")+"sipariş formumuz ektedir. Onayınızı ve teslim tarihini bildirmenizi rica ederiz.\n\n"+(o.veren||"")+"\nMAG AMBALAJ A.Ş")}
+  function mail(){return sipMailAc(bul(acikId))} /* v216: sipmail.js */
   function yazdir(){var o=bul(acikId),P=$("prn"),s=document.createElement("style"),t=document.title;s.textContent="@media print{@page{size:A4 portrait;margin:0}#prn{height:296mm!important;padding:0!important}#prn .spf{transform-origin:top left}}";
     document.head.appendChild(s);P.innerHTML=html(o);P.classList.add("meas");P.style.width=A4W+"px";var h=P.firstElementChild.offsetHeight;P.classList.remove("meas");P.style.width="";
     if(h>A4H-4)P.firstElementChild.style.transform="scale("+((A4H-4)/h)+")";
@@ -85,7 +83,7 @@
     d.innerHTML='<h3 style="margin-bottom:6px">⚙️ Form yazıları</h3><label for="sfa1">Firma başlığı ve fatura bilgileri</label><textarea id="sfa1" rows="5" maxlength="600"></textarea><label for="sfa2" style="margin-top:8px">Şartlar (her satır bir madde)</label><textarea id="sfa2" rows="11" maxlength="4000"></textarea><label for="sfa3" style="margin-top:8px">Alt uyarı</label><textarea id="sfa3" rows="3" maxlength="600"></textarea><div class="err" id="sfaE" style="margin-top:6px"></div><div style="display:flex;gap:8px"><button type="button" class="btn b6" id="sfaX">Vazgeç</button><button type="button" class="btn b1" id="sfaK">Kaydet</button></div>';
     $("sfa1").value=T("ust");$("sfa2").value=T("sart");$("sfa3").value=T("alt");$("sfaX").onclick=function(){d.close()};
     $("sfaK").onclick=async function(){var v={ust:$("sfa1").value.trim(),sart:$("sfa2").value.trim(),alt:$("sfa3").value.trim()};if(!v.ust)return void($("sfaE").textContent="Firma başlığı gerekli.");
-      try{await db.ref("ayarlar/siparisForm").set(Object.assign({kim:String(rec.ad||"").slice(0,100),z:firebase.database.ServerValue.TIMESTAMP},v));ay=v;d.close();sfAc(acikId);toast("Kaydedildi")}catch(e){$("sfaE").textContent=errText(e)}};d.showModal()}
+      try{await db.ref("ayarlar/siparisForm").update(Object.assign({kim:String(rec.ad||"").slice(0,100),z:firebase.database.ServerValue.TIMESTAMP},v));ay=Object.assign({},ay,v);d.close();sfAc(acikId);toast("Kaydedildi")}catch(e){$("sfaE").textContent=errText(e)}};d.showModal()}
 
   /* sıradaki sipariş no: yıl (2 hane) + sıra (26004, 26005 …). Excel'de en son 26003 vardı. */
   window.sfNo=function(){var y=new Date().getFullYear()%100,m=y===26?26003:y*1000;sSip.forEach(function(o){var n=+o.no;if(Math.floor(n/1000)===y&&n>m)m=n});return String(m+1)};

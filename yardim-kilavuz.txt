@@ -61,13 +61,8 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Yöneticiden gelen mesajda «➡️ …» düğmesi varsa dokununca programın ilgili yeri açılır (örn. sevkiyat sekmesi, bir iş emri, araç rotası).
 - Herkese giden duyuruya cevap yazılamaz; yeni mesaj yazılır.
 
-=== 🗑 FİRE ===
-- Fire (hurda, kopma, ayar firesi) kaydı: Üretim ekranında «🗑 Fire kaydet» ya da Menü'de «🗑 FİRE». Bölüm ve makine seçilir, fire kg yazılır, iş emri no (varsa), neden çiplerine dokunulur (Ayar / başlangıç firesi, Kopma, Kalınlık-mikron hatası, Baskı hatası, Kesim / kaynak hatası, Rulo sonu, Renk tutmadı) → «Kaydet». 🎤 ile «20 kilo kopma» gibi söylenebilir.
-- Altta son 7 günün fire toplamı görünür. Fire hedefi aşılırsa yönetici uyarı alır.
-
-=== 📦 DEPO GİRİŞİ ve ✅ KALİTE KONTROL (depo görevlisi) ===
+=== 📦 DEPO GİRİŞİ (depo görevlisi) ===
 - Depo aşamasındaki işte «📦 Depoya girişi kaydet → BİTEN»: her sipariş sütunu için depoya giren kg ve paket/koli sayısı yazılır.
-- ✅ Kalite kontrol: 4 madde işaretlenmeli — 📏 Ebat ve mikron doğru, 🎨 Baskı / renk düzgün, ✂️ Kaynak / kesim sağlam, 📦 Temiz ve düzgün paketlendi. Sorun varsa «⚠️ Sorun var» işaretlenip sorun yazılır (yöneticiye bildirim gider). Bunlar yapılmadan kayıt olmaz.
 - «🤝 Müşteri kendisi / şoförü alacak» işaretlenirse sevkiyata girmeden elden teslim bilgisi istenir.
 - BİTEN'e geçen iş «📦 Hazır ürünlere aktar» ile sevkiyata gider.
 
@@ -86,7 +81,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Bugünkü iş sırası (aşama başına önerilen sıra, aynı formül ve renk art arda), sevkiyat rotası, stok uyarıları. Operatör kendi aşamasının sırasını görür, şoför rotayı görür.
 
 === 🏭 MAKİNELER (yönetici ve depo) ===
-- 📊 Verim: makine başına iş sayısı, kg, arıza/duruş, fire (son 7 / 30 gün). 🛠 Bakım: bakım listesi, «✨ Önerilen bakım listesini ekle», «✓ Yapıldı». 🎯 Fire hedefi (varsayılan ekstruder %3, baskı %2, kesim %4). 🧪 Hammadde: bekleyen işlerin granül ihtiyacı ile stok karşılaştırması. 🔁 Vardiya notları. ✅ Kalite: sorunlu kontroller.
+- 📊 Verim: makine başına iş sayısı, kg, arıza/duruş (son 7 / 30 gün). 🛠 Bakım: bakım listesi, «✨ Önerilen bakım listesini ekle», «✓ Yapıldı». 🧪 Hammadde: bekleyen işlerin granül ihtiyacı ile stok karşılaştırması. 🔁 Vardiya notları.
 
 === SIK SORULANLAR ===
 - «Düğme yok / işi göremiyorum»: o aşama sizin rolünüzde olmayabilir ya da iş başka aşamadadır. Arama kutusunda iş numarasını yazın. Göremiyorsanız yöneticiye sorun (yetkiyi yönetici verir).
@@ -111,3 +106,4 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === 📋 STOK SAYIMI ===
 - STOK & SİPARİŞ ekranında «📋 Stok sayımı»: kategori seçilir, sayılan miktarlar yazılır, «💾 Bu kategoriyi kaydet». Boş bırakılan kalem değişmez. İkinci kutu kritik miktardır (altına düşünce uyarır). Fark, stok hareketlerine «Sayım» notuyla yazılır.
+- Sipariş maili: Siparişin formunda «✉️ E-posta» → hazır mail açılır (hitap, sabit yazı, logo, imza). Bilgisayarda «Outlook ile gönder»: inen dosyayı açın, PDF ekli hazır mail gelir, Gönder'e basın. «Gmail ile gönder»: Gmail açılır, yazı alanında Ctrl+V yapın ve inen PDF'i ekleyin. Telefonda PDF ve yazı birlikte paylaşılır. Sabit yazıyı ve imzayı yönetici «⚙️ Sabit taslağı değiştir»den düzenler.

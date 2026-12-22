@@ -133,7 +133,7 @@ try {
 
   // A1 depo + elden, KISMİ (100 → 40 kg) + foto
   await A.evaluate(n => { depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j1); await bekle(500);
-  await A.fill('#dpRows [data-f="kg"]', "100"); await A.fill('#dpRows [data-f="paket"]', "5"); await A.check("#dpEl"); for (const k of ["ebat", "baski", "kaynak", "paket"]) await A.check(`[data-kl="${k}"]`); await A.click("#dpOk");
+  await A.fill('#dpRows [data-f="kg"]', "100"); await A.fill('#dpRows [data-f="paket"]', "5"); await A.check("#dpEl"); await A.click("#dpOk");
   ok("Depo girişi → elden teslim penceresi açıldı", await A.waitForSelector("#dElden[open]", { timeout: 10000 }).then(() => true, () => false));
   await A.fill('#elRows [data-f="kg"]', "40"); await A.fill('#elRows [data-f="paket"]', "2");
   await A.selectOption("#elTur", { index: 1 }); await A.fill("#elKim", "Sinama Alici"); await A.fill("#elTel", "5550000000"); await A.fill("#elPlaka", "34 ZZ 000");
@@ -185,7 +185,7 @@ try {
   const B = await giris("dep");
   ok("Depo görevlisi işi görüyor", await isHazir(B, NO.j2));
   await B.evaluate(n => { depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j2); await bekle(500);
-  await B.fill('#dpRows [data-f="kg"]', "80"); await B.fill('#dpRows [data-f="paket"]', "4"); await B.check("#dpEl"); for (const k of ["ebat", "baski", "kaynak", "paket"]) await B.check(`[data-kl="${k}"]`); await B.click("#dpOk");
+  await B.fill('#dpRows [data-f="kg"]', "80"); await B.fill('#dpRows [data-f="paket"]', "4"); await B.check("#dpEl"); await B.click("#dpOk");
   await B.waitForSelector("#dElden[open]", { timeout: 10000 }).catch(() => { });
   await B.fill('#elRows [data-f="kg"]', "30"); await B.fill('#elRows [data-f="paket"]', "2"); await B.selectOption("#elTur", { index: 1 });
   await B.setInputFiles("#elFoto", jpg); await bekle(1200); await B.click("#elOk");
