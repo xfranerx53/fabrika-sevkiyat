@@ -3,7 +3,7 @@ Sürüm v207 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (Hazır ürünler → Sevk edilecekler → Sevk edilenler) → Dosyalar.
-- Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) yalnız SEVKİYAT'ı görür. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Yönetici her şeyi görür.
+- Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) yalnız SEVKİYAT'ı görür. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Muhasebe etiket ve depo girişini yapar; stok, sevkiyat, tahsilat, granül ve raporları görür. Yönetici her şeyi görür.
 - Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ Ayarlar. Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
 - Kırmızı «📴 İnternet yok» şeridi çıkarsa: internet gidince yapılan kayıtlar telefonda bekler, internet gelince kendiliğinden gönderilir. O sırada uygulamayı KAPATMAYIN. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
 - Sol altta «● Çevrimiçi» yeşil ise bağlantı var, «● Bağlantı yok» kırmızı ise yok.
