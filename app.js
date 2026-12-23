@@ -1900,25 +1900,33 @@ function zipHazir(){
   if(window.JSZip)return Promise.resolve();
   if(!jzYuk)jzYuk=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";sc.onload=ok;sc.onerror=()=>{jzYuk=null;no(new Error("ZIP bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."))};document.head.appendChild(sc)});
   return jzYuk}
-/* Tek kaydın PDF'i (Blob döner). Sevk türleri: 1. sayfa form + bilgiler, sonra fotoğraf sayfaları (tam çözünürlük, en çok 6/sayfa). Tahsilat/talimat: tek sayfa. */
+/* v229: iş takip formu PDF sayfasına tam sığsın: yazılar hücreye (isfFit), form sayfaya */
+function pdfSigdir(el){const F=el.querySelector(".isf.dp"),f=F&&F.firstElementChild;if(!f)return;isfFit(f);
+  const r=el.getBoundingClientRect(),h=F.getBoundingClientRect(),yer=r.bottom-22-h.top;
+  if(h.height>yer){F.style.transformOrigin="top left";F.style.transform="scale("+yer/h.height+")"}}
+/* Tek kaydın PDF'i (Blob döner). Sevk türleri: 1. sayfa form + bilgiler, sonra fotoğraf sayfaları (tam çözünürlük, en çok 6/sayfa). Tahsilat/talimat: bilgi sayfası + varsa fotoğraf sayfaları. */
 async function pdfKayit(d,kutu){
   const t=turKey(d),D=[],sat=(k,v)=>v?`<tr><th>${k}</th><td>${esc(v)}</td></tr>`:"";
-  if(t==="tahsilat"){
-    D.push({html:`<div class="pdfp"><div class="pdtag">${esc(TUR_AD.tahsilat)}</div><div class="pdh">TAHSİLAT — ${esc(d.cari||"-")}</div><table class="pdt">${sat("Tarih",trDate(dTarih(d)))}${sat("Firma / Kişi",d.cari)}${+d.nakit?sat("Nakit",fmt(d.nakit)+" ₺"):""}${+d.cek?sat("Çek",fmt(d.cek)+" ₺"):""}${sat("Toplam",fmt(kTut(d))+" ₺")}${sat("Makbuz no",d.makbuzNo)}${sat("Talep notu",d.not)}${sat("Not",d.alanNot)}${sat("Adres",(d.adresAd?d.adresAd+" · ":"")+(d.adres||""))}${sat("Talep eden",d.talepEden)}${sat("Tahsil eden",d.alan)}${sat("Tahsil zamanı",dTam(d.alinmaZaman))}${sat("Onaylayan",(d.onaylayan||"")+(d.onayTarihi?" · "+dTam(d.onayTarihi):""))}</table></div>`})}
-  else if(t==="talimat"){
-    D.push({html:`<div class="pdfp"><div class="pdtag">${esc(TUR_AD.talimat)}</div><div class="pdh">TALİMAT — ${esc(trDate(dTarih(d)))}</div><table class="pdt"><tr><th>Talimat</th><td style="white-space:pre-wrap">${esc(d.metin||"")}</td></tr>${sat("Adres",(d.adresAd?d.adresAd+" · ":"")+(d.adres||""))}${sat("Yazan",(d.atayan||"")+(d.zaman?" · "+dTam(d.zaman):""))}${sat("Yapan",(d.yapan||"")+(d.yapilmaZaman?" · "+dTam(d.yapilmaZaman):""))}${sat("Onaylayan",(d.onaylayan||"")+(d.onayTarihi?" · "+dTam(d.onayTarihi):""))}</table></div>`})}
-  else{
-    let v={};try{v=(await db.ref("dosyaFoto/"+d.id).once("value")).val()||{}}catch(er){}
-    const ham=[];
-    [v.foto].concat(Object.values(v.fotolar||{})).map(safeImg).filter(Boolean).forEach((x,k)=>ham.push(["Etiket "+(k+1),x]));
-    [v.irsaliye].concat(Object.values(v.irsEkler||{}).map(x=>typeof x==="string"?x:x&&x.f)).map(safeImg).filter(Boolean).forEach((x,k)=>ham.push(["İrsaliye "+(k+1),x]));
-    const ph=await Promise.all(ham.map(async([ad,x])=>{const m=x.match(/#([A-Za-z0-9_-]{20})$/),th=x.split("#")[0];let full=th;
+  /* v229: fotoğraflar HER türde (tahsilatta çek/makbuz, talimatta iş fotoğrafı da) tam boy girer */
+  let v={};try{v=(await db.ref("dosyaFoto/"+d.id).once("value")).val()||{}}catch(er){}
+  const tam=async G=>{const say={},ham=[];
+    G.forEach(([x,ad])=>(typeof x==="string"?[x]:Object.values(x||{}).map(y=>typeof y==="string"?y:y&&y.f)).map(safeImg).filter(Boolean).forEach(y=>{say[ad]=(say[ad]||0)+1;ham.push([ad+" "+say[ad],y])}));
+    return Promise.all(ham.map(async([ad,x])=>{const m=x.match(/#([A-Za-z0-9_-]{20})$/),th=x.split("#")[0];let full=th;
       if(m&&window.fotoTamGetir){try{full=await window.fotoTamGetir(m[1])||th}catch(er){}}
-      return{ad,th,full}}));
+      return{ad,th,full}}))};
+  const pNot=n=>n?`<div class="pdnot">📎 Fotoğraflar sonraki sayfada (${n} adet)</div>`:"";
+  if(t==="tahsilat"){
+    const ph=await tam([[v.fotolar,"Fotoğraf"],[v.foto,"Fotoğraf"]]);
+    D.push({ph:ph.map(x=>({u:x.full,ad:x.ad})),bas:"Tahsilat — "+(d.cari||"-"),html:`<div class="pdfp"><div class="pdtag">${esc(TUR_AD.tahsilat)}</div><div class="pdh">TAHSİLAT — ${esc(d.cari||"-")}</div><table class="pdt">${sat("Tarih",trDate(dTarih(d)))}${sat("Firma / Kişi",d.cari)}${+d.nakit?sat("Nakit",fmt(d.nakit)+" ₺"):""}${+d.cek?sat("Çek",fmt(d.cek)+" ₺"):""}${sat("Toplam",fmt(kTut(d))+" ₺")}${sat("Makbuz no",d.makbuzNo)}${sat("Talep notu",d.not)}${sat("Not",d.alanNot)}${sat("Adres",(d.adresAd?d.adresAd+" · ":"")+(d.adres||""))}${sat("Talep eden",d.talepEden)}${sat("Tahsil eden",d.alan)}${sat("Tahsil zamanı",dTam(d.alinmaZaman))}${sat("Onaylayan",(d.onaylayan||"")+(d.onayTarihi?" · "+dTam(d.onayTarihi):""))}</table>${pNot(ph.length)}</div>`})}
+  else if(t==="talimat"){
+    const ph=await tam([[v.fotolar,"Fotoğraf"],[v.foto,"Fotoğraf"]]);
+    D.push({ph:ph.map(x=>({u:x.full,ad:x.ad})),bas:"Talimat — "+trDate(dTarih(d)),html:`<div class="pdfp"><div class="pdtag">${esc(TUR_AD.talimat)}</div><div class="pdh">TALİMAT — ${esc(trDate(dTarih(d)))}</div><table class="pdt"><tr><th>Talimat</th><td style="white-space:pre-wrap">${esc(d.metin||"")}</td></tr>${sat("Adres",(d.adresAd?d.adresAd+" · ":"")+(d.adres||""))}${sat("Yazan",(d.atayan||"")+(d.zaman?" · "+dTam(d.zaman):""))}${sat("Yapan",(d.yapan||"")+(d.yapilmaZaman?" · "+dTam(d.yapilmaZaman):""))}${sat("Onaylayan",(d.onaylayan||"")+(d.onayTarihi?" · "+dTam(d.onayTarihi):""))}</table>${pNot(ph.length)}</div>`})}
+  else{
+    const ph=await tam([[v.foto,"Etiket"],[v.fotolar,"Etiket"],[v.irsaliye,"İrsaliye"],[v.irsEkler,"İrsaliye"]]);
     const K=Array.isArray(d.kalem)?d.kalem:Object.values(d.kalem||{}),L2=String(d.urun||"").split("\n");
     const rows=K.length>1?K.map(k=>`<tr><td>${esc(k.ad)}</td><td>${esc(fmt(k.kg))}</td><td>${esc(fmt(k.paket))}</td></tr>`).join(""):`<tr><td>${esc(L2.slice(1).map(x=>x.split(":")[0]).join(", ")||"-")}</td><td>${esc(fmt(d.kg))}</td><td>${esc(fmt(d.paket))}</td></tr>`;
     let frm="";if(d.isFormu){try{frm=`<div class="pdl"><div class="isf dp">${isForm(d.isFormu,false)}</div></div>`}catch(er){}}
-    const th=ph.length?`<div class="pdnot">📎 Fotoğraflar sonraki sayfada (${ph.length} adet)</div>`:"";
+    const th=pNot(ph.length);
     D.push({html:`<div class="pdfp"><div class="pdrow">${frm}<div class="pdr"><div class="pdtag">${esc(TUR_AD[t]||"")}</div><div class="pdh">${esc(d.musteri||"-")} — ${esc(d.urunAd||L2[0]||"")}</div>
       <table class="pdt eb"><tr><th>Ebat</th><th>Kg</th><th>Adet / Paket</th></tr>${rows}<tr><td><b>TOPLAM</b></td><td><b>${esc(fmt(d.kg))}</b></td><td><b>${esc(fmt(d.paket))}</b></td></tr></table>
       <table class="pdt">${sat("İş emri",d.isEmriNo)}${sat("Sevk tarihi",trDate(d.tarih))}${sat("Adres",d.adres)}${sat("Not",d.not)}${sat("Kaydeden",d.ekleyen)}${sat("Teslim eden",d.teslimEden)}${sat("Onaylayan",(d.onaylayan||"")+(d.onayTarihi?" · "+dTam(d.onayTarihi):""))}</table>${th}</div></div></div>`,
@@ -1928,7 +1936,7 @@ async function pdfKayit(d,kutu){
   /* JPEG/PNG olduğu gibi gömülür (yeniden sıkıştırma YOK); başka biçim (webp vb.) %95 JPEG'e çevrilir */
   const gom=(u,im)=>{const m=/^data:image\/(jpeg|jpg|png)/i.exec(u);if(m)return{d:u,f:m[1].toLowerCase()==="png"?"PNG":"JPEG"};
     const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);return{d:c.toDataURL("image/jpeg",.95),f:"JPEG"}};
-  const boya=async h=>{const tt=document.createElement("div");tt.innerHTML=h;const el=tt.firstElementChild;kutu.innerHTML="";kutu.appendChild(el);
+  const boya=async h=>{const tt=document.createElement("div");tt.innerHTML=h;const el=tt.firstElementChild;kutu.innerHTML="";kutu.appendChild(el);pdfSigdir(el);
     const c=await html2canvas(el,{scale:3,backgroundColor:"#fff",logging:false});
     const pr=el.getBoundingClientRect(),th=[...el.querySelectorAll(".pdim")].map(x=>{const r=x.getBoundingClientRect();return{x:(r.left-pr.left)*MM,y:(r.top-pr.top)*MM,w:r.width*MM,h:r.height*MM}});
     return{c,th}};

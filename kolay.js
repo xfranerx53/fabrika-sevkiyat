@@ -1,5 +1,6 @@
 /* kolay.js — (v224) HER ROLÜN İLK BAKTIĞI YER
-   1) Ana menü: düğmelerin altında o bölümde sizi bekleyen iş (canlı sayı), 4'ten çok düğme varsa kutucuk görünümü; şoförde SEVKİYAT en üstte.
+   1) Ana menü: düğmelerin altında o bölümde sizi bekleyen iş (canlı sayı), 4'ten çok düğme varsa kutucuk görünümü.
+      SIRA (sahibin isteği, herkeste aynı): Yönetici Paneli · Yapay Zekâ · İş emirleri & etiket · Üretim · Sevkiyat · Dosyalar · (sonra diğerleri). İşin fabrikadaki yürüyüş sırası; değiştirme.
    2) Operatör: arıza / vardiya notu / stok düğmeleri tek sırada; işler hemen görünür; altta «Size gelecek işler».
    3) Yönetici › Kullanıcılar: «📲 Davet et» — programı hiç açmamış kişiye bağlantı + kullanıcı adı + kurulum adımları (şifre YAZILMAZ). Bağlantı #k=<kullanıcı adı> ile açılınca giriş ekranında ad dolu gelir.
    Ortak şeyler (app.js): db, user, rec, isAdmin, modGor, asamaYap, opRol, sofor, stokTam, urunler, isE, asOrd, terminGun, icols, esc, fmt, ASL, izgaraAc */
@@ -29,7 +30,6 @@
     const u=user&&rec&&rec.onay===true?user.uid:"";if(u!==kim){kim=u;son=0;Object.keys(DEF).forEach(k=>yaz(k,"",0))}
     const acik=!!u&&menuAcik(),yeni=acik&&!vardi;vardi=acik;if(!acik)return;
     const B=[...w.querySelectorAll(".menuBtn")].filter(b=>!b.classList.contains("hide")&&b.style.display!=="none");w.classList.toggle("cok",B.length>4);
-    const s=dug("sevk");if(s)s.style.order=sofor()?"-1":"";
     sevkYaz();
     /* veri tasarrufu: menüye her dönüşte (en çok 30 sn'de bir), menü açık dururken 10 dk'da bir ve yalnız ekran açıkken */
     if(!document.hidden&&Date.now()-son>(yeni?30000:600000)){son=Date.now();oku().catch(()=>{})}}

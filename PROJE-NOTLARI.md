@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v228**
+**GÜNCEL SÜRÜM: v229**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -607,3 +607,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-22 v227: yeni iş emri seri no'su kişinin kendi serisinden devam eder (biri AS-7043 açınca MG serisini kullanana da AS-7044 öneriliyordu); dar telefonda «Getir» penceresi taşması. Uçtan uca deneme (iş emri → 3 aşama → depo → sevk → şoför) sanal ortamda sorunsuz.
 - 2026-12-22 v228: bilgisayarda (≥900 px) iş ve sevkiyat kartları yan yana; «📦 Depoya girişi kaydet» (→ BİTEN yazısı kalktı).
 - 2026-12-22 (v228 kural): stokHareket indexOn zaman eklendi (rapor bütün hareketleri indirmesin).
+- 23.12.2026 v229: Menü sırası herkeste iş akışına göre sabit (İş Emirleri & Etiket → Üretim → Sevkiyat → Dosyalar; sonra diğerleri; 4 bölüm telefonda 2×2, bilgisayarda tek sıra). PDF yedeği sağlamlaştırıldı: tahsilat ve talimat PDF'ine fotoğraflar eklendi, iş takip formu PDF'te kesilmiyor/taşmıyor (pdfSigdir), «Foto temizle» sonrası iyi PDF'in üstüne yazılmıyor, bozuk PDF yedeğe girmiyor, durum Yönetici Paneli'nde (`ayarlar/yedekDurum`), sunucu `/yedek-tamam`, PC betiği silinen PDF'i geri indiriyor.

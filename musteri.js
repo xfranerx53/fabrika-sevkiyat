@@ -130,7 +130,7 @@
       var a=$("iMuAc");if(a)a.onclick=function(ev){ev.preventDefault();window.musAc();setTimeout(function(){detay(r.musteri.key)},300)}};
     i.addEventListener("input",gun);i.addEventListener("focus",gun);i.addEventListener("change",gun)}
   /* ---------- menü kartı ---------- */
-  function dugme(){var g=izin();var b=$("mMus");if(!b){var ref=$("mYz")||document.querySelector('.menuBtn[data-go="is"]');if(!ref)return;
+  function dugme(){var g=izin();var b=$("mMus");if(!b){var ref=document.querySelector('.menuBtn[data-go="stok"]');if(!ref)return;
       b=document.createElement("button");b.className="menuBtn";b.id="mMus";b.type="button";b.style.background="#0e7490";b.innerHTML='<span class="ic">👥</span><div>MÜŞTERİLERİM<small>Bütün müşteriler, konum ve teslim yeri (ambar)</small></div>';b.onclick=window.musAc;ref.parentNode.insertBefore(b,ref.nextSibling)}
     b.classList.toggle("hide",!g);if(g){bagla();isEmriKur()}else if(!(typeof user!=="undefined"&&user))birak()}
   window.musteriTest={benz:benz,cek:cek,V:V,hepsi:hepsi};
