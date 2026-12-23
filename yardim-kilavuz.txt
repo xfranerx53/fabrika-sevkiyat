@@ -1,17 +1,18 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v230 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v231 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
 - Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) SEVKİYAT'ı ve STOK'u görür; programa girince Sevkiyat'ta doğrudan kendi teslimatları (SEVK EDİLECEK) açılır. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Muhasebe etiket ve depo girişini yapar; stok, sevkiyat, tahsilat, granül ve raporları görür. Yönetici her şeyi görür.
 - Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ (Ayarlar). Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
-- Kırmızı «📴 İnternet yok» şeridi çıkarsa: internet gidince yapılan kayıtlar telefonda bekler, internet gelince kendiliğinden gönderilir. O sırada uygulamayı KAPATMAYIN. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
+- Kırmızı «📴 İnternet yok» şeridi çıkarsa işinize devam edin: yaptığınız kayıtlar ve çektiğiniz fotoğraflar telefonda saklanır, internet gelince kendiliğinden gönderilir. Uygulama kapansa da kaybolmaz; programı internet varken yeniden açmanız yeterli. (Şeritte «Uygulamayı KAPATMAYIN» yazıyorsa o kayıt için bekleyin.) O arada başkası aynı kaydı değiştirdiyse program size söyler. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
 - Ana menü fabrikanın iş sırasıyla dizilidir: İŞ EMİRLERİ & ETİKET → ÜRETİM → SEVKİYAT → DOSYALAR, sonra diğer bölümler (yöneticide en üstte Yönetici Paneli, onun altında Yapay Zekâ). Herkes yalnız kendisine açık bölümleri görür.
 - Ana menüde düğmelerin üstündeki beyaz yuvarlak sayı ve altındaki yazı, o bölümde sizi bekleyen işi gösterir (örn. «14 iş etiket bekliyor»).
 - Sol altta «● Çevrimiçi» bağlanınca birkaç saniye görünüp kaybolur; «● Bağlantı yok» kırmızı ise internet yoktur.
 
 === GİRİŞ, ŞİFRE, YAZI BOYUTU ===
-- Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Şifre kutusundaki 👁 yazdığınız şifreyi gösterir. Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan yöneticiye söyler, yönetici yeni şifre verir.
+- Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Şifre kutusundaki 👁 yazdığınız şifreyi gösterir. Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan: giriş ekranında kullanıcı adını yazıp «🔑 Şifremi unuttum»a basar; yöneticilere haber gider, yönetici yeni şifre verip söyler (⚙️ Ayarlar › 👥 Kullanıcılar › «🔑 Şifre ver»).
+- İlk girişte «👋 Hoş geldiniz» penceresi işinizi kısaca anlatır. Yeniden görmek için: ❓ Yardım › «📖 Kısa anlatım».
 - Şifre değiştirme: ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir.
 - Yazı boyutu: ⚙️ Ayarlar › 👤 Hesabım › Yazı boyutu (Normal / Büyük / Çok büyük).
 - Çıkış: Menü'de «Çıkış» ya da Ayarlar'da «🚪 Çıkış yap».
@@ -26,6 +27,7 @@ Sürüm v230 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Üstte yan yana üç düğme: «🔧 Arıza bildir», «🔁 Vardiya notu», «📦 Stok ve sayım».
 - «Sizi bekleyen N iş»: kısa liste. Her kartta iş no (MG-…), müşteri, ürün, en/mikron/boy, kg ve notlar yazar. Kırmızı «N gündür bekliyor» iş uzun süredir bekliyor demektir. Üstte kırmızı kutuda sizin aşamanızda geciken işler (termini geçenler) yazar.
 - «⏭ Size gelecek işler» (listenin altında): henüz önceki aşamada olan, sonra size gelecek işler. Dokununca fişi açılır; klişe, boya, masura gibi hazırlığı önceden yapabilirsiniz.
+- İşe başlamak: kartta «▶ Başladım» → makinenizin fotoğrafına dokunun. Kartta yeşil «⚙️ ÇALIŞIYOR · ne zamandır · kim» yazar, iş listenin en üstüne çıkar, ofis de görür. İsteğe bağlıdır; basmadan da «✓ Bitti» denebilir. Ara verilirse «⏸ Beklet». Aynı makinede başka iş çalışıyor görünüyorsa program sorar.
 - İşi bitirmek: kartta yeşil «✓ Bitti → (sonraki aşama)» düğmesine basın, çıkan soruya «Tamam» deyin. İş bir sonraki aşamaya (örn. Kesim'e) geçer ve oradaki operatöre bildirim gider. Baskı aşamasında formda tik konmamış satır varsa uyarı çıkar; tik koymak için «🧾 Formu aç».
 - «🧾 Formu aç (tik, yazdır, düzenle)»: işin tam iş takip formunu gösterir (müşteri, ürün adı, formül, en, mikron, boy, korona, baskı rengi, klişe, notlar). Satırlara tik konur. «▲ Kısa görünüme dön» ile kapanır.
 - Görünüm düğmeleri: 📋 Kısa liste, 🧾 Fişler, 🗂 Tüm fişler (telefonda yalnız simgeleri görünür). Arama kutusu: seri no, müşteri, stok adı ile arar.
@@ -86,12 +88,16 @@ Sürüm v230 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Bugünkü iş sırası (aşama başına önerilen sıra, aynı formül ve renk art arda), sevkiyat rotası, stok uyarıları. Operatör kendi aşamasının sırasını görür, şoför rotayı görür.
 
 === 🏭 MAKİNELER (yönetici ve depo) ===
-- 📊 Verim: makine başına iş sayısı, kg, arıza/duruş (son 7 / 30 gün). 🛠 Bakım: bakım listesi, «✨ Önerilen bakım listesini ekle», «✓ Yapıldı». 🧪 Hammadde: bekleyen işlerin granül ihtiyacı ile stok karşılaştırması. 🔁 Vardiya notları.
+- ⚙️ Şu an: hangi makinede hangi iş ne zamandır çalışıyor («▶ Başladım» denen işler). 📊 Verim: makine başına iş sayısı, kg, arıza/duruş (son 7 / 30 gün). 🛠 Bakım: bakım listesi, «✨ Önerilen bakım listesini ekle», «✓ Yapıldı». 🧪 Hammadde: bekleyen işlerin granül ihtiyacı ile stok karşılaştırması. 🔁 Vardiya notları.
+
+=== 🌙 GÜN ÖZETİ (yönetici) ===
+- Her akşam 18:30'da yöneticilere tek bildirim gelir: yeni iş emri, biten aşamalar, depoya giren, teslim edilen, tahsilat, geciken iş, arıza, programı kaç kişi açtı. Saat ya da kapatma: ⚙️ Ayarlar › «🌙 Gün özeti». Hareket olmayan günde gelmez.
+- Yönetici Paneli › Program sağlığı › «👥 Programı açanlar»: 7 gündür açmayanları gösterir, «📲 Davet gönder» ile Kullanıcılar açılır.
 
 === SIK SORULANLAR ===
 - «Düğme yok / işi göremiyorum»: o aşama sizin rolünüzde olmayabilir ya da iş başka aşamadadır. Arama kutusunda iş numarasını yazın. Göremiyorsanız yöneticiye sorun (yetkiyi yönetici verir).
 - «Kaydedilemedi», «PERMISSION_DENIED», «yetkiniz yok»: o işlem için yetkiniz yok ya da iş başka aşamaya geçmiş. Sayfayı yenileyin; tekrar olursa yöneticiye ✉️ ile yazın.
-- «İnternet yok» şeridi: kayıtlarınız kaybolmaz, internet gelince gider; uygulamayı kapatmayın.
+- «İnternet yok» şeridi: kayıtlarınız telefonda saklanır, internet gelince gider.
 - Bildirim gelmiyor: 🔔 › Telefon bildirimlerini aç; telefon ayarlarından bildirim izni verin.
 - Program eski görünüyor / açılmıyor: «⟳ Sayfayı yenile» ya da uygulamayı kapatıp açın. Yeni sürüm gelince kendiliğinden yenilenir.
 - Yanlış işi ilerlettim: yöneticiye ✉️ ile yazın, o geri alır.

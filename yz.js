@@ -40,7 +40,7 @@
   async function sunucuKonum(linkler){var o={};if(!linkler.length)return o;
     try{var u=String((await firebase.database().ref("ayarlar/push/url").once("value")).val()||"").replace(/\/+$/,"");if(!u)return o;
       var t=await firebase.auth().currentUser.getIdToken();
-      for(var i=0;i<linkler.length;i+=25){var r=await fetch(u+"/konum",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({u:linkler.slice(i,i+25)})});
+      for(var i=0;i<linkler.length;i+=25){var r=await sunucuIste("/konum",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({u:linkler.slice(i,i+25)})});
         var j=await r.json().catch(function(){return{}});if(j&&j.konum)Object.assign(o,j.konum)}}catch(e){}
     return o}
   window.yzSunucuKonum=sunucuKonum;
@@ -256,7 +256,7 @@
       if(rotaVar)h+='<div id="yzRota"></div>';
       if(!v){h+='<div style="color:#667085;margin-top:12px">İş sırası planı henüz yok. Gece ajanı ilk mesai turunda hazırlar.</div>';B.innerHTML=h;if(rotaVar)rotaKur(B.querySelector("#yzRota"));return}
       var gor=asl||(sofor?[]:["etiket","ekstruder","baski","kesim","depo"]);
-      if(gor.length){if(!asl&&v.yuk){var y=v.yuk;h+='<h3 style="margin:14px 0 6px">📊 Önümüzdeki iş yükü</h3><div>'+["ekstruder","baski","kesim"].map(function(a){var o=y[a]||{};return ASAD[a]+': <b>'+(o.kg||0)+' kg</b> ≈ '+(o.saat||0)+' saat ('+(o.vardiya||0)+' vardiya)'}).join("<br>")+'</div>'+((v.gecGun||[]).length?'<div style="color:#b42318;margin-top:4px">⏰ 10 günden uzun bekleyen: '+e(v.gecGun.join(", "))+'</div>':"")}
+      if(gor.length){if(!asl&&v.yuk){var y=v.yuk;h+='<h3 style="margin:14px 0 6px">📊 Önümüzdeki iş yükü</h3><div>'+["ekstruder","baski","kesim"].map(function(a){var o=y[a]||{};var nm=Math.max(1,(window.MAKINELER||[]).filter(function(m){return m.as===a}).length),sa=(o.saat||0)/nm,tr=function(n){return(Math.round(n*10)/10).toLocaleString("tr-TR")};return ASAD[a]+': <b>'+Math.round(o.kg||0).toLocaleString("tr-TR")+' kg</b> ≈ '+tr(sa)+' saat ('+tr(sa/12)+' vardiya)'}).join("<br>")+'<br><small style="color:#667085">Bölümdeki makinelerin hepsi çalışırsa; tahminidir.</small></div>'+((v.gecGun||[]).length?'<div style="color:#b42318;margin-top:4px">⏰ 10 günden uzun bekleyen: '+e(v.gecGun.join(", "))+'</div>':"")}
         gor.forEach(function(a){h+='<h3 style="margin:14px 0 6px">'+ASAD[a]+' sırası</h3>'+kuyrukHtml(v.kuyruk,a)});
         if(asl&&asl[0]==="ekstruder")h+='<div style="color:#667085;font-size:13px;margin-top:6px">Sıra, aynı formül ve renkteki işler art arda gelecek şekilde dizildi (daha az geçiş).</div>'}
       if((yon||rol==="Depo Görevlisi"||rol==="Muhasebe")&&(v.stok||[]).length)h+='<h3 style="margin:14px 0 6px">📦 Bitmek üzere olan malzemeler</h3>'+v.stok.map(function(x){return'<div>• <b>'+e(x.ad)+'</b>: '+(x.kalan||0)+' '+e(x.birim)+(x.gun!=null?' — ≈ '+x.gun+' gün yeter':"")+(x.ted?' <span style="color:#667085">('+e(x.ted)+')</span>':"")+'</div>'}).join("");

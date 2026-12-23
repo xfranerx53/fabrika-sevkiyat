@@ -45,7 +45,7 @@
     if(!D.length||ek&&ek.atla)return calistir();
     var g=grup();
     var hepsi=function(){return D.every(function(x){var a=aninda(x.p);if(a){x.o=js(a.v);return true}return false})};
-    var yaz=function(){var p=calistir();var son=D.map(function(x){return {p:x.p,o:x.o==null?BILINMEZ:x.o,s:x.s}});
+    var yaz=function(){var p;window.__eskiD=D;try{p=calistir()}finally{window.__eskiD=null} /* v231: kalici.js eski değerleri buradan alır */var son=D.map(function(x){return {p:x.p,o:x.o==null?BILINMEZ:x.o,s:x.s}});
       try{p.then(function(){gunlukYaz(son,g,ek&&ek.gunluk)},function(){})}catch(e){}return p};
     if(!bekleyen&&hepsi())return yaz();
     bekleyen++;

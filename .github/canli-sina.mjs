@@ -10,7 +10,7 @@ const MOD = process.argv[2] || "sina";
 const SITE = env("SITE") || "https://sevkiyat-fc22b.web.app/";
 const DB_URL = env("DB_URL") || "https://sevkiyat-fc22b-default-rtdb.firebaseio.com";
 const ISARET = "ZZ SINAMA";                  // tüm test kayıtlarının müşteri adı bununla başlar
-const UID = { adm: "zz-sina-adm", dep: "zz-sina-dep", eks: "zz-sina-eks" };
+const UID = { adm: "zz-sina-adm", dep: "zz-sina-dep", eks: "zz-sina-eks", sof: "zz-sina-sof" };
 const TUM_UID = Object.values(UID);
 const RUN = Date.now().toString(36);
 const log = (...a) => console.log(...a);
@@ -62,6 +62,7 @@ const KUL = {
   adm: { ad: "SINAMA (Claude) Yönetici", kullanici: "zzsinaadm", onay: true, rol: "Depo Görevlisi", yonetici: true },
   dep: { ad: "SINAMA (Claude) Depo", kullanici: "zzsinadep", onay: true, rol: "Depo Görevlisi", yonetici: false },
   eks: { ad: "SINAMA (Claude) Ekstruder", kullanici: "zzsinaeks", onay: true, rol: "Ekstruder Operatörü", yonetici: false },
+  sof: { ad: "SINAMA (Claude) Şoför", kullanici: "zzsinasof", onay: true, rol: "Sevkiyat Sorumlusu", yonetici: false },
 };
 const IS = (no, asama, extra = {}) => ({
   no, musteri: `${ISARET} ${RUN}`, asama, baskiVar: false, isAdi: "SINAMA", urunAdi: "SINAMA", stok: "SINAMA", formul: "SINAMA", fx: "X-PEŞİN", fiyat: 1,
@@ -92,7 +93,7 @@ try {
     pg.hatalar = []; pg.on("pageerror", e => pg.hatalar.push(String(e.message).slice(0, 120)));
     pg.wsBayt = 0; pg.on("websocket", ws => ws.on("framereceived", f => { pg.wsBayt += Buffer.byteLength(f.payload || ""); }));
     pg.on("dialog", d => d.accept().catch(() => { }));
-    await pg.route(/workers\.dev/, r => /\/(yardim|konum)$/.test(new URL(r.request().url()).pathname) ? r.continue() : r.abort()); // push sunucusu çağrılmaz (yardım/konum serbest)
+    await pg.route(/workers\.dev|bildirim\.magambalaj\.com/, r => /\/(yardim|konum|vapid)$/.test(new URL(r.request().url()).pathname) ? r.continue() : r.abort()); // push sunucusu çağrılmaz (yardım/konum serbest)
     await pg.goto(SITE, { waitUntil: "domcontentloaded" });
     await pg.waitForFunction(() => window.firebase && firebase.apps && firebase.apps.length, null, { timeout: 30000 });
     // izin reddi alan okumaları yol adıyla topla (yalnız teşhis; davranışı değiştirmez)
@@ -217,14 +218,44 @@ try {
   ok("Fasona gönderildi (operatör yazabildi)", !!(await poll(async () => { const f = await get("isEmirleri/" + J.j3 + "/fason"); return f && f.aktif === true; })));
   await C.evaluate(n => { tAks("fasongeldi", window.isE.find(e => e.no === n)); return 1; }, NO.j3);
   ok("Fasondan geldi", !!(await poll(async () => { const f = await get("isEmirleri/" + J.j3 + "/fason"); return f && f.aktif === false; })));
+  /* v231: ▶ Başladım (makine seçimiyle birlikte) */
+  await C.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); localStorage.setItem("isKisa", "1"); isListele(); return 1; }); await bekle(800);
+  const basBt = await C.evaluate(id => { const b = document.querySelector('[data-bas="' + id + '"]'); if (!b) return false; b.click(); return true; }, J.j3); await bekle(500);
+  if (basBt) await C.evaluate(() => { const m = document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
+  const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
+  ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
   const tk = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/teslimK").set({ 0: 1 }).then(() => "YAZILDI", e => "RED"), J.j3);
   ok("Operatör teslimK YAZAMIYOR (canlı kural)", tk === "RED", tk);
   const od = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/odeme").set({ bekle: true }).then(() => "YAZILDI", e => "RED"), J.j3);
   ok("Operatör ödeme işareti YAZAMIYOR (canlı kural)", od === "RED", od);
   ok("Operatör sayfasında JS hatası yok", C.hatalar.length === 0, C.hatalar.join(" | "));
 
+  /* ===== C2) ŞOFÖR: İNTERNETSİZ TESLİM (v231 kalici.js) — fotoğraf çevrimdışı çekilir, uygulama kapanır, internet gelince açılınca gönderilir ===== */
+  log("— C2) Şoför, internetsiz teslim —");
+  const uid2 = "zz-u-" + RUN;
+  await D.ref("urunler/" + uid2).set({ musteri: `${ISARET} ${RUN}`, urun: "SINAMA", kg: 12, paket: 1, durum: "sevk_edilecek", arac: "isuzu", sevkSorumluUid: UID.sof, sevkSorumlu: KUL.sof.ad, ekleyen: KUL.adm.ad, ekleyenUid: UID.adm, eklenmeTarihi: Date.now(), tarih: "2026-12-23" });
+  const S1 = await giris("sof", true), sctx = S1.context();
+  ok("Şoför kendisine verilen sevki görüyor", await S1.waitForFunction(id => { try { modSec("sevk"); } catch (e) { } return urunler.some(u => u.id === id); }, uid2, { timeout: 20000 }).then(() => true, () => false));
+  await sctx.setOffline(true); await bekle(4500);
+  await S1.evaluate(id => { const c = document.createElement("canvas"); c.width = 900; c.height = 700; const x = c.getContext("2d"); x.fillStyle = "#cde"; x.fillRect(0, 0, 900, 700); x.fillStyle = "#000"; x.font = "60px sans-serif"; x.fillText("SINAMA IRSALIYE", 60, 200); sevkTur = { tur: "irsaliye", not: "" }; irsKaydet(urunler.find(u => u.id === id), c.toDataURL("image/jpeg", 0.8)); return 1; }, uid2);
+  const sak = await poll(() => S1.evaluate(async () => { const L = await kalici.hepsi(); return L.some(x => x.d.some(d => /\/durum$/.test(d.p))) ? L.length : 0; }), 12);
+  ok("İnternet yokken teslim telefonda saklandı", !!sak, String(sak));
+  ok("Sunucuda henüz teslim değil", (await get("urunler/" + uid2 + "/durum")) === "sevk_edilecek");
+  await S1.close(); await sctx.setOffline(false);
+  const S2 = await sctx.newPage(); S2.hatalar = []; S2.on("pageerror", e => S2.hatalar.push(String(e.message).slice(0, 120))); S2.on("dialog", d => { log("   uyarı: " + d.message().slice(0, 80).replace(/\s+/g, " ")); d.accept().catch(() => { }); });
+  await S2.route(/workers\.dev|bildirim\.magambalaj\.com/, r => r.abort()); await S2.goto(SITE, { waitUntil: "domcontentloaded" });
+  const gon = await poll(async () => { const v = await get("urunler/" + uid2); return v && v.durum === "sevk_edildi" ? v : null; }, 40);
+  ok("Uygulama yeniden açılınca teslim kendiliğinden gönderildi", !!gon && /#[\w-]{20}$/.test(gon.irsaliye || ""), gon ? "foto yok" : "gönderilmedi");
+  const fk = gon && String(gon.irsaliye).split("#")[1];
+  ok("İrsaliyenin tam boy fotoğrafı da ulaştı", !!fk && !!(await poll(async () => await get("fotoTam/" + fk), 10)));
+  if (fk) await D.ref("fotoTam/" + fk).remove();
+  ok("Telefondaki bekleyenler temizlendi", await poll(() => S2.evaluate(async () => (await kalici.hepsi()).length === 0), 10) === true);
+  ok("Şoför sayfasında JS hatası yok", S1.hatalar.length + S2.hatalar.length === 0, S1.hatalar.concat(S2.hatalar).join(" | "));
+  await sctx.close();
+
   /* ===== D) ❓ YARDIM ASİSTANI (gerçek sunucu + yapay zekâ; Türkçe) ===== */
   log("— D) Yardım asistanı —");
+  for (const u of ["https://bildirim.magambalaj.com", "https://mag-bildirim.xfranerxx.workers.dev"]) { const r = await fetch(u + "/sifre-unuttum", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ k: "zz.olmayan" }) }).then(x => x.json(), e => ({ hata: e.message })); ok("«Şifremi unuttum» ucu cevap veriyor (" + new URL(u).hostname.split(".")[0] + ")", r && r.ok === true, JSON.stringify(r)); }
   const ham = await C.evaluate(async () => { try { const u = String((await firebase.database().ref("ayarlar/push/url").once("value")).val() || "").replace(/\/+$/, ""); const t = await firebase.auth().currentUser.getIdToken();
     const r = await fetch(u + "/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "Fire nasıl kaydedilir?", dil: "tr" }) }); return r.status + " " + (await r.text()).slice(0, 300); } catch (e) { return "HATA " + e.message; } });
   log("   sunucu ham cevap: " + String(ham).replace(/\s+/g, " ").slice(0, 300));

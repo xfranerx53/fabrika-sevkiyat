@@ -162,6 +162,6 @@
     try{await firebase.database().ref("sevkAdresleri/"+a.id).update(up);a.konum=k;if(!a.haritaUrl)a.haritaUrl=u;await wpSil(o.id);hesapla();ciz();toast("✓ Konum uygulandı: "+a.ad)}
     catch(er){b.disabled=false;alert("Kaydedilemedi: "+(er&&er.message||er))}}
   window.adrKonumRozet=function(a){return konum(a)?'<span class="badge" style="background:#16a34a">📍 konum ✓</span>':'<span class="badge" style="background:#b45309">⚠ konum yok</span>'};
-  function dugme(){var v=$("vAdr"),s=$("aSay");if(!v||!s||$("aTam"))return;var b=document.createElement("button");b.className="btn b4";b.id="aTam";b.style.margin="-4px 0 10px";b.textContent="🧩 Adres tamamlama (Mikro carileri, haritadan konum)";b.onclick=window.adrTamAc;v.insertBefore(b,s)}
+  function dugme(){var v=$("vAdr"),s=$("aSay");if(!v||!s||$("aTam"))return;var b=document.createElement("button");b.className="btn b4";b.id="aTam";if(typeof sevForm==="function"&&typeof rec!=="undefined"&&rec&&!sevForm())b.classList.add("hide");b.style.margin="-4px 0 10px";b.textContent="🧩 Adres tamamlama (Mikro carileri, haritadan konum)";b.onclick=window.adrTamAc;v.insertBefore(b,s)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
 })();

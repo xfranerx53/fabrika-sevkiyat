@@ -22,6 +22,8 @@
   function ac(el,one){if(!pop)return;try{var a=el.matches(":popover-open");if(a&&one)el.hidePopover();if(!a||one)el.showPopover()}catch(e){}}
   function kapat(el){if(!pop){el.style.display="none";return}try{if(el.matches(":popover-open"))el.hidePopover()}catch(e){}}
 
+  /* v231: bekleyen her kayıt telefonun deposuna da yazıldıysa uygulama kapansa da kaybolmaz */
+  function saklandi(){return bekle>0&&!!window.kalici&&kalici.hepsiSakli()}
   function ciz(){
     var ic,cls;
     if(kesik&&bekle>0){ic="● Bağlantı yok · "+bekle+" kayıt bekliyor";cls="kr"}
@@ -35,16 +37,18 @@
     var goster=kesik||(bekle>0&&gec>0);
     if(goster){
       var m;
+      var sk=saklandi();
       if(kesik)m=bekle>0
-        ?"⚠ İnternet yok. "+bekle+" kayıt telefonda bekliyor; internet gelince otomatik gönderilir. Uygulamayı KAPATMAYIN."
-        :"📴 İnternet yok. Ekrandaki bilgiler güncel olmayabilir. Yaptığınız kayıtlar internet gelince gönderilir; o zamana kadar uygulamayı kapatmayın.";
-      else m="⏳ Kayıt gönderiliyor ("+bekle+")… bağlantı yavaş. Sayfayı kapatmayın.";
+        ?(sk?"📴 İnternet yok. Yaptıklarınız telefonda saklandı; internet gelince kendiliğinden gönderilir."
+            :"⚠ İnternet yok. "+bekle+" kayıt telefonda bekliyor; internet gelince otomatik gönderilir. Uygulamayı KAPATMAYIN.")
+        :"📴 İnternet yok. Ekrandaki bilgiler güncel olmayabilir. Yaptığınız kayıtlar telefonda saklanır, internet gelince gönderilir.";
+      else m="⏳ Kayıt gönderiliyor ("+bekle+")… bağlantı yavaş."+(sk?"":" Sayfayı kapatmayın.");
       ban.className=kesik?"kr":"tu";
       ban.innerHTML="";
       var sp=document.createElement("span");sp.textContent=m;ban.appendChild(sp);
       var b=document.createElement("button");b.type="button";b.textContent="↻ Yeniden dene";
       b.onclick=yenidenDene;ban.appendChild(b);
-      if(kesik){var b3=document.createElement("button");b3.type="button";b3.textContent="🔍 Tanı";b3.onclick=tani;ban.appendChild(b3);var b2=document.createElement("button");b2.type="button";b2.textContent="⟳ Sayfayı yenile";b2.onclick=function(){if(bekle>0&&!confirm("Gönderilmemiş "+bekle+" kayıt var, sayfa yenilenirse kaybolur. Yine de yenilensin mi?"))return;sayfaYenile()};ban.appendChild(b2)}
+      if(kesik){var b3=document.createElement("button");b3.type="button";b3.textContent="🔍 Tanı";b3.onclick=tani;ban.appendChild(b3);var b2=document.createElement("button");b2.type="button";b2.textContent="⟳ Sayfayı yenile";b2.onclick=function(){if(bekle>0&&!saklandi()&&!confirm("Gönderilmemiş "+bekle+" kayıt var, sayfa yenilenirse kaybolur. Yine de yenilensin mi?"))return;sayfaYenile()};ban.appendChild(b2)}
       if(pop)ac(ban,!oncekiKesik);else ban.style.display="block";
     }else{kapat(ban)}
     oncekiKesik=goster;
@@ -159,14 +163,22 @@
   if(R){
     ["set","update","remove","transaction"].forEach(function(m){
       var o=R[m];if(typeof o!=="function")return;
-      R[m]=function(){var p=o.apply(this,arguments);return izle(this,p)};
+      R[m]=function(){var k=window.kalici?kalici.hazirla(m,this,arguments):null,p=o.apply(this,arguments);if(k)kalici.izle(k,p);return izle(this,p)}; /* v231: kalici.js */
     });
   }
 
   window.addEventListener("beforeunload",function(e){
-    if(bekle>0){e.preventDefault();e.returnValue="Gönderilmemiş kayıtlar var. Kapatırsanız kaybolur.";return e.returnValue}
+    if(bekle>0&&!saklandi()){e.preventDefault();e.returnValue="Gönderilmemiş kayıtlar var. Kapatırsanız kaybolur.";return e.returnValue}
   });
 
-  window.bagDurum=function(){return{bagli:!kesik,bekleyen:bekle}};
+  /* v231: BİLDİRİM SUNUCUSUNA İSTEK (bildirim, yardım asistanı, şifre, kur, konum hep buradan). Bazı internet hatları workers.dev adresini
+     kesiyor (22.12 ofis hattı); iki adresten cevap veren bulunup hatırlanır, kesilirse diğerine geçilir. */
+  var SN=["https://bildirim.magambalaj.com","https://mag-bildirim.xfranerxx.workers.dev"],snIyi="",snP=null;
+  function snBul(){if(snIyi)return Promise.resolve(snIyi);if(snP)return snP;var L=[window.pushAdres?pushAdres():""].concat(SN).filter(function(u,i,a){return u&&a.indexOf(u)===i});
+    snP=new Promise(function(ok,no){var n=L.length;L.forEach(function(u,i){setTimeout(function(){var c=new AbortController(),t=setTimeout(function(){c.abort()},9000);
+      fetch(u+"/vapid",{signal:c.signal,cache:"no-store"}).then(function(r){if(!r.ok)throw 0;clearTimeout(t);snIyi=snIyi||u;ok(snIyi)}).catch(function(){clearTimeout(t);if(!--n)no(new Error("Bildirim sunucusuna ulaşılamadı. İnternetinizi kontrol edin."))})},i*900)})});
+    snP.then(function(){snP=null},function(){snP=null});return snP}
+  window.sunucuIste=async function(yol,ops){var u=await snBul();try{return await fetch(u+yol,ops)}catch(e){snIyi="";var y=await snBul();if(y===u)throw e;return fetch(y+yol,ops)}};
+  window.bagDurum=function(){return{bagli:!kesik&&bagli,bekleyen:bekle}};window.bagCiz=ciz;
   ciz();
 })();

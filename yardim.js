@@ -12,11 +12,12 @@
   var me=function(){return typeof user!=="undefined"&&user&&user.uid};
   var dil=function(){return window.dilAktif?dilAktif():"tr"};
   var RTL={ar:1,fa:1,ps:1};
-  var ONER={"Ekstruder Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Makinemi nasıl seçerim?","Stok sayımını nasıl yaparım?"],
+  var ONER={"Ekstruder Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","İşe başladığımı nasıl işaretlerim?","Stok sayımını nasıl yaparım?"],
     "Matbaa Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Formda tik nasıl konur?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Stok sayımını nasıl yaparım?"],
     "Kesim Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Bakım «Yapıldı» nasıl işaretlenir?","Stok sayımını nasıl yaparım?"],
     "Sevkiyat Sorumlusu":["Teslimi nasıl kaydederim?","Rotayı haritada nasıl açarım?","İrsaliye fotoğrafı nasıl çekilir?","Bana verilen sevkleri nerede görürüm?"],
-    "Depo Görevlisi":["Depo girişini nasıl kaydederim?","Stok sayımı nasıl yapılır?","Sevk listesine nasıl alırım?","Araç doluluğunu nerede görürüm?"]};
+    "Depo Görevlisi":["Depo girişini nasıl kaydederim?","Stok sayımı nasıl yapılır?","Sevk listesine nasıl alırım?","Araç doluluğunu nerede görürüm?"],
+    "Muhasebe":["Yeni iş emri nasıl açılır?","Depo girişini nasıl kaydederim?","Tedarikçiye sipariş formu nasıl gönderilir?","Teslim edilen iş Dosyalar'a nasıl geçer?","Kısmi sevk nasıl yapılır?"]};
   var GENEL=["Bildirimler telefona gelmiyor, ne yapmalıyım?","Yönetime nasıl mesaj yazarım?","Yazılar küçük, nasıl büyütürüm?"];
   var KONUS=[],yuklu=false,mesgul=false;
   function anahtar(){return"yardimGecmis_"+(me()||"")}
@@ -43,16 +44,17 @@
       (x.yon?'<div style="margin:2px 0 8px"><button type="button" class="btn b7 sm" data-ydy="'+i+'" style="width:auto;margin:0;padding:7px 12px">✉️ Yönetime sor</button></div>':'')}
   function ciz(){var L=el("ydL");if(!L)return;var h='';
     if(!KONUS.length){var o=(ONER[R().rol]||[]).concat(GENEL);
-      h+='<div style="color:#475569;margin-bottom:8px">Programla ilgili her şeyi sorabilirsiniz. Cevap seçtiğiniz dilde gelir. Örnek sorular:</div>'+o.map(function(s){return'<button type="button" class="btn b6 sm" data-ydo="'+e(s)+'" style="display:block;width:100%;text-align:start;margin:0 0 6px;padding:9px 10px;font-size:15px">'+e(s)+'</button>'}).join("")}
+      h+='<div style="color:#475569;margin-bottom:8px">Programla ilgili her şeyi sorabilirsiniz. Örnek sorular:</div>'+(window.rehberAc?'<button type="button" class="btn b7 sm" id="ydReh" style="display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px;font-size:16px">📖 Kısa anlatım: benim işim bu programda nasıl yapılır?</button>':"")+o.map(function(s){return'<button type="button" class="btn b6 sm" data-ydo="'+e(s)+'" style="display:block;width:100%;text-align:start;margin:0 0 6px;padding:9px 10px;font-size:15px">'+e(s)+'</button>'}).join("")}
     h+=KONUS.map(balon).join("");if(mesgul)h+='<div style="color:#667085;margin:6px 0">⏳ Cevap hazırlanıyor…</div>';
     L.innerHTML=h;L.scrollTop=L.scrollHeight;
+    var rh=el("ydReh");if(rh)rh.onclick=function(){el("dYardim").close();rehberAc()};
     L.querySelectorAll("[data-ydo]").forEach(function(b){b.onclick=function(){sor(b.textContent)}});
     L.querySelectorAll("[data-ydy]").forEach(function(b){b.onclick=function(){yonetimeSor(+b.dataset.ydy,b)}})}
   async function sor(s){s=String(s||"").trim();if(!s||mesgul)return;el("ydS").value="";
     var gec=KONUS.slice(-6).map(function(x){return{r:x.r,t:x.t}});KONUS.push({r:"user",t:s});mesgul=true;ciz();
     var cev=null,hata="";
     try{var u=await sunucu();if(!u)throw new Error("sunucu adresi yok");var t=await firebase.auth().currentUser.getIdToken();
-      var b=baglam(),r=await fetch(u+"/yardim",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(Object.assign({soru:s,dil:dil(),gecmis:gec},b))});
+      var b=baglam(),r=await sunucuIste("/yardim",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(Object.assign({soru:s,dil:dil(),gecmis:gec},b))});
       cev=await r.json().catch(function(){return null});if(!cev)throw new Error("sunucu cevabı okunamadı ("+r.status+")")}catch(er){hata=String(er&&er.message||er)}
     mesgul=false;
     if(cev&&cev.ok){KONUS.push({r:"model",t:cev.cevap,yon:!!cev.yonetim})}

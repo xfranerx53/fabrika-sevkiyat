@@ -98,6 +98,9 @@
       satir:(kul||[]).map(function(k){return{a:(k.ad||"-")+" · "+(k.rol||"-"),b:"@"+(k.kullanici||"-")}})});
     h+=kart({ik:"⏰",baslik:"Geciken iş emirleri",bos:"Geciken iş emri yok",hata:S.hata.is,n:S.is?gec.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",satir:gec.map(isSatir)});
     h+=kart({ik:"📅",baslik:"Bugün termini olan işler",bos:"Bugün termini olan iş yok",hata:S.hata.is,n:S.is?bug.length:null,renk:"ma",git:"is",gitTxt:"İş emirlerine git",satir:bug.map(isSatir)});
+    {var cal=S.is&&window.calisanOzet?calisanOzet(isl):null;
+    h+=kart({ik:"⚙️",baslik:"Şu an çalışan işler",bos:"Şu an «çalışıyor» işaretli iş yok",hata:S.hata.is,n:cal?cal.length:null,renk:"ye",git:"mak",gitTxt:"Makinelere git",
+      satir:(cal||[]).map(function(x){return{a:(x.j.no||"-")+" · "+(x.j.musteri||"-"),b:x.ad+" · "+x.sure+(x.k?" · "+x.k:"")}})})}
     h+=kart({ik:"🚚",baslik:"Sevk edilecekler",bos:"Sevk listesi boş",hata:S.hata.urun,n:ur?ur.length:null,renk:"tu",git:"sevk",gitTxt:"Sevkiyata git",
       satir:(ur||[]).map(function(u){return{a:(u.musteri||"-")+" · "+fmt(u.kg)+" kg",b:(ARACLAR[u.arac]||"araç seçilmedi")+(u.sevkSorumlu?" · "+u.sevkSorumlu:"")}})});
     h+=kart({ik:"💰",baslik:"Bekleyen tahsilat",bos:"Bekleyen tahsilat yok",n:tah?tah.length:null,renk:"tu",git:"tah",gitTxt:"Tahsilata git",
@@ -112,6 +115,7 @@
   }
 
   /* ---------- gezinme ---------- */
+  window.panoAc=function(){acPano()};
   function acPano(){var d=$("dPano");if(!d||!isAdmin())return;ciz();yukle(false);if(!d.open)d.showModal()}
   function git(k){
     if(k==="usr"){$("bAdm").click();return}
