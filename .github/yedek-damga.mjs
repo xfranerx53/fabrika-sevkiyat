@@ -13,9 +13,11 @@ try {
     const durum = (fs.existsSync("pdf-yuklendi") && oku("teshis-pdf/pdf-durum.json")) || oku("pdf-durum.json") || {};
     const ids = Object.keys(tam.dosyalar || {}), alinan = ids.filter(id => durum[id]), P = tam.dosyaPdf || {}, up = {};
     alinan.filter(id => !P[id]).forEach(id => { up["dosyaPdf/" + id] = { z: TS, kim: "Otomatik yedek", uid: "otomatik" }; });
-    up["ayarlar/yedekDurum/pdf"] = { z: TS, n: alinan.length, top: ids.length, hata: ids.length - alinan.length };
+    /* hata: hiç alınamayan ya da değiştiği hâlde yenilenemeyen kayıt sayısı (yükleme olmadıysa bu tur yapılanlar da sayılır) */
+    const s = oku("pdf-sonuc.json") || { n: 0, hata: 0 }, hata = Math.max(ids.length - alinan.length, s.hata + (fs.existsSync("pdf-yuklendi") ? 0 : s.n));
+    up["ayarlar/yedekDurum/pdf"] = { z: TS, n: alinan.length, top: ids.length, hata };
     await db.ref().update(up);
-    console.log(`✅ PDF yedek durumu programa yazıldı: ${alinan.length} / ${ids.length}`);
+    console.log(`✅ PDF yedek durumu programa yazıldı: ${alinan.length} / ${ids.length}${hata ? `, sorunlu: ${hata}` : ""}`);
   } else {
     const b = fs.readdirSync("teshis-yedek").reduce((t, f) => t + fs.statSync("teshis-yedek/" + f).size, 0);
     await db.ref("ayarlar/yedek").set({ zaman: TS, kim: "Otomatik (her gün)", boyut: (b / 1048576).toFixed(2) + " MB" });
