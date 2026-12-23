@@ -1,6 +1,6 @@
 /* rehber.js — 👋 İLK GİRİŞTE KISA ANLATIM (v231)
    Kişi programa bu telefonda ilk kez girince, YALNIZ kendi rolünün işini anlatan tek pencere çıkar («✓ Anladım»). Bir daha çıkmaz;
-   sonradan ❓ Yardım › «📖 Kısa anlatım» ile açılır. Yöneticiye kendiliğinden çıkmaz.
+   sonradan üst çubuktaki 📖 düğmesi, ⚙️ Ayarlar › «📖 Program nasıl kullanılır?» ya da ❓ Yardım ile açılır (v237). Yönetici istediği görevin anlatımını seçip görür. Yöneticiye kendiliğinden çıkmaz.
    + ⚙️ Ayarlar › «🌙 Gün özeti» (yönetici): ayarlar/gunOzet {acik, saat}; özeti bildirim sunucusu her akşam gönderir. */
 (function(){
   const S={
@@ -14,11 +14,15 @@
       ["🚚","<b>SEVKİYAT › HAZIR ÜRÜN</b>: <b>«Sevk Listesine Al»</b> ile şoföre ve araca verin."],["📊","<b>STOK & SİPARİŞ</b>: mal girişi, çıkışı, sayım, tedarikçiye sipariş."]],
     "Muhasebe":[["📋","<b>İŞ EMİRLERİ & ETİKET</b>: <b>«＋ Yeni iş emri aç»</b>; etiketi hazırlayıp <b>«✓ Bitti»</b> ile üretime yollayın."],["📦","<b>ÜRETİM › DEPO</b>: gelen malı <b>«Depoya girişi kaydet»</b> ile yazın."],
       ["🚚","<b>SEVKİYAT</b>: hazır malı şoföre ve araca verin; teslim edilenleri yönetici onaylar, iş DOSYALAR'a geçer."],["📁","<b>DOSYALAR</b>: onaylanan işler, irsaliye fotoğrafıyla burada durur."],["💰","Tahsilat, stok, sipariş, granül ve raporlar menüdeki kendi bölümlerinde."]]};
-  const adim=()=>S[rec&&rec.rol]||(typeof opRol==="function"&&opRol()?S.op:null)||S["Depo Görevlisi"];
+  const ROL=["Ekstruder Operatörü","Matbaa Operatörü","Kesim Operatörü","Depo Görevlisi","Muhasebe","Sevkiyat Sorumlusu"];let rSec="";
+  const adim=()=>isAdmin()&&rSec?(S[rSec]||S.op):S[rec&&rec.rol]||(typeof opRol==="function"&&opRol()?S.op:null)||S["Depo Görevlisi"];
   window.rehberAc=function(ilk){let d=$("dReh");if(!d){d=document.createElement("dialog");d.id="dReh";document.body.appendChild(d)}
-    d.innerHTML='<div class="rhB"><b>'+(ilk?"👋 Hoş geldiniz, "+esc(String(rec&&rec.ad||"").split(" ")[0]):"📖 Kısa anlatım")+'</b><small>'+esc(rec&&rec.rol||"")+'</small></div><div class="rhL">'+
-      adim().concat([["❓","Takılırsanız sağ alttaki <b>❓</b> düğmesine sorunuzu yazın; program size anlatır."]]).map(x=>'<div class="rhS"><i>'+x[0]+'</i><span>'+x[1]+'</span></div>').join("")+'</div><button type="button" class="btn b3 big" id="rhOk">✓ Anladım, başlayalım</button>';
+    d.innerHTML='<div class="rhB"><b>'+(ilk?"👋 Hoş geldiniz, "+esc(String(rec&&rec.ad||"").split(" ")[0]):"📖 Program nasıl kullanılır?")+'</b><small>'+esc(isAdmin()&&rSec||rec&&rec.rol||"")+'</small></div>'+(isAdmin()?'<div style="padding:10px 16px 0"><label style="font-size:13px">Hangi görevin anlatımı?</label><select id="rhRol">'+ROL.map(r=>'<option'+(r===(rSec||rec.rol)?" selected":"")+'>'+esc(r)+'</option>').join("")+'</select></div>':"")+'<div class="rhL">'+
+      adim().concat([["❓","Takılırsanız sağ alttaki <b>❓</b> düğmesine sorunuzu yazın; program size anlatır."]]).map(x=>'<div class="rhS"><i>'+x[0]+'</i><span>'+x[1]+'</span></div>').join("")+'</div><button type="button" class="btn b3 big" id="rhOk">'+(ilk?"✓ Anladım, başlayalım":"✓ Kapat")+'</button>';
+    {const s=$("rhRol");if(s)s.onchange=()=>{rSec=s.value;rehberAc()}}
     $("rhOk").onclick=()=>d.close();if(!d.open)d.showModal()};
+  /* v237: üst çubukta (✉️ 🔔 ⚙️ yanında) sabit 📖 düğmesi */
+  {const c=$("bBell");if(c&&!$("bReh")){const b=document.createElement("button");b.type="button";b.id="bReh";b.className="btn b6 sm";b.textContent="📖";b.title="Program nasıl kullanılır?";b.setAttribute("aria-label",b.title);b.onclick=()=>rehberAc();c.parentNode.insertBefore(b,$("bMsj")||c)}}
   let bak="";
   setInterval(()=>{try{const u=user&&rec&&rec.onay===true?user.uid:"";if(!u||u===bak)return;
     if($("vApp").classList.contains("hide")&&$("vMenu").classList.contains("hide"))return;bak=u;
