@@ -10,7 +10,7 @@
   var $=function(i){return document.getElementById(i)};
   function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function Y(){return window.yzMesaj}
-  function benz(a,b){var c=Y().cek;a=c(a);b=c(b);if(!a||!b)return 0;if(a===b)return 1;var A=a.split(" "),B=b.split(" "),o=A.filter(function(w){return B.some(function(x){return x===w||(w.length>=4&&x.indexOf(w)===0)||(x.length>=4&&w.indexOf(x)===0)})}).length;
+  function benz(a,b){var c=Y().cek;a=c(a);b=c(b);if(!a||!b)return 0;if(a===b)return 1;var tk=function(t){return t.split(" ").filter(function(w,i,L){return L.indexOf(w)===i})},A=tk(a),B=tk(b);var o=A.filter(function(w){return B.some(function(x){return x===w||(w.length>=4&&x.indexOf(w)===0)||(x.length>=4&&w.indexOf(x)===0)})}).length;
     return o?Math.min(0.99,o/Math.min(A.length,B.length)*0.8+(A[0]===B[0]?0.2:0)):0}
   var AMBAR=/ambar|depo|nakliy|kargo|antrepo|lojistik/;
   var ST={m:"",ad:[],mus:null,yer:null,U:[],sec:{},sor:[]};

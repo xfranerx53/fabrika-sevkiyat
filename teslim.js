@@ -118,7 +118,8 @@ $("elOk").onclick=async function(){
     var o=elOku();
     if(eldenT){ /* ---- toplu ---- */
       if(!isAdmin()){hata("Toplu elden teslim yalnız yöneticide.");return}
-      bt.disabled=true;var up={},n=0,tk=0;
+      bt.disabled=true;for(var z=0;z<eldenT.length;z++){try{await isTaze(eldenT[z].e)}catch(er){throw new Error((eldenT[z].e.no||"")+": "+er.message)}}
+      var up={},n=0,tk=0;
       eldenT.forEach(function(x){var r=elKayit(up,x.e,x.P,o,true,"");n++;tk+=r.tkg});
       await db.ref().update(up);$("dElden").close();if(typeof izSec!=="undefined")izSec.clear();
       toast("✓ "+n+" iş elden teslim edildi ("+fmt(r3(tk))+" kg) — Dosyalar'a alındı");eldenT=null;return}
@@ -131,7 +132,7 @@ $("elOk").onclick=async function(){
       if(x.kg>0||x.paket>0)Pd.push({i:x.i,kg:x.kg,paket:x.paket,c:x.c});
       if(u.kg>0?r3(u.kg-x.kg)>0.0005:x.paket<u.paket)tam=false}
     if(!Pd.length){hata("En az bir kalemde teslim miktarı yazın.");return}
-    bt.disabled=true;
+    bt.disabled=true;await isTaze(e);
     var up2={},r=elKayit(up2,e,Pd,o,tam,eldenFoto);
     await db.ref().update(up2);
     if(eldenFoto&&!isAdmin()){try{await db.ref("urunler/"+r.key+"/irsaliye").set(eldenFoto)}catch(er){toast("Kayıt yapıldı ama fotoğraf eklenemedi: "+errText(er))}}

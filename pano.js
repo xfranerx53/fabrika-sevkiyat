@@ -103,6 +103,9 @@
       satir:(cal||[]).map(function(x){return{a:(x.j.no||"-")+" · "+(x.j.musteri||"-"),b:x.ad+" · "+x.sure+(x.k?" · "+x.k:"")}})})}
     h+=kart({ik:"🚚",baslik:"Sevk edilecekler",bos:"Sevk listesi boş",hata:S.hata.urun,n:ur?ur.length:null,renk:"tu",git:"sevk",gitTxt:"Sevkiyata git",
       satir:(ur||[]).map(function(u){return{a:(u.musteri||"-")+" · "+fmt(u.kg)+" kg",b:(ARACLAR[u.arac]||"araç seçilmedi")+(u.sevkSorumlu?" · "+u.sevkSorumlu:"")}})});
+    {var on=typeof urunler!=="undefined"?urunler.filter(function(u){return u.durum==="sevk_edildi"}):[];
+    h+=kart({ik:"✅",baslik:"Onayınızı bekleyen teslimler",bos:"Onay bekleyen teslim yok",n:on.length,renk:"tu",git:"onay",gitTxt:"Onaylamaya git",
+      satir:on.map(function(u){return{a:(u.musteri||"-")+" · "+fmt(u.kg)+" kg",b:"Teslim eden: "+(u.teslimEden||"-")+(u.irsaliyeTarihi?" · "+zm(u.irsaliyeTarihi):"")+(u.geri?" · ↩️ geri gelen mal var":"")}})})}
     h+=kart({ik:"💰",baslik:"Bekleyen tahsilat",bos:"Bekleyen tahsilat yok",n:tah?tah.length:null,renk:"tu",git:"tah",gitTxt:"Tahsilata git",
       satir:(tah||[]).map(function(x){return{a:x.cari||"-",b:(x.not?kes(x.not,50)+" · ":"")+zm(x.zaman)}})});
     h+=kart({ik:"📋",baslik:"Bekleyen talimat",bos:"Bekleyen talimat yok",n:tal?tal.length:null,renk:"tu",git:"tal",gitTxt:"Talimatlara git",
@@ -121,7 +124,9 @@
     if(k==="usr"){$("bAdm").click();return}
     var d=$("dPano");if(d&&d.open)d.close();
     menuOk=true;
+    if(k==="mak"){if(window.makPanelAc)makPanelAc();return}
     if(k==="is")modSec("is");
+    else if(k==="onay"){modSec("sevk");vTabSet("sev");var o=document.querySelector('#tabs button[data-t="sevk_edildi"]');if(o)o.click()}
     else if(k==="sevk"){modSec("sevk");vTabSet("sev")}
     else if(k==="tal"){modSec("sevk");vTabSet("tal")}
     else if(k==="tah"){modSec("sevk");vTabSet("tah")}

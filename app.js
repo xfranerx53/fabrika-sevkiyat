@@ -323,6 +323,7 @@ function irsKaydet(u,src){
   sikistirIrs(src,async d=>{
     if(!d){toast("Fotoğraf çok büyük veya okunamadı, tekrar deneyin.");return}
     try{
+      if(!urunler.some(x=>x.id===u.id)){toast("Bu kayıt artık listenizde yok (ofis geri almış olabilir). Fotoğraf kaydedilmedi; ofisi arayın.");return}
       const cur=urunler.find(x=>x.id===u.id)||u,TS=firebase.database.ServerValue.TIMESTAMP,
         ref=db.ref(M().yol+"/"+u.id),n=irsListe(cur).length,tur=st.tur||"irsaliye",
         nt=tur==="diger"?(st.not||""):"",
@@ -466,7 +467,7 @@ $("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;
   document.querySelectorAll("#tabs button").forEach(b=>b.className=b.dataset.t===t?{hazir:"a1",sevk_edilecek:"a2",sevk_edildi:"a3"}[t]:"");listele()};
 fbKur("q",{d1:"d1",d2:"d2",fn:()=>listele(),nocount:true});
 function filtreli(){
-  document.querySelectorAll("#tabs button").forEach((b,i)=>{const n=b.dataset.t==="sevk_edildi"?0:urunler.filter(u=>u.durum===b.dataset.t).length;b.textContent=M().tab[i]+(n?" ("+n+")":"")});
+  document.querySelectorAll("#tabs button").forEach((b,i)=>{const n=b.dataset.t==="sevk_edildi"&&sofor()?0:urunler.filter(u=>u.durum===b.dataset.t).length;b.textContent=M().tab[i]+(n?" ("+n+")":"")});
   const st=fbDurum("q"),R=urunler.filter(u=>u.durum===tab&&fbEsles(st,[u.musteri,u.urun,u.not,u.adres,u.ekleyen,u.isEmriNo],u.tarih));
   fbSay("q",R.length,urunler.filter(u=>u.durum===tab).length);return R;
 }
@@ -538,7 +539,7 @@ $("liste").onclick=async e=>{
     else if(b.dataset.a==="irsdel")await irsSil(u,b.dataset.k||null);
     else if(b.dataset.a==="irsadd")turAc(u);
     else if(b.dataset.a==="onay"){if(isAdmin()&&confirm("Bu sevk onaylansın ve Dosyalar bölümüne taşınsın mı?"+(u.geri&&!u.geri.tam?"\n\n↩️ "+fmt(u.geri.kg)+" kg geri gelmiş: önce Hazır ürünler'e alınır, teslim edilen kısım onaylanır.":""))){
-      let y=u;if(u.geri&&!u.geri.tam){await geriDepoya(u);const s=await db.ref("urunler/"+u.id).once("value");y=Object.assign({id:u.id},s.val())}await dosyayaTasi(y)}}
+      await durBak("urunler/"+u.id,"sevk_edildi");let y=u;if(u.geri&&!u.geri.tam){await geriDepoya(u);const s=await db.ref("urunler/"+u.id).once("value");y=Object.assign({id:u.id},s.val())}await dosyayaTasi(y)}}
     else if(b.dataset.a==="wa")waGonder(u);
     else if(b.dataset.a==="isgeri")await isGeri(u);
     else if(b.dataset.a==="gerial"){if(sevForm()&&confirm("Geri gelen mal Hazır ürünler'e alınsın mı?"))await geriDepoya(u)}
@@ -548,11 +549,24 @@ $("liste").onclick=async e=>{
     else if(b.dataset.a==="durum"&&mod==="sevk"&&b.dataset.to==="sevk_edildi"){if(!sevForm()&&u.sevkSorumluUid&&u.sevkSorumluUid!==user.uid){toast("Bu sevk başka sorumluya verilmiş.");return}turAc(u)}
     else if(b.dataset.a==="durum"&&mod==="sevk"&&b.dataset.to==="hazir"&&!sevForm()){toast("Sevki iptal etmeyi yalnız ofis yapabilir.");return}
     else if(b.dataset.a==="durum"&&((u.durum==="sevk_edilecek"&&b.dataset.to==="hazir")||(u.durum==="sevk_edildi"&&b.dataset.to==="sevk_edilecek"))&&!confirm((b.dataset.to==="hazir"?"Sevkiyat İPTAL edilsin mi?":"Teslim GERİ ALINSIN mı?")+"\n\n"+((u.musteri||"")+(u.urun?" / "+u.urun:"")).trim()+"\n("+b.textContent.trim()+")"))return;
-    else if(b.dataset.a==="durum"){const up={durum:b.dataset.to};up.teslimEden=b.dataset.to==="sevk_edildi"?ad():null;if(mod==="sevk"&&b.dataset.to==="hazir"&&sevForm()){up.geri=null;up.arac=null;up.sevkSorumlu=null;up.sevkSorumluUid=null;up.rotaSira=null}await db.ref(M().yol+"/"+u.id).update(up);
+    else if(b.dataset.a==="durum"){const up={durum:b.dataset.to};up.teslimEden=b.dataset.to==="sevk_edildi"?ad():null;if(mod==="sevk"&&b.dataset.to==="hazir"&&sevForm()){up.geri=null;up.arac=null;up.sevkSorumlu=null;up.sevkSorumluUid=null;up.rotaSira=null}await durBak(M().yol+"/"+u.id,u.durum,"teslimEden");await db.ref(M().yol+"/"+u.id).update(up);
       if(mod==="sevk"&&window.bil&&u.sevkSorumluUid&&(b.dataset.to==="hazir"||b.dataset.to==="sevk_edilecek"))bil(["u_"+u.sevkSorumluUid,"yon"],{t:"sevk",ik:"↩️",b:b.dataset.to==="hazir"?"↩️ Sevkiyat iptal edildi (hazır ürünlere döndü): "+(u.musteri||"-"):"↩️ Teslim geri alındı: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet",git:"sev:"+b.dataset.to})}
     else if(b.dataset.a==="del"&&confirm("Bu kayıt silinsin mi?"+(u.kismiK?"\nKısmi sevk parçası: iş emri ("+(u.isEmriNo||"")+") silinmez, miktar işe geri eklenir.":u.isEmriId?"\nBağlı iş emri ("+(u.isEmriNo||"")+") de silinecek.":""))){await silCop(M().yol,u.id,(u.musteri||"")+" / "+(u.urun||""),isAdmin()?["fiyatlar/sevk/"+u.id]:[]);if(mod==="sevk"&&window.bil&&u.durum!=="hazir")bil(["u_"+(u.sevkSorumluUid||""),"yon"],{t:"sevk",ik:"🗑️",b:"🗑️ Sevkiyat kaydı silindi: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet"});const bn=await bagliIsEmriSil(u.isEmriId,u.id,u);toast("Silindi (Çöp kutusuna alındı)"+(bn?" · iş emri "+bn+" de silindi":""))}
   }catch(err){toast(errText(err))}
 };
+/* v233: pencere açıkken aynı işi başka biri yapmış olabilir → kaydetmeden önce sunucudaki son hâline bakılır.
+   null = silinmiş, undefined = okunamadı (internet yok: ekrandaki bilgiyle devam edilir) */
+async function taze(yol){try{const s=await Promise.race([db.ref(yol).once("value"),new Promise((_,no)=>setTimeout(()=>no(0),window.bagDurum&&!bagDurum().bagli?50:4000))]);return s.val()}catch(e){return undefined}}
+/* kayıt silinmiş / taşınmış ya da durumu değişmişse anlaşılır hata (bek: beklenen durum) */
+async function durBak(yol,bek,kim){const c=await taze(yol);if(c===undefined)return null;if(c===null)throw new Error("Bu kayıt az önce başka biri tarafından silinmiş ya da Dosyalar'a taşınmış. Değişiklik yapılmadı.");
+  if(bek&&c.durum!==bek)throw new Error("Bu kaydı az önce başka biri işledi"+(kim&&c[kim]?" ("+c[kim]+")":"")+". İkinci kez kaydedilmedi.");return c}
+window.durBak=durBak;
+const ayniMi=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null);
+/* iş emri hâlâ beklenen durumda mı? değilse anlaşılır hata fırlatır */
+async function isTaze(e,as){const c=await taze("isEmirleri/"+e.id);if(c===undefined)return;if(c===null)throw new Error("Bu iş emri silinmiş. Kaydedilmedi; pencereyi kapatın.");
+  if(as&&c.asama!==as){const l=(c.log&&c.log[as])||{};throw new Error(as==="depo"&&+l.kg>=0&&l.zaman&&["bitti"].includes(c.asama)?"Bu işin depo girişi zaten yapılmış: "+fmt(l.kg)+" kg · "+fmt(l.paket)+" paket ("+(l.kim||"?")+"). İkinci kez kaydedilmedi.":"Bu iş artık bu aşamada değil (şu an: "+(ASL[c.asama]||c.asama)+"). Kaydedilmedi.")}
+  if(c.aktarildi)throw new Error("Bu iş az önce sevkiyata verilmiş ya da teslim edilmiş. İkinci kez kaydedilmedi.");
+  if(!ayniMi(c.teslimK,e.teslimK))throw new Error("Bu işten az önce kısmi sevk yapılmış, kalan miktar değişti. Pencereyi kapatıp yeniden açın.")}
 /* ---------- Sevk listesine al: sevkiyat sorumlusu + araç seçimi ---------- */
 let aracU=null,sorL=[];
 async function aracAc(u){
@@ -580,6 +594,9 @@ $("aracOk").onclick=async()=>{
   let kalA=null;try{kalA=window.bolOku?bolOku(u):null}catch(er){$("aracE").textContent=er.message;return}
   const b=$("aracOk");b.disabled=true;
   try{
+    {const c=await taze(M().yol+"/"+u.id);if(c===null)throw new Error("Bu kayıt silinmiş ya da geri alınmış. Kaydedilmedi.");
+     if(c&&c.durum!==u.durum)throw new Error(c.durum==="sevk_edildi"?"Bu ürün zaten teslim edilmiş ("+(c.teslimEden||"?")+").":c.durum==="sevk_edilecek"?"Bu ürün az önce sevke verilmiş: "+(c.sevkSorumlu||"?")+" · "+(ARACLAR[c.arac]||"?")+". Değiştirmek için SEVK EDİLECEK sekmesine bakın.":"Bu ürünün durumu değişmiş. Pencereyi kapatıp listeye bakın.");
+     if(c&&(+c.kg||0)!==(+u.kg||0))throw new Error("Bu ürünün miktarı değişmiş (şu an "+fmt(c.kg)+" kg). Pencereyi kapatıp yeniden açın.")}
     if(kalA){const up={};await urunBol(up,u,kalA,"Kalan kısım");await db.ref().update(up);toast("Kalan kısım Hazır ürünler'de bırakıldı")} /* v215 */
     const mt=(!u.adres&&!u.haritaUrl&&window.musteriTeslimAlan)?musteriTeslimAlan(u.musteri):{};/* v142: teslim yeri Müşterilerim'den */
     await db.ref(M().yol+"/"+u.id).update(Object.assign({durum:"sevk_edilecek",teslimEden:null,arac:ar,sevkSorumlu:x.ad,sevkSorumluUid:x.uid,geri:null},u.arac!==ar||u.durum!=="sevk_edilecek"?{rotaSira:null}:{},mt.haritaUrl||mt.adres?mt:{}));
@@ -2467,7 +2484,7 @@ function depoKalem(e){const d=(e.log&&e.log.depo)||{},C=icols(e),T=e.teslimK||{}
   /* v199: kısmi teslimde (teslimK) daha önce teslim edilen miktar düşülür → depoda KALAN */
   return L.map(x=>{const t=T[x.i]||{};return Object.assign(x,{kg:Math.max(0,Math.round((x.kg-(+t.kg||0))*1000)/1000),paket:Math.max(0,x.paket-(+t.paket||0))})}).filter(x=>x.kg>0||x.paket>0||(!Array.isArray(d.kalem)&&!e.teslimK))}
 /* depodaki malı Sevkiyat › HAZIR ÜRÜN listesine aktarır (BİTEN'deki düğme ve depo girişi kullanır) */
-async function hazirYap(e){const P=depoKalem(e),TS=firebase.database.ServerValue.TIMESTAMP;
+async function hazirYap(e){await isTaze(e);const P=depoKalem(e),TS=firebase.database.ServerValue.TIMESTAMP;
   if(e.teslimK){if(await kismiYaz(e.id,P.filter(x=>x.kg>0||x.paket>0)))toast("✓ Kalan mal sevkiyata hazır — iş emri kapandı");return} /* v214 */
   const up={},key=db.ref("urunler").push().key,{lines,tkg,tpk,rec}=urunKaydi(e,P,true);
   up["urunler/"+key]=Object.assign({durum:"hazir"},rec);
@@ -2503,6 +2520,7 @@ $("dpOk").onclick=async()=>{
   if(bosK&&!confirm("Kalan mal yok; iş emri kısmi sevklerle tamamlandı olarak KAPATILSIN mı?"))return;
   $("dpOk").disabled=true;
   try{
+    if(!depoDuz)await isTaze(e,"depo");
     const TSd=firebase.database.ServerValue.TIMESTAMP,up={},tkr=Math.round(tk*1000)/1000;
     if(depoDuz){ /* v199: yanlış depo girişini düzelt (yalnız yönetici; aktarılmamış, kısmi teslim yapılmamış iş) */
       const od=(e.log&&e.log.depo)||{};

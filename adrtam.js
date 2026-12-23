@@ -14,7 +14,7 @@
   var GEREKSIZ=/\b(ltd|sti|st|a s|as|tic|san|ve|ins|paz|sanayi|ticaret|limited|sirketi|anonim|ith|ihr|dis|mam|gida|ambalaj|plastik|unlu|mamulleri|mamuleri|insaat|pazarlama|tekstil|ekmek|firin|kuruyemis|matbaacilik|end|urn|amb|tem|urunleri|tur|grup|group|depo|ambar|ambari|cerkezkoy|silivri)\b/g;
   function cek(x){return nrm(x).replace(GEREKSIZ," ").replace(/\b\d+\b/g," ").replace(/\s+/g," ").trim()}
   /* v141: ilk ayırt edici kelime (≥4 harf, Türkçe ek için baş eşleşme) güçlü işaret; kısa kayıtlı adın kelimeleri uzun cari adında geçiyorsa yüksek puan */
-  function benz(a,b){a=cek(a);b=cek(b);if(!a||!b)return 0;if(a===b)return 1;var A=a.split(" "),B=b.split(" ");
+  function benz(a,b){a=cek(a);b=cek(b);if(!a||!b)return 0;if(a===b)return 1;var tk=function(t){return t.split(" ").filter(function(w,i,L){return L.indexOf(w)===i})},A=tk(a),B=tk(b);
     var es=function(w,x){return w===x||(w.length>=4&&x.length>=4&&(w.indexOf(x)===0||x.indexOf(w)===0))};
     var o=A.filter(function(w){return B.some(function(x){return es(w,x)})}).length;if(!o)return 0;
     var ilk=es(A[0],B[0])&&A[0].length>=4;return Math.min(0.99,(o/Math.min(A.length,B.length))*0.6+(ilk?0.35:0)+(o>=2?0.1:0))}

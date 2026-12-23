@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v232 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v233 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -83,6 +83,10 @@ Sürüm v232 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Mal geri geldiyse (şoför): «✓ Teslim Edildi» → «↩️ Eksik teslim / teslim edilemedi» → neden seçilir. Hiç teslim edilemediyse kırmızı düğme; bir kısmı geri geldiyse geri gelen kg/paket yazılıp «📸 Kalanı teslim ettim» ile fotoğraf çekilir. Ofise bildirim gider. Ofis, SEVK EDİLEN'de kırmızı kutudaki «📥 Geri geleni depoya al» ile malı Hazır ürünler'e geri koyar; teslim kaydında yalnız teslim edilen miktar kalır.
 - Şoför başka şoföre verilmiş sevki teslim edemez, sevki iptal edemez (yalnız ofis iptal eder). Yanlış teslimi geri almak için ofise söyler.
 - Şoföre yeni sevk verilince ya da aracı değişince bildirim gelir.
+- Teslim edilen iş (SEVK EDİLEN) yöneticinin onayını bekler: «✅ ONAYLA (Dosyalara taşı)». Bekleyenler Yönetici Paneli'nde «Onayınızı bekleyen teslimler» kartında ve menüde SEVKİYAT kutusunda yazar.
+- Talimat (Sevkiyat › TALİMAT): ofis «+ Yeni talimat» ile şoförlere iş yazar (fotoğraf ve adres eklenebilir). Şoför işi bitirince «Yaptım»a basar; talimatı verene bildirim gider.
+- Tahsilat (Sevkiyat › TAHSİLAT): «+ Tahsilat talebi» = şu müşteriden para alınacak. Şoför parayı alınca o talepte «Tahsil ettim»e basıp nakit / çek tutarını ve makbuz numarasını yazar. Talep açılmadan alınan para için üstteki «✓ Tahsil ettim» kullanılır; aynı müşterinin bekleyen talebi varsa program kapatmayı sorar.
+- Aynı kaydı iki kişi aynı anda işlerse ikincisine «az önce başka biri işledi» uyarısı çıkar, hiçbir şey iki kez yazılmaz.
 
 === 🤖 YAPAY ZEKÂ (Menü) ===
 - Bugünkü iş sırası (aşama başına önerilen sıra, aynı formül ve renk art arda), sevkiyat rotası, stok uyarıları. Operatör kendi aşamasının sırasını görür, şoför rotayı görür.

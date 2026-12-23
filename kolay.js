@@ -23,9 +23,9 @@
     if(sofor())yaz("stok","Stoğa bak, giriş / çıkış yaz",0)}
   /* sevkiyat sayıları zaten bellekte: her turda güncel */
   function sevkYaz(){
-    if(modGor("sevk")){const h=urunler.filter(u=>u.durum==="hazir").length,e=urunler.filter(u=>u.durum==="sevk_edilecek"),b=e.filter(u=>u.sevkSorumluUid===user.uid).length;
+    if(modGor("sevk")){const oy=isAdmin()?urunler.filter(u=>u.durum==="sevk_edildi").length:0,h=urunler.filter(u=>u.durum==="hazir").length,e=urunler.filter(u=>u.durum==="sevk_edilecek"),b=e.filter(u=>u.sevkSorumluUid===user.uid).length;
       if(sofor())yaz("sevk",b?b+" teslimat sizi bekliyor":"Size verilen sevkiyat yok",b);
-      else yaz("sevk",h||e.length?h+" hazır · "+e.length+" sevk edilecek":"Hazır ürün yok",h)}}
+      else yaz("sevk",h||e.length||oy?h+" hazır · "+e.length+" sevk edilecek"+(oy?" · "+oy+" teslim onayınızı bekliyor":""):"Hazır ürün yok",h+oy)}}
   function menu(){const w=document.querySelector("#vMenu .menuWrap");if(!w)return;
     const u=user&&rec&&rec.onay===true?user.uid:"";if(u!==kim){kim=u;son=0;Object.keys(DEF).forEach(k=>yaz(k,"",0))}
     const acik=!!u&&menuAcik(),yeni=acik&&!vardi;vardi=acik;if(!acik)return;
