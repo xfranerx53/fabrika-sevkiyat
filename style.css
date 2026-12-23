@@ -717,3 +717,10 @@ html.byz2 .full{grid-column:auto}
 @media(max-width:560px){#ulist .urow{flex-direction:column;align-items:stretch}#ulist .urow select{width:100%;padding:9px!important;font-size:16px!important}.uBt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.uBt .btn{margin:0;width:100%}.uBt small{grid-column:1/-1}}
 @media(max-width:700px){body:has(dialog[open]) #sesB:not(.on){width:42px!important;height:42px!important;font-size:19px!important;inset:auto 4px 6px auto!important;opacity:.8}}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr)}#tabs button{line-height:1.2}
+/* v236 toplu seçim */
+.tpBar .btn{width:auto;margin:0}.tpBar>.btn{margin:0 0 8px}.tpK{cursor:pointer;position:relative;padding-right:44px!important}.tpK button,.tpK a{pointer-events:none}
+.item.tpK::after,tr.tpK td:first-child::before{content:"";box-sizing:border-box;width:26px;height:26px;border:2px solid #64748b;border-radius:6px;background:#fff;color:#fff;font-weight:900;text-align:center;line-height:22px}
+.item.tpK::after{position:absolute;top:8px;right:8px}tr.tpK td:first-child::before{display:inline-block;margin-right:6px;vertical-align:middle}
+.item.tpS{box-shadow:0 0 0 3px #2563eb;background:#eff6ff}tr.tpS td{background:#dbeafe!important}.item.tpS::after,tr.tpS td:first-child::before{content:"✓";background:#2563eb;border-color:#2563eb}
+.tpPen{width:94vw;max-width:560px;max-height:92vh;overflow:auto;border:0;border-radius:14px;padding:14px;margin:auto;inset:0}.tpPen h3{margin:0 0 8px}.tpOz{max-height:22vh;overflow:auto;background:#f8fafc;border-radius:8px;padding:8px;margin-bottom:8px;font-size:14px}.tpAlt{display:flex;gap:8px;margin-top:10px}.tpAlt .btn{margin:0}
+.tpIs{border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:6px}.tpSt{display:grid;grid-template-columns:1fr 84px 76px;gap:6px;align-items:center;margin-top:4px}.tpSt span{font-size:14px;min-width:0;overflow-wrap:anywhere}.tpSt small{display:block;color:#64748b}.tpSt input{padding:8px;margin:0;min-width:0}.tpBek{border:0;border-radius:14px;padding:22px 28px;font-weight:800;margin:auto;inset:0}

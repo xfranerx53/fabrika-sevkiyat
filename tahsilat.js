@@ -132,12 +132,18 @@
         await db.ref().update(g);toast("Tekrar bekliyor durumuna alındı");
         if(window.bil)bil(["u_"+(x.alanUid||""),"u_"+(x.talepUid||""),"muh"],{t:"tahsilat",ik:"↩️",b:"↩️ Tahsilat geri alındı: "+x.cari,m:"Kayıt tekrar «bekliyor» oldu (önceki: "+oz(x)+")",git:"tah"});
       }else if(b.dataset.a==="sil"&&confirm("Bu tahsilat kaydı silinsin mi?\n(Çöp kutusuna taşınır ve denetim günlüğüne yazılır; yönetici geri yükleyebilir)")){
-        var bs=(x.durum==="alindi"?"💰 ":"⏳ ")+x.cari+(x.durum==="alindi"?" · "+para(tutar(x)):"");
-        if(await silCop("tahsilatlar",id,bs)){toast("Kayıt çöp kutusuna taşındı");
-          if(window.bil)bil([x.durum==="alindi"?"muh":"sor","u_"+(x.talepUid||"")],{t:"tahsilat",ik:"🗑️",b:"🗑️ Tahsilat kaydı silindi: "+x.cari,m:x.durum==="alindi"?oz(x):(x.not||"Bekleyen talep iptal edildi"),git:"tah"})}
+        if(await tahSil(x))toast("Kayıt çöp kutusuna taşındı");
       }
     }catch(err){toast(errText(err))}
   };
+  /* v236: tek ve toplu silmede ortak */
+  window.tahBul=function(id){return L.find(function(y){return y.id===id})};
+  window.tahSil=tahSil;
+  async function tahSil(x){var id=x.id;
+        var bs=(x.durum==="alindi"?"💰 ":"⏳ ")+x.cari+(x.durum==="alindi"?" · "+para(tutar(x)):"");
+        if(!await silCop("tahsilatlar",id,bs))return false;
+          if(window.bil)bil([x.durum==="alindi"?"muh":"sor","u_"+(x.talepUid||"")],{t:"tahsilat",ik:"🗑️",b:"🗑️ Tahsilat kaydı silindi: "+x.cari,m:x.durum==="alindi"?oz(x):(x.not||"Bekleyen talep iptal edildi"),git:"tah"});
+          return true}
   /* "Nakit 1.000 · Çek 500 · Makbuz 123" gibi kısa özet (denetim günlüğü için) */
   function oz(x){var p=[];if(+x.nakit>0)p.push("Nakit "+para(x.nakit));if(+x.cek>0)p.push("Çek "+para(x.cek));if(x.makbuzNo)p.push("Makbuz "+x.makbuzNo);return p.join(" · ")||"-"}
 

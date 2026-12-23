@@ -281,6 +281,9 @@
     }catch(err){$("grE").textContent=errText(err)}
     b.disabled=false;
   };
+  /* v236: tek ve toplu silmede ortak */
+  window.granBul=function(id){return K.find(function(y){return y.id===id})};
+  window.granSil=function(x){var g=secili();return silCop("granulKayit",x.id,"♻️ "+(g?g.ad:"Granül")+" · "+tarihTR(x.tarih)+(x.giden?" · giden "+fmt(x.giden)+" kg":"")+(x.gelen?" · gelen "+fmt(x.gelen)+" kg":"")+(x.odeme?" · ödeme "+fmt(x.odeme)+" ₺":""))};
   function listeTikla(e){
     var b=e.target.closest("button[data-a]");if(!b)return;
     var x=K.find(function(y){return y.id===b.dataset.id});if(!x)return;
@@ -288,9 +291,8 @@
       try{
         if(b.dataset.a==="duz")ac("hepsi",x);
         else if(b.dataset.a==="sil"){
-          var g=secili();
           if(!confirm(tarihTR(x.tarih)+" tarihli kayıt silinsin mi?\n(Çöp kutusuna taşınır; yönetici geri yükleyebilir)"))return;
-          if(await silCop("granulKayit",x.id,"♻️ "+(g?g.ad:"Granül")+" · "+tarihTR(x.tarih)+(x.giden?" · giden "+fmt(x.giden)+" kg":"")+(x.gelen?" · gelen "+fmt(x.gelen)+" kg":"")+(x.odeme?" · ödeme "+fmt(x.odeme)+" ₺":"")))toast("Kayıt çöp kutusuna taşındı");
+          if(await granSil(x))toast("Kayıt çöp kutusuna taşındı");
         }
       }catch(err){toast(errText(err))}
     })();
