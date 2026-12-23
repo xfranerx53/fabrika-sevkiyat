@@ -14,7 +14,7 @@
   function nrm(x){return(typeof trn==="function"?trn(x):String(x||"").toLowerCase()).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
   var GN=/\b(ltd|sti|st|a s|as|tic|san|ve|ins|paz|sanayi|ticaret|limited|sirketi|anonim|ith|ihr|dis|mam|gida|ambalaj|plastik|unlu|mamulleri|mamuleri|insaat|pazarlama|tekstil|ekmek|firin|kuruyemis|matbaacilik|end|urn|amb|tem|urunleri|tur|grup|group|depo|ambar|ambari|x)\b/g;
   function cek(x){return nrm(x).replace(GN," ").replace(/\b\d+\b/g," ").replace(/\s+/g," ").trim()}
-  function benz(a,b){a=cek(a);b=cek(b);if(!a||!b)return 0;if(a===b)return 1;var A=a.split(" "),B=b.split(" ");
+  function benz(a,b){a=cek(a);b=cek(b);if(!a||!b)return 0;if(a===b)return 1;var tk=function(t){return t.split(" ").filter(function(w,i,L){return L.indexOf(w)===i})},A=tk(a),B=tk(b); /* v233: aynı kelime iki kez sayılmaz («ARSLAN … MUSA ARSLAN» yanlış firmaya gidiyordu) */
     var es=function(w,x){return w===x||(w.length>=4&&x.length>=4&&(w.indexOf(x)===0||x.indexOf(w)===0))};
     var o=A.filter(function(w){return B.some(function(x){return es(w,x)})}).length;if(!o)return 0;
     var ilk=es(A[0],B[0])&&A[0].length>=4;return Math.min(0.99,(o/Math.min(A.length,B.length))*0.6+(ilk?0.35:0)+(o>=2?0.1:0))}
@@ -42,8 +42,17 @@
   function hepsiOnb(){return HEP||(HEP=hepsi())}
   window.musteriBul=function(ad){if(!ad)return null;var anah=String(ad);if(anah in BUL)return BUL[anah];return BUL[anah]=bul0(ad)};
   function bul0(ad){var L=hepsiOnb(),q=cek(ad),n=nrm(ad);if(!q&&!n)return null;
-    var t=L.find(function(x){return nrm(x.ad)===n})||L.find(function(x){return x.c&&nrm(x.c.ad)===n})||L.find(function(x){return cek(x.ad)===q});if(t)return t;
-    var en=null,eb=0;L.forEach(function(x){var b=benz(ad,x.ad);if(b>eb){eb=b;en=x}});return eb>=0.75?en:null}
+    var t=L.find(function(x){return nrm(x.ad)===n})||L.find(function(x){return x.c&&nrm(x.c.ad)===n})||null;if(t)return t;
+    /* v233: önce «ortak kelimeler» (firma türü, şehir gibi) dahil bakılır; aynı güçte iki aday varsa SEÇİLMEZ (yanlış adres vermektense boş) */
+    var W=n.split(" ").filter(function(w,i,l){return l.indexOf(w)===i&&!/^(ltd|sti|st|a|s|as|tic|san|ve|sanayi|ticaret|limited|sirketi|anonim)$/.test(w)}),
+      ort=function(x){var y=(" "+nrm(x.ad)+" "+(x.c&&x.c.ad!==x.ad?nrm(x.c.ad)+" ":""));return W.filter(function(w){return y.indexOf(" "+w+" ")>=0}).length/Math.max(1,W.length)};
+    var S=[];L.forEach(function(x){var o=ort(x),b=q&&cek(x.ad)===q?1:Math.max(benz(ad,x.ad),W.length>=2&&o===1?0.97:0);if(b>=0.75)S.push({x:x,b:b,p:b+o*0.5})});
+    if(!S.length)return null;S.sort(function(a,b){return b.p-a.p});
+    var T=S.filter(function(s){return S[0].p-s.p<0.02}),tam=T.filter(function(s){return s.b===1});if(tam.length)T=tam;if(T.length===1)return T[0].x;
+    /* aynı müşterinin iki Mikro kaydı (ör. «- X»): son hareketi yeni olan; farklı firmalarsa hiçbiri */
+    var kum=function(s){return cek(s.x.ad).split(" ").filter(function(w,i,l){return l.indexOf(w)===i}).sort().join(" ")},k0=kum(T[0]);
+    if(!T.every(function(s){return kum(s)===k0}))return null;
+    return T.sort(function(a,b){return String((b.x.c&&b.x.c.son)||"").localeCompare(String((a.x.c&&a.x.c.son)||""))})[0].x}
   window.musteriTeslim=function(ad,o){var x=window.musteriBul(ad);if(!x)return null;var k=kendi(x),t=o&&o.kendi?k:teslim(x);
     return{musteri:x,adres:t,ambar:!!(t&&k&&t.id!==k.id)||!!(t&&!k&&x.m.teslimId),not:x.m.teslimNot||""}};
   window.musteriTeslimAlan=function(ad){var r=window.musteriTeslim(ad);if(!r||!r.adres)return{adres:"",haritaUrl:""};var a=r.adres;

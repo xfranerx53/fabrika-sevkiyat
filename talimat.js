@@ -72,7 +72,7 @@
         if(!isAdmin())return;
         if(confirm("Bu talimat Dosyalar bölümüne taşınsın mı?\n(Tamamlananlar listesinden kalkar, Dosyalar'da görünür; yönetici geri çıkarabilir)"))await kayitDosyala("sevkTalimat",x,"talimat");
       }else if(b.dataset.a==="geri"){
-        var g={};g["sevkTalimat/"+id+"/durum"]="bekliyor";g["sevkTalimat/"+id+"/yapan"]=null;g["sevkTalimat/"+id+"/yapanUid"]=null;g["sevkTalimat/"+id+"/yapilmaZaman"]=null;
+        var g={};g["sevkTalimat/"+id+"/durum"]="bekliyor";await durBak("sevkTalimat/"+id,"yapildi");g["sevkTalimat/"+id+"/yapan"]=null;g["sevkTalimat/"+id+"/yapanUid"]=null;g["sevkTalimat/"+id+"/yapilmaZaman"]=null;
         await db.ref().update(g);
         if(window.bil)bil(["u_"+(x.atayanUid||"")],{t:"talimat",ik:"↩️",b:"↩️ Talimat tekrar bekliyor (geri alındı)",m:String(x.metin||"").slice(0,200),git:"tal"});
       }else if(b.dataset.a==="sil"&&confirm("Bu talimat silinsin mi?\n(Çöp kutusuna taşınır; yönetici geri yükleyebilir)")){
@@ -93,7 +93,7 @@
     bt.disabled=true;
     try{
       var u={};u["sevkTalimat/"+id+"/durum"]="yapildi";u["sevkTalimat/"+id+"/yapan"]=String((rec&&rec.ad)||"?").slice(0,100);u["sevkTalimat/"+id+"/yapanUid"]=user.uid;u["sevkTalimat/"+id+"/yapilmaZaman"]=firebase.database.ServerValue.TIMESTAMP; /* sunucu saati */
-      await db.ref().update(u);
+      await durBak("sevkTalimat/"+id,"bekliyor","yapan");await db.ref().update(u);
       yapId=null;$("dTalOn").close();toast("✓ Talimat yapıldı olarak işaretlendi");
       if(window.bil)bil(["u_"+(x.atayanUid||""),"yon"],{t:"talimat",ik:"✅",b:"✅ Talimat yapıldı — "+String((rec&&rec.ad)||""),m:String(x.metin||"").slice(0,200),git:"tal"});
     }catch(err){toast(errText(err))}
@@ -139,7 +139,7 @@
         u[p+"metin"]=m.slice(0,500);
         ["adres","haritaUrl","adresAd"].forEach(function(f){u[p+f]=adr[f]!==undefined?adr[f]:null});
         if(m===mevcut.metin&&["adres","haritaUrl","adresAd"].every(function(f){return (adr[f]||"")===(mevcut[f]||"")})){$("talE").textContent="Değişiklik yapmadınız.";b.disabled=false;return}
-        await db.ref().update(u);
+        await durBak("sevkTalimat/"+mevcut.id);await db.ref().update(u);
         if(mevcut.durum!=="yapildi")if(window.bil)bil(["sor"],{t:"talimat",ik:"✏️",b:"✏️ Talimat değişti",m:m.slice(0,200)+(adr.adresAd||adr.adres?" · 📍 "+(adr.adresAd||adr.adres):""),git:"tal"});
         $("dTal").close();toast("✓ Talimat düzeltildi");b.disabled=false;return;
       }

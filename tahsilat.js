@@ -121,6 +121,7 @@
         if(confirm("Bu tahsilat kaydı Dosyalar bölümüne taşınsın mı?\n(Alınanlar listesinden kalkar, Dosyalar'da görünür; yönetici geri çıkarabilir)"))await kayitDosyala("tahsilatlar",x,"tahsilat");
       }else if(b.dataset.a==="geri"){
         if(!confirm("Tahsilat tekrar 'bekliyor' durumuna alınsın mı? (Girilen tutar ve fotoğraflar kayıttan kalkar; eski hali çöp kutusuna ve denetim günlüğüne yazılır, yönetici geri yükleyebilir)"))return;
+        await durBak("tahsilatlar/"+id,"alindi");
         /* eski hali (tutar + fotoğraf dahil) çöp kutusuna: yönetici "Geri yükle" ile alınmış haline döndürebilir */
         var raw=JSON.parse(JSON.stringify(x));delete raw.id;
         var ck=db.ref("cop").push().key,kim=ad(),g={},p="tahsilatlar/"+id+"/";
@@ -202,7 +203,7 @@
         if(cr===(mevcut.cari||"")&&nt2===(mevcut.not||"")&&!adrFark(adr,mevcut)){$("tahE").textContent="Değişiklik yapmadınız.";b.disabled=false;return}
         var pt="tahsilatlar/"+mevcut.id+"/",ut={};
         ut[pt+"cari"]=cr;ut[pt+"not"]=nt2?nt2.slice(0,300):null;adrYaz(ut,pt,adr);
-        await db.ref().update(ut);
+        await durBak("tahsilatlar/"+mevcut.id,"bekliyor","alan");await db.ref().update(ut);
         if(window.bil)bil(["sor"],{t:"tahsilat",ik:"✏️",b:"✏️ Tahsilat talebi değişti: "+cr,m:(nt2||"")+(adr.adresAd||adr.adres?" · 📍 "+(adr.adresAd||adr.adres):""),git:"tah"});
         $("dTah").close();toast("✓ Talep düzeltildi");b.disabled=false;return;
       }
@@ -231,17 +232,22 @@
           u[p0+"nakit"]=n>0?n:null;u[p0+"cek"]=c>0?c:null;u[p0+"makbuzNo"]=mk?mk.slice(0,30):null;u[p0+"alanNot"]=an?an.slice(0,300):null;adrYaz(u,p0,adr);
           u[p0+"duzenleyen"]=ad;u[p0+"duzenleyenUid"]=user.uid;u[p0+"duzenlemeZaman"]=ts;u[p0+"duzenlemeNot"]=dz;
           u["denetim/"+db.ref("denetim").push().key]={tur:"tahsilat-duzenle",baslik:String(E.cari).slice(0,120),detay:dz,yol:"tahsilatlar",id:String(E.id).slice(0,100),kim:ad,uid:user.uid,zaman:ts};
-          await db.ref().update(u);
+          await durBak("tahsilatlar/"+E.id,"alindi");await db.ref().update(u);
           if(window.bil)bil(["muh","yon","u_"+(E.talepUid||""),"u_"+(E.alanUid||"")],{t:"tahsilat",ik:"✏️",b:"✏️ Tahsilat düzeltildi: "+E.cari,m:dz,git:"tah"});
           $("dTah").close();toast("✓ Tahsilat düzeltildi");b.disabled=false;return; /* v122: düğme kilitli kalıyordu */
         }
+        /* v233: aynı talebi başka biri az önce tahsil ettiyse üstüne yazılmaz (ilk tutar silinmesin) */
+        if(mevcut)await durBak("tahsilatlar/"+mevcut.id,"bekliyor","alan");
+        /* v233: talebe basmadan doğrudan kayıt giriliyorsa aynı firmanın açık talebi kapatılır (hem talep hem kayıt kalıp iki kez istenmesin) */
+        else{var tb=L.filter(function(y){return y.durum==="bekliyor"&&trn(y.cari||"")===trn(cari)})[0];
+          if(tb&&confirm(tb.cari+" için bekleyen bir tahsilat talebi var ("+(tb.talepEden||"-")+").\n\nBu kayıt o talebi kapatsın mı?\n\nTamam = talep kapanır · Vazgeç = ayrı kayıt açılır")){await durBak("tahsilatlar/"+tb.id,"bekliyor","alan");mevcut=tb}}
         /* fotoğraflar: liste için küçük önizleme kayıtta, tam boy fotoğraf fotoTam'da (Sevkiyat ile aynı) */
         var fh=TF.length?await fotoHazirla(TF.slice(0,FM)):[];
         if(mevcut){
           var p="tahsilatlar/"+mevcut.id+"/";
           u[p+"durum"]="alindi";u[p+"nakit"]=n>0?n:null;u[p+"cek"]=c>0?c:null;u[p+"makbuzNo"]=mk?mk.slice(0,30):null;
           u[p+"alan"]=ad;u[p+"alanUid"]=user.uid;u[p+"alinmaZaman"]=TS();u[p+"alanNot"]=an?an.slice(0,300):null;
-          adrYaz(u,p,adr);
+          if(!tb||Object.keys(adr).length)adrYaz(u,p,adr); /* doğrudan girişle kapatılan talebin adresi silinmez */
           fh.forEach(function(f,i){u[p+"fotolar/"+i]=f});
           await db.ref().update(u);
           if(window.bil)bil(["u_"+(mevcut.talepUid||""),"muh","yon"],{t:"tahsilat",ik:"💰",b:"💰 Tahsil edildi: "+mevcut.cari+" · "+para((n>0?n:0)+(c>0?c:0)),m:[n>0?"Nakit "+para(n):"",c>0?"Çek "+para(c):"",mk?"Makbuz "+mk:"",ad,an].filter(Boolean).join(" · "),git:"tah"});

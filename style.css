@@ -716,3 +716,4 @@ html.byz2 .full{grid-column:auto}
 .uBt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:560px){#ulist .urow{flex-direction:column;align-items:stretch}#ulist .urow select{width:100%;padding:9px!important;font-size:16px!important}.uBt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.uBt .btn{margin:0;width:100%}.uBt small{grid-column:1/-1}}
 @media(max-width:700px){body:has(dialog[open]) #sesB:not(.on){width:42px!important;height:42px!important;font-size:19px!important;inset:auto 4px 6px auto!important;opacity:.8}}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr)}#tabs button{line-height:1.2}

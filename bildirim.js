@@ -390,6 +390,7 @@
         if(bn.length)H.push({ik:"🚚",b:"Size verilmiş "+bn.length+" sevkiyat bekliyor",m:bn.slice(0,4).map(function(u){return "• "+(u.musteri||"-")+" · "+fmt(u.kg)+" kg"}).join("\n"),git:"sev:sevk_edilecek"});
       }
     }catch(e){}
+    try{if(isAdmin()&&typeof urunler!=="undefined"){var oy=urunler.filter(function(u){return u.durum==="sevk_edildi"});if(oy.length)H.push({ik:"✅",b:oy.length+" teslim onayınızı bekliyor",m:oy.slice(0,5).map(function(u){return"• "+(u.musteri||"-")+" · "+fmt(u.kg)+" kg"}).join("\n"),git:"sev:sevk_edildi"})}}catch(e){}
     var SK=[];
     try{
       if(stokTam()){

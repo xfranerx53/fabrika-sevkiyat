@@ -13,7 +13,7 @@
     "Depo Görevlisi":[["🏷️","<b>İŞ EMİRLERİ & ETİKET</b>: yeni işin etiketini hazırlayın, <b>«✓ Bitti»</b> ile üretime yollayın."],["📦","<b>ÜRETİM › DEPO</b>: gelen malın kg ve paketini <b>«Depoya girişi kaydet»</b> ile yazın."],
       ["🚚","<b>SEVKİYAT › HAZIR ÜRÜN</b>: <b>«Sevk Listesine Al»</b> ile şoföre ve araca verin."],["📊","<b>STOK & SİPARİŞ</b>: mal girişi, çıkışı, sayım, tedarikçiye sipariş."]],
     "Muhasebe":[["📋","<b>İŞ EMİRLERİ & ETİKET</b>: <b>«＋ Yeni iş emri aç»</b>; etiketi hazırlayıp <b>«✓ Bitti»</b> ile üretime yollayın."],["📦","<b>ÜRETİM › DEPO</b>: gelen malı <b>«Depoya girişi kaydet»</b> ile yazın."],
-      ["🚚","<b>SEVKİYAT</b>: hazır malı şoföre ve araca verin; teslim edilenleri onaylayın."],["📁","<b>DOSYALAR</b>: onaylanan işler, irsaliye fotoğrafıyla burada durur."],["💰","Tahsilat, stok, sipariş, granül ve raporlar menüdeki kendi bölümlerinde."]]};
+      ["🚚","<b>SEVKİYAT</b>: hazır malı şoföre ve araca verin; teslim edilenleri yönetici onaylar, iş DOSYALAR'a geçer."],["📁","<b>DOSYALAR</b>: onaylanan işler, irsaliye fotoğrafıyla burada durur."],["💰","Tahsilat, stok, sipariş, granül ve raporlar menüdeki kendi bölümlerinde."]]};
   const adim=()=>S[rec&&rec.rol]||(typeof opRol==="function"&&opRol()?S.op:null)||S["Depo Görevlisi"];
   window.rehberAc=function(ilk){let d=$("dReh");if(!d){d=document.createElement("dialog");d.id="dReh";document.body.appendChild(d)}
     d.innerHTML='<div class="rhB"><b>'+(ilk?"👋 Hoş geldiniz, "+esc(String(rec&&rec.ad||"").split(" ")[0]):"📖 Kısa anlatım")+'</b><small>'+esc(rec&&rec.rol||"")+'</small></div><div class="rhL">'+
