@@ -117,6 +117,7 @@ try {
   const jpg = "/tmp/sina.jpg";
   { const px = await tarayici.newPage(); const b64 = await px.evaluate(() => { const c = document.createElement("canvas"); c.width = 300; c.height = 200; const x = c.getContext("2d"); x.fillStyle = "#888"; x.fillRect(0, 0, 300, 200); x.fillStyle = "#fff"; x.font = "30px sans-serif"; x.fillText("SINAMA", 20, 110); return c.toDataURL("image/jpeg", 0.8).split(",")[1]; }); (await import("node:fs")).writeFileSync(jpg, Buffer.from(b64, "base64")); await px.close(); }
 
+  if (MOD !== "sofor") {
   /* ===== 0) VERİ TÜKETİMİ (v201): her rol uygulamayı açınca veritabanından kaç KB indiriyor — ücretsiz 10 GB/ay kotası tahmini ===== */
   {
     const olc = {};
@@ -230,6 +231,8 @@ try {
   ok("Operatör ödeme işareti YAZAMIYOR (canlı kural)", od === "RED", od);
   ok("Operatör sayfasında JS hatası yok", C.hatalar.length === 0, C.hatalar.join(" | "));
 
+  globalThis.C_ = C;
+  }
   /* ===== C2) ŞOFÖR: İNTERNETSİZ TESLİM (v231 kalici.js) — fotoğraf çevrimdışı çekilir, uygulama kapanır, internet gelince açılınca gönderilir ===== */
   log("— C2) Şoför, internetsiz teslim —");
   const uid2 = "zz-u-" + RUN;
@@ -239,6 +242,7 @@ try {
   await sctx.setOffline(true); await bekle(4500);
   await S1.evaluate(id => { const c = document.createElement("canvas"); c.width = 900; c.height = 700; const x = c.getContext("2d"); x.fillStyle = "#cde"; x.fillRect(0, 0, 900, 700); x.fillStyle = "#000"; x.font = "60px sans-serif"; x.fillText("SINAMA IRSALIYE", 60, 200); sevkTur = { tur: "irsaliye", not: "" }; irsKaydet(urunler.find(u => u.id === id), c.toDataURL("image/jpeg", 0.8)); return 1; }, uid2);
   const sak = await poll(() => S1.evaluate(async () => { const L = await kalici.hepsi(); return L.some(x => x.d.some(d => /\/durum$/.test(d.p))) ? L.length : 0; }), 12);
+  if (!sak) log("   teşhis: " + JSON.stringify(await S1.evaluate(async () => ({ bag: bagDurum(), onLine: navigator.onLine, n: (await kalici.hepsi().catch(e => ["HATA " + e.message])).map(x => x.d ? x.d.map(d => d.p.replace(/[^/]{12,}/g, "…")).join(",") : x), sakli: kalici.hepsiSakli(), sayi: kalici.sayi(), serit: (document.getElementById("bagBanner") || {}).innerText, tost: (document.getElementById("toast") || {}).innerText, durum: (urunler.find(u => /^zz-u-/.test(u.id)) || {}).durum })).catch(e => e.message)));
   ok("İnternet yokken teslim telefonda saklandı", !!sak, String(sak));
   ok("Sunucuda henüz teslim değil", (await get("urunler/" + uid2 + "/durum")) === "sevk_edilecek");
   await S1.close(); await sctx.setOffline(false);
@@ -253,6 +257,8 @@ try {
   ok("Şoför sayfasında JS hatası yok", S1.hatalar.length + S2.hatalar.length === 0, S1.hatalar.concat(S2.hatalar).join(" | "));
   await sctx.close();
 
+  if (MOD !== "sofor") {
+  const C = globalThis.C_;
   /* ===== D) ❓ YARDIM ASİSTANI (gerçek sunucu + yapay zekâ; Türkçe) ===== */
   log("— D) Yardım asistanı —");
   for (const u of ["https://bildirim.magambalaj.com", "https://mag-bildirim.xfranerxx.workers.dev"]) { const r = await fetch(u + "/sifre-unuttum", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ k: "zz.olmayan" }) }).then(x => x.json(), e => ({ hata: e.message })); ok("«Şifremi unuttum» ucu cevap veriyor (" + new URL(u).hostname.split(".")[0] + ")", r && r.ok === true, JSON.stringify(r)); }
@@ -267,6 +273,7 @@ try {
     ok(`Yardım asistanı cevap verdi (${dl})`, !!cev && !yedek && harf.test(cev), String(cev || "cevap yok").slice(0, 160));
     log(`   ${dl}: ${String(cev || "").replace(/\s+/g, " ").slice(0, 220)}`);
     await C.evaluate(() => { document.getElementById("dYardim").close(); return 1; });
+  }
   }
 } catch (e) {
   bad++; log("❌ Sınama durdu: " + String(e.message).split("\n")[0].slice(0, 200));
