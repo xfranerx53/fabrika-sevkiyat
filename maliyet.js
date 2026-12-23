@@ -80,7 +80,7 @@
   async function sunucu(){try{var s=await db.ref("ayarlar/push/url").once("value");return String(s.val()||"").replace(/\/+$/,"")}catch(e){return""}}
   async function kurGetir(sessiz){
     var u=await sunucu();if(!u){if(!sessiz)toast("Bildirim sunucusu adresi girilmemiş; kuru elle girin.");return}
-    try{var r=await fetch(u+"/kur"),j=await r.json();if(!j.ok)throw new Error(j.hata||"kur alınamadı");
+    try{var r=await sunucuIste("/kur"),j=await r.json();if(!j.ok||!(j.USD&&+j.USD.doviz>0&&j.EUR&&+j.EUR.doviz>0))throw new Error(j.hata||"kur alınamadı"); /* boş kur eskisinin üstüne yazılmasın */
       await yaz("kur",{USD:j.USD,EUR:j.EUR,tarih:j.tarih,kaynak:"TCMB",z:TS()});if(!sessiz)toast("✓ TCMB kurları alındı ("+j.tarih+")")}
     catch(e){if(!sessiz)toast("⚠️ TCMB kuru alınamadı: "+e.message+" — Cloudflare'deki kod v129 mu? Kuru elle de girebilirsiniz.")}}
   function kurOto(){if(!acik)return;var z=+(K&&K.z)||0;if(K&&K.kaynak==="elle")return;if(Date.now()-z>6*3600e3)kurGetir(true)}

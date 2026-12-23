@@ -710,3 +710,9 @@ html.byz2 .full{grid-column:auto}
 .lpW{position:relative}.lpW input{padding-right:52px}#lpG{position:absolute;right:2px;top:2px;width:46px;height:42px;border:0;background:none;font-size:20px;opacity:.6;cursor:pointer}#lpG.on{opacity:1}
 /* v228: bilgisayarda kartlar yan yana (ofis daha az kaydırsın) */
 @media(min-width:900px){#uList,#iList,#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-items:start}#uList>*,#iList>*,#liste>*{grid-column:1/-1}#uList>.item,#iList>.item,#liste>.item{grid-column:auto;margin:0}#uList>.item:has([data-kapa]),#iList>.item:has([data-kapa]){grid-column:1/-1}}
+.mkCal{display:inline-block;background:#dcfce7;color:#166534;border:1.5px solid #16a34a;border-radius:8px;padding:5px 9px;font-weight:800;font-size:14px}
+#dReh{width:min(460px,95vw);padding:0;border:0;border-radius:16px;max-height:92vh;overflow:auto}.rhB{background:#0f766e;color:#fff;padding:14px 18px}.rhB b{display:block;font-size:21px}.rhB small{font-size:14px;opacity:.9}.rhL{padding:12px 16px 4px}
+.rhS{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #eef2f7;font-size:16px;line-height:1.4;color:#1e293b}.rhS i{font-style:normal;font-size:24px;width:32px;text-align:center;flex:none;line-height:1.2}#dReh #rhOk{width:calc(100% - 32px);margin:10px 16px 16px}
+.uBt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){#ulist .urow{flex-direction:column;align-items:stretch}#ulist .urow select{width:100%;padding:9px!important;font-size:16px!important}.uBt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.uBt .btn{margin:0;width:100%}.uBt small{grid-column:1/-1}}
+@media(max-width:700px){body:has(dialog[open]) #sesB:not(.on){width:42px!important;height:42px!important;font-size:19px!important;inset:auto 4px 6px auto!important;opacity:.8}}

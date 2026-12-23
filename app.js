@@ -196,7 +196,7 @@ auth.onAuthStateChanged(u=>{
   recRef.on("value",s=>{
     window.__st.db=1;rec=s.val();
     if(rec&&rec.onay){
-      $("me").textContent=ad();
+      $("me").textContent=isAdmin()?(rec.ad||"")+" (Yönetici)":ad();
       $("bAdm").classList.add("hide");$("fSevk").classList.add("hide");fiyatBaglan();
       $("menuAd").textContent=rec.ad||"";menuUygula();
       if(anaBolum()&&!menuOk){menuOk=true;modSec(anaBolum())} /* operatör: menü yerine doğrudan kendi ekranı */
@@ -211,8 +211,16 @@ document.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>auth.signOut())
 /* Firebase Auth en az 6 karakter şart koşar (kapatılamaz). 6'dan kısa şifreler sabit bir ekle tamamlanıp Firebase'e öyle gönderilir. */
 const SF_EK="#magfs",sifreHz=p=>p.length<6?p+SF_EK:p;
 const mail=k=>k+"@mag-sevkiyat.com";
-$("bG").onclick=async()=>{
-  const k=$("lk").value.trim().toLowerCase(),p=$("lp").value;$("eG").textContent="";
+/* v231: telefon klavyesi «Ayşe », «@ayse», «AYŞE» yazsa da doğru ad bulunur (kullanıcı adları a-z 0-9 . _ -) */
+const kadDuz=s=>String(s||"").trim().replace(/[İIı]/g,"i").toLowerCase().replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/^@/,"").replace(/@.*$/,"").replace(/\s+/g,"");
+$("lu").onclick=async()=>{const k=kadDuz($("lk").value),E=$("eG"),B=$("lu");E.style.color="";
+  if(!k){E.textContent="Önce yukarıya kullanıcı adınızı yazın, sonra buna basın.";$("lk").focus();return}
+  B.disabled=true;let ok=false;
+  try{ok=(await sunucuIste("/sifre-unuttum",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k})})).ok}catch(_){}
+  E.style.color=ok?"#15803d":"";E.textContent=ok?"✓ Yöneticinize haber verildi. Size yeni bir şifre söyleyecek; o şifreyle buradan girin.":"Haber gönderilemedi. İnternetinizi kontrol edin ya da yöneticinizi arayın.";
+  setTimeout(()=>{B.disabled=false},ok?60000:3000)};
+$("bG").onclick=async()=>{$("eG").style.color="";
+  const k=kadDuz($("lk").value),p=$("lp").value;$("eG").textContent="";
   if(!k||!p){$("eG").textContent="Kullanıcı adı ve şifre girin.";return}
   const rem=$("lb").checked;
   try{
@@ -223,6 +231,7 @@ $("bG").onclick=async()=>{
     if(!rem)$("lp").value=""
   }catch(e){$("eG").textContent=errText(e)}
 };
+["lk","lp"].forEach(i=>$(i).addEventListener("input",()=>{$("eG").style.color=""}));
 $("lpG").onclick=()=>{const i=$("lp"),g=i.type==="password";i.type=g?"text":"password";$("lpG").classList.toggle("on",g);$("lpG").setAttribute("aria-label",g?"Şifreyi gizle":"Şifreyi göster")};
 $("fG").addEventListener("submit",e=>{e.preventDefault();$("bG").click()});
 try{
@@ -366,7 +375,8 @@ async function fotoHazirla(list){
     const th=await kucult(s,320);
     if(!th||th.length>=s.length){out.push(s);continue}
     const key=db.ref("fotoTam").push().key;
-    await db.ref("fotoTam/"+key).set(s);
+    /* v231: internet yoksa beklenmez (sıra bozulmaz, kalici.js telefonda saklar); yavaşsa en çok 10 sn */
+    {const w=db.ref("fotoTam/"+key).set(s),B=window.bagDurum?bagDurum():{bagli:true};await Promise.race([w,new Promise(r=>setTimeout(r,B.bagli?10000:200))]);w.catch(()=>{})}
     out.push(th+"#"+key)}
   return out}
 window.fotoTamGetir=async function(key){const x=await db.ref("fotoTam/"+key).once("value"),v=x.val();return safeImg(v)&&!FRAG.test(v)?v:""};
@@ -641,14 +651,15 @@ async function kullanicilar(){
     const s=await db.ref("kullanicilar").once("value"),v=s.val()||{};
     Object.keys(izKayit).forEach(x=>delete izKayit[x]);Object.keys(v).forEach(x=>{izKayit[x]=v[x]});
     sevkSorYaz(v);
-    $("ulist").innerHTML=Object.keys(v).map(id=>{const k=v[id],self=id===user.uid,da=`data-u="${esc(id)}" data-ad="${esc(k.ad||"")}"`;
+    $("ulist").innerHTML=Object.keys(v).sort((a,b)=>(v[a].onay?1:0)-(v[b].onay?1:0)||String(v[a].ad||"").localeCompare(String(v[b].ad||""),"tr")).map(id=>{const k=v[id],self=id===user.uid,da=`data-u="${esc(id)}" data-ad="${esc(k.ad||"")}"`;
       const opts=(ROLLER.includes(k.rol)?ROLLER:[k.rol].concat(ROLLER)).filter(Boolean).map(r=>`<option${r===k.rol?" selected":""}>${esc(r)}</option>`).join("");
       return `<div class="uw" data-uid="${esc(id)}"><div class="urow"><div><b>${esc(k.ad)}</b> <span style="color:#64748b">@${esc(k.kullanici)}</span><br><small>${k.onay?"Onaylı":"⏳ Onay bekliyor — rolü kontrol edip onaylayın"}${k.yonetici?" · Yönetici":""}${id===ANA_UID?" · 👑 Ana yönetici":""}</small><br>${self||id===ANA_UID?`<small>${esc(k.rol||"")}</small>`:`<select ${da} data-f="rol" style="margin-top:4px;font-size:14px;padding:4px">${opts}</select>`}</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${self?"<small>Siz</small>":id===ANA_UID?"<small>🔒 Korumalı</small>":
-      `<button class="btn sm ${k.onay?"b5":"b3"}" ${da} data-f="onay" data-v="${!k.onay}">${k.onay?"Engelle":"Onayla"}</button>
-       <button class="btn sm b6" ${da} data-f="yonetici" data-v="${!k.yonetici}">${k.yonetici?"Yöneticiliği al":"Yönetici yap"}</button>
+      <div class="uBt">${self?"<small>Siz</small>":id===ANA_UID?"<small>🔒 Korumalı</small>":
+      `${k.onay?"":`<button class="btn sm b3" ${da} data-f="onay" data-v="true">✓ Onayla</button>`}
        <button class="btn sm b3" type="button" data-davet="${esc(k.kullanici||"")}" data-dad="${esc(k.ad||"")}">📲 Davet et</button>
-       <button class="btn sm b4" ${da} data-f="sifre">🔑 Şifre</button>
+       <button class="btn sm b4" ${da} data-f="sifre">🔑 Şifre ver</button>
+       <button class="btn sm b6" ${da} data-f="yonetici" data-v="${!k.yonetici}">${k.yonetici?"Yöneticiliği al":"Yönetici yap"}</button>
+       ${k.onay?`<button class="btn sm b5" ${da} data-f="onay" data-v="false">Engelle</button>`:""}
        <button class="btn sm b5" ${da} data-kul="${esc(k.kullanici||"")}" data-f="uyelik">🗑 Üyeliği kaldır</button>`}</div></div>${self||k.yonetici===true||!k.onay?"":izHtml(id,k)}</div>`}).join("")||"<p>Kullanıcı yok.</p>";
     if(window.otrYoneticiCiz)otrYoneticiCiz();
   }catch(e){toast(errText(e))}
@@ -987,7 +998,7 @@ function menuUygula(){
   /* "Tahsilat" menü düğmesi yalnız sevkiyat yetkisi OLMAYANLARA görünür (sevkiyatı olanlar zaten Sevkiyat içindeki sekmeden girer) */
   {const t=document.querySelector('[data-go="tah"]');if(t)t.classList.toggle("hide",!(modGor("tah")&&!modGor("sevk")))}
   {const sv=modGor("sevk"),th=tahGor(),tp=tahsilatGor();document.querySelectorAll("#vtabs button").forEach(b=>{const v=b.dataset.v;b.classList.toggle("hide",(v==="sev"||v==="adr")?!sv:v==="tah"?!tp:!th)})}
-  {const c=$("bCsv");if(c)c.classList.toggle("hide",!sevForm())} /* şoför Excel almaz */
+  ["bCsv","aCsv","aToplu","aTam"].forEach(i=>{const c=$(i);if(c)c.classList.toggle("hide",!sevForm())}); /* şoför Excel almaz; toplu adres işleri (v231) ofisin */
 }
 function modSec(m){
   if(!modGor(m)){const f=ilkBolum();if(!f){toast("Bu bölüm için yetkiniz yok.");menuOk=false;show("vMenu");return}m=f}
@@ -1546,7 +1557,7 @@ function akart(a){
   ${a.yetkili||tels?`<div class="sub" style="font-size:16px">${a.yetkili?"👤 "+esc(a.yetkili)+" ":""}${tels}</div>`:""}
   ${a.adres?`<div class="sub" style="font-size:15px;color:#334155">📍 ${esc(a.adres)}</div>`:""}
   ${a.not?`<div class="sub">📌 ${esc(a.not)}</div>`:""}
-  <div class="acts s"><button class="btn b1" data-a="sevk" data-id="${id}">🚚 Sevkiyat oluştur</button><button class="btn b7" data-a="map" data-id="${id}">🗺️ Harita</button><button class="btn b4 i" data-a="konum" data-id="${id}" title="Konumu haritadan seç/düzelt">📍</button>
+  <div class="acts s">${sevForm()?`<button class="btn b1" data-a="sevk" data-id="${id}">🚚 Sevkiyat oluştur</button>`:""}<button class="btn b7" data-a="map" data-id="${id}">🗺️ Harita</button><button class="btn b4 i" data-a="konum" data-id="${id}" title="Konumu haritadan seç/düzelt">📍</button>
   <button class="btn b6 i" data-a="edit" data-id="${id}">✏️</button>${canDel?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️</button>`:""}</div></div>`;
 }
 $("aList").onclick=async e=>{

@@ -13,7 +13,7 @@
     el.innerHTML='<span>🆕 Uygulamanın yeni sürümü hazır (v'+n+').</span>';
     var b=document.createElement("button");b.type="button";b.textContent="⟳ Şimdi yenile";
     b.onclick=function(){
-      try{var d=window.bagDurum&&window.bagDurum();if(d&&d.bekleyen>0&&!confirm("Gönderilmemiş "+d.bekleyen+" kayıt var. Yenilerseniz kaybolabilir. Yine de yenilensin mi?"))return}catch(e){}
+      try{var d=window.bagDurum&&window.bagDurum();if(d&&d.bekleyen>0&&!(window.kalici&&kalici.hepsiSakli())&&!confirm("Gönderilmemiş "+d.bekleyen+" kayıt var. Yenilerseniz kaybolabilir. Yine de yenilensin mi?"))return}catch(e){}
       location.href=location.pathname+"?t="+Date.now()+location.hash};
     var k=document.createElement("button");k.type="button";k.textContent="Sonra";k.className="sn";
     k.onclick=function(){try{el.hidePopover&&el.hidePopover()}catch(e){}el.remove();el=null;son=Date.now()+30*6e4};
