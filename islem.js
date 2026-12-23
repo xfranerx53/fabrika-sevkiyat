@@ -52,9 +52,9 @@
     D.forEach(function(x){x.o=null}); /* sırası gelince yeniden okunur (önceki bekleyen kayıtlar uygulanmış olur) */
     var sonuc=kuyruk.then(function(){
       return Promise.all(D.map(function(x){if(x.o!=null)return null;var a=aninda(x.p);if(a){x.o=js(a.v);return null}
-        return okuBekle(x.p).then(function(r){x.o=r?js(r.v):BILINMEZ})}))}).then(function(){return yaz()});
+        return okuBekle(x.p).then(function(r){x.o=r?js(r.v):BILINMEZ})}))}).then(function(){return{p:yaz()}}); /* v232: sıra, önceki kaydın sunucuya ULAŞMASINI beklemez (yola çıkması yeter; Firebase sırayı korur). Eskiden internetsizken ilk kayıt takılınca arkasındaki hiçbir kayıt yapılamıyordu. */
     kuyruk=sonuc.then(function(){},function(){}).then(function(){bekleyen--});
-    return sonuc}
+    return sonuc.then(function(x){return x.p})}
   RP.set=function(v){var r=this,a=arguments,p=yolu(r);return yakala(r,[{p:p,s:js(v)}],function(){return oSet.apply(r,a)})};
   RP.remove=function(){var r=this,a=arguments,p=yolu(r);return yakala(r,[{p:p,s:"null"}],function(){return oRem.apply(r,a)})};
   RP.update=function(v){var r=this,a=arguments,p=yolu(r);
