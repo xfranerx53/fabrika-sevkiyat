@@ -690,7 +690,7 @@ async function uyelikKaldir(uid,adi,kul){
   try{
     const up={};up["kullanicilar/"+uid]=null;up["oturum/"+uid]=null;
     up["denetim/"+db.ref("denetim").push().key]={tur:"kullanici",baslik:kisalt(adi,120),detay:kisalt("Üyelik kaldırıldı"+(kul?": @"+kul:""),200),yol:"kullanicilar",id:kisalt(uid,100),kim:kisalt(ad(),100),uid:user.uid,zaman:TSV()};
-    await db.ref().update(up);
+    await db.ref().update(up);kullanicilar(); /* v235: kaldırılan kişi listeden hemen düşer (sunucu cevabı beklenmez) */
     let not="";
     try{if(!window.bilIstek)throw new Error("yok");await window.bilIstek("/uye-sil",{uid:uid})}catch(er){not=" (giriş hesabı gece temizliğinde kapanır)"}
     toast("✓ Üyelik kaldırıldı: "+adi+not)

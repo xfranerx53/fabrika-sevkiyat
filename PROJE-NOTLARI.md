@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v234**
+**GÜNCEL SÜRÜM: v235**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -614,3 +614,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 23.12.2026 v232: işlem geçmişi sırası (islem.js) önceki kaydın sunucuya ulaşmasını bekliyordu → internetsizken ilk kayıt takılınca sonrakiler hiç yapılmıyordu; artık yola çıkması yeter. Canlı sınamaya «C2 şoför internetsiz teslim» adımı eklendi (mod=sofor ile tek başına çalışır).
 - 23.12.2026 v233: **aynı kaydı iki kişi işlerse** ikincisi durdurulur (app.js taze/isTaze/durBak: depo girişi, hazır, sevk listesi, elden teslim, irsaliye, onay, geri alma, tahsilat, talimat). **Onay bekleyen teslimler**: Yönetici Paneli kartı, SEVKİYAT kutusu yazısı, SEVK EDİLEN sekme sayısı, günün hatırlatması. Tahsilat: doğrudan kayıt aynı müşterinin açık talebini kapatmayı sorar. **Müşteri eşleştirme** (musteri.js bul0): aynı kelime iki kez sayılmaz, eşit iki farklı firma varsa hiçbiri seçilmez (yanlış adres vermemek için), aynı müşterinin iki Mikro kaydında son hareketi yeni olan.
 - 23.12.2026 v234: program güncellenirken gelen bildirim telefonda kaybolmuyor (bildirim.js telBildir: service worker etkinleşince gösterilir; canlı hata kaydından bulundu).
+- 23.12.2026 v235: Rol tarama (3.304 tıklama, 4 bulgu) sonrası: haritadan konum seçme penceresi harita yüklenirken de kapanır, çabuk kapatınca hata vermez, sonraki açılışta harita gelir (adrtam.js haritaSec); üyeliği kaldırılan kişi listeden hemen düşer. Kalan 2 bulgu sınama yapısından (DEPO1 tohumunda `yonetici` alanı yok; az önce silinen kişinin izin/oturum düğmesi).
