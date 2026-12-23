@@ -193,8 +193,8 @@
     return H};
 
   /* ================= başlat ================= */
-  function menuKur(){if(el("mMak"))return;var ref=document.querySelector('.menuBtn[data-go="uretim"]');if(!ref)return;var b=document.createElement("button");b.className="menuBtn";b.id="mMak";b.type="button";b.style.background="#334155";
-    b.innerHTML='<span class="ic">🏭</span><div>MAKİNELER<small>Verim, bakım, hammadde, vardiya notları</small></div>';b.onclick=function(){panelAc()};ref.insertAdjacentElement("afterend",b)}
+  function menuKur(){if(el("mMak"))return;var ref=document.querySelector('.menuBtn[data-go="tah"]');if(!ref)return; /* v229: iş akışı (iş emri→üretim→sevkiyat→dosyalar) bölünmesin */var b=document.createElement("button");b.className="menuBtn";b.id="mMak";b.type="button";b.style.background="#334155";
+    b.innerHTML='<span class="ic">🏭</span><div>MAKİNELER<small>Verim, bakım, hammadde, vardiya notları</small></div>';b.onclick=function(){panelAc()};ref.insertAdjacentElement("beforebegin",b)}
   function tik(){uretimKur();menuKur();var m=el("mMak");if(m)m.style.display=yonDepo()?"":"none";var t=el("uTeslim");if(t)t.style.display=(benimAs()||adm())?"":"none";var st=el("uStok");if(st){var sg=opRol()&&modGor("stok");st.style.display=sg?"":"none";if(sg&&window.sayimBilgi)sayimBilgi()}
     if(me()&&R().onay===true){bkDinle();var u=el("pUr");if(u&&!u.classList.contains("hide")&&u.offsetParent!==null){banner();teslimKontrol()}}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tik);else tik();

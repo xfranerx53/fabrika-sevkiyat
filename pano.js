@@ -8,8 +8,8 @@
    - kullanıcılar: kullanicilar (yalnız yönetici okur) · stok: stokKalem · yedek: ayarlar/yedek
    Ortak şeyler (app.js): $, esc, fmt, db, isAdmin, terminGun, ASL, ARACLAR, dur, mevTxt, errText, toast, modSec, vTabSet, show */
 (function(){
-  var S={is:null,urun:null,stok:null,kul:null,yedek:0,yedekKim:"",yedekBoyut:"",hata:{}};
-  var yedekRef=null,kulRef=null,tm=null,sonYuk=0,obs=null,yukluyor=false,LIM=5;
+  var S={is:null,urun:null,stok:null,kul:null,yedek:0,yedekKim:"",yedekBoyut:"",yd:null,hata:{}};
+  var ydRef=null,yedekRef=null,kulRef=null,tm=null,sonYuk=0,obs=null,yukluyor=false,LIM=5;
   var TRZ="Europe/Istanbul";
   var zm=function(t){return t?new Date(+t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:TRZ}):""};
   var menuAcik=function(){var m=$("vMenu");return !!m&&!m.classList.contains("hide")};
@@ -55,14 +55,23 @@
     return h+'<button type="button" class="pnG" data-g="'+o.git+'">'+esc(o.gitTxt)+' ›</button></div>';
   }
 
+  /* v229: PDF yedeği (GitHub) ve ofis bilgisayarına iniş — ayarlar/yedekDurum {pdf:{z,n,top,hata}, pc:{z,yeni,var,eksik}} (yönetim işi ve bildirim sunucusu yazar) */
+  function gunF(t){return Math.floor((Date.now()-t)/864e5)}
+  function ydSorun(){var d=S.yd;if(!d)return false;var p=d.pdf,c=d.pc;return!!(p&&(+p.n<+p.top||+p.hata>0||gunF(+p.z)>=2)||c&&gunF(+c.z)>=4)}
+  function ydSatir(){var d=S.yd||{},p=d.pdf,c=d.pc,h="";
+    if(p){var ek=(+p.top||0)-(+p.n||0),k=ek>0||gunF(+p.z)>=2;h+='<div style="font-size:14px;margin-top:4px">'+(k?"⚠ ":"✓ ")+"Dosyalar PDF (GitHub): "+(+p.n||0)+" / "+(+p.top||0)+" kayıt · "+esc(zm(+p.z))+(ek>0?" · "+ek+" kaydın PDF'i eksik, yarın yeniden denenir":"")+"</div>"}
+    if(c){var g=gunF(+c.z);h+='<div style="font-size:14px;margin-top:4px">'+(g>=4?"⚠ ":"✓ ")+"Ofis bilgisayarı: "+(+c.var||0)+" PDF klasörde · son kontrol "+esc(zm(+c.z))+(g>=4?" · "+g+" gündür bağlanmadı, bilgisayar açık mı?":"")+"</div>"}
+    return h}
   function yedekKart(){
     var t=+S.yedek||0,g=t?Math.floor((Date.now()-t)/864e5):null,renk,mesaj;
     if(!t){renk="kr";mesaj="⚠ Henüz kayıtlı bir yedek yok. Yedek alın."}
     else if(g>=7){renk="kr";mesaj="⚠ Son yedek "+g+" gün önce ("+zm(t)+"). Yeni yedek alın."}
     else if(g>=3){renk="tu";mesaj="Son yedek "+g+" gün önce ("+zm(t)+"). Yakında yenileyin."}
     else{renk="ye";mesaj="✓ Son yedek: "+zm(t)+(g?" ("+g+" gün önce)":" (bugün)")}
+    if(renk==="ye"&&ydSorun())renk="tu";
     var kim=(t&&S.yedekKim)?" · "+S.yedekKim+(S.yedekBoyut?" · "+S.yedekBoyut:""):"";
     return '<div class="pnK" data-r="'+renk+'"><div class="pnT"><span>💾 Yedek durumu</span></div><div class="sub" style="font-size:14px">'+esc(mesaj+kim)+'</div>'+
+      ydSatir()+
       '<div class="pnBt"><button type="button" class="pnG" data-y="1">⬇ Yedek al (fotoğraflı)</button><button type="button" class="pnG" data-y="0">⬇ Hızlı (fotoğrafsız)</button></div>'+
       '<small class="pnIp">Her gün kendiliğinden yedek alınır ve ofis bilgisayarına da iner. İsterseniz ayrıca buradan da alabilirsiniz.</small></div>';
   }
@@ -77,7 +86,7 @@
     var kul=S.kul?S.kul.filter(function(k){return k.onay!==true}):null;
     var stk=S.stok?S.stok.filter(azMi).sort(function(a,b){var x=dur(a)==="no"?0:1,y=dur(b)==="no"?0:1;return x-y||String(a.ad||"").localeCompare(String(b.ad||""),"tr")}):null;
     var ur=S.urun?S.urun.slice().sort(function(a,b){return (+a.eklenmeTarihi||0)-(+b.eklenmeTarihi||0)}):null;
-    var yedekEski=!(+S.yedek)||(Date.now()-(+S.yedek))>=7*864e5;
+    var yedekEski=!(+S.yedek)||(Date.now()-(+S.yedek))>=7*864e5||ydSorun();
 
     var dikkat=(gec.length?1:0)+(tah&&tah.length?1:0)+(tal&&tal.length?1:0)+(kul&&kul.length?1:0)+(stk&&stk.length?1:0)+(yedekEski?1:0);
     var ms=$("mPanoS");if(ms)ms.textContent=dikkat?"⚠ "+dikkat+" konu dikkatinizi bekliyor":"Günün özeti, kullanıcılar, yedekleme";
@@ -128,6 +137,7 @@
       yedekRef=db.ref("ayarlar/yedek");
       yedekRef.on("value",function(s){var v=s.val()||{};S.yedek=+v.zaman||0;S.yedekKim=v.kim||"";S.yedekBoyut=v.boyut||"";window.bkDbT=S.yedek;
         try{if(typeof bkSonGoster==="function")bkSonGoster()}catch(e){}ciz()},function(){});
+      ydRef=db.ref("ayarlar/yedekDurum");ydRef.on("value",function(s){S.yd=s.val()||{};ciz()},function(){});
     }catch(e){}
     var bd=$("bkDurum");
     if(bd&&window.MutationObserver){obs=new MutationObserver(function(){var d=$("pnBkDurum");if(d){d.innerHTML=bd.innerHTML;d.classList.toggle("hide",!bd.textContent)}});obs.observe(bd,{childList:true,characterData:true,subtree:true})}
@@ -135,9 +145,9 @@
     ciz();yukle(true);
   };
   window.panoDurdur=function(){
-    if(kulRef){kulRef.off();kulRef=null}if(yedekRef){yedekRef.off();yedekRef=null}
+    if(kulRef){kulRef.off();kulRef=null}if(yedekRef){yedekRef.off();yedekRef=null}if(ydRef){ydRef.off();ydRef=null}
     if(tm){clearInterval(tm);tm=null}if(obs){obs.disconnect();obs=null}
-    S={is:null,urun:null,stok:null,kul:null,yedek:0,yedekKim:"",yedekBoyut:"",hata:{}};sonYuk=0;yukluyor=false;
+    S={is:null,urun:null,stok:null,kul:null,yedek:0,yedekKim:"",yedekBoyut:"",yd:null,hata:{}};sonYuk=0;yukluyor=false;
     var d=$("dPano");if(d&&d.open)d.close();var mp=$("mPano");if(mp)mp.classList.add("hide");var ms=$("mPanoS");if(ms)ms.textContent="Günün özeti, kullanıcılar, yedekleme";var b=$("pnBody");if(b)b.innerHTML="";
   };
   window.panoGoster=function(){if(isAdmin())yukle(false)};   /* menüye dönülünce */

@@ -15,7 +15,8 @@ const durum = fs.existsSync(durumDosya) ? JSON.parse(fs.readFileSync(durumDosya,
 const sirala = o => Array.isArray(o) ? o.map(sirala) : o && typeof o === "object" ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sirala(o[k])])) : o;
 const D = tam.dosyalar || {}, F = tam.dosyaFoto || {}, FT = tam.fotoTam || {};
 const ozet = id => crypto.createHash("sha256").update(JSON.stringify(sirala([D[id], F[id] || null]))).digest("hex").slice(0, 20);
-const degisen = Object.keys(D).filter(id => D[id] && typeof D[id] === "object" && (!durum[id] || durum[id].o !== ozet(id)));
+/* v229: «Foto temizle» yapılmış kaydın fotoğraflı PDF'i zaten alınmışsa yeniden yapılmaz (yoksa fotoğrafsızı üstüne yazılırdı) */
+const degisen = Object.keys(D).filter(id => D[id] && typeof D[id] === "object" && (!durum[id] || (durum[id].o !== ozet(id) && !D[id].fotoTemiz)));
 console.log(`📄 Dosyalar: ${Object.keys(D).length} kayıt, PDF gereken (yeni/değişen): ${degisen.length}`);
 if (!degisen.length) process.exit(0);
 
@@ -68,11 +69,15 @@ for (const id of degisen) {
     const govde = s.klasor + "/" + s.ad.slice(0, 100).replace(/[. ]+$/, "");
     let ad = durum[id] && durum[id].ad;
     if (!ad || !ad.startsWith(govde)) { ad = govde + ".pdf"; for (let i = 2; kullanilan.has(ad.toLowerCase()); i++) ad = `${govde} (${i}).pdf`; }
+    /* bozuk / yarım PDF yedeğe girmesin; fotoğraf varsa PDF'te de olmalı */
+    const pdf = Buffer.from(s.veri, "base64"), fotoN = [...JSON.stringify(foto || {}).matchAll(/"data:image\//g)].length;
+    if (pdf.subarray(0, 5).toString() !== "%PDF-" || !pdf.subarray(-1024).includes("%%EOF")) throw new Error("bozuk PDF");
+    if (fotoN && (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length < 2) throw new Error("fotoğraf sayfası yok");
     kullanilan.add(ad.toLowerCase());
     fs.mkdirSync(path.join(CIKTI, "pdf", s.klasor), { recursive: true });
-    fs.writeFileSync(path.join(CIKTI, "pdf", ad), Buffer.from(s.veri, "base64"));
+    fs.writeFileSync(path.join(CIKTI, "pdf", ad), pdf);
     durum[id] = { o: ozet(id), ad }; n++;
-  } catch (e) { hata++; console.log("⚠ Bir kaydın PDF'i yapılamadı:", e.name); }
+  } catch (e) { hata++; console.log("⚠ Bir kaydın PDF'i yapılamadı:", e.name, /^(bozuk PDF|fotoğraf sayfası yok)$/.test(e.message) ? e.message : ""); }
 }
 await tarayici.close(); sunucu.close();
 

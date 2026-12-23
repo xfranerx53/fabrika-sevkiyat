@@ -1,11 +1,12 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v224 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v229 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
 - Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) SEVKİYAT'ı ve STOK'u görür; programa girince Sevkiyat'ta doğrudan kendi teslimatları (SEVK EDİLECEK) açılır. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Muhasebe etiket ve depo girişini yapar; stok, sevkiyat, tahsilat, granül ve raporları görür. Yönetici her şeyi görür.
 - Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ (Ayarlar). Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
 - Kırmızı «📴 İnternet yok» şeridi çıkarsa: internet gidince yapılan kayıtlar telefonda bekler, internet gelince kendiliğinden gönderilir. O sırada uygulamayı KAPATMAYIN. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
+- Ana menü fabrikanın iş sırasıyla dizilidir: İŞ EMİRLERİ & ETİKET → ÜRETİM → SEVKİYAT → DOSYALAR, sonra diğer bölümler (yöneticide en üstte Yönetici Paneli, onun altında Yapay Zekâ). Herkes yalnız kendisine açık bölümleri görür.
 - Ana menüde düğmelerin üstündeki beyaz yuvarlak sayı ve altındaki yazı, o bölümde sizi bekleyen işi gösterir (örn. «14 iş etiket bekliyor»).
 - Sol altta «● Çevrimiçi» bağlanınca birkaç saniye görünüp kaybolur; «● Bağlantı yok» kırmızı ise internet yoktur.
 

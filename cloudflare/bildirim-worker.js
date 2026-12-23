@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v223
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v229
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -376,7 +376,8 @@ async function yardim(env, uid, kayit, g) {
    (git geçmişini şişirmez, ücretsiz). Ofis bilgisayarındaki zamanlanmış görev X-Yedek başlığında anahtarıyla sorar;
    sunucu yalnız anahtarın SHA-256 özetini bilir. GH_YEDEK = GitHub okuma jetonu (bildirim-yayinla koyar).
      GET /yedek-liste           -> {dosyalar:[{ad, id, boyut}]}
-     GET /yedek-indir?id=<ek>   -> {url} (GitHub'ın birkaç dakika geçerli indirme adresi) */
+     GET /yedek-indir?id=<ek>   -> {url} (GitHub'ın birkaç dakika geçerli indirme adresi)
+     GET /yedek-tamam?yeni=&var=&eksik= -> ayarlar/yedekDurum/pc (v229: son kontrol zamanı ve klasördeki PDF sayısı) */
 const YEDEK_OZET = "ecc11c0d9558431140c00601fb2685bb62c60158c8113a2b0e22488c50099974";
 const YEDEK_DEPO = "xfranerx53/mag-yonetim";
 async function yedekUc(req, env, yol, url, origin) {
@@ -396,7 +397,12 @@ async function yedekUc(req, env, yol, url, origin) {
     }
     return cevap({ ok: true, dosyalar: L }, 200, origin);
   }
-  const id = String(url.searchParams.get("id") || "");
+  if (yol === "/yedek-tamam") { /* v229: ofis bilgisayarı işini bitirince haber verir -> Yönetici Paneli › Yedek durumu */
+    const s = a => Math.max(0, Math.min(1e6, parseInt(url.searchParams.get(a), 10) || 0));
+    const r = await fetch(DB_URL + "/ayarlar/yedekDurum/pc.json?print=silent&access_token=" + encodeURIComponent(await dbJeton(env)), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ z: { ".sv": "timestamp" }, yeni: s("yeni"), var: s("var"), eksik: s("eksik") }) });
+    return cevap({ ok: r.ok }, r.ok ? 200 : 502, origin);
+  }
+  const id =String(url.searchParams.get("id") || "");
   if (!/^\d{1,15}$/.test(id)) return cevap({ hata: "geçersiz id" }, 400, origin);
   const r = await fetch("https://api.github.com/repos/" + YEDEK_DEPO + "/releases/assets/" + id, { headers: { ...H, Accept: "application/octet-stream" }, redirect: "manual" });
   const yer = r.headers.get("Location");
@@ -483,7 +489,7 @@ export default {
       if (req.method === "GET" && yol === "/") { const A = await aboneOku(env); return cevap("MAG AMBALAJ bildirim sunucusu çalışıyor ✓ (kayıtlı telefon: " + Object.keys(A).length + ")", 200, origin); }
       if (req.method === "GET" && yol === "/vapid") return cevap({ pub: (await vapid(env)).pub }, 200, origin);
       if (req.method === "GET" && yol === "/kur") return cevap(await tcmbKur(env), 200, origin);
-      if (req.method === "GET" && (yol === "/yedek-liste" || yol === "/yedek-indir")) return await yedekUc(req, env, yol, url, origin);
+      if (req.method === "GET" && (yol === "/yedek-liste" || yol === "/yedek-indir" || yol === "/yedek-tamam")) return await yedekUc(req, env, yol, url, origin);
       if (req.method !== "POST") return cevap("bulunamadı", 404, origin);
       if (yol === "/alindi") {
         /* telefonun sw.js'i bildirimi gösterince çağırır. Yalnız kayıtlı aboneliklerin zamanı yazılır; KV yazma sınırı için
