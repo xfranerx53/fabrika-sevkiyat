@@ -13,6 +13,8 @@
     yhd:null,kul:bol("kul","👥 Kullanıcılar ve oturumlar",1),vrd:bol("vrd","🕘 Vardiya ve çalışma saatleri (deneme)",1),kur:bol("kur","🛟 Çöp kutusu, denetim kaydı, fotoğraf bakımı",1),
     say:bol("say","📋 Stok sayımı günü ve hatırlatma",1),ozt:bol("ozt","🌙 Gün özeti (her akşam)",1),yed:bol("yed","💾 Yedekleme",1),sun:bol("sun","📡 Bildirim sunucusu ve deneme",1),oku:bol("oku","🔑 Fotoğraftan okuma anahtarı (yapay zekâ)",1)};
   const yh=document.createElement("div");yh.className="ayAdm ayBas";yh.textContent="YÖNETİCİ";
+  /* v237: kısa anlatım herkese açık, en üstte sabit */
+  const an=document.createElement("button");an.type="button";an.className="btn b7";an.id="ayReh";an.style.cssText="width:100%;margin:0 0 10px;text-align:left";an.textContent="📖 Program nasıl kullanılır? (kısa anlatım)";an.onclick=()=>{d.close();if(window.rehberAc)rehberAc()};d.appendChild(an);
   [B.hes,B.bil,yh,B.kul,B.say,B.ozt,B.vrd,B.kur,B.yed,B.sun,B.oku].forEach(x=>d.appendChild(x));
   const I=k=>B[k].querySelector(".ayI");
 

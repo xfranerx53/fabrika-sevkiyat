@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v236 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v237 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -12,7 +12,7 @@ Sürüm v236 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === GİRİŞ, ŞİFRE, YAZI BOYUTU ===
 - Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Şifre kutusundaki 👁 yazdığınız şifreyi gösterir. Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan: giriş ekranında kullanıcı adını yazıp «🔑 Şifremi unuttum»a basar; yöneticilere haber gider, yönetici yeni şifre verip söyler (⚙️ Ayarlar › 👥 Kullanıcılar › «🔑 Şifre ver»).
-- İlk girişte «👋 Hoş geldiniz» penceresi işinizi kısaca anlatır. Yeniden görmek için: ❓ Yardım › «📖 Kısa anlatım».
+- İlk girişte «👋 Hoş geldiniz» penceresi işinizi kısaca anlatır. Yeniden görmek için: üst çubuktaki 📖 düğmesi (✉️ ve 🔔 yanında), ⚙️ Ayarlar › «📖 Program nasıl kullanılır?» ya da ❓ Yardım › «📖 Kısa anlatım».
 - Şifre değiştirme: ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir.
 - Yazı boyutu: ⚙️ Ayarlar › 👤 Hesabım › Yazı boyutu (Normal / Büyük / Çok büyük).
 - Çıkış: Menü'de «Çıkış» ya da Ayarlar'da «🚪 Çıkış yap».
