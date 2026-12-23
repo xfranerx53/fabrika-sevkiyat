@@ -214,7 +214,11 @@
       if(!("Notification" in window)||Notification.permission!=="granted")return false;
       var opt={body:x.m||"",icon:"icon-192.png",badge:"icon-192.png",tag:x.key||"fabrika",renotify:true,data:{k:x.key||""},vibrate:[200,100,200]};
       if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
-        navigator.serviceWorker.getRegistration().then(function(r){if(r&&r.showNotification)r.showNotification(x.b,opt);else new Notification(x.b,opt)}).catch(function(){try{new Notification(x.b,opt)}catch(e){}})}
+        navigator.serviceWorker.getRegistration().then(function(r){
+          if(r&&r.showNotification&&r.active)return r.showNotification(x.b,opt);
+          /* v234: güncelleme anında kayıt henüz etkin değil → hazır olunca gösterilir (Android'de new Notification çalışmaz) */
+          if(r&&r.showNotification)return navigator.serviceWorker.ready.then(function(h){return h.showNotification(x.b,opt)});
+          new Notification(x.b,opt)}).catch(function(){try{new Notification(x.b,opt)}catch(e){}})}
       else new Notification(x.b,opt);
       return true}catch(e){return false}}
   var popEl=null,popTm=null;

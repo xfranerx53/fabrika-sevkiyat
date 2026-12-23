@@ -78,7 +78,7 @@
     return en.map(function(x){return L[x-1]})}
   function linkler(nok){var o=[];for(var i=0;i<nok.length-1;i+=MAXN-1)o.push("https://www.google.com/maps/dir/"+nok.slice(i,i+MAXN).join("/"));return o}
   function sesli(m){try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}if(typeof toast==="function")toast(m)}
-  async function telBildir(b,m){try{if(window.Notification&&Notification.permission==="granted"&&navigator.serviceWorker){var r=await navigator.serviceWorker.ready;r.showNotification(b,{body:m,tag:"yzRota",icon:"icon-192.png",vibrate:[200,100,200]})}}catch(e){}}
+  async function telBildir(b,m){try{if(window.Notification&&Notification.permission==="granted"&&navigator.serviceWorker){var r=await navigator.serviceWorker.ready;await r.showNotification(b,{body:m,tag:"yzRota",icon:"icon-192.png",vibrate:[200,100,200]})}}catch(e){}}
 
   /* --- veri: ekran açıkken CANLI dinlenir; yeni durak gelince işaretli eklenir ve uyarılır --- */
   function dinleBirak(){ROTA.ref.forEach(function(x){try{x.off()}catch(e){}});ROTA.ref=[]}
