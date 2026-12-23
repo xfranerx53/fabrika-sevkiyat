@@ -34,10 +34,13 @@ jobs:
         run: |
           ISLEM="${{ github.event.inputs.islem }}"
           if [ "${{ github.event_name }}" = "schedule" ]; then ISLEM=teshis; if [ "${{ github.event.schedule }}" = "*/10 * * * *" ]; then ISLEM=adres-konum; fi; fi
-          # v209: sabah 06:41 zamanlaması GitHub'da bazen hiç çalışmıyor → 10 dakikalık turda bugünün yedeği yoksa (07:00-23:00) teşhis+yedek burada alınır
+          # v230: GitHub zamanlaması düzensiz (günde 2-7 kez). Son tam yedek 10 saatten eskiyse bu turda teşhis+yedek+PDF alınır.
+          # (eski kural «bugün yedek yoksa, 07-23 arası» idi: geçmiş çalışma saatlerinde 71 saate varan boşluk bırakıyordu; yenisinde en çok 26)
           if [ "$ISLEM" = "adres-konum" ] && [ -n "$GH_TOKEN" ]; then
-            SAAT=$(TZ=Europe/Istanbul date +%H); GUN=$(TZ=Europe/Istanbul date +%F); AY=$(TZ=Europe/Istanbul date +%Y-%m)
-            if [ "$SAAT" -ge 7 ] && [ "$SAAT" -le 23 ] && ! gh release view "yedek-$AY" -R xfranerx53/mag-yonetim --json assets -q '.assets[].name' 2>/dev/null | grep -q "fabrika-$GUN.json.gz"; then ISLEM=teshis; echo "ℹ Bugünün yedeği yok — teşhis ve yedek şimdi alınıyor"; fi
+            AY=$(TZ=Europe/Istanbul date +%Y-%m); GECEN=$(date -d "$AY-01 -1 day" +%Y-%m)
+            SON=$(for a in "$GECEN" "$AY"; do gh release view "yedek-$a" -R xfranerx53/mag-yonetim --json assets -q '.assets[]|select(.name|startswith("fabrika-"))|.updatedAt' 2>/dev/null || true; done | sort | tail -1)
+            YAS=$(( ( $(date +%s) - $(date -d "${SON:-1970-01-01T00:00:00Z}" +%s) ) / 3600 ))
+            if [ "$YAS" -ge 10 ]; then ISLEM=teshis; echo "ℹ Son yedek $YAS saat önce — teşhis ve yedek şimdi alınıyor"; fi
           fi
           if [ -z "$ISLEM" ]; then ISLEM=$(head -1 .github/yonetim-istek.txt | tr -d '\r '); fi
           echo "ISLEM=$ISLEM" >> "$GITHUB_ENV"
@@ -102,8 +105,7 @@ jobs:
           if gh release view pdf-durum -R $R >/dev/null 2>&1; then
             gh release download pdf-durum -R $R -p pdf-durum.json --clobber || { echo "❌ PDF durum dosyası okunamadı"; exit 1; }
           fi
-          npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
-          npx playwright install --with-deps chromium
+          for i in 1 2 3; do npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1 && npx playwright install --with-deps chromium && break; [ $i = 3 ] && { echo "❌ Tarayıcı kurulamadı"; exit 1; }; sleep 15; done
           node .github/pdf-yedek.mjs teshis-tam/tam.json pdf-durum.json
           ls teshis-pdf/pdf-*.zip >/dev/null 2>&1 || exit 0
           gh release upload "yedek-$AY" teshis-pdf/pdf-*.zip -R $R --clobber

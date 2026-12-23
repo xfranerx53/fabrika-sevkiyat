@@ -19,6 +19,9 @@ const ozet = id => crypto.createHash("sha256").update(JSON.stringify(sirala([D[i
 const degisen = Object.keys(D).filter(id => D[id] && typeof D[id] === "object" && (!durum[id] || (durum[id].o !== ozet(id) && !D[id].fotoTemiz)));
 console.log(`📄 Dosyalar: ${Object.keys(D).length} kayıt, PDF gereken (yeni/değişen): ${degisen.length}`);
 if (!degisen.length) process.exit(0);
+/* yedek-damga.mjs okur: iş yarıda kalırsa hepsi «yapılamadı» sayılır, bitince gerçek sayılar yazılır */
+const sonuc = (n, hata) => fs.writeFileSync("pdf-sonuc.json", JSON.stringify({ n, hata }));
+sonuc(0, degisen.length);
 
 const TIP = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const sunucu = http.createServer((q, r) => {
@@ -87,5 +90,6 @@ if (n) {
   execFileSync("python3", ["-c", "import sys,os,zipfile\nk,h=sys.argv[1:]\nwith zipfile.ZipFile(h,'w') as z:\n for r,_,fs in os.walk(k):\n  for f in fs: z.write(os.path.join(r,f),os.path.relpath(os.path.join(r,f),k))", path.join(CIKTI, "pdf"), path.join(CIKTI, zip)]);
   fs.writeFileSync(path.join(CIKTI, "pdf-durum.json"), JSON.stringify(durum));
 }
-console.log(`📄 PDF hazır: ${n}${hata ? `, yapılamayan: ${hata} (yarın yeniden denenir)` : ""}`);
+sonuc(n, hata);
+console.log(`📄 PDF hazır: ${n}${hata ? `, yapılamayan: ${hata} (sonraki yedekte yeniden denenir)` : ""}`);
 if (hata) process.exitCode = n ? 0 : 1;

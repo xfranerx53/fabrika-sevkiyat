@@ -982,7 +982,7 @@ function menuUygula(){
   document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("hide",!modGor(b.dataset.go)));
   const is=isVeriGor();{const el=$("mQr");if(el)el.classList.toggle("hide",!is)} /* 🔔 zil artık herkeste görünür (v122) */
   const n=$("menuYok");if(n)n.classList.toggle("hide",!!ilkBolum());
-  $("bMenu").classList.toggle("hide",!!anaBolum());
+  $("bMenu").classList.toggle("hide",!!anaBolum()&&!BOLUMLER.some(m=>m!=="stok"&&m!==anaBolum()&&modGor(m))); /* v230: operatöre ek bölüm (örn. Sevkiyat) açıldıysa menüye dönebilsin */
   {const f=$("sevForm"),b=$("sevFormB");if(f)f.classList.toggle("hide",!sevForm());if(b)b.classList.toggle("hide",!sevForm())}
   /* "Tahsilat" menü düğmesi yalnız sevkiyat yetkisi OLMAYANLARA görünür (sevkiyatı olanlar zaten Sevkiyat içindeki sekmeden girer) */
   {const t=document.querySelector('[data-go="tah"]');if(t)t.classList.toggle("hide",!(modGor("tah")&&!modGor("sevk")))}

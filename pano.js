@@ -57,10 +57,12 @@
 
   /* v229: PDF yedeği (GitHub) ve ofis bilgisayarına iniş — ayarlar/yedekDurum {pdf:{z,n,top,hata}, pc:{z,yeni,var,eksik}} (yönetim işi ve bildirim sunucusu yazar) */
   function gunF(t){return Math.floor((Date.now()-t)/864e5)}
-  function ydSorun(){var d=S.yd;if(!d)return false;var p=d.pdf,c=d.pc;return!!(p&&(+p.n<+p.top||+p.hata>0||gunF(+p.z)>=2)||c&&gunF(+c.z)>=4)}
-  function ydSatir(){var d=S.yd||{},p=d.pdf,c=d.pc,h="";
-    if(p){var ek=(+p.top||0)-(+p.n||0),k=ek>0||gunF(+p.z)>=2;h+='<div style="font-size:14px;margin-top:4px">'+(k?"⚠ ":"✓ ")+"Dosyalar PDF (GitHub): "+(+p.n||0)+" / "+(+p.top||0)+" kayıt · "+esc(zm(+p.z))+(ek>0?" · "+ek+" kaydın PDF'i eksik, yarın yeniden denenir":"")+"</div>"}
-    if(c){var g=gunF(+c.z);h+='<div style="font-size:14px;margin-top:4px">'+(g>=4?"⚠ ":"✓ ")+"Ofis bilgisayarı: "+(+c.var||0)+" PDF klasörde · son kontrol "+esc(zm(+c.z))+(g>=4?" · "+g+" gündür bağlanmadı, bilgisayar açık mı?":"")+"</div>"}
+  function ydEk(p){return Math.max((+p.top||0)-(+p.n||0),+p.hata||0)} /* PDF'i eksik ya da yenilenemeyen kayıt */
+  function ydSorun(){var d=S.yd;if(!d)return false;var p=d.pdf,c=d.pc;return!!(p&&(ydEk(p)>0||gunF(+p.z)>=2)||c&&(gunF(+c.z)>=4||+c.eksik>0))}
+  function ydSatir(){var d=S.yd||{},p=d.pdf,c=d.pc,h="",sat=function(k,m){h+='<div style="font-size:14px;margin-top:4px">'+k+" "+m+"</div>"};
+    if(p){var ek=ydEk(p),g0=gunF(+p.z);sat(ek>0||g0>=2?"⚠":"✓","Dosyalar PDF (GitHub): "+(+p.n||0)+" / "+(+p.top||0)+" kayıt · "+esc(zm(+p.z))+(ek>0?" · "+ek+" kaydın PDF'i eksik, kendiliğinden yeniden denenir":"")+(g0>=2?" · "+g0+" gündür alınmadı":""))}
+    if(c){var g=gunF(+c.z);sat(g>=4||+c.eksik>0?"⚠":"✓","Ofis bilgisayarı: "+(+c.var||0)+" PDF klasörde · son kontrol "+esc(zm(+c.z))+(+c.eksik>0?" · "+(+c.eksik)+" PDF yazılamadı (açık olabilir), yeniden denenir":"")+(g>=4?" · "+g+" gündür bağlanmadı, bilgisayar açık mı?":""))}
+    else if(p)sat("•","Ofis bilgisayarı: henüz haber gelmedi (açıkken 09:30, 14:00 ve 18:00'de kendiliğinden iner)");
     return h}
   function yedekKart(){
     var t=+S.yedek||0,g=t?Math.floor((Date.now()-t)/864e5):null,renk,mesaj;
