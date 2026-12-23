@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v229
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v231
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -23,6 +23,8 @@
      POST /alindi    -> (giriş gerekmez) telefon bildirimi aldığında haber verir {endpoint, test}; «ulaştı» zamanı tutulur
      POST /liste     -> (yalnız yönetici) kimin kaç telefonu kayıtlı, son bildirim ne zaman ulaştı
      POST /sayim     -> (v222, yalnız yönetici) stok sayımı hatırlatmasını hemen gönderir. Otomatiği «scheduled» (15 dk'da bir) yapar.
+     POST /ozet      -> (v231, yalnız yönetici) gün özetini yalnız isteyene hemen gönderir. Otomatiği «scheduled» yapar (ayarlar/gunOzet).
+     POST /sifre-unuttum -> (v231, giriş gerekmez) {k}: yöneticilere «şifresini unuttu» bildirimi; hep {ok:true} döner.
      POST /hesap-ac  -> (v191, yalnız yönetici) Firebase giriş hesabı açar {k, sifre}; yönetici başına GÜNDE EN ÇOK 3, toplam 10 (KV sayacı). Kayıt (kullanicilar/<uid>) uygulamada yazılır.
      POST /uye-sil   -> (v191, yalnız yönetici) {uid, bild?}: üyeliği kaldırılan kişinin telefon bildirimlerini keser; kullanıcı KAYDI artık yoksa giriş hesabını da siler. ANA YÖNETİCİ ASLA.
      POST /sifre     -> (v134, yalnız yönetici) başka kullanıcının şifresini sıfırlar {uid, sifre}; eski oturumlarını kapatır.
@@ -174,18 +176,42 @@ async function pushGonder(env, sub, veri) {
 }
 
 async function kisaAd(e) { const h = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(e))); return Array.from(h.slice(0, 10)).map(x => x.toString(16).padStart(2, "0")).join(""); }
-/* ---------------- abone listesi: KV'de tek kayıt «abone» = {endpoint: {uid, sub, kanallar, kapat, cihaz, z}} ---------------- */
-async function aboneOku(env) { return (await env.KV.get("abone", "json")) || {}; }
-async function aboneYaz(env, A) { await env.KV.put("abone", JSON.stringify(A)); }
+/* ---------------- abone listesi (v231): veritabanında pushAbone/{adres özeti} = {uid, sub, kanallar, kapat, cihaz, z} (yalnız sunucu okur/yazar) ----------------
+   Önceden KV'de TEK kayıttı: iki telefon aynı dakikada kaydolunca biri diğerininkini siliyordu. Artık her telefon kendi satırında.
+   İlk çalışmada eski KV listesi kendiliğinden taşınır. */
+async function dbIste(env, yol, yontem, veri) {
+  const r = await fetch(DB_URL + "/" + yol + ".json?" + (yontem ? "print=silent&" : "") + "access_token=" + encodeURIComponent(await dbJeton(env)), yontem ? { method: yontem, headers: { "Content-Type": "application/json" }, body: veri === undefined ? undefined : JSON.stringify(veri) } : undefined);
+  if (!r.ok) throw new Error("veritabanına ulaşılamadı (" + r.status + ")");
+  return yontem ? null : r.json();
+}
+async function aboneOku(env) {
+  if (!env.FB_SA) return (await env.KV.get("abone", "json")) || {};
+  let P = await dbIste(env, "pushAbone");
+  if (!P) {
+    const E = (await env.KV.get("abone", "json")) || {}; P = {};
+    for (const e of Object.keys(E)) if (E[e] && E[e].sub) P[await kisaAd(e)] = E[e];
+    if (Object.keys(P).length) { await dbIste(env, "pushAbone", "PATCH", P); await env.KV.put("abone-eski", JSON.stringify(E)); await env.KV.delete("abone"); }
+  }
+  const A = {}; Object.keys(P).forEach(h => { const a = P[h]; if (a && a.sub && a.sub.endpoint) A[a.sub.endpoint] = a; }); return A;
+}
+async function aboneEkle(env, a) {
+  if (env.FB_SA) { await aboneOku(env); return dbIste(env, "pushAbone/" + await kisaAd(a.sub.endpoint), "PUT", a); }
+  const A = await aboneOku(env); A[a.sub.endpoint] = a; await env.KV.put("abone", JSON.stringify(A));
+}
+async function aboneSil(env, adresler) {
+  if (!adresler.length) return;
+  if (env.FB_SA) { const up = {}; for (const e of adresler) up[await kisaAd(e)] = null; return dbIste(env, "pushAbone", "PATCH", up); }
+  const A = await aboneOku(env); adresler.forEach(e => delete A[e]); await env.KV.put("abone", JSON.stringify(A));
+}
 const gecerliSub = s => s && typeof s.endpoint === "string" && /^https:\/\//.test(s.endpoint) && s.endpoint.length < 1000 && s.keys && typeof s.keys.p256dh === "string" && typeof s.keys.auth === "string";
 
-async function dagit(env, liste, veri, kok) {
-  const A = await aboneOku(env); let silinecek = [], n = 0;
+async function dagit(env, liste, veri, kok, A) {
+  A = A || await aboneOku(env); let silinecek = [], n = 0;
   if (kok) veri = Object.assign({ cb: kok }, veri); /* telefon «aldım» haberini buraya yollar */
   await Promise.all(liste.map(async e => {
     try { const d = await pushGonder(env, A[e].sub, veri); if (d === 404 || d === 410) silinecek.push(e); else if (d < 300) n++; } catch (x) { }
   }));
-  if (silinecek.length) { const B = await aboneOku(env); silinecek.forEach(e => delete B[e]); await aboneYaz(env, B); }
+  try { await aboneSil(env, silinecek); } catch (e) { }
   return n;
 }
 
@@ -479,8 +505,82 @@ async function sayZaman(env) {
   try { await sayHatirlat(env, tur); } catch (e) { await env.KV.delete(im); throw e; } /* olmadıysa 15 dk sonra yeniden dener */
 }
 
+/* ---------------- v231: 🌙 GÜN ÖZETİ (yalnız yöneticilere) ----------------
+   Ayar: ayarlar/gunOzet {acik, saat:"18:30"}; yoksa her gün 18:30. O gün hiç hareket yoksa gönderilmez (tatil).
+   🔔 listesine (bildirim/yon) yazılır, yöneticilerin kayıtlı telefonlarına da gider. */
+const para = n => Math.round(+n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+function ozSay(v, gb, gun) {
+  const L = o => Object.values(o || {}).filter(x => x && typeof x === "object"), bug = z => +z >= gb;
+  const I = L(v.is), U = L(v.ur), D = L(v.dos), T = L(v.tah).concat(D.filter(d => d.kaynak === "tahsilat"));
+  const sip = e => L(e.siparis).filter(c => !c._bos).reduce((t, c) => t + (+c.kg || 0), 0), top = (A, f) => A.reduce((t, x) => t + (+f(x) || 0), 0), log = (e, a) => (e.log && e.log[a]) || {};
+  const acik = I.filter(e => !e.aktarildi && e.asama !== "bitti"), o = { as: [] };
+  o.yeni = I.filter(e => bug(e.eklenmeTarihi)); o.yeniKg = top(o.yeni, sip); o.yeni = o.yeni.length;
+  [["ekstruder", "Ekstruder"], ["baski", "Baskı"], ["kesim", "Kesim"]].forEach(([a, ad]) => { const B = I.filter(e => bug(log(e, a).zaman)); if (B.length) o.as.push(ad + " " + B.length + " iş (" + para(top(B, sip)) + " kg)"); });
+  const DP = I.filter(e => bug(log(e, "depo").zaman)); o.depo = DP.length; o.depoKg = top(DP, e => log(e, "depo").kg);
+  o.acik = acik.length; o.gec = acik.filter(e => /^\d{4}-\d\d-\d\d$/.test(e.termin || "") && e.termin < gun).length;
+  const TS = U.filter(u => u.durum === "sevk_edildi" && bug(u.irsaliyeTarihi)).concat(D.filter(d => !d.kaynak && bug(d.irsaliyeTarihi))); o.tes = TS.length; o.tesKg = top(TS, u => u.kg);
+  const H = U.filter(u => u.durum === "hazir"); o.haz = H.length; o.hazKg = top(H, u => u.kg); o.yol = U.filter(u => u.durum === "sevk_edilecek").length;
+  const TH = T.filter(t => (t.durum === "alindi" || t.kaynak) && bug(t.alinmaZaman)); o.tah = TH.length; o.tahTL = top(TH, t => (+t.nakit || 0) + (+t.cek || 0));
+  const AR = {}; Object.values(v.msj || {}).forEach(k => Object.keys(k || {}).forEach(a => { if (k[a] && k[a].tur === "ariza") AR[a] = k[a]; }));
+  o.arBug = Object.values(AR).filter(a => bug(a.z)).length; o.arAcik = Object.values(AR).filter(a => a.durum === "acik").length;
+  const K = Object.keys(v.kul || {}).filter(u => v.kul[u] && v.kul[u].onay === true && v.kul[u].kullanici !== "magajan");
+  o.kisi = K.length; o.giren = K.filter(u => L((v.otr || {})[u]).some(x => bug(x.son) || x.on === true)).length;
+  o.hareket = o.yeni + o.as.length + o.depo + o.tes + o.tah + o.arBug;
+  return o;
+}
+function ozYaz(o) {
+  const s = [];
+  if (o.yeni) s.push("🆕 Yeni iş emri: " + o.yeni + (o.yeniKg ? " (" + para(o.yeniKg) + " kg)" : ""));
+  if (o.as.length) s.push("🏭 Biten aşama: " + o.as.join(" · "));
+  s.push("📦 Depoya giren: " + (o.depo ? o.depo + " iş, " + para(o.depoKg) + " kg" : "yok"));
+  s.push("🚚 Teslim edilen: " + (o.tes ? o.tes + " sevk, " + para(o.tesKg) + " kg" : "yok"));
+  if (o.haz || o.yol) s.push("⏳ Sevk bekleyen: " + o.haz + " hazır (" + para(o.hazKg) + " kg)" + (o.yol ? " · " + o.yol + " araca verildi" : ""));
+  if (o.tah) s.push("💰 Tahsilat: " + o.tah + " kayıt, " + para(o.tahTL) + " ₺");
+  s.push("📋 Üretimde açık iş: " + o.acik + (o.gec ? " · ⏰ " + o.gec + " geciken" : ""));
+  if (o.arBug || o.arAcik) s.push("🔧 Arıza: bugün " + o.arBug + (o.arAcik ? " · " + o.arAcik + " hâlâ açık" : ""));
+  s.push("👥 Bugün programı açan: " + o.giren + " / " + o.kisi + " kişi");
+  return s.join("\n");
+}
+async function ozGonder(env, yalniz) {
+  const gun = trGun(), gb = Date.parse(gun + "T00:00:00+03:00"), J = s => encodeURIComponent(JSON.stringify(s));
+  const j = encodeURIComponent(await dbJeton(env)), oku = async (y, q) => { const r = await fetch(DB_URL + "/" + y + ".json?" + (q ? q + "&" : "") + "access_token=" + j); if (!r.ok) throw new Error(y + " okunamadı (" + r.status + ")"); return r.json(); };
+  const [is, ur, dos, tah, msj, kul, otr] = await Promise.all([oku("isEmirleri", "orderBy=" + J("eklenmeTarihi") + "&limitToLast=800"), oku("urunler"), oku("dosyalar", "orderBy=" + J("onayTarihi") + "&startAt=" + gb), oku("tahsilatlar"), oku("mesajKutu"), oku("kullanicilar"), oku("oturum")]);
+  const o = ozSay({ is, ur, dos, tah, msj, kul, otr }, gb, gun); if (!yalniz && !o.hareket) return { ok: true, bos: true };
+  const p = gun.split("-"), b = "🌙 Gün özeti · " + p[2] + "." + p[1] + "." + p[0], m = ozYaz(o), key = "ozet-" + gun.replace(/-/g, "") + (yalniz ? "-" + Math.floor(Date.now() / 1000) : "");
+  await dbIste(env, "bildirim/" + (yalniz ? "u_" + yalniz : "yon") + "/" + key, "PUT", { t: "ozet", b, m, ik: "🌙", git: "pano", k: "Otomatik özet", ku: "sistem", z: { ".sv": "timestamp" } });
+  const A = await aboneOku(env), Y = yalniz ? [yalniz] : Object.keys(kul || {}).filter(u => kul[u] && kul[u].onay === true && kul[u].yonetici === true);
+  const E = Object.keys(A).filter(e => Y.includes(A[e].uid) && !(A[e].kapat || []).includes("ozet"));
+  return { ok: true, tel: E.length ? await dagit(env, E, { b, m: m.slice(0, 900), ik: "🌙", git: "pano", r: "", key, t: "ozet" }, "https://bildirim.magambalaj.com", A) : 0, m };
+}
+async function ozZaman(env) {
+  const v = (await dbIste(env, "ayarlar/gunOzet")) || {};
+  if (v.dene) { await ozGonder(env, String(v.dene)); return dbIste(env, "ayarlar/gunOzet/dene", "DELETE"); } /* canlı sınama: yalnız bu kişiye, bir kez */
+  if (v.acik === false) return;
+  const hm = /^([01]\d|2[0-3]):[0-5]\d$/.test(v.saat || "") ? v.saat : "18:30", d = new Date(Date.now() + 3 * 3600e3), dk = d.getUTCHours() * 60 + d.getUTCMinutes(), h = +hm.slice(0, 2) * 60 + +hm.slice(3);
+  if (dk < h || dk > h + 180) return;
+  const im = "ozet:" + trGun(); if (await env.KV.get(im)) return;
+  await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+  try { await ozGonder(env); } catch (e) { await env.KV.delete(im); throw e; }
+}
+
+/* ---------------- v231: 🔑 «Şifremi unuttum» (giriş gerekmez) ----------------
+   Yalnız yöneticilere haber verir; şifreyi yönetici değiştirir. Kullanıcı adının var olup olmadığı dışarıya SÖYLENMEZ (hep aynı cevap).
+   Sınır: aynı ad 30 dakikada bir, toplam günde 20. */
+async function sifreUnuttu(env, k) {
+  k = String(k || "").trim().toLowerCase(); if (!/^[a-z0-9._-]{3,20}$/.test(k)) return;
+  const a1 = "sfu:" + k, a2 = "sfu:*:" + trGun(), n = +(await env.KV.get(a2)) || 0;
+  if (n >= 20 || await env.KV.get(a1)) return;
+  const K = (await dbIste(env, "kullanicilar")) || {}, u = Object.keys(K).find(x => K[x] && K[x].onay === true && String(K[x].kullanici || "").toLowerCase() === k);
+  await env.KV.put(a2, String(n + 1), { expirationTtl: 172800 }); await env.KV.put(a1, "1", { expirationTtl: 1800 });
+  if (!u) return;
+  const b = "🔑 " + String(K[u].ad || k).slice(0, 60) + " şifresini unuttu", m = "Giriş ekranından yazdı (kullanıcı adı: " + k + "). Yeni şifre vermek için dokunun: Kullanıcılar › 🔑 Şifre. Sonra şifreyi kendisine söyleyin.", key = "sifre-" + k.replace(/\./g, "_") + "-" + Math.floor(Date.now() / 1000);
+  await dbIste(env, "bildirim/yon/" + key, "PUT", { t: "hesap", b, m, ik: "🔑", git: "kul", k: String(K[u].ad || k).slice(0, 100), ku: u, z: { ".sv": "timestamp" } });
+  const A = await aboneOku(env), E = Object.keys(A).filter(e => (K[A[e].uid] || {}).yonetici === true && K[A[e].uid].onay === true && A[e].uid !== u);
+  if (E.length) await dagit(env, E, { b, m, ik: "🔑", git: "kul", r: "", key, t: "hesap" }, "https://bildirim.magambalaj.com", A);
+}
+
 export default {
-  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) ctx.waitUntil(sayZaman(env)); },
+  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); } },
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -494,11 +594,17 @@ export default {
       if (yol === "/alindi") {
         /* telefonun sw.js'i bildirimi gösterince çağırır. Yalnız kayıtlı aboneliklerin zamanı yazılır; KV yazma sınırı için
            deneme bildiriminde her zaman, diğerlerinde en çok 6 saatte bir yazılır. */
-        const g0 = JSON.parse(await req.text().catch(() => "{}") || "{}"), A = await aboneOku(env);
-        if (g0 && typeof g0.endpoint === "string" && A[g0.endpoint]) {
-          const k = "son:" + await kisaAd(g0.endpoint), eski = +(await env.KV.get(k)) || 0;
+        const g0 = JSON.parse(await req.text().catch(() => "{}") || "{}"), h0 = g0 && typeof g0.endpoint === "string" ? await kisaAd(g0.endpoint) : "";
+        if (h0 && (env.FB_SA ? await dbIste(env, "pushAbone/" + h0 + "/uid") : (await aboneOku(env))[g0.endpoint])) {
+          const k = "son:" + h0, eski = +(await env.KV.get(k)) || 0;
           if (g0.test || Date.now() - eski > 6 * 3600e3) await env.KV.put(k, String(Date.now()), { metadata: { t: Date.now() } });
         }
+        return cevap({ ok: true }, 200, origin);
+      }
+
+      if (yol === "/sifre-unuttum") {
+        const gs = JSON.parse(await req.text().catch(() => "{}") || "{}");
+        if (env.FB_SA) ctx.waitUntil(sifreUnuttu(env, gs && gs.k).catch(() => { }));
         return cevap({ ok: true }, 200, origin);
       }
 
@@ -544,9 +650,8 @@ export default {
         if (!/^[\w-]{10,128}$/.test(hedef)) return cevap({ hata: "Geçersiz bilgi." }, 400, origin);
         if (hedef === ANA_UID || hedef === uid) return cevap({ hata: "Bu hesap silinemez." }, 403, origin);
         /* telefon bildirim kayıtları: engellenen/çıkarılan kişiye fabrika bildirimi gitmesin */
-        const A = await aboneOku(env); let degisti = false;
-        Object.keys(A).forEach(e => { if (A[e] && A[e].uid === hedef) { delete A[e]; degisti = true; } });
-        if (degisti) await aboneYaz(env, A);
+        const A = await aboneOku(env);
+        await aboneSil(env, Object.keys(A).filter(e => A[e] && A[e].uid === hedef));
         if (g.bild) return cevap({ ok: true }, 200, origin);
         /* giriş hesabı YALNIZ kullanıcı kaydı artık yoksa silinir (kayıtlı bir üyenin hesabı bu yolla gitmez) */
         const kr = await fetch(DB_URL + "/kullanicilar/" + encodeURIComponent(hedef) + ".json?auth=" + encodeURIComponent(jeton));
@@ -561,14 +666,13 @@ export default {
 
       if (yol === "/abone") {
         if (!gecerliSub(g.sub)) return cevap({ hata: "abonelik bilgisi hatalı" }, 400, origin);
-        const A = await aboneOku(env);
-        A[g.sub.endpoint] = { uid, sub: { endpoint: g.sub.endpoint, keys: { p256dh: g.sub.keys.p256dh, auth: g.sub.keys.auth } }, kanallar: kanallar(uid, kayit), kapat: Array.isArray(g.kapat) ? g.kapat.slice(0, 20).map(String) : [], cihaz: String(g.cihaz || "").slice(0, 80), z: Date.now() };
-        await aboneYaz(env, A);
-        return cevap({ ok: true, kanallar: A[g.sub.endpoint].kanallar }, 200, origin);
+        const a = { uid, sub: { endpoint: g.sub.endpoint, keys: { p256dh: g.sub.keys.p256dh, auth: g.sub.keys.auth } }, kanallar: kanallar(uid, kayit), kapat: Array.isArray(g.kapat) ? g.kapat.slice(0, 20).map(String) : [], cihaz: String(g.cihaz || "").slice(0, 80), z: Date.now() };
+        await aboneEkle(env, a);
+        return cevap({ ok: true, kanallar: a.kanallar }, 200, origin);
       }
       if (yol === "/sil") {
         const A = await aboneOku(env);
-        if (g.endpoint && A[g.endpoint] && A[g.endpoint].uid === uid) { delete A[g.endpoint]; await aboneYaz(env, A); }
+        if (g.endpoint && A[g.endpoint] && A[g.endpoint].uid === uid) await aboneSil(env, [g.endpoint]);
         return cevap({ ok: true }, 200, origin);
       }
       if (yol === "/sina") {
@@ -590,6 +694,11 @@ export default {
         if (kayit.yonetici !== true) return cevap({ hata: "yalnız yönetici" }, 403, origin);
         if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
         return cevap(await sayHatirlat(env, 3, String(kayit.ad || "").slice(0, 100)), 200, origin);
+      }
+      if (yol === "/ozet") { /* v231: yönetici «Bana şimdi gönder» */
+        if (kayit.yonetici !== true) return cevap({ hata: "yalnız yönetici" }, 403, origin);
+        if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
+        return cevap(await ozGonder(env, uid), 200, origin);
       }
       if (yol === "/gonder") {
         const K = Array.isArray(g.kanallar) ? g.kanallar.map(String).slice(0, 20) : [];
