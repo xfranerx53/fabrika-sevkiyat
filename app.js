@@ -530,6 +530,8 @@ function listele(){
   $("liste").innerHTML=L.length?L.map(kart).join(""):'<div class="empty">Kayıt bulunamadı.</div>';
   isfSigdir();
 }
+/* tek ve toplu silmede ortak */
+async function urunSil(u){await silCop(M().yol,u.id,(u.musteri||"")+" / "+(u.urun||""),isAdmin()?["fiyatlar/sevk/"+u.id]:[]);if(mod==="sevk"&&window.bil&&u.durum!=="hazir")bil(["u_"+(u.sevkSorumluUid||""),"yon"],{t:"sevk",ik:"🗑️",b:"🗑️ Sevkiyat kaydı silindi: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet"});const bn=await bagliIsEmriSil(u.isEmriId,u.id,u);return bn}
 $("liste").onclick=async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;
   const u=urunler.find(x=>x.id===b.dataset.id);if(!u)return;
@@ -551,7 +553,7 @@ $("liste").onclick=async e=>{
     else if(b.dataset.a==="durum"&&((u.durum==="sevk_edilecek"&&b.dataset.to==="hazir")||(u.durum==="sevk_edildi"&&b.dataset.to==="sevk_edilecek"))&&!confirm((b.dataset.to==="hazir"?"Sevkiyat İPTAL edilsin mi?":"Teslim GERİ ALINSIN mı?")+"\n\n"+((u.musteri||"")+(u.urun?" / "+u.urun:"")).trim()+"\n("+b.textContent.trim()+")"))return;
     else if(b.dataset.a==="durum"){const up={durum:b.dataset.to};up.teslimEden=b.dataset.to==="sevk_edildi"?ad():null;if(mod==="sevk"&&b.dataset.to==="hazir"&&sevForm()){up.geri=null;up.arac=null;up.sevkSorumlu=null;up.sevkSorumluUid=null;up.rotaSira=null}await durBak(M().yol+"/"+u.id,u.durum,"teslimEden");await db.ref(M().yol+"/"+u.id).update(up);
       if(mod==="sevk"&&window.bil&&u.sevkSorumluUid&&(b.dataset.to==="hazir"||b.dataset.to==="sevk_edilecek"))bil(["u_"+u.sevkSorumluUid,"yon"],{t:"sevk",ik:"↩️",b:b.dataset.to==="hazir"?"↩️ Sevkiyat iptal edildi (hazır ürünlere döndü): "+(u.musteri||"-"):"↩️ Teslim geri alındı: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet",git:"sev:"+b.dataset.to})}
-    else if(b.dataset.a==="del"&&confirm("Bu kayıt silinsin mi?"+(u.kismiK?"\nKısmi sevk parçası: iş emri ("+(u.isEmriNo||"")+") silinmez, miktar işe geri eklenir.":u.isEmriId?"\nBağlı iş emri ("+(u.isEmriNo||"")+") de silinecek.":""))){await silCop(M().yol,u.id,(u.musteri||"")+" / "+(u.urun||""),isAdmin()?["fiyatlar/sevk/"+u.id]:[]);if(mod==="sevk"&&window.bil&&u.durum!=="hazir")bil(["u_"+(u.sevkSorumluUid||""),"yon"],{t:"sevk",ik:"🗑️",b:"🗑️ Sevkiyat kaydı silindi: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet"});const bn=await bagliIsEmriSil(u.isEmriId,u.id,u);toast("Silindi (Çöp kutusuna alındı)"+(bn?" · iş emri "+bn+" de silindi":""))}
+    else if(b.dataset.a==="del"&&confirm("Bu kayıt silinsin mi?"+(u.kismiK?"\nKısmi sevk parçası: iş emri ("+(u.isEmriNo||"")+") silinmez, miktar işe geri eklenir.":u.isEmriId?"\nBağlı iş emri ("+(u.isEmriNo||"")+") de silinecek.":""))){const bn=await urunSil(u);toast("Silindi (Çöp kutusuna alındı)"+(bn?" · iş emri "+bn+" de silindi":""))}
   }catch(err){toast(errText(err))}
 };
 /* v233: pencere açıkken aynı işi başka biri yapmış olabilir → kaydetmeden önce sunucudaki son hâline bakılır.
@@ -1367,14 +1369,8 @@ function teslimAl(o){
     return `<div class="urow2" style="grid-template-columns:1fr 92px;margin-bottom:8px"><div><b style="font-size:16px">${esc(x.ad||"")}${x.ebat?" · "+esc(x.ebat):""}</b><div class="sub" style="font-size:13px">Sipariş ${esc(fmt(x.miktar))} ${u}${+x.gelen>0?" · daha önce gelen "+esc(fmt(x.gelen)):""}</div></div><div><input type="number" data-i="${i}" inputmode="decimal" min="0" step="any" value="${esc(kalanQ(x))}" style="padding:8px"><div class="sub" style="text-align:center;font-size:12px">${u} gelen</div></div></div>`}).join("");
   $("dTes").showModal()}
 $("teNo").onclick=()=>$("dTes").close();
-$("teOk").onclick=async()=>{
-  if(tesKilit||!tesO)return;const o=tesO,err=m=>{$("teE").textContent=m},L=satirlar(o);
-  const recv=L.map((x,i)=>{const v=parseFloat(document.querySelector(`#teRows input[data-i="${i}"]`).value);return isNaN(v)?0:v});
-  if(recv.some(v=>v<0))return err("Miktarlar 0 veya daha büyük olmalı.");
-  if(!recv.some(v=>v>0))return err("En az bir kalemde gelen miktar yazın.");
-  const kapat=$("teKapat").checked,seen=L.map(x=>+x.gelen||0),TS=firebase.database.ServerValue.TIMESTAMP;
-  tesKilit=true;$("teOk").disabled=true;
-  try{
+/* tek ve toplu teslim almada ortak: siparişi işler, stoğa ekler. Hata olursa fırlatır; {hata:[eklenemeyenler], bitti} döner */
+async function sipGeldi(o,recv,kapat){const L=satirlar(o),seen=L.map(x=>+x.gelen||0),TS=firebase.database.ServerValue.TIMESTAMP;
     let r;
     try{r=await db.ref("siparisler/"+o.id).transaction(cur=>{
       if(cur===null)return null;
@@ -1384,9 +1380,9 @@ $("teOk").onclick=async()=>{
       Lc.forEach((x,i)=>{x.gelen=Math.round(((+x.gelen||0)+recv[i])*1000)/1000});
       cur.satirlar=Lc;
       cur.durum=(kapat||Lc.every(x=>(+x.gelen||0)>=(+x.miktar||0)))?"geldi":"bekliyor";
-      return cur})}catch(e){return err(errText(e))}
-    if(!r.committed)return err("Bu sipariş başka biri tarafından değiştirilmiş veya kapatılmış. Pencereyi kapatıp tekrar deneyin.");
-    if(!r.snapshot.exists()){$("dTes").close();return toast("Sipariş bulunamadı.")}
+      return cur})}catch(e){throw new Error(errText(e))}
+    if(!r.committed)throw new Error("Bu sipariş başka biri tarafından değiştirilmiş veya kapatılmış. Pencereyi kapatıp tekrar deneyin.");
+    if(!r.snapshot.exists())throw new Error("Sipariş bulunamadı.");
     const hata=[];let ok=0;
     for(let i=0;i<L.length;i++){
       if(!(recv[i]>0))continue;const x=L[i],k=sKalem.find(z=>z.id===x.kalemId);
@@ -1402,13 +1398,24 @@ $("teOk").onclick=async()=>{
     }
     if(!ok){
       await db.ref("siparisler/"+o.id).transaction(cur=>{if(!cur)return cur;const Lc=satirlar(cur);Lc.forEach((x,i)=>{x.gelen=seen[i]||0});cur.satirlar=Lc;cur.durum="bekliyor";return cur}).catch(()=>{});
-      $("dTes").close();alert("Stoğa eklenemedi: "+hata.join(", "));return}
+      throw new Error("Stoğa eklenemedi: "+hata.join(", "))}
     await db.ref("siparisler/"+o.id).update({teslimTarihi:TS,teslimAlan:ad()}).catch(()=>{});
     if(window.bil)bil(["u_"+(o.ekleyenUid||""),"stok"],{t:"stok",ik:"📥",b:"📥 Sipariş teslim alındı: "+(o.firma||"-"),m:L.map((x,i)=>recv[i]>0?(x.ad||"")+" "+fmt(recv[i])+" "+(UL[x.birim]||x.birim):"").filter(Boolean).join(" · ")+(r.snapshot.val().durum==="geldi"?"":" · kalan için sipariş açık"),git:"sip"});
+    return{hata,bitti:r.snapshot.val().durum==="geldi"}}
+$("teOk").onclick=async()=>{
+  if(tesKilit||!tesO)return;const o=tesO,err=m=>{$("teE").textContent=m},L=satirlar(o);
+  const recv=L.map((x,i)=>{const v=parseFloat(document.querySelector(`#teRows input[data-i="${i}"]`).value);return isNaN(v)?0:v});
+  if(recv.some(v=>v<0))return err("Miktarlar 0 veya daha büyük olmalı.");
+  if(!recv.some(v=>v>0))return err("En az bir kalemde gelen miktar yazın.");
+  const kapat=$("teKapat").checked;
+  tesKilit=true;$("teOk").disabled=true;
+  try{
+    const r=await sipGeldi(o,recv,kapat);
     $("dTes").close();
-    if(hata.length)alert("Kısmen stoğa eklendi. Eklenemeyenler: "+hata.join(", ")+"\nBunları Giriş butonuyla elle ekleyin.");
-    else toast(r.snapshot.val().durum==="geldi"?"Stoğa eklendi ✓":"Stoğa eklendi ✓ — kalan için sipariş açık");
-  }finally{tesKilit=false;$("teOk").disabled=false}
+    if(r.hata.length)alert("Kısmen stoğa eklendi. Eklenemeyenler: "+r.hata.join(", ")+"\nBunları Giriş butonuyla elle ekleyin.");
+    else toast(r.bitti?"Stoğa eklendi ✓":"Stoğa eklendi ✓ — kalan için sipariş açık");
+  }catch(e){err(errText(e))}
+  finally{tesKilit=false;$("teOk").disabled=false}
 };
 /* v210: önce seçili tedarikçinin kalemleri, sonra diğerleri kategori kategori */
 function oOpts(sel){const f=($("otd").selectedOptions[0]&&$("otd").value?$("otd").selectedOptions[0].textContent:"").trim().toLocaleLowerCase("tr"),G=new Map(),B=[];
@@ -2200,35 +2207,45 @@ function tikPanel(e){
   return h}
 /* v165: «Benim işlerim» kısa liste — operatör tek bakışta ne yapacağını görür, tek dokunuşla «Bitti →» der (form istenirse açılır) */
 const isKisaAcik=new Set();
-const kisaMi=()=>{let v=null;try{v=localStorage.getItem("isKisa")}catch(er){}return v===null?!isAdmin():v==="1"};
+const kisaMi=()=>{if(izSecMod&&topluYap())return false;let v=null;try{v=localStorage.getItem("isKisa")}catch(er){}return v===null?!isAdmin():v==="1"};
 /* v169: Üretim › «🗂 Tüm fişler» ızgarası (deneme): bütün açık fişler küçük, yan yana (geniş ekranda 8'li), seçenekler gizli; fişe dokununca büyür ve seçenekler görünür */
 const izgaraMi=()=>{try{return(panel==="uretim"||panel==="is")&&localStorage.getItem("isIzgara_"+panel)==="1"}catch(er){return false}}; /* v171: İş emirleri bölümünde de (ayrı ayar) */
 const kisaBar=n=>{const iz=izgaraMi(),k=!iz&&kisaMi(),u=panel==="uretim"||panel==="is",fs=!iz&&!k,B=(on,at,t)=>`<button type="button" class="btn ${on?"b3":"b6"} sm" ${at} style="width:auto;margin:0">${t}</button>`;
   /* v224: tek satır — telefonda düğmelerin yalnız simgesi görünür */
   const E=(i,t)=>`<span class="gi">${i}</span><span class="gt"> ${t}</span>`;
-  return `<div class="gorB"><b>${iz?"Tüm fişler <small>· büyütmek için dokunun</small>":fs?"Fişler <small>· büyütmek için dokunun</small>":n?`Sizi bekleyen <span style="color:#b42318">${n}</span> iş`:"İşler"}</b><div>${B(k,'data-gor="kisa" title="Kısa liste" aria-label="Kısa liste"',E("📋","Kısa liste"))}${B(fs,'data-gor="form" title="Fişler" aria-label="Fişler"',E("🧾","Fişler"))}${u?B(iz,'data-gor="izgara" title="Tüm fişler" aria-label="Tüm fişler"',E("🗂","Tüm fişler")):""}${(iz||fs)&&isAdmin()?B(izSecMod,'data-izsec="1"',izSecMod?"✖ Seçimi kapat":"☑ Toplu seçim"):""}</div></div>`};
-/* v172: toplu seçim (yalnız yönetici) */
+  return `<div class="gorB"><b>${iz?"Tüm fişler <small>· büyütmek için dokunun</small>":fs?"Fişler <small>· büyütmek için dokunun</small>":n?`Sizi bekleyen <span style="color:#b42318">${n}</span> iş`:"İşler"}</b><div>${B(k,'data-gor="kisa" title="Kısa liste" aria-label="Kısa liste"',E("📋","Kısa liste"))}${B(fs,'data-gor="form" title="Fişler" aria-label="Fişler"',E("🧾","Fişler"))}${u?B(iz,'data-gor="izgara" title="Tüm fişler" aria-label="Tüm fişler"',E("🗂","Tüm fişler")):""}${u&&topluYap()?B(izSecMod,'data-izsec="1"',izSecMod?"✖ Seçimi kapat":"☑ Toplu seçim"):""}</div></div>`};
+/* v172: toplu seçim · v236: Muhasebe de (yetkisi olan işlemlerde) */
+const topluYap=()=>isAdmin()||!!(rec&&rec.onay===true&&rec.rol==="Muhasebe");window.topluYap=topluYap;
 let izSecMod=false;const izSec=new Set();
-function izBar(){const n=izSec.size,B=(a,t,c)=>`<button type="button" class="btn ${c||"b6"} sm" data-izt="${a}" style="width:auto;margin:0"${n||a==="hep"?"":" disabled"}>${t}</button>`;
-  return `<div class="izBar"><b>${n} fiş seçili</b>${B("hep","☑ Tümünü seç")}${B("bos","☐ Seçimi temizle")}${B("ileri","✓ Sonraki aşamaya geçir","b3")}${B("tasi","⤴ Aşamaya taşı…")}${B("elden","🤝 Elden teslim","b4")}${B("yaz","🖨 Yazdır","b7")}${B("sil","🗑 Sil","b2")}</div>`}
-function izSecYenile(){const g=document.querySelector(".izg");if(!g)return;g.querySelectorAll(".izgK").forEach(k=>k.classList.toggle("sec",izSec.has(k.dataset.iz)));const b=document.querySelector(".izBar");if(b)b.outerHTML=izBar()}
+let izAs=new Set(); /* ekrandaki fişlerin aşamaları: yalnız işe yarayan düğmeler görünür */
+const izKok=()=>$(panel==="uretim"?"uList":"iList");
+function izBar(){const n=izSec.size,il=[...izAs].some(k=>!["depo","bitti"].includes(k)&&asamaYap(k)),B=(a,t,c)=>`<button type="button" class="btn ${c||"b6"} sm" data-izt="${a}" style="width:auto;margin:0"${n||a==="hep"?"":" disabled"}>${t}</button>`;
+  return `<div class="izBar"><b>${n} fiş seçili</b>${B("hep","☑ Tümünü seç")}${n?B("bos","☐ Temizle"):""}${il?B("ileri","✓ Sonraki aşamaya geçir","b3"):""}${izAs.has("depo")&&asamaYap("depo")?B("depo","📦 Depoya gir","b3"):""}${islemYap("isDuzenle")?B("tasi","⤴ Aşamaya taşı…"):""}${izAs.has("bitti")&&modGor("sevk")?B("hazir","🚚 Sevkiyata hazır yap","b4")+B("elden","🤝 Elden teslim","b4"):""}${B("yaz","🖨 Yazdır","b7")}${islemYap("isSil")?B("sil","🗑 Sil","b2"):""}</div>`}
+function izSecYenile(){const kk=izKok(),g=kk.querySelector(".izg");if(!g)return;g.querySelectorAll(".izgK").forEach(k=>k.classList.toggle("sec",izSec.has(k.dataset.iz)));const b=kk.querySelector(".izBar");if(b)b.outerHTML=izBar()}
 async function izToplu(t){
-  if(!isAdmin()){toast("Toplu işlem yalnız yöneticide.");return}
-  const V=[...document.querySelectorAll(".izg .izgK")].map(k=>k.dataset.iz);
+  if(!topluYap()){toast("Toplu işlem yönetici ve muhasebede.");return}
+  const V=[...izKok().querySelectorAll(".izg .izgK")].map(k=>k.dataset.iz);
   if(t==="hep"){V.forEach(id=>izSec.add(id));izSecYenile();return}if(t==="bos"){izSec.clear();izSecYenile();return}
-  const L=[...izSec].map(id=>isBulId(id)).filter(Boolean);if(!L.length)return;const TS=firebase.database.ServerValue.TIMESTAMP,ls=L.map(e=>e.no+" · "+(e.musteri||"-")).join("\n");
+  const L=[...izSec].map(id=>isBulId(id)).filter(Boolean);if(!L.length)return;const TS=firebase.database.ServerValue.TIMESTAMP;
   if(t==="yaz"){isYazdirToplu(L);return}
   if(t==="elden"){if(window.eldenToplu)eldenToplu(L);return}
-  if(t==="sil"){if(!confirm(L.length+" iş emri silinsin mi? (Çöp kutusuna gider, geri alınabilir)\n\n"+ls))return;let n=0;for(const e of L){try{await isSilYap(e,true);n++}catch(er){}}izSec.clear();toast("🗑 "+n+" iş emri silindi");return}
-  if(t==="ileri"){const ok=[],atla=[];L.forEach(e=>{const o=asOrd(e),i=o.indexOf(e.asama);if(["etiket","depo","bitti"].includes(e.asama)||i<0||i>=o.length-1)atla.push(e);else ok.push(e)});
-    if(!ok.length){alert("Seçilenlerin hiçbiri toplu ilerletilemez.\nEtiket (etiket hazırlanmalı) ve Depo (kg/paket girilmeli) fişleri tek tek ilerletilir.");return}
-    if(!confirm(ok.length+" iş emri bir sonraki aşamaya geçirilsin mi?\n\n"+ok.map(e=>{const o=asOrd(e);return e.no+" · "+(ASL[e.asama]||e.asama)+" → "+(ASL[o[o.indexOf(e.asama)+1]]||"")}).join("\n")+(atla.length?"\n\nAtlanacak ("+atla.length+"; etiket/depo tek tek yapılır): "+atla.map(e=>e.no).join(", "):"")))return;
+  if(t==="depo"){if(window.depoToplu)depoToplu(L);return}
+  if(t==="hazir"){if(window.hazirToplu)hazirToplu(L);return}
+  if(t==="sil"){const S=L.filter(e=>isAdmin()||(islemYap("isSil")&&e.ekleyenUid===user.uid)),bs=L.length-S.length;
+    if(!S.length){alert("Seçilen iş emirlerini siz açmadınız.\nBaşkasının açtığı iş emrini yalnız yönetici siler.");return}
+    if(!confirm(S.length+" iş emri silinsin mi? (Çöp kutusuna gider, geri alınabilir)\n\n"+S.map(e=>e.no+" · "+(e.musteri||"-")).join("\n")+(bs?"\n\nAtlanacak: "+bs+" (başkası açmış, yalnız yönetici siler)":"")))return;let n=0;for(const e of S){try{await isSilYap(e,true);n++}catch(er){}}izSec.clear();toast("🗑 "+n+" iş emri silindi"+(n<S.length?" · "+(S.length-n)+" silinemedi":""));isListele();return}
+  if(t==="ileri"){const ok=[],atla=[];L.forEach(e=>{const o=asOrd(e),i=o.indexOf(e.asama);if(["depo","bitti"].includes(e.asama)||(e.asama==="etiket"&&!e.etiketYapildi)||!asamaYap(e.asama)||i<0||i>=o.length-1)atla.push(e);else ok.push(e)});
+    if(!ok.length){alert("Seçilenlerin hiçbiri ilerletilemiyor.\n\n• Etiket aşamasında: önce etiketi hazırlanmalı.\n• Depo aşamasında: «📦 Depoya gir» kullanılır.\n• Üretim aşamaları: o aşamanın yetkisi gerekir («⤴ Aşamaya taşı» ile taşınabilir).");return}
+    if(!confirm(ok.length+" iş emri bir sonraki aşamaya geçirilsin mi?\n\n"+ok.map(e=>{const o=asOrd(e);return e.no+" · "+(ASL[e.asama]||e.asama)+" → "+(ASL[o[o.indexOf(e.asama)+1]]||"")}).join("\n")+(atla.length?"\n\nAtlanacak ("+atla.length+"; etiketi hazır değil, depoda ya da yetkiniz yok): "+atla.map(e=>e.no).join(", "):"")))return;
     const up={};ok.forEach(e=>{const o=asOrd(e),nx=o[o.indexOf(e.asama)+1];up["isEmirleri/"+e.id+"/asama"]=nx;up["isEmirleri/"+e.id+"/log/"+e.asama]={kg:null,kim:ad()+" (toplu)",zaman:TS};hrkEk(up,e.id,{tur:"ileri",kimden:e.asama,kime:nx,kg:null})});
-    try{await db.ref().update(up);izSec.clear();toast("✓ "+ok.length+" iş emri ilerletildi")}catch(er){toast(errText(er))}return}
+    try{for(const e of ok)await topluTaze(e);await db.ref().update(up);izSec.clear();toast("✓ "+ok.length+" iş emri ilerletildi")}catch(er){toast(errText(er))}return}
   if(t==="tasi"){const S=["etiket","ekstruder","baski","kesim","depo"],c=prompt("Seçilen "+L.length+" iş emri hangi aşamaya taşınsın?\n"+S.map((k,i)=>(i+1)+") "+String(ASL[k]||k).replace(/^\S+\s/,"")).join("\n")+"\n\nNumarasını yazın:");if(c==null)return;const k=S[(+c||0)-1];if(!k){toast("Geçersiz seçim");return}
-    if(!confirm(L.length+" iş emri → "+(ASL[k]||k)+" aşamasına taşınsın mı?\n\n"+ls))return;
-    const up={};L.forEach(e=>{if(e.asama===k)return;up["isEmirleri/"+e.id+"/asama"]=k;hrkEk(up,e.id,{tur:"tasi",kimden:e.asama,kime:k})});
-    try{await db.ref().update(up);izSec.clear();toast("⤴ "+Object.keys(up).filter(x=>x.endsWith("/asama")).length+" iş emri taşındı")}catch(er){toast(errText(er))}return}}
+    const T=L.filter(e=>e.asama!==k&&(isAdmin()||gonderHedef(e).includes(k))),at=L.length-T.length;if(!T.length){alert("Seçilenlerin hiçbiri bu aşamaya taşınamıyor (zaten orada, bitmiş ya da yetkiniz yok).");return}
+    if(!confirm(T.length+" iş emri → "+(ASL[k]||k)+" aşamasına taşınsın mı?\n\n"+T.map(e=>e.no+" · "+(e.musteri||"-")).join("\n")+(at?"\n\nAtlanacak: "+at:"")))return;
+    const up={};T.forEach(e=>{if(k==="baski"&&!e.baskiVar)up["isEmirleri/"+e.id+"/baskiVar"]=true;up["isEmirleri/"+e.id+"/asama"]=k;hrkEk(up,e.id,{tur:"tasi",kimden:e.asama,kime:k})});
+    try{for(const e of T)await topluTaze(e);await db.ref().update(up);izSec.clear();toast("⤴ "+Object.keys(up).filter(x=>x.endsWith("/asama")).length+" iş emri taşındı")}catch(er){toast(errText(er))}return}}
+/* v236: toplu işlemde her iş hâlâ ekrandaki aşamada mı */
+async function topluTaze(e){const g=await taze("isEmirleri/"+e.id+"/asama");if(g!==undefined&&g!==e.asama)throw new Error("⚠️ "+e.no+(g===null?" silinmiş":" artık "+(ASL[g]||g)+" aşamasında")+" (başka biri değiştirmiş). Hiçbiri değiştirilmedi.")}
 function isYazdirToplu(L){const P=$("prn"),fy=islemYap("fiyat");
   P.innerHTML=L.map(e=>`<div class="psay"><div class="prow">${isForm(e)}<div class="pcut"></div>${isForm(e,fy)}</div></div>`).join("");P.classList.add("cok");
   P.classList.add("meas");P.querySelectorAll(".pf").forEach(f=>isfFit(f));P.classList.remove("meas");
@@ -2237,9 +2254,9 @@ function isYazdirToplu(L){const P=$("prn"),fy=islemYap("fiyat");
 function isYeniSira(x,y){const t=e=>+e.eklenmeTarihi||(e.spTarih?Date.parse(e.spTarih+"T12:00:00+03:00"):0)||0;
   return t(y)-t(x)||String(y.no||"").localeCompare(String(x.no||""),"tr",{numeric:true})}
 function izgaraHtml(L,bos){if(!L.length)return'<div class="empty">'+(bos||"Açık fiş yok.")+'</div>';
-  L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
-  if(!izSecMod||!isAdmin())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
-  return (izSecMod&&isAdmin()?izBar():"")+'<div class="izg'+(izSecMod&&isAdmin()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
+  izAs=new Set(L.map(e=>e.asama));L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
+  if(!izSecMod||!topluYap())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
+  return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
 function izgaraAc(id){const e=isE.find(x=>x.id===id);if(!e)return;let d=$("izDlg");if(!d){d=document.createElement("dialog");d.id="izDlg";d.style.cssText="width:96vw;max-width:760px;max-height:94vh;overflow:auto;margin:auto;inset:0;border:0;border-radius:14px;padding:8px";document.body.appendChild(d);
     d.addEventListener("click",ev=>{if(ev.target===d){d.close();return}if(ev.target.closest("[data-izk]")){d.close();return}const a=ev.target.closest("[data-a]");if(a){isAksiyon(ev);setTimeout(()=>{try{d.close()}catch(er){}},50)}})}
   d.innerHTML='<div style="display:flex;justify-content:flex-end"><button type="button" data-izk="1" style="font-size:22px;background:none;border:0;width:auto">✕</button></div><div class="list">'+isKart(e)+'</div>';if(!d.open)d.showModal();isfSigdir()}
@@ -2351,11 +2368,11 @@ $("etNew").onclick=()=>{if(!(asamaYap("etiket")||isAdmin())){toast("Etiket hazı
 /* v165: kısa liste düğmeleri (görünüm değiştir, formu aç/kapat) önce; diğerleri isAksiyon */
 const isListTik=ev=>{const k=ev.target.closest("[data-kisa]"),ac=ev.target.closest("[data-ac]"),kp=ev.target.closest("[data-kapa]");
   const gr=ev.target.closest("[data-gor]"),iz=ev.target.closest("[data-iz]");
-  if(gr){const g=gr.dataset.gor;try{localStorage.setItem("isIzgara_"+panel,g==="izgara"?"1":"0");if(g!=="izgara")localStorage.setItem("isKisa",g==="kisa"?"1":"0")}catch(er){}isListele();return}
+  if(gr){const g=gr.dataset.gor;if(g==="kisa"){izSecMod=false;izSec.clear()}try{localStorage.setItem("isIzgara_"+panel,g==="izgara"?"1":"0");if(g!=="izgara")localStorage.setItem("isKisa",g==="kisa"?"1":"0")}catch(er){}isListele();return}
   const ist=ev.target.closest("[data-izsec]"),izt=ev.target.closest("[data-izt]");
   if(ist){izSecMod=!izSecMod;izSec.clear();isListele();return}
   if(izt){izToplu(izt.dataset.izt);return}
-  if(iz&&izSecMod&&isAdmin()){const id=iz.dataset.iz;izSec.has(id)?izSec.delete(id):izSec.add(id);izSecYenile();return}
+  if(iz&&izSecMod&&topluYap()){const id=iz.dataset.iz;izSec.has(id)?izSec.delete(id):izSec.add(id);izSecYenile();return}
   if(iz){izgaraAc(iz.dataset.iz);return}
   if(k){try{localStorage.setItem("isKisa",kisaMi()?"0":"1")}catch(er){}isListele();return}
   if(ac){isKisaAcik.add(ac.dataset.ac);isListele();return}if(kp){isKisaAcik.delete(kp.dataset.kapa);isListele();return}isAksiyon(ev)};

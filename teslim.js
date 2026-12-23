@@ -9,7 +9,7 @@ var r3=function(x){return Math.round((+x||0)*1000)/1000};
 var gunFark=function(ts){return ts?Math.max(0,Math.floor((Date.now()-ts)/864e5)):null};
 var sipKg=function(e){return r3(icols(e).reduce(function(a,c){return a+(+c.kg||0)},0))};
 var teslimKg=function(e){return r3(Object.values(e.teslimK||{}).reduce(function(a,x){return a+(+(x&&x.kg)||0)},0))};
-var odemeBekle=function(e){return !!(e&&e.odeme&&e.odeme.bekle)};
+var odemeBekle=function(e){return !!(e&&e.odeme&&e.odeme.bekle)};window.odemeBekle=odemeBekle; /* toplu.js de kullanır */
 var odemeYetki=function(){return isAdmin()||modGor("rap")||(modGor("sevk")&&(modGor("is")||modGor("uretim")))}; /* kural: isHareket yazabilen + odeme alanına yazabilen */
 var kalemEt=function(x){return [x.i+1,x.c&&x.c.en,x.c&&x.c.boy].filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!==""}).join(" - ")};
 
@@ -76,7 +76,7 @@ function eldenAc(e,P){
   $("elOk").textContent="🤝 Teslim edildi → Dosyalar";$("dElden").showModal()}
 window.eldenAc=eldenAc;
 window.eldenToplu=function(L){
-  if(!isAdmin()){toast("Toplu elden teslim yalnız yöneticide.");return}
+  if(!topluYap()||!modGor("sevk")){toast("Toplu elden teslim yönetici ve muhasebede.");return}
   var ok=[],at=[];
   L.forEach(function(e){var P=depoKalem(e);if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&!e.iptal&&!odemeBekle(e)&&P.length&&!P.every(function(x){return x.kg<=0&&x.paket<=0}))ok.push({e:e,P:P});else at.push(e)});
   if(!ok.length){alert("Seçilenlerin hiçbiri toplu elden teslime uygun değil.\n\nUygun iş: depoya girmiş (BİTEN), henüz aktarılmamış ve ödeme beklemeyen iş.");return}
@@ -86,7 +86,7 @@ window.eldenToplu=function(L){
   $("elOz").innerHTML=ok.map(function(x){return "<b>"+esc(x.e.no)+"</b> · "+esc(x.e.musteri||"-")+" · "+esc(fmt(x.P.reduce(function(b,y){return b+y.kg},0)))+" kg"}).join("<br>")+"<br><b>Toplam: "+esc(fmt(tk))+" kg</b>"+(at.length?"<br><span style='color:#991b1b;font-size:13px'>Atlanan "+at.length+" iş (uygun değil): "+esc(at.map(function(e){return e.no}).join(", "))+"</span>":"")+"<br><span class='mut' style='font-size:13px'>Her işin depodaki TAMAMI teslim edilir; aşağıdaki bilgiler hepsine yazılır.</span>";
   $("elOde").classList.add("hide");$("elOdeW").classList.add("hide");$("elRowsW").classList.add("hide");$("elFotoW").classList.add("hide");$("elFarkW").classList.add("hide");
   $("elTur").selectedIndex=0;$("elKim").value="";$("elTel").value="";$("elPlaka").value="";$("elNot").value="";$("elE").textContent="";$("elOk").disabled=false;
-  $("elOk").textContent="🤝 "+ok.length+" işi teslim et → Dosyalar";$("dElden").showModal()};
+  $("elOk").textContent="🤝 "+ok.length+" işi teslim et"+(isAdmin()?" → Dosyalar":"");$("dElden").showModal()};
 $("elNo").onclick=function(){$("dElden").close()};
 $("elRows").addEventListener("input",elHesap);
 $("elFoto").onchange=async function(){var f=this.files&&this.files[0];eldenFoto="";if(!f){$("elFotoT").textContent="";return}
@@ -117,12 +117,12 @@ $("elOk").onclick=async function(){
   try{
     var o=elOku();
     if(eldenT){ /* ---- toplu ---- */
-      if(!isAdmin()){hata("Toplu elden teslim yalnız yöneticide.");return}
+      if(!topluYap()||!modGor("sevk")){hata("Toplu elden teslim yönetici ve muhasebede.");return}
       bt.disabled=true;for(var z=0;z<eldenT.length;z++){try{await isTaze(eldenT[z].e)}catch(er){throw new Error((eldenT[z].e.no||"")+": "+er.message)}}
       var up={},n=0,tk=0;
       eldenT.forEach(function(x){var r=elKayit(up,x.e,x.P,o,true,"");n++;tk+=r.tkg});
       await db.ref().update(up);$("dElden").close();if(typeof izSec!=="undefined")izSec.clear();
-      toast("✓ "+n+" iş elden teslim edildi ("+fmt(r3(tk))+" kg) — Dosyalar'a alındı");eldenT=null;return}
+      toast("✓ "+n+" iş elden teslim edildi ("+fmt(r3(tk))+" kg) — "+(isAdmin()?"Dosyalar'a alındı":"yönetici onayı bekliyor"));eldenT=null;return}
     var e=eldenE,P=eldenP;if(!e||!P)return;
     if(odemeBekle(e)&&!$("elOdeOk").checked){hata("Bu iş ÖDEME BEKLİYOR. Teslim edilecekse kutuyu işaretleyin.");return}
     if(!$("elFarkW").classList.contains("hide")&&!$("elFark").value){hata("Sipariş ile teslim arasındaki farkın nedenini seçin.");return}

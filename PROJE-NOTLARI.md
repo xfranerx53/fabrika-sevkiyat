@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v235**
+**GÜNCEL SÜRÜM: v236**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -615,3 +615,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 23.12.2026 v233: **aynı kaydı iki kişi işlerse** ikincisi durdurulur (app.js taze/isTaze/durBak: depo girişi, hazır, sevk listesi, elden teslim, irsaliye, onay, geri alma, tahsilat, talimat). **Onay bekleyen teslimler**: Yönetici Paneli kartı, SEVKİYAT kutusu yazısı, SEVK EDİLEN sekme sayısı, günün hatırlatması. Tahsilat: doğrudan kayıt aynı müşterinin açık talebini kapatmayı sorar. **Müşteri eşleştirme** (musteri.js bul0): aynı kelime iki kez sayılmaz, eşit iki farklı firma varsa hiçbiri seçilmez (yanlış adres vermemek için), aynı müşterinin iki Mikro kaydında son hareketi yeni olan.
 - 23.12.2026 v234: program güncellenirken gelen bildirim telefonda kaybolmuyor (bildirim.js telBildir: service worker etkinleşince gösterilir; canlı hata kaydından bulundu).
 - 23.12.2026 v235: Rol tarama (3.304 tıklama, 4 bulgu) sonrası: haritadan konum seçme penceresi harita yüklenirken de kapanır, çabuk kapatınca hata vermez, sonraki açılışta harita gelir (adrtam.js haritaSec); üyeliği kaldırılan kişi listeden hemen düşer. Kalan 2 bulgu sınama yapısından (DEPO1 tohumunda `yonetici` alanı yok; az önce silinen kişinin izin/oturum düğmesi).
+- 23.12.2026 v236: **☑ Toplu seçim muhasebeye de açıldı ve bütün listelere geldi** (sahibin isteği). topluYap() = yönetici + Muhasebe rolü. İş emirleri/Üretim: app.js izBar/izToplu (kısa listede de düğme var; yalnız o aşamada işe yarayan düğmeler; «📦 Depoya gir» toplu kg/paket ve «🚚 Sevkiyata hazır» → toplu.js depoToplu/hazirToplu). Sevkiyat, stok, sipariş, tedarikçi, adres, tahsilat, granül: toplu.js B tablosu; işlem ancak kaydın kendi kartında aynı düğme varsa yapılır. Ortak işlevler: urunSil, sipGeldi, tahSil, granSil. Düzeltme: «Tümünü seç» iki bölümün fişlerini karıştırıyordu.

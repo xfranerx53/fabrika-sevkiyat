@@ -1,8 +1,8 @@
-const CACHE = 'fabrika-v235';
-const V = '?v=235';
+const CACHE = 'fabrika-v236';
+const V = '?v=236';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './style.css'+V, './raporlar.js'+V, './xlsx-yaz.js'+V, './logo.js'+V, './app.js'+V, './hatakayit.js'+V, './yz.js'+V, './adrtam.js'+V, './yzmesaj.js'+V, './kurulum.js'+V, './sevkmesaj.js'+V, './musteri.js'+V, './musterikrm.js'+V, './mikroozet.js'+V, './oturum.js'+V, './vardiya.js'+V, './ayarlar.js'+V, './islem.js'+V, './yzcek.js'+V, './foto-onizleme.js'+V, './saat.js'+V, './diyalog.js'+V,
-  './qr.js'+V, './etkyazici.js'+V, './etiket.js'+V, './arama.js'+V, './teslim.js'+V, './israpor.js'+V, './fotookut.js'+V, './sesasistan.js'+V, './adrsec.js'+V, './talimat.js'+V, './tahsilat.js'+V, './bildirim.js'+V, './surum.js'+V, './maliyet.js'+V, './granul.js'+V, './pano.js'+V, './sipform.js'+V, './msgyap.js'+V, './sipmail.js'+V, './parcala.js'+V, './sayim.js'+V, './kolay.js'+V, './kalici.js'+V, './rehber.js'+V, './siparis/logo-mag.png', './siparis/logo-magpack.png', './baglanti.js'+V, './sw-kayit.js'+V, './yazi.js'+V, './hesap.js'+V, './mesaj.js'+V, './fabrika.js'+V, './yardim.js'+V, './gemini-model.js'+V,
+  './qr.js'+V, './etkyazici.js'+V, './etiket.js'+V, './arama.js'+V, './teslim.js'+V, './toplu.js'+V, './israpor.js'+V, './fotookut.js'+V, './sesasistan.js'+V, './adrsec.js'+V, './talimat.js'+V, './tahsilat.js'+V, './bildirim.js'+V, './surum.js'+V, './maliyet.js'+V, './granul.js'+V, './pano.js'+V, './sipform.js'+V, './msgyap.js'+V, './sipmail.js'+V, './parcala.js'+V, './sayim.js'+V, './kolay.js'+V, './kalici.js'+V, './rehber.js'+V, './siparis/logo-mag.png', './siparis/logo-magpack.png', './baglanti.js'+V, './sw-kayit.js'+V, './yazi.js'+V, './hesap.js'+V, './mesaj.js'+V, './fabrika.js'+V, './yardim.js'+V, './gemini-model.js'+V,
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {

@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v235 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v236 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -87,6 +87,13 @@ Sürüm v235 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Talimat (Sevkiyat › TALİMAT): ofis «+ Yeni talimat» ile şoförlere iş yazar (fotoğraf ve adres eklenebilir). Şoför işi bitirince «Yaptım»a basar; talimatı verene bildirim gider.
 - Tahsilat (Sevkiyat › TAHSİLAT): «+ Tahsilat talebi» = şu müşteriden para alınacak. Şoför parayı alınca o talepte «Tahsil ettim»e basıp nakit / çek tutarını ve makbuz numarasını yazar. Talep açılmadan alınan para için üstteki «✓ Tahsil ettim» kullanılır; aynı müşterinin bekleyen talebi varsa program kapatmayı sorar.
 - Aynı kaydı iki kişi aynı anda işlerse ikincisine «az önce başka biri işledi» uyarısı çıkar, hiçbir şey iki kez yazılmaz.
+
+=== ☑ TOPLU SEÇİM (yönetici ve muhasebe) ===
+- Listelerin üstündeki «☑ Toplu seçim»e basın → kayıtlara dokunarak işaretleyin (ya da «Tümünü seç») → üstte çıkan işlem düğmesine basın. Bitince «✖ Seçimi kapat».
+- İş emirleri & Üretim: sonraki aşamaya geçir (etiketi hazır olanlar), 📦 Depoya gir (hepsinin kg ve paketi tek pencerede), aşamaya taşı, 🚚 Sevkiyata hazır yap, 🤝 Elden teslim, yazdır, sil.
+- Sevkiyat: sevk listesine al (tek şoför ve araç), araç / sorumlu değiştir, hazır ürünlere geri al, teslimi geri al, sil. Onaylama yalnız yöneticide.
+- Stok: seçilen kalemlerden sipariş oluştur, sil. Siparişler: «✅ Geldi — Stokta» (kalan miktarın tamamı stoğa eklenir), sil. Tahsilat, granül, adres, tedarikçi: sil.
+- Tek tek yapamadığınız işlemi toplu da yapamazsınız. Başkasının eklediği kaydı yalnız yönetici siler.
 
 === 🤖 YAPAY ZEKÂ (Menü) ===
 - Bugünkü iş sırası (aşama başına önerilen sıra, aynı formül ve renk art arda), sevkiyat rotası, stok uyarıları. Operatör kendi aşamasının sırasını görür, şoför rotayı görür.
