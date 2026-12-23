@@ -34,29 +34,33 @@
       '<div style="padding:10px 12px;display:flex;gap:8px;align-items:center"><div id="hsK" style="flex:1;font-size:13px;color:#667085">Firmanın kapısına/girişine dokunun; işareti sürükleyip düzeltebilirsiniz.</div><button type="button" class="btn b6" id="hsV" style="width:auto;margin:0">Vazgeç</button><button type="button" class="btn b1" id="hsOk" style="width:auto;margin:0" disabled>✓ Bu konumu kaydet</button></div>';
     document.body.appendChild(d);return d}
   window.haritaSec=async function(o){o=o||{};var d=hDlg();$("hsB").textContent=o.baslik||"Haritadan konum seçin";$("hsI").innerHTML=o.ipucu?"Mikro'daki adres (yalnız ipucu, eski olabilir): <b>"+e(o.ipucu)+"</b>":"";
-    $("hsSon").textContent="";$("hsQ").value=o.ara||"";$("hsOk").disabled=true;d.showModal();
-    try{await leaflet()}catch(er){$("hsSon").innerHTML='<span style="color:#b42318">'+e(er.message)+'</span>';return new Promise(function(ok){d.querySelector("#hsV").onclick=d.querySelector("#hsX").onclick=function(){d.close();ok(null)}})}
-    var L=window.L,el=$("hsMap");el.innerHTML="";var m=L.map(el,{zoomControl:true,attributionControl:true}),secili=null,mk=null;
+    $("hsSon").textContent="";$("hsQ").value=o.ara||"";$("hsOk").disabled=true;
+    /* v235: harita daha yüklenirken de ✕ / Vazgeç / geri tuşu çalışır (yavaş internette pencere takılı kalıyordu) */
+    var vaz=false,vz=function(){vaz=true;if(d.open)d.close()};$("hsV").onclick=$("hsX").onclick=vz;d.addEventListener("close",vz);
+    if(!d.open)d.showModal();
+    try{await leaflet()}catch(er){d.removeEventListener("close",vz);if(vaz)return null;$("hsSon").innerHTML='<span style="color:#b42318">'+e(er.message)+'</span>';return new Promise(function(ok){d.addEventListener("close",function(){ok(null)},{once:true});d.querySelector("#hsV").onclick=d.querySelector("#hsX").onclick=function(){d.close();ok(null)}})}
+    d.removeEventListener("close",vz);if(vaz)return null;
+    var L=window.L,el=$("hsMap");if(el._leaflet_id){var y0=el.cloneNode(false);el.parentNode.replaceChild(y0,el);el=y0}el.innerHTML="";var m=L.map(el,{zoomControl:true,attributionControl:true}),secili=null,mk=null,kapali=false; /* v235: pencere çabuk kapatılırsa kapanmış haritaya dokunulmaz */
     var osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}),
         uydu=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri"}),kat=osm;osm.addTo(m);
     var mer=o.merkez&&isFinite(+o.merkez.lat)?o.merkez:{lat:41.069802,lon:28.283961};m.setView([mer.lat,mer.lon],o.merkez?17:11);
     function koy(ll){secili={lat:Math.round(ll.lat*1e6)/1e6,lon:Math.round(ll.lng*1e6)/1e6};if(!mk){mk=L.marker(ll,{draggable:true}).addTo(m);mk.on("dragend",function(){koy(mk.getLatLng())})}else mk.setLatLng(ll);
       $("hsOk").disabled=false;$("hsK").innerHTML="Seçilen: <b>"+secili.lat+", "+secili.lon+"</b>"}
     if(o.merkez&&o.isaretli)koy({lat:mer.lat,lng:mer.lon});
-    m.on("click",function(ev){koy(ev.latlng)});setTimeout(function(){m.invalidateSize()},150);
+    m.on("click",function(ev){koy(ev.latlng)});setTimeout(function(){if(!kapali)m.invalidateSize()},150);
     $("hsKat").onclick=function(){m.removeLayer(kat);kat=kat===osm?uydu:osm;kat.addTo(m);$("hsKat").textContent=kat===osm?"🛰 Uydu":"🗺 Harita"};
-    $("hsBen").onclick=function(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){m.setView([p.coords.latitude,p.coords.longitude],18)},function(){$("hsSon").textContent="Konum alınamadı."},{enableHighAccuracy:true,timeout:12000})};
+    $("hsBen").onclick=function(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){if(!kapali)m.setView([p.coords.latitude,p.coords.longitude],18)},function(){$("hsSon").textContent="Konum alınamadı."},{enableHighAccuracy:true,timeout:12000})};
     async function ara(q){if(!q)return;$("hsSon").textContent="Aranıyor…";
-      try{var r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=tr&accept-language=tr&q="+encodeURIComponent(q));var j=await r.json();
+      try{var r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=tr&accept-language=tr&q="+encodeURIComponent(q));var j=await r.json();if(kapali)return;
         if(!j.length){$("hsSon").textContent="Bulunamadı; daha kısa yazın (ör. sadece mahalle ve ilçe).";return}
         $("hsSon").innerHTML=j.map(function(x,i){return'<a href="#" data-i="'+i+'" style="display:block;padding:3px 0">'+e(String(x.display_name).slice(0,110))+'</a>'}).join("");
         $("hsSon").querySelectorAll("a").forEach(function(a){a.onclick=function(ev){ev.preventDefault();var x=j[+a.dataset.i];m.setView([+x.lat,+x.lon],17);$("hsSon").textContent="Harita oraya götürüldü — şimdi firmanın tam yerine dokunun."}});
-        m.setView([+j[0].lat,+j[0].lon],16)}catch(er){$("hsSon").textContent="Arama yapılamadı."}}
+        m.setView([+j[0].lat,+j[0].lon],16)}catch(er){if(!kapali)$("hsSon").textContent="Arama yapılamadı."}}
     $("hsAra").onclick=function(){ara($("hsQ").value.trim())};$("hsQ").onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();ara($("hsQ").value.trim())}};
     if(!o.merkez&&o.ara)ara(o.ara);
-    return new Promise(function(ok){var bit=function(v){try{m.remove()}catch(x){}d.close();ok(v)};
+    return new Promise(function(ok){var bit=function(v){kapali=true;try{m.remove()}catch(x){}d.close();ok(v)};
       $("hsOk").onclick=function(){bit(secili)};$("hsV").onclick=function(){bit(null)};$("hsX").onclick=function(){bit(null)};
-      d.addEventListener("close",function kap(){d.removeEventListener("close",kap);ok(null)})})};
+      d.addEventListener("close",function kap(){d.removeEventListener("close",kap);if(!kapali){kapali=true;try{m.remove()}catch(x){}}ok(null)})})};
   function gUrl(k){return"https://www.google.com/maps?q="+k.lat+","+k.lon}
 
   /* ---------------- 🧩 adres tamamlama ekranı ---------------- */
