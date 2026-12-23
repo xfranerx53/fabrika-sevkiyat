@@ -28,9 +28,9 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (23.12.2026, v233)
+## Şu anki durum (23.12.2026, v234)
 Son eklenenler (ayrıntı PROJE-NOTLARI sonunda):
-- v231–233 (23.12, «program herkese açılıyor» turu) ▶ Başladım, 🔑 Şifremi unuttum, 👋 ilk giriş anlatımı (rehber.js), 🌙 gün özeti, internetsiz kayıt saklama (kalici.js), iki sunucu adresi (sunucuIste), bildirim kayıtları RTDB `pushAbone`, «aynı kaydı iki kişi işledi» koruması (taze/isTaze/durBak), onay bekleyen teslimler. **Menünün şekli ve sırası sahibin beğendiği hâl: DOKUNMA.**
+- v231–234 (23.12, «program herkese açılıyor» turu) ▶ Başladım, 🔑 Şifremi unuttum, 👋 ilk giriş anlatımı (rehber.js), 🌙 gün özeti, internetsiz kayıt saklama (kalici.js), iki sunucu adresi (sunucuIste), bildirim kayıtları RTDB `pushAbone`, «aynı kaydı iki kişi işledi» koruması (taze/isTaze/durBak), onay bekleyen teslimler. **Menünün şekli ve sırası sahibin beğendiği hâl: DOKUNMA.**
 - v222–228 (22.12) **Stok sayımı günü hatırlatması** (sayim.js + bildirim sunucusu «scheduled», ayar ⚙️ Ayarlar › Stok sayımı) ve **her rolün ekranı sadeleşti** (kolay.js; menü kutucukları + bekleyen iş sayısı, operatörde işler önde, depo girişi tek adım, BİTEN'de kısa kart, BASKILI uyarısı, 📲 Davet et). Sahibi bu iş için tam yetki vermişti.
 - 21.12 Günlük yedek: mag-yonetim sürüm ekleri (yedek-YYYY-AA: tam yedek .json.gz + Dosyalar .xlsx), ofis PC masaüstü «fabrika stok sevkiyat yedek dosyaları» klasörüne Windows görevi «MAG Fabrika Yedek» indirir (sunucu /yedek-liste, /yedek-indir; anahtar PC'de _program/anahtar.txt). Zamanlama (v230): 10 dakikalık turda son tam yedek 10 saatten eskiyse teşhis+yedek+PDF alınır.
 - v229 **PDF yedeği**: Dosyalar'daki her kaydın PDF'i (fotoğraflarıyla) teşhis işinde yapılır → `yedek-YYYY-AA/pdf-*.zip`; durum `ayarlar/yedekDurum {pdf, pc}` (Yönetici Paneli › Yedek durumu). Ofis PC betiğinin aslı `mag-yonetim/araclar/pc-yedek/yedek-indir.ps1`; değişince önce `pc-yedek-sina.yml` (gerçek Windows) geçmeli, sonra PC'deki `_program` klasörüne kopyalanır. Silinen PDF kendiliğinden geri iner.
