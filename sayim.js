@@ -3,7 +3,7 @@
    Bildirimi bildirim sunucusu gönderir («scheduled», 15 dk'da bir bakar): uygulama kapalıyken de çalışır.
    Burada: sayım gününden bölüm sayılana kadar Üretim / ana menü / stok ekranında şerit; son sayım bilgisi (stokSayim/{bolum}); telefon bildirimi kapalı olana «Aç» şeridi. */
 (function(){
-  const BL=["ekstruder","baski","kesim"],GUN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],GUNU=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+  const BL=["ekstruder","baski","kesim","sevk"],NE={sevk:"Hammaddeyi (granül)"},ne=b=>NE[b]||esc(SBOLUM[b])+" malzemelerini",GUN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],GUNU=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
   let A=null,V={},refs=[],kim=null,hazir=0;
   const g0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d},gNo=t=>(new Date(t).getDay()+6)%7+1;
   const kisa=s=>String(s||"").replace(/\s*\([^)]*\)$/,"");
@@ -20,15 +20,16 @@
   const koy=(e,h)=>{if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
   function ciz(){
     if(!user||!rec||rec.onay!==true)return;
-    const g=gunu(),ek=eksik(),op=opRol(),bl=!stokTam()&&stokBolum(),gor=modGor("stok");
+    const g=gunu(),ek=eksik(),op=opRol(),so=!op&&sofor(),bl=!stokTam()&&stokBenim(),gor=modGor("stok");
     let u="",m="",s="";
     if(hazir&&g&&gor&&ek.length){
-      if(op&&bl){if(ek.includes(bl))u=kutu(g.bugun?"mavi":"sari",g.bugun?"<b>📋 Bugün stok sayımı günü</b><br>"+esc(SBOLUM[bl])+" malzemelerini sayıp yazın.":"<b>⏰ "+esc(g.ad)+" günkü stok sayımı yapılmadı</b><br>"+esc(SBOLUM[bl])+" malzemelerini sayıp yazın.",'<button type="button" class="btn b2 sm" data-say="ac">Şimdi say</button>')}
+      if((op||so)&&bl){if(ek.includes(bl))u=kutu(g.bugun?"mavi":"sari",g.bugun?"<b>📋 Bugün stok sayımı günü</b><br>"+ne(bl)+" sayıp yazın.":"<b>⏰ "+esc(g.ad)+" günkü stok sayımı yapılmadı</b><br>"+ne(bl)+" sayıp yazın.",'<button type="button" class="btn b2 sm" data-say="ac">Şimdi say</button>')}
       else{const t="<b>"+(g.bugun?"📋 Bugün stok sayımı günü":"⏰ "+esc(g.ad)+" günkü stok sayımı eksik")+"</b><br>Bekleyen: "+esc(ek.map(b=>SBOLUM[b]).join(", "));
         if(g.bugun)m=kutu("mavi",t,'<button type="button" class="btn b2 sm" data-say="git">Stoğu aç</button>');
         s=kutu(g.bugun?"mavi":"sari",t,isAdmin()?'<button type="button" class="btn b2 sm" data-say="hatirlat">🔔 Hatırlat</button>':"")}}
     const iz=izinGerek()?kutu("sari","<b>🔔 Telefonunuza bildirim gelsin mi?</b><br>Size iş gelince haber verir. Uygulama kapalıyken de gelir.",'<button type="button" class="btn b3 sm" data-say="izin">Aç</button><button type="button" class="srtX" data-say="sus" aria-label="Şimdi değil">✕</button>'):kurGerek();
-    koy(yer("srtUr","pUr"),(anaBolum()?iz:"")+u);
+    koy(yer("srtUr","pUr"),(anaBolum()?iz:"")+(so?"":u));if(so)m=s=u;
+    {const pv=$("pSevk");if(pv&&(so||$("srtSev")))koy(yer("srtSev",pv),so?u:"")} /* v239: sayım şeridi şoförün Sevkiyat ekranında da */
     const mw=document.querySelector("#vMenu .menuWrap");koy(mw&&yer("srtMenu",mw,mw.querySelector(".menuBtn")),iz+m);
     const sb=$("sSayB");koy(sb&&yer("srtStok",sb.parentNode,sb),s)}
   function izinGerek(){try{return"Notification"in window&&Notification.permission==="default"&&!!window.PushManager&&!!window.bilIzinIste&&Date.now()-(+localStorage.getItem("bilSus")||0)>3*864e5}catch(e){return false}}
@@ -45,7 +46,7 @@
     if(k==="hatirlat")hatirlat(b)});
   /* bildirime / şeride dokununca: stok ekranı; operatörde sayım penceresi de açılır */
   window.sayimGit=function(){if(!modGor("stok"))return toast("Stok bölümüne erişim yetkiniz yok.");menuOk=true;modSec("stok");show("vApp");window.scrollTo(0,0);
-    if(stokTam()||!stokBolum()||!window.sayimAc)return;let n=0;const t=setInterval(()=>{if(panel!=="stok"||++n>40)return clearInterval(t);if(sKalem.length){clearInterval(t);const d=$("dSay");if(!(d&&d.open))sayimAc()}},200)};
+    if(stokTam()||!stokBenim()||!window.sayimAc)return;let n=0;const t=setInterval(()=>{if(panel!=="stok"||++n>40)return clearInterval(t);if(sKalem.length){clearInterval(t);const d=$("dSay");if(!(d&&d.open))sayimAc()}},200)};
   async function hatirlat(b){if(!isAdmin()||!window.bilIstek)return;const ek=BL.filter(x=>!(V[x]&&+V[x].z>=g0(Date.now())));if(!ek.length)return toast("✓ Bütün bölümler bugün saymış.");
     if(!confirm("Bugün saymamış bölümlere hatırlatma gitsin mi?\n"+ek.map(x=>SBOLUM[x]).join(", ")))return;b.disabled=true;
     try{const j=await bilIstek("/sayim",{});toast(j.kisi?"✓ "+j.kisi+" kişiye hatırlatıldı"+(j.tel?" ("+j.tel+" telefona gitti)":""):"Hatırlatılacak kişi yok.")}catch(er){toast("⚠️ Gönderilemedi: "+(er.message||er))}b.disabled=false}
@@ -57,7 +58,7 @@
 
   /* ---------- ⚙️ Ayarlar › Stok sayımı ---------- */
   window.sayimAyar=function(K){if(!isAdmin())return;const a=ayar();
-    K.innerHTML='<p class="mut" style="font-size:14px;margin:0 0 8px">Seçtiğiniz günlerde herkese otomatik bildirim gider. Her operatör kendi bölümünü sayar.</p>'+
+    K.innerHTML='<p class="mut" style="font-size:14px;margin:0 0 8px">Seçtiğiniz günlerde herkese otomatik bildirim gider. Her operatör kendi bölümünü, hammaddeyi (granül) sevkiyat sayar.</p>'+
       '<label class="chip" style="display:flex;padding:8px 10px;margin:0 0 10px"><input type="checkbox" id="saA"'+(a.acik?" checked":"")+' style="width:auto;margin:0 8px 0 0"> Otomatik hatırlatma açık</label>'+
       '<b style="font-size:14px">Sayım günü</b><div id="saG" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px">'+GUN.map((x,i)=>'<button type="button" class="btn sm '+(a.gun.includes(String(i+1))?"b2":"b6")+'" data-g="'+(i+1)+'" aria-pressed="'+a.gun.includes(String(i+1))+'" style="margin:0;padding:9px 0">'+x+'</button>').join("")+'</div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:14px">Bildirim saati<input type="time" id="saS" value="'+esc(a.saat)+'"></label><label style="font-size:14px">Saymayana tekrar<input type="time" id="saT" value="'+esc(a.tekrar)+'"></label></div>'+
@@ -78,7 +79,7 @@
       TEL=L.length?'<div class="note" style="margin:10px 0 0;font-size:14px"><b>Telefonunda bildirim kapalı olanlar ('+L.length+'):</b> '+esc(L.join(", "))+'. Hatırlatmayı programı açınca görürler. Telefonlarına da düşmesi için kendi telefonlarında programı açıp «🔔 Aç» demeleri yeterli.</div>':'<div class="mut" style="margin-top:8px">✓ Herkesin telefonu bildirime açık.</div>';durumYaz()}catch(e){}}
 
   /* ---------- dinleme ---------- */
-  function dur(){refs.forEach(r=>r.off());refs=[];A=null;V={};hazir=0;kim=null;TEL="";["srtUr","srtMenu","srtStok"].forEach(i=>koy($(i),""))}
+  function dur(){refs.forEach(r=>r.off());refs=[];A=null;V={};hazir=0;kim=null;TEL="";["srtUr","srtMenu","srtStok","srtSev"].forEach(i=>koy($(i),""))}
   function tik(){const u=user&&rec&&rec.onay===true?user.uid:null;if(u!==kim){dur();if(u){kim=u;
       const a=db.ref("ayarlar/stokSayim"),v=db.ref("stokSayim");refs=[a,v];
       a.on("value",s=>{A=s.val();ciz();durumYaz()},()=>{});v.on("value",s=>{V=s.val()||{};hazir=1;ciz();sayimBilgi();durumYaz()},()=>{})}}

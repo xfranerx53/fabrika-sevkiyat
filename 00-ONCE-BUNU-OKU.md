@@ -28,7 +28,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (24.12.2026, v238)
+## Şu anki durum (24.12.2026, v239)
 Son eklenenler (ayrıntı PROJE-NOTLARI sonunda):
 - v231–235 (23.12, «program herkese açılıyor» turu) ▶ Başladım, 🔑 Şifremi unuttum, 👋 ilk giriş anlatımı (rehber.js), 🌙 gün özeti, internetsiz kayıt saklama (kalici.js), iki sunucu adresi (sunucuIste), bildirim kayıtları RTDB `pushAbone`, «aynı kaydı iki kişi işledi» koruması (taze/isTaze/durBak), onay bekleyen teslimler. **Menünün şekli ve sırası sahibin beğendiği hâl: DOKUNMA.**
 - v222–228 (22.12) **Stok sayımı günü hatırlatması** (sayim.js + bildirim sunucusu «scheduled», ayar ⚙️ Ayarlar › Stok sayımı) ve **her rolün ekranı sadeleşti** (kolay.js; menü kutucukları + bekleyen iş sayısı, operatörde işler önde, depo girişi tek adım, BİTEN'de kısa kart, BASKILI uyarısı, 📲 Davet et). Sahibi bu iş için tam yetki vermişti.
@@ -56,6 +56,8 @@ Bekleyen / ertelenen konular (14.12.2026: patron «Mikro tam oturduktan sonra, i
 - Mikro: X (faturasız) tarafı dosyaları gelmedi (hesap planı, 100–999 mizanlar, X personel muavini, kasa/banka) → gerçek maaş gideri eksik. Ekim bordrosu Mikro'ya işlenmemiş. ERTELENDİ.
 - Gider hesabı düzeltmeleri: «kira»ya karışan finansal kiralama faizi (780.02), 770.04 alt hesaplarının hepsinin «nakliye» sayılması, satış = resmi + X ayrımı, Ekim kg kaynağı. ERTELENDİ.
 - «Mikro günlük aktarım» zamanlanmış görevi (trig_01L3grhpVPdCxyj7XCY5SHRy) 14.12.2026'da patronun isteğiyle KAPATILDI (enabled=false, silinmedi). İleride yeniden açılacaksa update_trigger enabled=true.
+- v239 **Yetki kuralı**: bir rolün bölüme izni varsa istemcide rol adı yazma (`rol==="Depo Görevlisi"`), `modGor(...)` / `asamaYap(...)` kullan; muhasebe = depo görevlisi + fazlası. Liste sorgularına `limitToLast` koyarken açık (bitmemiş) kayıtların hepsi gelmeli.
+- v239 **Rol tarama**: büyük değişiklikten önce `dene` dalına gönder → mag-yonetim `rol-tara.yml` (`dal=dene`) → bulgular temizse main.
 - Ofis PC'si (desktop-cg13dmn, TPM yok) oturum kopunca yeniden bağlanamıyor; yeni sohbet gerekebiliyor.
 - Önerilmiş, seçilmemiş: kişi kartı / bugün ne yaptı, hareketsiz hesap uyarısı, duyuru + okundu, işi kişiye atama, iş emri ↔ fatura eşleşmesi, kârlılık raporu, teklif, granül dengesi, şifre sıfırlama, Gemini anahtar kısıtı, foto yedeği.
 

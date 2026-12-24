@@ -24,7 +24,7 @@
   var ROLAS={"Ekstruder Operatörü":"ekstruder","Matbaa Operatörü":"baski","Kesim Operatörü":"kesim"};
   var benimAs=function(){return ROLAS[R().rol]||null};
   var yonDepo=function(){return adm()||R().rol==="Depo Görevlisi"};
-  function atayabilir(as){var r=R(),iz=r.izin||{};return adm()||r.rol==="Depo Görevlisi"||ROLAS[r.rol]===as||iz["a_"+as]===true}
+  function atayabilir(as){var r=R(),iz=r.izin||{};return adm()||r.rol==="Depo Görevlisi"||(r.rol==="Muhasebe"&&planYetki())||ROLAS[r.rol]===as||iz["a_"+as]===true}
   var isMak=function(j,as){return(j&&j.mak&&j.mak[as])||""};
   var kgIs=function(j){var s=j&&j.siparis||{};return Object.keys(s).reduce(function(t,k){var c=s[k];return t+(c&&!c._bos?(+c.kg||0):0)},0)};
   var gunOnce=function(t){return t?Math.floor((Date.now()-(+t))/864e5):null};
@@ -69,7 +69,7 @@
   window.makFormOku=function(j){var k=el("iMak"),o={};if(!k)return o;k.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks,v=s.parentNode.style.display==="none"?"":s.value;if(v!==isMak(j,a))o[a]=v||null});return o};
   function planSec(id){var j=(window.isE||[]).find(function(x){return x.id===id});if(!j)return;var d=dlg("dMakSec","min(460px,95vw)");
     d.innerHTML=baslik("🏭 "+e(j.no)+" — makine seç","dMakSec")+'<div style="padding:12px 16px;display:grid;gap:10px">'+planAs(j.baskiVar,j.kesimYok).map(function(a){return secimHtml(a,isMak(j,a))}).join("")+'<button type="button" class="btn b2" id="mpOk" style="width:100%;margin:0">Kaydet</button></div>';
-    el("mpOk").onclick=async function(){var up={};d.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks;if(s.value!==isMak(j,a))up["isEmirleri/"+id+"/mak/"+a]=s.value||null});d.close();if(!Object.keys(up).length)return;try{await db.ref().update(up);toast("✓ Makine seçimi kaydedildi");var z=el("izDlg");if(z&&z.open&&typeof izgaraAc==="function")setTimeout(function(){izgaraAc(id)},200)}catch(er){toast(hata(er))}};d.showModal()}
+    el("mpOk").onclick=async function(){var up={};d.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks;if(s.value!==isMak(j,a))up["isEmirleri/"+id+"/mak/"+a]=s.value||null});d.close();if(!Object.keys(up).length)return;try{await db.ref().update(up);toast("✓ Makine seçimi kaydedildi")}catch(er){toast(hata(er))}};d.showModal()}
   function planRozet(j){var A=planAs(j.baskiVar,j.kesimYok).map(function(a){var x=mBul(isMak(j,a));return x?e(x.ad):""}).filter(Boolean);
     return'<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-weight:800;color:'+(A.length?'#0f766e':'#667085')+'">🏭 '+(A.length?A.join(" · "):'Makinesiz')+'</span>'+(planYetki()?'<button type="button" class="btn b6 sm" data-makplan="'+e(j.id)+'" style="width:auto;margin:0;padding:5px 10px">'+(A.length?'Değiştir':'Makine seç')+'</button>':'')+'</div>'}
   window.makRozet=function(j){var T=j.asama;if(T==="etiket"&&!j.aktarildi)return planRozet(j);if(URAS.indexOf(T)<0)return"";var m=isMak(j,T),x=m&&mBul(m),s=secili(T),sx=s&&mBul(s),can=atayabilir(T);
@@ -82,6 +82,8 @@
       if(sx&&m!==s&&!b)h+=K("b3",'data-makal="'+e(j.id)+'" data-m="'+e(s)+'"','➕ '+e(sx.ad)+"'e al");
       if(x||!op)h+=K("b6",'data-makata="'+e(j.id)+'"',x?'Değiştir':'Makine seç')}
     return h+'</div>'};
+  /* v239: «Fişler» görünümünde fişin başlığında çalışan iş */
+  window.makKisa=function(j){var b=window.calisiyorMu(j);if(!b)return"";var x=mBul(isMak(j,j.asama));return'<span class="izgC">⚙️ '+(x?e(x.ad)+' · ':'Çalışıyor · ')+e(gecen(b.z))+'</span>'};
   async function makYaz(id,as,m){try{await db.ref("isEmirleri/"+id+"/mak/"+as).set(m||null);toast(m?"✓ "+(mBul(m)||{}).ad+" makinesine alındı":"Makine kaldırıldı")}catch(er){toast(hata(er))}}
   function makSec(id,bas){var j=(window.isE||[]).find(function(x){return x.id===id});if(!j)return;var T=j.asama,M=MAK().filter(function(x){return x.as===T}),d=dlg("dMakSec","min(460px,95vw)"),cur=isMak(j,T);
     d.innerHTML=baslik(bas?"▶ "+e(j.no)+" — hangi makinede?":"🏭 "+e(j.no)+" — makine seç","dMakSec")+'<div style="padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+M.map(function(x){var on=x.id===cur;return'<button type="button" data-ms="'+x.id+'" style="padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;border:'+(on?'4px solid #0f766e':'2px solid #e2e8f0')+'"><img src="makine/'+x.id+'.jpg" alt="" style="width:100%;height:96px;object-fit:contain;background:#f8fafc;display:block"><div style="padding:6px 4px;font-weight:800;font-size:14px">'+(on?'✓ ':'')+e(x.ad)+'</div></button>'}).join("")+'</div>'+

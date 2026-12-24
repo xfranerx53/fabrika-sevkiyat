@@ -49,6 +49,7 @@ input:focus,textarea:focus,select:focus{border-color:#2563eb}
 .note{background:#fffbe3;border:1px solid #ffe58f;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;color:#856404}
 .addr{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;color:#166534}
 .who{font-size:14px;color:#94a3b8;font-style:italic;margin-top:4px}
+.who+.grid{margin-top:8px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .acts .btn{margin:0}
 .empty{text-align:center;padding:30px;color:#94a3b8;font-weight:700}
@@ -216,13 +217,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .lb .lbr+.lbr{border-top:.7mm solid #000}
 .lb .lbc{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 1.5mm;min-width:0;flex:1}
 .lb .lbc span{display:inline-block;line-height:1}
-.lb .lbk{flex:0 0 22%;border-right:.7mm solid #000}
+.lb .lbh,.lb .lbhm,.lb .lbf,.lb .qt,.lb .lbc,.lb .qrc{min-height:0} /* v239: içindeki yazı kutunun boyunu değiştirmesin */
+.lb .lbk{flex:0 0 22%;border-right:.7mm solid #000;padding:0 .8mm}
 .lb .blk{flex:0 0 28%;background:#000;padding:0}
 .lb .blk img{width:100%;height:100%;object-fit:fill;display:block}
 .lb .lbf{flex:0 0 12%;display:flex;flex-direction:column;margin-top:1.5mm}
 .lb .lbf .lbc{font-weight:700;padding:0}
-.lb .lbq{flex:0 0 38%;display:flex;border-bottom:.7mm solid #000;min-height:0}
-.lb .qrc{flex:0 0 auto;height:100%;aspect-ratio:1/1;padding:.6mm;border-right:.7mm solid #000;background:#fff}
+.lb .lbq{flex:0 0 max(38%,min(23.2mm,50%));display:flex;border-bottom:.7mm solid #000;min-height:0}
+.lb .qrc{flex:0 0 auto;height:100%;aspect-ratio:1/1;max-width:max(42%,min(23.2mm,52%));padding:.6mm;border-right:.7mm solid #000;background:#fff}
 .lb .qrc svg{display:block;width:100%;height:100%}
 .lb .qt{flex:1;min-width:0;display:flex;flex-direction:column}
 .lb .qt .lbc{flex:1}
@@ -233,8 +235,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .lb.sm3 .lsr{position:absolute;left:0;top:0;width:var(--ch,50mm);height:var(--cw,30mm);padding:1.2mm;box-sizing:border-box;display:flex;transform-origin:0 0;transform:translateX(var(--cw,30mm)) rotate(90deg)}
 .lb.sm3 .lbx.lh{flex-direction:column}
 .lb.sm3 .lhb{flex:1;display:flex;min-height:0;border-top:.4mm solid #000}
-.lb.sm3 .lhb .lbq.sq{flex:0 0 auto;height:100%;width:auto;aspect-ratio:1/1;border-bottom:0;border-right:.4mm solid #000}
-.lb.sm3 .lhb .lbq.sq .qrc{height:100%;width:100%;padding:.3mm}
+.lb.sm3 .lhb .lbq.sq{flex:0 0 auto;height:100%;width:auto;aspect-ratio:1/1;max-width:calc(var(--ch,50mm)*.5);border-bottom:0;border-right:.4mm solid #000}
+.lb.sm3 .lhb .lbq.sq .qrc{height:100%;width:100%;max-width:none;padding:.3mm}
 .lb.sm3 .lbx,.lb.sm3 .lbr,.lb.sm3 .lhb{min-width:0}
 .lb.sm3 .ls{overflow:hidden}
 .lb.sm3 .lbx.lh>.lbr{flex:0 0 5.2mm}
@@ -244,7 +246,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .lb.sm3 .lbr+.lbr{border-top-width:.4mm}
 .lb.sm3 .lbc{padding:0 .5mm}
 .lb.sm3 .lbq.sq{flex:0 0 auto;border-bottom:.4mm solid #000;justify-content:center;width:100%}
-.lb.sm3 .lbq.sq .qrc{height:auto;width:100%;border-right:0;padding:.3mm}
+.lb.sm3 .lbx>.lgs+.lbq.sq .qrc{width:min(100%,calc(var(--ch,50mm)*.42))}
+.lb.sm3 .lbq.sq .qrc{height:auto;width:min(100%,calc(var(--ch,50mm)*.54));max-width:none;border-right:0;padding:.3mm}
 .lb .qt .lbc.qn{flex:1.5;border-top:.7mm solid #000}
 /* v192: küçük etiket logo şeridi (siyah zemin, beyaz «mag ambalaj» yazısı) */
 .lb .lgs{flex:0 0 7mm;background:#000;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -554,6 +557,7 @@ html.byz2 .full{grid-column:auto}
 .izgK{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:2px;cursor:zoom-in;overflow:hidden;min-width:0}
 .izgK:hover{border-color:#2563eb;box-shadow:0 0 0 2px #93c5fd}
 .izgK .isf{margin:0;padding:0;border:0;background:#fff;pointer-events:none}
+.izgC{margin-left:6px;padding:1px 7px;border-radius:9px;background:#16a34a;color:#fff;font-weight:800}
 .izgA{font-size:12px;font-weight:800;color:#475569;padding:0 2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* v172: toplu seçim + çok sayfalı yazdırma */

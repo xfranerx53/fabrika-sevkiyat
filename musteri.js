@@ -21,7 +21,7 @@
   var V={M:{},C:{},B:null,A:{},hazir:false,ref:[]};
   var AMB=/ambar|nakliy|kargo|lojistik|antrepo|depo|trans/;
   function izin(){return typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&(typeof isAdmin==="function"&&isAdmin()||typeof modGor==="function"&&modGor("sevk")&&sevForm()||rec.rol==="Muhasebe")}
-  function yaz(){return typeof isAdmin==="function"&&isAdmin()||!!(rec&&rec.onay&&(rec.izin&&rec.izin.sevk===true||(!rec.izin||rec.izin.sevk!==false)&&(rec.rol==="Depo Görevlisi"||rec.rol==="Sevkiyat Sorumlusu")))}
+  function yaz(){return!!(rec&&rec.onay&&(modGor("sevk")||rec.rol==="Muhasebe"))} /* v239: rules.json musteriler ile aynı */
   function konum(a){return a&&window.adrKonum?window.adrKonum(a):null}
   /* ---------- veri (girişten sonra canlı) ---------- */
   function bagla(){if(V.ref.length||!izin())return;var db=firebase.database(),on=function(p,f){var r=db.ref(p);V.ref.push(r);r.on("value",function(s){f(s.val()||{});sifirla();V.hazir=true;if($("dMus")&&$("dMus").open){clearTimeout(V.lz);V.lz=setTimeout(liste,300)}},function(){f({})})};
