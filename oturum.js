@@ -67,43 +67,28 @@
   const zm=t=>{if(!t||t<10)return"eski (bu özellikten önce)";const d=new Date(t),f=Date.now()-t;
     if(f<2*60*1000)return"az önce";if(f<3600e3)return Math.round(f/60000)+" dk önce";if(f<86400e3)return Math.round(f/3600e3)+" saat önce";
     return d.toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit",year:"2-digit"})+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})};
-  const ad0=()=>{try{return ad()}catch(e){return""}};
-  const acik=new Set();let OC={},oAdm=null;
+  /* v243: çizim yönetici panelinde (yonetim.js «Kişiler» ve «Oturumlar»). Burada veri, dinleme ve oturum kapatma var. */
+  let OC={},oAdm=null;
   const cevrim=o=>o&&o.on===true&&Date.now()-(+o.son||0)<12*60*1000; /* bayat kalmasın: 12 dk'dır ses yoksa çevrimdışı say */
-  const izle=()=>{if(oAdm)return;oAdm=db.ref("oturum");oAdm.on("value",s=>{OC=s.val()||{};ciz()},()=>{})};
-  const dA=document.getElementById("dAyar")||document.getElementById("dAdm");if(dA)dA.addEventListener("close",()=>{if(oAdm){oAdm.off("value");oAdm=null}});
-  async function otrYoneticiCiz(){if(!isAdmin())return;if(!oAdm){try{OC=(await db.ref("oturum").once("value")).val()||{}}catch(e){return}izle()}ciz()}
-  function ciz(){
-    const ul=document.getElementById("ulist");if(!ul||!isAdmin())return;const O=OC,adlar=[];
-    const benimSid=window.otrSid&&otrSid();
-    ul.querySelectorAll(".uw").forEach(w=>{
-      const uid=w.dataset.uid;if(!uid)return;const b=w.querySelector("[data-ad]");
-      const ad=b?b.dataset.ad:(uid===user.uid?ad0():"");const L=Object.entries(O[uid]||{}).sort((x,y)=>(+y[1].son||0)-(+x[1].son||0));
-      const old=w.querySelector("[data-otr]");const wasOpen=old&&old.open;if(old)old.remove();
-      const onl=L.filter(x=>cevrim(x[1])),sonT=L.length?Math.max(...L.map(x=>+x[1].son||0)):0;
-      const nb=w.querySelector(".urow b");if(nb){let r=w.querySelector("[data-cvr]");if(!r){r=document.createElement("span");r.dataset.cvr="1";r.style.cssText="font-size:12px;margin-left:6px;white-space:nowrap";nb.after(r)}
-        r.innerHTML=onl.length?'<span style="color:#16a34a">● Çevrimiçi</span>':'<span style="color:#94a3b8">○ '+(sonT?"Son: "+zm(sonT):"Hiç görülmedi")+'</span>'}
-      if(onl.length&&uid!==user.uid)adlar.push(ad||"?");
-      const d=document.createElement("details");d.dataset.otr=uid;if(acik.has(uid)||wasOpen)d.open=true;d.addEventListener("toggle",()=>{d.open?acik.add(uid):acik.delete(uid)});d.style.cssText="padding:4px 0 8px;border-bottom:1px solid #e2e8f0";
-      d.innerHTML=`<summary style="font-size:14px;font-weight:700;cursor:pointer">📱 Açık oturumlar <span style="color:${L.length>1?"#b45309":"#64748b"}">· ${L.length} cihaz</span></summary>`
-        +(L.length?L.map(([sid,o])=>{const ben=sid===benimSid;
-          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #e2e8f0;font-size:13px"><div>${cevrim(o)?'<span style="color:#16a34a">●</span> ':'<span style="color:#cbd5e1">○</span> '}<b>${esc(o.cihaz||"Cihaz")}</b>${ben?' <span style="color:#16a34a">(bu cihaz)</span>':""}<br><span style="color:#64748b">Son görülme: ${zm(+o.son)} · Giriş: ${zm(+o.t)}</span></div>${ben||(uid===window.ANA_UID&&user.uid!==uid)?"":`<button class="btn sm b5" data-otrk="${esc(uid)}" data-sid="${esc(sid)}" data-ad="${esc(ad)}" data-c="${esc(o.cihaz||"")}">Çıkış yaptır</button>`}</div>`}).join("")
-          :'<div style="font-size:13px;color:#64748b;padding:4px 0">Kayıtlı cihaz yok (bu sürüme henüz geçmemiş olabilir).</div>')
-        +(uid===user.uid||uid===window.ANA_UID?"":`<button class="btn sm b3" style="margin-top:6px" data-otrh="${esc(uid)}" data-ad="${esc(ad)}">🚪 Tüm cihazlardan çıkar</button><div style="font-size:12px;color:#64748b;margin-top:3px">Eski sürümle açık kalmış telefonlar dahil hepsi çıkış yapar; şifre değişmez. Kişi işten ayrıldıysa ayrıca "Engelle" deyin.</div>`);
-      w.appendChild(d)});
-    let ozet=document.getElementById("otrOzet");if(!ozet){ozet=document.createElement("div");ozet.id="otrOzet";ozet.style.cssText="font-size:14px;margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#f0fdf4";ul.before(ozet)}
-    ozet.innerHTML=adlar.length?'<b style="color:#16a34a">● Şu an çevrimiçi ('+adlar.length+'):</b> '+adlar.map(esc).join(", "):'<span style="color:#64748b">○ Şu an sizden başka çevrimiçi kimse yok.</span>'}
-  window.otrYoneticiCiz=otrYoneticiCiz;
-  const ul=document.getElementById("ulist");
-  if(ul)ul.addEventListener("click",async e=>{
-    const k=e.target.closest("button[data-otrk]"),h=e.target.closest("button[data-otrh]");if(!k&&!h)return;e.stopPropagation();
+  const liste=uid=>Object.entries(OC[uid]||{}).filter(x=>x[1]&&typeof x[1]==="object").sort((x,y)=>(+y[1].son||0)-(+x[1].son||0));
+  const korumali=uid=>uid===window.ANA_UID&&user.uid!==uid;
+  function satir(uid,sid,o,ad,kisi){const ben=sid===(window.otrSid&&otrSid());
+    return `<div class="ynO"><i class="ynD${cevrim(o)?" on":""}"></i><div>${kisi?`<b>${esc(ad)}</b> · `:""}${kisi?esc(o.cihaz||"Cihaz"):`<b>${esc(o.cihaz||"Cihaz")}</b>`}${ben?' <em>bu cihaz</em>':""}<small>${cevrim(o)?"Şu an açık":"Son: "+zm(+o.son)} · Giriş: ${zm(+o.t)}</small></div>${ben||korumali(uid)?"":`<button type="button" class="ynB" data-otrk="${esc(uid)}" data-sid="${esc(sid)}" data-ad="${esc(ad)}" data-c="${esc(o.cihaz||"")}">Çıkış yaptır</button>`}</div>`}
+  window.otrYon={cevrim,zm,liste,satir,korumali,hepsi:()=>OC,sonGor:uid=>Math.max(0,...liste(uid).map(x=>+x[1].son||0)),acikMi:uid=>liste(uid).some(x=>cevrim(x[1])),
+    cevrimSay:()=>oAdm?Object.keys(OC).filter(u=>liste(u).some(x=>cevrim(x[1]))).length:null,
+    izle:()=>{if(oAdm||!isAdmin())return;oAdm=db.ref("oturum");oAdm.on("value",s=>{OC=s.val()||{};if(window.ynOtr)ynOtr()},()=>{})},
+    birak:()=>{if(oAdm){oAdm.off("value");oAdm=null}}};
+  document.addEventListener("click",async e=>{
+    const t=e.target.closest&&e.target.closest("[data-otrk],[data-otrh],[data-otreski]");if(!t||!isAdmin())return;const D=t.dataset;
     try{
-      if(k){if(!confirm((k.dataset.ad||"Kullanıcı")+" — "+(k.dataset.c||"cihaz")+" oturumu kapatılsın mı?"))return;
-        await db.ref("oturum/"+k.dataset.otrk+"/"+k.dataset.sid).remove();
-        denetimYaz("kullanici",k.dataset.ad||"","oturum kapatıldı: "+(k.dataset.c||k.dataset.sid),"oturum",k.dataset.otrk);toast("Oturum kapatıldı")}
-      else{if(!confirm((h.dataset.ad||"Kullanıcı")+" tüm cihazlardan çıkarılsın mı?"))return;const u=h.dataset.otrh;
-        await db.ref("kullanicilar/"+u+"/cikisT").set(firebase.database.ServerValue.TIMESTAMP);
-        await db.ref("oturum/"+u).remove();
-        denetimYaz("kullanici",h.dataset.ad||"","tüm cihazlardan çıkarıldı","oturum",u);toast("Tüm cihazlardan çıkarıldı")}
-      }catch(err){toast(errText(err))}},true);
+      if(D.otrk){if(!confirm((D.ad||"Kullanıcı")+" — "+(D.c||"cihaz")+" oturumu kapatılsın mı?"))return;
+        await db.ref("oturum/"+D.otrk+"/"+D.sid).remove();denetimYaz("kullanici",D.ad||"","oturum kapatıldı: "+(D.c||D.sid),"oturum",D.otrk);toast("Oturum kapatıldı")}
+      else if(D.otrh){if(!confirm((D.ad||"Kullanıcı")+" tüm cihazlardan çıkarılsın mı?\n\nŞifresi değişmez; yeniden giriş yapabilir."))return;
+        await db.ref("kullanicilar/"+D.otrh+"/cikisT").set(firebase.database.ServerValue.TIMESTAMP);await db.ref("oturum/"+D.otrh).remove();
+        denetimYaz("kullanici",D.ad||"","tüm cihazlardan çıkarıldı","oturum",D.otrh);toast("Tüm cihazlardan çıkarıldı")}
+      else{const g=+D.otreski||30,L=[];Object.keys(OC).forEach(u=>{if(korumali(u))return;liste(u).forEach(([s,o])=>{if(!cevrim(o)&&(+o.son||0)<Date.now()-g*864e5&&s!==(window.otrSid&&otrSid()))L.push([u,s])})});
+        if(!L.length){toast("Bu kadar eski oturum yok.");return}
+        if(!confirm(g+" gündür kullanılmayan "+L.length+" oturum kapatılsın mı?\n\nO cihazda program açılırsa yeniden giriş istenir."))return;
+        const up={};L.forEach(x=>{up["oturum/"+x[0]+"/"+x[1]]=null});await db.ref().update(up);denetimYaz("kullanici",L.length+" eski oturum",g+" gündür kullanılmayan oturumlar kapatıldı","oturum");toast("✓ "+L.length+" eski oturum kapatıldı")}
+      }catch(err){toast(errText(err))}});
 })();

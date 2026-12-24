@@ -97,10 +97,10 @@
       var al={};if(hp)al.genel=true;else A.forEach(function(u){al[u]=true});
       var b=el("msjGon");b.disabled=true;
       try{await yolla(A,{tur:"mesaj",b:m.split("\n")[0].slice(0,110),m:m.slice(0,600),al:al,git:g==="isno"?"is":g,r:(g==="isno"||g==="url")?r.slice(0,300):""},hp?["genel"]:A.map(function(u){return"u_"+u}));
-        toast("✓ Mesaj gönderildi ("+(hp?"herkese":A.length+" kişiye")+")");sekme="kutu";ciz()}
+        toast("✓ Mesaj gönderildi ("+(hp?"herkese":A.length+" kişiye")+")");if(window.taslakAlanSil)taslakAlanSil("mesaj");sekme="kutu";ciz()}
       catch(er){b.disabled=false;E.textContent="Gönderilemedi: "+hata(er)}}}
   function metinHtml(ph){return'<label for="msjM" style="font-weight:800;margin-top:10px;display:block">Mesaj</label><textarea id="msjM" maxlength="600" rows="4" placeholder="'+e(ph||"Mesajınızı yazın (ilk satır başlık olur)")+'"></textarea><small id="msjSay" style="color:#667085">0 / 600 · klavyedeki 🎤 ile sesle de yazabilirsiniz</small>'}
-  function metinBagla(){el("msjM").oninput=function(){el("msjSay").textContent=el("msjM").value.length+" / 600"}}
+  function metinBagla(){el("msjM").oninput=function(){el("msjSay").textContent=el("msjM").value.length+" / 600"};if(window.taslakAlan)taslakAlan(el("msjM"),"mesaj")}
 
   /* ---- çalışan: yönetime yaz ---- */
   function yeniCal(){var B=el("msjB"),Y=yonUidler();
@@ -111,7 +111,7 @@
     el("msjGon").onclick=async function(){var E=el("msjE"),m=el("msjM").value.trim(),Y2=yonUidler();if(!m){E.textContent="Mesaj yazın.";return}
       if(!Y2.length){E.textContent="Yönetici listesi henüz yok; bir yönetici programı açınca dolar. Biraz sonra tekrar deneyin.";return}
       var b=el("msjGon");b.disabled=true;
-      try{await yolla(Y2,{tur:"mesaj",b:m.split("\n")[0].slice(0,110),m:m.slice(0,600),al:{yon:true}},["yon"]);toast("✓ Yönetime gönderildi");sekme="kutu";ciz()}
+      try{await yolla(Y2,{tur:"mesaj",b:m.split("\n")[0].slice(0,110),m:m.slice(0,600),al:{yon:true}},["yon"]);toast("✓ Yönetime gönderildi");if(window.taslakAlanSil)taslakAlanSil("mesaj");sekme="kutu";ciz()}
       catch(er){b.disabled=false;E.textContent="Gönderilemedi: "+hata(er)}}}
 
   /* ---- arıza bildir (makine fotoğrafından) ---- */

@@ -44,7 +44,7 @@
     var src=S[0].e,c={};["musteri","isAdi","stok","fx","formul","baskiVar","urunAdi","renk","fiyat","kdvDahil","paraBirimi"].forEach(function(k){if(src[k]!==undefined)c[k]=src[k]});
     c.siparis=S.map(function(o){var x={};Object.keys(o.c).forEach(function(k){if(k!=="_bos")x[k]=o.c[k]});if(!x.urunAdi&&o.e.urunAdi)x.urunAdi=o.e.urunAdi;if(!x.renk&&o.e.renk&&o.e===src)x.renk=o.e.renk;return x});
     var fark=S.some(function(o){return nk(o.e.musteri)!==nk(src.musteri)||nk(o.e.formul)!==nk(src.formul)});
-    g("gDlg").close();g("iDlg").close();
+    g("gDlg").close();if(window.taslakTasi)taslakTasi("iDlg");g("iDlg").close();
     iAc(c);iEdit=null;
     g("iT").textContent="Yeni iş emri";g("iGet").style.display="";
     g("iNo").value=iNext();g("iTr").value=bugun();iQrGuncelle();

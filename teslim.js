@@ -73,7 +73,8 @@ function eldenAc(e,P){
   $("elRows").innerHTML=P.map(function(x,j){return '<div style="border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:6px"><b style="font-size:15px">'+esc(kalemEt(x))+'</b> <span class="mut" style="font-size:13px">depoda '+esc(fmt(x.kg))+' kg · '+esc(fmt(x.paket))+' paket</span><div class="grid" style="margin-top:4px"><input data-j="'+j+'" data-f="kg" type="number" inputmode="decimal" min="0" step="any" value="'+x.kg+'" placeholder="Kg"><input data-j="'+j+'" data-f="paket" type="number" inputmode="numeric" min="0" step="1" value="'+x.paket+'" placeholder="Paket"></div></div>'}).join("");
   $("elTur").selectedIndex=0;$("elFark").selectedIndex=0;$("elKim").value="";$("elTel").value="";$("elPlaka").value="";$("elNot").value="";$("elE").textContent="";$("elOk").disabled=false;$("elFoto").value="";$("elFotoT").textContent="";
   $("elFarkW").classList.add("hide");$("elKis").className="note hide";elHesap();
-  $("elOk").textContent="🤝 Teslim edildi → Dosyalar";$("dElden").showModal()}
+  $("elOk").textContent="🤝 Teslim edildi → Dosyalar";$("dElden").dataset.tsk=e.id;$("dElden").showModal()}
+if(window.taslakEk){taslakEk("dElden",{ad:"elden teslim",sonra:function(){elHesap()}});taslakEk("dKismi",{ad:"kısmi sevk"});taslakEk("dGeri",{ad:"geri gelen mal"})}
 window.eldenAc=eldenAc;
 window.eldenToplu=function(L){
   if(!topluYap()||!modGor("sevk")){toast("Toplu elden teslim yönetici ve muhasebede.");return}
@@ -86,7 +87,7 @@ window.eldenToplu=function(L){
   $("elOz").innerHTML=ok.map(function(x){return "<b>"+esc(x.e.no)+"</b> · "+esc(x.e.musteri||"-")+" · "+esc(fmt(x.P.reduce(function(b,y){return b+y.kg},0)))+" kg"}).join("<br>")+"<br><b>Toplam: "+esc(fmt(tk))+" kg</b>"+(at.length?"<br><span style='color:#991b1b;font-size:13px'>Atlanan "+at.length+" iş (uygun değil): "+esc(at.map(function(e){return e.no}).join(", "))+"</span>":"")+"<br><span class='mut' style='font-size:13px'>Her işin depodaki TAMAMI teslim edilir; aşağıdaki bilgiler hepsine yazılır.</span>";
   $("elOde").classList.add("hide");$("elOdeW").classList.add("hide");$("elRowsW").classList.add("hide");$("elFotoW").classList.add("hide");$("elFarkW").classList.add("hide");
   $("elTur").selectedIndex=0;$("elKim").value="";$("elTel").value="";$("elPlaka").value="";$("elNot").value="";$("elE").textContent="";$("elOk").disabled=false;
-  $("elOk").textContent="🤝 "+ok.length+" işi teslim et"+(isAdmin()?" → Dosyalar":"");$("dElden").showModal()};
+  $("elOk").textContent="🤝 "+ok.length+" işi teslim et"+(isAdmin()?" → Dosyalar":"");$("dElden").dataset.tsk="";$("dElden").showModal()};
 $("elNo").onclick=function(){$("dElden").close()};
 $("elRows").addEventListener("input",elHesap);
 $("elFoto").onchange=async function(){var f=this.files&&this.files[0];eldenFoto="";if(!f){$("elFotoT").textContent="";return}
@@ -169,7 +170,7 @@ function kismiSevk(e0){
     bt.disabled=true;
     try{var son=await kismiYaz(e0.id,P);d.close();toast(son?"✓ Kalan mal da verildi — iş emri kapandı":"✓ "+fmt(t)+" kg Sevkiyat › Hazır ürünler'e verildi. İş emri açık.")}
     catch(er){hata(errText(er));bt.disabled=false}};
-  document.body.appendChild(d);d.showModal();return Promise.resolve()}
+  document.body.appendChild(d);d.dataset.tsk=e0.id;d.showModal();return Promise.resolve()}
 /* parçayı yazar; dönen: iş kapandı mı. Sunucudaki güncel iş emrinden hesaplar (iki kişi aynı anda verirse miktar kaybolmasın) */
 async function kismiYaz(id,P){
   var s=await db.ref("isEmirleri/"+id).once("value");if(!s.exists())throw new Error("İş emri bulunamadı (silinmiş olabilir).");
