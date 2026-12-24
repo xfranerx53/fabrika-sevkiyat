@@ -48,7 +48,7 @@ async function temizle() {
   const b = (await D.ref("bildirim").once("value")).val() || {};
   for (const [kn, ic] of Object.entries(b)) for (const [k, r] of Object.entries(ic || {})) if (r && TUM_UID.includes(r.ku)) await sil(`bildirim/${kn}/${k}`, "diger");
   for (const u of TUM_UID) {
-    for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/"]) await D.ref(y + u).remove().catch(() => { });
+    for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/", "sevkSorumlulari/", "yoneticiListe/", "mesajKutu/", "mailImza/"]) await D.ref(y + u).remove().catch(() => { });
     await admin.auth().deleteUser(u).then(() => n.kul++, () => { });
   }
   log(`🧹 Temizlik: iş emri ${n.is}, hazır ürün ${n.urun}, dosya ${n.dosya}, diğer kayıt ${n.diger}, test hesabı ${n.kul}`);
@@ -289,5 +289,6 @@ try {
   try { if (tarayici) await tarayici.close(); } catch (e) { }
   try { await temizle(); } catch (e) { bad++; log("❌ TEMİZLİK HATASI (elle bak): " + String(e.message).slice(0, 160)); }
 }
+{ const S = (await D.ref("sevkSorumlulari").once("value")).val() || {}, kal = Object.keys(S).filter(k => TUM_UID.includes(k)).length; if (kal) { bad++; log("❌ Deneme şoförü sorumlu listesinde kaldı"); } else log("🧹 Sorumlu listesinde deneme kaydı yok (" + Object.keys(S).length + " gerçek sorumlu)"); }
 log(`\nSONUÇ: ${say} kontrol, ${bad} sorun`);
 process.exit(bad ? 1 : 0);
