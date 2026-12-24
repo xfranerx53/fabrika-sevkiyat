@@ -20,6 +20,7 @@
   /* v237: kısa anlatım herkese açık, en üstte sabit */
   const an=document.createElement("button");an.type="button";an.className="btn b7";an.id="ayReh";an.style.cssText="width:100%;margin:0 0 10px;text-align:left";an.textContent="📖 Program nasıl kullanılır? (kısa anlatım)";an.onclick=()=>{d.close();if(window.rehberAc)rehberAc()};d.appendChild(an);
   d.appendChild(B.hes);d.appendChild(B.bil);
+  {const kr=document.createElement("button");kr.type="button";kr.className="btn b6";kr.dataset.kurp="qr";kr.style.cssText="width:100%;margin:6px 0 0;text-align:left";kr.innerHTML='📲 Programı başka telefona kur <small style="display:block;font-weight:600;opacity:.9">Arkadaşınız karekodu telefonuyla okutsun</small>';d.appendChild(kr)}
   const yp=document.createElement("button");yp.type="button";yp.className="btn ayAdm";yp.id="ayYon";yp.style.cssText="width:100%;margin:6px 0 0;text-align:left;background:#1e293b";yp.innerHTML='🛡️ Yönetici Paneli <small style="display:block;font-weight:600;opacity:.85">Kişiler, oturumlar, işlem geçmişi, çöp kutusu, yedek, sayım günü ve öteki ayarlar</small>';yp.onclick=()=>{d.close();if(window.yonAc)yonAc("ayar")};d.appendChild(yp);
   const yer=$i("ynAyL");if(yer)Object.values(Y).forEach(x=>yer.appendChild(x));
   const I=k=>(B[k]||Y[k]).querySelector(".ayI");
