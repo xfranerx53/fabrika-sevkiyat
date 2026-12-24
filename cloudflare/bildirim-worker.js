@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v242
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v243
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -447,9 +447,9 @@ async function yedekUc(req, env, yol, url, origin) {
    {acik, gun:"5" (1 Pzt … 7 Paz, birden çok olabilir «15»), saat:"09:00", tekrar:"15:00" ya da ""}; yoksa Cuma 09:00 / 15:00.
    tur 1 = sabah (herkese) · 2 = ikinci hatırlatma (yalnız saymayan bölümün çalışanları + ofise özet) · 3 = yönetici «Şimdi hatırlat» dedi.
    Kişinin programındaki 🔔 listesine (bildirim/u_<uid>) yazılır; kayıtlı telefonu varsa telefona da gider. Anahtar güne bağlı: iki kez çalışsa da tek bildirim. */
-const SAY_ROL = { "Ekstruder Operatörü": "ekstruder", "Matbaa Operatörü": "baski", "Kesim Operatörü": "kesim", "Sevkiyat Sorumlusu": "sevk" }; /* v239: hammaddeyi (granül) sevkiyat sayar */
-const SAY_AD = { ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim", sevk: "Sevkiyat" };
-const SAY_NE = { sevk: "Hammadde (granül), streç kolisi ve streç masuralarını" }; /* v241 */
+const SAY_ROL = { "Ekstruder Operatörü": "ekstruder", "Matbaa Operatörü": "baski", "Kesim Operatörü": "kesim", "Sevkiyat Sorumlusu": "sevk" };
+const SAY_AD = { ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim", sevk: "Sevkiyat", yon: "Yönetici (hammadde)" }; /* v243: hammaddeyi (granül) YALNIZ yönetici sayar */
+const SAY_NE = { sevk: "Streç kolisi, kraft koli ve streç masuralarını" };
 const SAY_GEC = 3 * 60; /* saat kaçarsa en çok bu kadar dakika sonra yine gönderilir */
 function sayAyar(v) {
   v = v || {}; const hm = (s, y) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s || "") ? s : y;
@@ -469,19 +469,20 @@ function sayPlan(tur, K, S, gunBas) {
   Object.keys(K || {}).forEach(u => {
     const k = K[u]; if (!k || k.onay !== true || k.kullanici === "magajan") return;
     const iz = (k.izin && typeof k.izin.stok === "boolean") ? k.izin.stok : undefined, b = k.yonetici === true ? null : SAY_ROL[k.rol];
-    const t = b ? (iz === false ? "" : b) : k.yonetici === true ? "ofis" : iz === false ? "" : (iz === true || ["Depo Görevlisi", "Muhasebe"].includes(k.rol)) ? "ofis" : "";
+    const t = b ? (iz === false ? "" : b) : k.yonetici === true ? "yon" : iz === false ? "" : (iz === true || ["Depo Görevlisi", "Muhasebe"].includes(k.rol)) ? "ofis" : "";
     if (t) (G[t] = G[t] || []).push(u);
   });
   const L = [], ek = (t, b, m, ik) => { if (G[t]) L.push({ uidler: G[t], b, m, ik }); };
   Object.keys(SAY_AD).forEach(b => {
-    if (bitti(b)) return;
+    if (bitti(b) || b === "yon") return;
     if (tur === 1) ek(b, "📋 Bugün stok sayımı günü", (SAY_NE[b] || SAY_AD[b] + " bölümünün malzemelerini") + " sayıp programa yazın. Buraya dokununca sayım açılır.", "📋");
-    else ek(b, "⏰ Stok sayımı bekleniyor", (SAY_NE[b] ? "Bugünkü hammadde ve streç malzemesi sayımı" : SAY_AD[b] + " bölümünün bugünkü sayımı") + " henüz yapılmadı. Buraya dokununca sayım açılır.", "⏰");
+    else ek(b, "⏰ Stok sayımı bekleniyor", (SAY_NE[b] ? "Bugünkü streç malzemesi sayımı" : SAY_AD[b] + " bölümünün bugünkü sayımı") + " henüz yapılmadı. Buraya dokununca sayım açılır.", "⏰");
   });
   const adL = eksik.map(b => SAY_AD[b]).join(", "), sayan = Object.keys(SAY_AD).filter(bitti).map(b => SAY_AD[b] + (S[b].kim ? " (" + String(S[b].kim).replace(/\s*\([^)]*\)$/, "") + ")" : "")).join(", ");
   if (tur === 1) {
-    ek("ofis", "📋 Bugün stok sayımı günü", eksik.length ? "Sayımı beklenen bölümler: " + adL + ". Bölümü olmayan kalemlerin sayımı ofis ve deponun." : "Bütün bölümler bugün saydı ✓ Bölümü olmayan kalemlerin sayımı ofis ve deponun.", "📋");
-  } else if (tur === 2) ek("ofis", eksik.length ? "⏰ Stok sayımı eksik: " + adL : "✅ Stok sayımı tamamlandı", (sayan ? "Sayan: " + sayan + ". " : "") + (eksik.length ? "Saymayan bölümün çalışanlarına yeniden hatırlatıldı." : ""), eksik.length ? "⏰" : "✅");
+    ["ofis", "yon"].forEach(t => ek(t, "📋 Bugün stok sayımı günü", (t === "yon" && !bitti("yon") ? "Hammadde (granül) sayımı sizde: buraya dokununca açılır. " : "") + (eksik.length ? "Sayımı beklenenler: " + adL + ". " : "Bütün bölümler bugün saydı ✓ ") + "Bölümü olmayan kalemleri ofis ve depo sayar.", "📋"));
+  } else if (tur === 3) { if (!bitti("yon")) ek("yon", "⏰ Hammadde (granül) sayımı bekleniyor", "Bu sayımı yalnız yöneticiler yapar. Buraya dokununca sayım açılır.", "⏰"); }
+  else if (tur === 2) ["ofis", "yon"].forEach(t => ek(t, eksik.length ? "⏰ Stok sayımı eksik: " + adL : "✅ Stok sayımı tamamlandı", (sayan ? "Sayan: " + sayan + ". " : "") + (eksik.length ? "Saymayan bölümün çalışanlarına yeniden hatırlatıldı." : "") + (t === "yon" && !bitti("yon") ? " Hammadde (granül) sayımı sizde." : ""), eksik.length ? "⏰" : "✅"));
   return L;
 }
 async function sayHatirlat(env, tur, kim, yalniz) {
@@ -579,7 +580,7 @@ async function sifreUnuttu(env, k) {
   const K = (await dbIste(env, "kullanicilar")) || {}, u = Object.keys(K).find(x => K[x] && K[x].onay === true && String(K[x].kullanici || "").toLowerCase() === k);
   await env.KV.put(a2, String(n + 1), { expirationTtl: 172800 }); await env.KV.put(a1, "1", { expirationTtl: 1800 });
   if (!u) return;
-  const b = "🔑 " + String(K[u].ad || k).slice(0, 60) + " şifresini unuttu", m = "Giriş ekranından yazdı (kullanıcı adı: " + k + "). Yeni şifre vermek için dokunun: Kullanıcılar › 🔑 Şifre. Sonra şifreyi kendisine söyleyin.", key = "sifre-" + k.replace(/\./g, "_") + "-" + Math.floor(Date.now() / 1000);
+  const b = "🔑 " + String(K[u].ad || k).slice(0, 60) + " şifresini unuttu", m = "Giriş ekranından yazdı (kullanıcı adı: " + k + "). Yeni şifre vermek için dokunun: Yönetici Paneli › Kişiler › 🔑 Yeni şifre ver. Sonra şifreyi kendisine söyleyin.", key = "sifre-" + k.replace(/\./g, "_") + "-" + Math.floor(Date.now() / 1000);
   await dbIste(env, "bildirim/yon/" + key, "PUT", { t: "hesap", b, m, ik: "🔑", git: "kul", k: String(K[u].ad || k).slice(0, 100), ku: u, z: { ".sv": "timestamp" } });
   const A = await aboneOku(env), E = Object.keys(A).filter(e => (K[A[e].uid] || {}).yonetici === true && K[A[e].uid].onay === true && A[e].uid !== u);
   if (E.length) await dagit(env, E, { b, m, ik: "🔑", git: "kul", r: "", key, t: "hesap" }, "https://bildirim.magambalaj.com", A);

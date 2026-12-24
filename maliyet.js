@@ -165,7 +165,8 @@
     $("mdX").onclick=function(){dlg.close()};
     $("mdOk").onclick=async function(){$("mdE").textContent="";try{var m=await kaydet();if(m===false)return;dlg.close();toast("✓ Kaydedildi")}catch(e){$("mdE").textContent=e.message||errText(e)}};
     if(sil)$("mdSil").onclick=async function(){if(!confirm("Silinsin mi?"))return;try{await sil();dlg.close();toast("Silindi")}catch(e){$("mdE").textContent=errText(e)}};
-    if(sonra)sonra();dlg.showModal()}
+    if(sonra)sonra();dlg.dataset.tsk=(/^Yeni/.test(baslik)?"yeni-":"")+baslik.replace(/:/g," ");dlg.showModal()}
+  if(window.taslakEk)taslakEk("dMal",{ad:"form",olay:true});
   var alan=function(id,et,v,ek){return '<div><label for="'+id+'">'+et+'</label><input id="'+id+'" inputmode="decimal" value="'+esc(gir(v))+'"'+(ek||"")+'></div>'};
   var yazi=function(id,et,v){return '<div class="full"><label for="'+id+'">'+et+'</label><input id="'+id+'" value="'+esc(v||"")+'"></div>'};
   var yeniId=function(p){return db.ref("maliyet/"+p).push().key};

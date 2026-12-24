@@ -123,8 +123,9 @@
     $("talE").textContent="";$("talMetin").value=x?x.metin:"";TF=[];fCiz();AS.doldur(x||{});
     $("talDH").textContent=x?"✏ Talimatı düzenle":"📋 Yeni Talimat";
     $("talFW").classList.toggle("hide",!!x); /* düzenlemede fotoğraf alanı yok: metin ve adres düzeltilir */
-    $("dTal").showModal();$("talMetin").focus();
+    $("dTal").dataset.tsk=x?x.id:"yeni";$("dTal").showModal();$("talMetin").focus();
   }
+  if(window.taslakEk)taslakEk("dTal",{ad:"talimat",dugme:"talYeni",ozet:function(v){return v.f.talMetin&&v.f.talMetin[1]},al:function(){return TF.slice()},koy:function(v){TF=(v||[]).slice(0,FM);fCiz()}});
   $("talYeni").onclick=function(){ac(null)};
   $("talX").onclick=function(){$("dTal").close()};
   $("talOk").onclick=async function(){

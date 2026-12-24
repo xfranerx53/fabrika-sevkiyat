@@ -437,7 +437,8 @@
     try{var x=await db.ref("kullanicilar").once("value"),v=x.val()||{};duyK=v;
       Object.keys(v).filter(function(k){return v[k]&&v[k].onay&&k!==me()}).sort(function(a,b){return String(v[a].ad||"").localeCompare(String(v[b].ad||""),"tr")})
         .forEach(function(k){var o=document.createElement("option");o.value="u_"+k;o.textContent="👤 "+(v[k].ad||v[k].kullanici||"?")+(v[k].rol?" · "+v[k].rol:"");s.appendChild(o)})}catch(e){}
-    $("dDuy").showModal();$("duyB").focus()};
+    $("dDuy").dataset.tsk="yeni";$("dDuy").showModal();$("duyB").focus()};
+  if(window.taslakEk)taslakEk("dDuy",{ad:"duyuru"});
   $("duyX").onclick=function(){$("dDuy").close()};
   $("duyOk").onclick=function(){
     var b=$("duyB").value.trim(),m=$("duyM").value.trim(),h=$("duyH").value;
