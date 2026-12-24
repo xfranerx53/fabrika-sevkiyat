@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v245 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v246 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -122,7 +122,7 @@ Sürüm v245 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Panelin üstündeki arama kutusu her şeyi arar: kişi adı, iş emri no, müşteri, stok kalemi, ayar adı (örn. «yedek», «çöp kutusu»). Enter ilk sonucu açar.
 - ⚙️ Ayarlar düğmesi (üst çubuk ve menü) herkesin KENDİ ayarıdır: hesabım, şifre, yazı boyutu, bildirimler.
 - Yeni çalışanı programa almak (yönetici): 🛡️ YÖNETİCİ PANELİ › 👥 Kişiler › kişinin yanında «📲 Davet et» → WhatsApp'tan bağlantı, kullanıcı adı ve kurulum adımları gider. Şifre mesajda yazmaz, siz söylersiniz.
-- İş emrinde stok adı BASKILI ama «Baskılı iş» işaretli değilse kaydederken sorar; «Tamam» derseniz baskı aşaması eklenir.
+- İş emrinde stok adında BASKILI yazıyor ya da baskı rengi girilmişse ama «Baskılı iş» işaretli değilse, kaydederken «Bu iş matbaaya gidecek mi?» diye sorar: «🖨️ Matbaaya gidecek» baskı aşamasını ekler, «Baskısız iş» eklemez, «‹ Forma dön» kaydetmeden forma döner. Birini seçmeden iş emri kaydedilmez. «Baskısız iş» seçilenler yöneticinin panelinde «Kontrol edilecek fişler»de görünür.
 - Yazılar küçük: ⚙️ Ayarlar › Hesabım › Yazı boyutu.
 - Kişisel konular (maaş, izin, mesai): program dışıdır, yöneticiye sorulur.
 

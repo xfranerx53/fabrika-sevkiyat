@@ -2744,6 +2744,13 @@ $("iFx").onchange=()=>{$("iKd").checked=/^F/i.test($("iFx").value||"");iKdUI()};
 function baskiSup(e){if(e.baskiVar)return"";const st=String(e.stok||"").toLocaleUpperCase("tr");if(/BASKISIZ/.test(st))return"";
   if(/(^|[^A-ZÇĞİÖŞÜ])BASKILI/.test(st))return"Stok adında BASKILI yazıyor";
   const r=(Array.isArray(e.siparis)?e.siparis:Object.values(e.siparis||{})).map(c=>String((c&&c.renk)||"").trim()).filter(x=>x&&x!=="-"&&!/BASKISIZ|YOK/i.test(x));return r.length?"Baskı rengi yazılmış ("+[...new Set(r)].join(", ").slice(0,40)+")":""}
+/* v246: «Tamam / İptal» okunmadan geçiliyordu (AS-7061) → iki büyük düğme; birine basmadan iş emri kaydedilmez. Dönen: "var" | "yok" | null (forma dön) */
+function baskiSor(w,no,mus){return new Promise(res=>{let d=$("bkSor");if(!d){d=document.createElement("dialog");d.id="bkSor";d.style.cssText="width:92vw;max-width:430px;border:0;border-radius:14px;padding:16px;margin:auto;inset:0";document.body.appendChild(d)}
+  d.innerHTML=`<h3 style="margin:0 0 6px">Bu iş matbaaya gidecek mi?</h3><div class="mut" style="font-size:15px;margin-bottom:10px"><b>${esc(no)}</b> · ${esc(mus||"-")}</div><div class="note" style="margin-bottom:12px">${esc(w)}, ama «Baskılı iş» işaretli değil.</div>
+    <button type="button" class="btn b3" style="width:100%;margin:0 0 10px;padding:18px;font-size:19px" data-k="var">🖨️ Matbaaya gidecek</button>
+    <button type="button" class="btn b2" style="width:100%;margin:0 0 14px;padding:18px;font-size:19px" data-k="yok">Baskısız iş</button>
+    <button type="button" class="btn b6" style="width:100%" data-k="">‹ Forma dön</button>`;
+  let c=null;d.onclick=ev=>{const b=ev.target.closest("[data-k]");if(!b)return;c=b.dataset.k||null;d.close()};d.onclose=()=>res(c);d.showModal()})}
 $("iOk").onclick=async()=>{
   const err=m=>{$("iE").textContent=m},g=id=>$(id).value.trim(),no=g("iNo").toUpperCase();
   if(!no)return err("Seri no gerekli (örn: MG-0945).");
@@ -2758,7 +2765,7 @@ $("iOk").onclick=async()=>{
   if(iEdit&&iEdit.teslimK){const b=Object.keys(iEdit.teslimK).find(i=>+(iEdit.teslimK[i]||{}).kg>0&&(!SK[i]||SK[i]._bos));if(b!=null)return err((+b+1)+". ölçüden sevkiyata mal verilmiş; bu sütun silinemez.")}
   {const vm=(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id):"";if(vm)return err(vm)}
   /* v224: ürün adı «BASKILI» ama baskı kutusu boşsa iş matbaaya uğramadan kesime geçiyordu */
-  {const w=baskiSup({stok:g("iSt"),siparis:S,baskiVar:$("iBv").checked});if(w&&confirm(w+", ama «Baskılı iş (matbaaya gider)» işaretli değil.\n\nBaskı aşaması eklensin mi?"))$("iBv").checked=true}
+  {const w=baskiSup({stok:g("iSt"),siparis:S,baskiVar:$("iBv").checked});if(w){const c=await baskiSor(w,no,g("iMu"));if(!c)return;if(c==="var")$("iBv").checked=true}}
   const d={no,musteri:g("iMu"),isAdi:g("iAdi"),stok:g("iSt"),fx:g("iFx"),spTarih:g("iTr"),formul:g("iFo"),spNo:g("iSpNo"),klise:g("iKl").slice(0,60),notU:"",baskiVar:$("iBv").checked,kesimYok:$("iKy").checked,urunAdi:(S.find(c=>c.urunAdi)||{}).urunAdi||"",renk:(S.find(c=>c.renk)||{}).renk||"",notB:"",siparis:SK};
   {const tm=g("iTermin");if(iEdit?tm!==(iEdit.termin||""):tm)d.termin=tm} /* termin yalnızca değiştiyse yazılır (eski kurallarla uyum) */
   if(islemYap("fiyat")){const fy=parseFloat(g("iFy").replace(",","."));d.fiyat=fy>0?fy:null;d.kdvDahil=!(/^F/i.test(g("iFx"))&&$("iKd").checked);d.paraBirimi=$("iPb").value;
