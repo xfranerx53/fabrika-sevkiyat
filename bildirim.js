@@ -2,7 +2,7 @@
    Bir kullanıcının yaptığı işlem, o işten ETKİLENEN kişilere bildirim olarak düşer (🔔).
    Veri: bildirim/{kanal}/{anahtar} = {t:tür, b:başlık, m:metin, ik:ikon, git:gidilecek yer, r:kayıt no/id, k:kimden(ad), ku:kimden uid, z:sunucu saati}
          Aynı bildirim birden çok kanala AYNI anahtarla yazılır; okuyan taraf anahtara göre tekilleştirir.
-         bildirimOku/{uid} = {son: en son okunan zaman, kapat:{tür:true}}  (okundu bilgisi + kapatılan konular; kişiye özel, tüm cihazlarda aynı)
+         bildirimOku/{uid} = {son: en son okunan zaman}  (okundu bilgisi; kişiye özel, tüm cihazlarda aynı). v242: konu kapatma YOK (sahibin isteği): herkes rolünün gerektirdiği bütün bildirimleri alır
    Kanallar (rules.json'daki okuma izinleriyle birebir):
      u_<uid>  : yalnız o kişi            genel : herkes (duyurular)          yon : yöneticiler
      as_etiket/as_ekstruder/as_baski/as_kesim/as_depo : o aşamayı ilerletebilenler
@@ -15,9 +15,7 @@
    isBulId, qrIsle, modSec, vTabSet, show, terminGun, dur, norm, mevTxt, stokWa, waUrl, bAyar, bYaz, kullanicilar listesi (yönetici) */
 (function(){
   var ASAMALAR=["etiket","ekstruder","baski","kesim","depo"];
-  var TUR=[["is","🆕 İş emri (yeni · düzenleme · silme)"],["asama","🏭 Üretim aşamaları (işin size gelmesi, biten işler)"],["sevk","🚚 Sevkiyat (size verilen sevk, teslim, hazır ürün)"],
-    ["talimat","📋 Talimatlar"],["tahsilat","💰 Tahsilat"],["stok","📦 Stok & sipariş"],["granul","♻️ Granül"],["hesap","👤 Hesap & yetkiler"],["duyuru","📢 Duyurular"],["ozet","🌙 Gün özeti (her akşam)"]];
-  var TURAD={};TUR.forEach(function(x){TURAD[x[0]]=x[1]});
+  /* türler (t): is · asama · sevk · talimat · tahsilat · stok · granul · hesap · duyuru · ozet · sayim */
   var TS=function(){return firebase.database.ServerValue.TIMESTAMP};
   var ks=function(s,n){return String(s==null?"":s).slice(0,n)};
   var asAd=function(a){return String((ASL&&ASL[a])||a||"").replace(/^\S+\s/,"")}; /* "🏭 EKSTRUDER" -> "EKSTRUDER" */
@@ -106,17 +104,17 @@
     if(stokTam())K.push("stok");
     if(modGor("granul"))K.push("granul");
     return K}
-  var refs=[],D={},hazir={},hata={},okRef=null,son=0,kapat={},okVar=false,imza="",goruldu={},ilkTm=null,bekleyenKey=null,basladi=false,okHata="";
+  var refs=[],D={},hazir={},hata={},okRef=null,son=0,okVar=false,imza="",goruldu={},ilkTm=null,bekleyenKey=null,basladi=false,okHata="";
   var LISTE=[];
   function durdur(){refs.forEach(function(r){try{r.off()}catch(e){}});refs=[];D={};hazir={};hata={};LISTE=[];goruldu={};
-    if(okRef){okRef.off();okRef=null}if(pushRef){pushRef.off();pushRef=null}son=0;kapat={};okVar=false;imza="";basladi=false;okHata="";ilkTm=null;rozet()}
+    if(okRef){okRef.off();okRef=null}if(pushRef){pushRef.off();pushRef=null}son=0;okVar=false;imza="";basladi=false;okHata="";ilkTm=null;rozet()}
   window.bilDurdur=durdur;
   function baslat(){
     durdur();if(!user||!rec||rec.onay!==true)return;basladi=true;
     okRef=db.ref("bildirimOku/"+me());
     okRef.on("value",function(s){var v=s.val();okVar=true;
       if(!s.exists()){try{okRef.child("son").set(TS()).catch(function(){})}catch(e){}son=Date.now()} /* ilk kez: eski bildirimler «okunmuş» sayılır */
-      else{son=+(v&&v.son)||0;kapat=(v&&v.kapat)||{}}
+      else son=+(v&&v.son)||0;
       birles();if($("dBild").open)ciz()},function(e){okHata=errText(e);son=Date.now();birles()});
     var K=kanallarim();imza=K.join(",");
     K.forEach(function(c){
@@ -143,13 +141,13 @@
     L.forEach(function(x){
       if(goruldu[x.key])return;goruldu[x.key]=1;
       if(!hepsiHazir||ilkKanal&&x.kn.length===1&&x.kn[0]===ilkKanal)return;
-      if(+x.z>son&&!kapat[x.t])uyar(x)});
+      if(+x.z>son)uyar(x)});
     LISTE=L;rozet();
     if(hepsiHazir&&bekleyenKey!=null){var k=bekleyenKey;bekleyenKey=null;setTimeout(function(){bilAcKey(k)},300)}
     if(hepsiHazir&&!ilkTm){ilkTm=1;var n=okunmamis().length;if(n&&!document.hidden)setTimeout(function(){pop({ik:"🔔",b:n+" okunmamış bildiriminiz var",m:"Görmek için dokunun",key:""})},1500)}
     if($("dBild")&&$("dBild").open)ciz();
   }
-  function okunmamis(){return LISTE.filter(function(x){return +x.z>son&&!kapat[x.t]})}
+  function okunmamis(){return LISTE.filter(function(x){return +x.z>son})}
   function rozet(){
     var n=user?okunmamis().length:0,t=n>99?"99+":String(n);
     ["bBellN","mBellN"].forEach(function(id){var b=$(id);if(b){b.textContent=t;b.classList.toggle("hide",!n)}});
@@ -183,10 +181,10 @@
       var sub=await reg.pushManager.getSubscription();
       if(sub&&sub.options&&sub.options.applicationServerKey&&pjEnc(sub.options.applicationServerKey)!==pub){try{await sub.unsubscribe()}catch(e){}sub=null}
       if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pjDec(pub)});
-      var j=sub.toJSON(),im=[j.endpoint,me(),kanallarim().join(","),Object.keys(kapat).sort().join(","),PUSH].join("|"),gun=new Date().toISOString().slice(0,10); /* v231: her gün bir kez yenilenir (eskiden ayda bir) */
+      var j=sub.toJSON(),im=[j.endpoint,me(),kanallarim().join(","),"v242",PUSH].join("|"),gun=new Date().toISOString().slice(0,10); /* v231: her gün bir kez yenilenir (eskiden ayda bir) */
       var eski="";try{eski=localStorage.getItem("pushImza")||""}catch(e){}
       if(zorla||eski!==im+"|"+gun){
-        await pushIstek("/abone",{sub:j,cihaz:(navigator.userAgent||"").replace(/^Mozilla\/5.0 /,"").slice(0,80),kapat:Object.keys(kapat)});
+        await pushIstek("/abone",{sub:j,cihaz:(navigator.userAgent||"").replace(/^Mozilla\/5.0 /,"").slice(0,80)});
         try{localStorage.setItem("pushImza",im+"|"+gun);localStorage.setItem("pushOk","1");localStorage.setItem("pushUid",me())}catch(e){}
       }
       pushDurum="ok";
@@ -289,7 +287,7 @@
   var sekme="tum";
   function ciz(){
     var d=$("bdL");if(!d)return;
-    var V=LISTE.filter(function(x){return !kapat[x.t]}),yeni=V.filter(function(x){return +x.z>acikSon});
+    var V=LISTE,yeni=V.filter(function(x){return +x.z>acikSon});
     var G=sekme==="yeni"?yeni:V;
     $("bdTY").textContent="Okunmamış"+(yeni.length?" ("+yeni.length+")":"");
     document.querySelectorAll("#bdTabs button").forEach(function(b){b.classList.toggle("on",b.dataset.s===sekme)});
@@ -305,14 +303,14 @@
   function panelAc(){
     var d=$("dBild");if(!d)return;
     acikSon=son;sekme=okunmamis().length?"yeni":"tum";
-    ciz();katCiz();sesCiz();$("bdDuy").classList.toggle("hide",!isAdmin());
+    ciz();sesCiz();$("bdDuy").classList.toggle("hide",!isAdmin());
     try{var A=bAyar();$("bdTel").value=A.tel;$("bdOner").checked=A.oner}catch(e){}
     if(!d.open)d.showModal();
     hepsiOku();hatirlatCiz();
   }
   window.bilPanelAc=panelAc;
   /* v182: bildirim ayarları ⚙️ Ayarlar penceresine taşındı; açılırken alanları doldur */
-  window.bilAyarHazirla=function(){try{katCiz()}catch(e){}try{sesCiz()}catch(e){}
+  window.bilAyarHazirla=function(){try{sesCiz()}catch(e){}
     try{var A=bAyar();$("bdTel").value=A.tel;$("bdOner").checked=A.oner}catch(e){}try{telDurum()}catch(e){}};
   window.bilIstek=function(yol,govde){return pushIstek(yol,govde)};
   $("bBell").onclick=panelAc;
@@ -323,13 +321,6 @@
   $("bdOku").onclick=function(){acikSon=Date.now()+864e5;hepsiOku();ciz();toast("✓ Hepsi okundu")};
   $("bdSes").onchange=function(){try{localStorage.setItem("bilSes",this.checked?"1":"0")}catch(e){}sesCiz();if(this.checked)bip()};
   $("bdSesT").onchange=function(){try{localStorage.setItem("bilSesTur",this.value)}catch(e){}bip()};$("bdSesD").onclick=function(){bip()};
-  /* konu aç/kapat (kişiye özel, sunucuda) */
-  function katCiz(){
-    $("bdKat").innerHTML=TUR.filter(function(x){return x[0]!=="ozet"||isAdmin()}).map(function(x){return '<label class="chip" style="display:flex;padding:6px 10px;font-size:14px;margin:4px 0"><input type="checkbox" data-kt="'+x[0]+'"'+(kapat[x[0]]?"":" checked")+' style="width:auto;margin:0 8px 0 0"> '+esc(x[1])+'</label>'}).join("")}
-  $("bdKat").onchange=function(e){var c=e.target.closest("input[data-kt]");if(!c||!user)return;var t=c.dataset.kt;
-    if(c.checked)delete kapat[t];else kapat[t]=true;rozet();ciz();
-    db.ref("bildirimOku/"+me()+"/kapat/"+t).set(c.checked?null:true).catch(function(er){toast(errText(er))});
-    if(PUSH)setTimeout(function(){pushKur(false)},500)};
   /* telefon bildirimi izni */
   function telDurum(){
     var el=$("bdTelD"),bt=$("bdTelAc"),uy=$("bdTelUy");if(!el)return;
@@ -456,7 +447,7 @@
 
   /* ---------------- WhatsApp özeti (eski «Hepsini WhatsApp'a gönder») ---------------- */
   $("bdAll").onclick=function(){
-    var t=[],O=LISTE.filter(function(x){return +x.z>Date.now()-864e5&&!kapat[x.t]});
+    var t=[],O=LISTE.filter(function(x){return +x.z>Date.now()-864e5});
     if(O.length)t.push(O.map(function(x){return x.b+(x.m?" — "+x.m:"")}).join("\n"));
     if(hatirlatmalar.SK&&hatirlatmalar.SK.length)t.push(stokWa(hatirlatmalar.SK));
     if(!t.length)return toast("Gönderilecek bildirim yok (son 24 saat).");

@@ -9,7 +9,7 @@
   const bol=(k,baslik,adm)=>{const s=document.createElement("details");s.className="ayB"+(adm?" ayAdm":"");s.dataset.ay=k;
     s.innerHTML=`<summary>${baslik}</summary><div class="ayI"></div>`;return s};
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">⚙️ Ayarlar</h3><button type="button" class="btn b6 sm" data-ayk="1" style="width:auto;margin:0">✕ Kapat</button></div><div id="ayKim" class="sub" style="margin:0 0 8px"></div>`;
-  const B={hes:bol("hes","👤 Hesabım — ad, şifre, yazı boyutu"),bil:bol("bil","🔔 Bildirimler — telefon bildirimi, konular, WhatsApp"),
+  const B={hes:bol("hes","👤 Hesabım — ad, şifre, yazı boyutu"),bil:bol("bil","🔔 Bildirimler — telefon bildirimi, ses, WhatsApp"),
     yhd:null,kul:bol("kul","👥 Kullanıcılar ve oturumlar",1),vrd:bol("vrd","🕘 Vardiya ve çalışma saatleri (deneme)",1),kur:bol("kur","🛟 Çöp kutusu, denetim kaydı, fotoğraf bakımı",1),
     say:bol("say","📋 Stok sayımı günü ve hatırlatma",1),ozt:bol("ozt","🌙 Gün özeti (her akşam)",1),yed:bol("yed","💾 Yedekleme",1),sun:bol("sun","📡 Bildirim sunucusu ve deneme",1),oku:bol("oku","🔑 Fotoğraftan okuma anahtarı (yapay zekâ)",1)};
   const yh=document.createElement("div");yh.className="ayAdm ayBas";yh.textContent="YÖNETİCİ";
