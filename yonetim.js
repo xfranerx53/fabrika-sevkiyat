@@ -13,7 +13,7 @@
   function goster(s){say=s;qa("[data-ys]").forEach(x=>x.classList.toggle("hide",x.dataset.ys!==s));qa("[data-yp]").forEach(b=>{const on=b.dataset.yp===s;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")});
     $("ynG").scrollTop=0;$("pnZaman").classList.toggle("hide",s!=="ozet");$("pnYn").classList.toggle("hide",s!=="ozet")}
   window.yonAc=function(s,arg){if(!isAdmin())return;s=s||"ozet";
-    document.querySelectorAll("dialog[open]").forEach(x=>{if(x!==d)try{x.close()}catch(e){}});
+    if(window.taslakIptal)taslakIptal();document.querySelectorAll("dialog[open]").forEach(x=>{if(x!==d)try{x.close()}catch(e){}});
     if(!d.open){d.showModal();try{document.activeElement&&document.activeElement.blur()}catch(e){}}
     otrYon.izle();araKapat();goster(s);
     if(s==="ozet"){if(window.panoCiz)panoCiz();if(window.panoGoster)panoGoster()}

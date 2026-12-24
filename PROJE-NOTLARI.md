@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v244**
+**GÜNCEL SÜRÜM: v245**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -629,3 +629,4 @@ Satır numaraları kayar; bu başlıkları ara:
   (4) **asamaT** (isEmirleri/$id): aşamaya giriş zamanı, hrkEk yazar; «⤴ gönder/taşı» log yazmadığı için «N gündür bekliyor» yanlıştı. `bekGun(e)` kullan. `baskiSup(e)`: BASKILI yazan / rengi olan ama baskı aşaması olmayan iş → kayıtta sorulur, panelde «Kontrol edilecek fişler».
   (5) Reddedilen her yazma yoluyla birlikte `hata/`ya düşer (tur «red»); oturum yazımı artık «Kaydedilemedi» uyarısı vermez. İş emri formu telefonda alt alta.
 - **24.12.2026 · v244:** Panel Özet: termin yazılmamışsa «gecikme yolunda» demez, kaç işte termin olduğunu yazar; büyük yazıda taşan süzgeç kutusu.
+- **24.12.2026 · v245 — «Yapılanları incele, hata olabilecekleri analiz et» (sahibin isteği, yayın onayı 19:30):** v242–v244 okundu, şüpheli durumlar tek tek denendi. Düzeltilenler (hepsi taslak özelliğinin yan etkisi, canlıda yaşanmadı): (1) düzenlenen kaydın SATIR/FOTOĞRAF taslağı (`v.e`) çakışma kontrolünden geçmiyordu: sipariş düzenlemesi yarım kalıp o arada mal teslim alınırsa eski satırlar `gelen` miktarını sıfırlıyordu; aynısı stok kalemi/tahsilat/talimat fotoğraflarında. Şimdi ilk hâlin özeti (`eb`) saklanır; değiştiyse taslak satırlar geri konmaz, kırmızı şerit söyler. (2) Sayım taslağı: yazıldığı andaki stok (`TB`, anahtar `say-…-b`) saklanır; o arada stok değiştiyse kalem çıkarılır, «yeniden sayın» denir. (3) Miktar pencerelerinde taslak ömrü 2 gün → 12 saat. (4) `yonAc` açık formu kapatırken taslağı silmesin. Sağlam çıkan: işlemi geri al + `asamaT`, reddedilen/yavaş kayıt, bütün formlarda Vazgeç → geri gelme, 6 fotoğraflı taslakta hız.
