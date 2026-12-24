@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v231
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v238
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -363,13 +363,19 @@ async function yardim(env, uid, kayit, g) {
   if (n1 >= 60 || n2 >= 1500) return { ok: false, hata: "kota", yonetim: true };
   const soru = String(g.soru || "").trim().slice(0, 600); if (!soru) return { ok: false, hata: "soru yok" };
   const dil = DILAD[g.dil] ? g.dil : "tr", klv = await kilavuz();
-  const ctx = ["Kullanıcı rolü: " + String(kayit.rol || "?") + (kayit.yonetici === true ? " (YÖNETİCİ)" : ""), "Açık bölümleri: " + String(g.bolum || "").slice(0, 200), "Şu an ekranı: " + String(g.ekran || "").slice(0, 200),
+  /* v238: yönetici olduğunu açıkça söyle (rolü «Depo Görevlisi» yazdığı için «yetkiniz yok» deniyordu); kişiye özel izinler de iletilir */
+  const yon = kayit.yonetici === true, IZAD = { isAc: "yeni iş emri açma", isDuzenle: "iş emri düzenleme", geriAl: "aşama geri alma", isSil: "iş emri silme", fiyat: "iş emrinde fiyat", sevk: "Sevkiyat bölümü", stok: "Stok bölümü", rap: "Raporlar", tah: "Tahsilat", granul: "Granül", a_etiket: "etiket aşaması", a_ekstruder: "ekstruder aşaması", a_baski: "baskı aşaması", a_kesim: "kesim aşaması", a_depo: "depo aşaması" };
+  const iz = v => Object.keys(kayit.izin || {}).filter(k => IZAD[k] && kayit.izin[k] === v).map(k => IZAD[k]).join(", ");
+  const ctx = [yon ? "Kullanıcı: YÖNETİCİ. Programın BÜTÜN bölümlerine ve BÜTÜN işlemlerine yetkilidir (silme, geri alma, onaylama, ayarlar dahil)." : "Kullanıcı rolü: " + String(kayit.rol || "?"),
+    !yon && iz(true) ? "Bu kişiye ayrıca açılmış yetkiler: " + iz(true) : "", !yon && iz(false) ? "Bu kişiye kapatılmış yetkiler: " + iz(false) : "", "Açık bölümleri: " + String(g.bolum || "").slice(0, 200), "Şu an ekranı: " + String(g.ekran || "").slice(0, 200),
     (Array.isArray(g.hatalar) && g.hatalar.length ? "Son hata mesajları (telefonunda): " + g.hatalar.slice(0, 4).map(x => String(x).slice(0, 160)).join(" | ") : "")].filter(Boolean).join("\n");
   const sistem = "Sen MAG AMBALAJ fabrikasının 'Fabrika Stok & Sevkiyat' programının YARDIM ASİSTANISIN. Fabrika çalışanlarına programın NASIL KULLANILACAĞINI anlatırsın.\n" +
     "KURALLAR:\n1) YALNIZ aşağıdaki KILAVUZ'a dayan. Kılavuzda olmayan bir düğme, ekran ya da özellik UYDURMA.\n2) Cevabı MUTLAKA şu dilde yaz: " + DILAD[dil] + ". Çok basit kelimeler, kısa cümleler kullan (okuma yazması az olabilir).\n" +
     "3) Adım adım yaz (1, 2, 3 …), en çok 6 adım. Her düğmenin başındaki SİMGEYİ (emoji) mutlaka yaz (örn. 🔧, ✉️, 🔁, 🗑, ✓) — kullanıcı düğmeyi simgeden bulur. Düğme adını kullanıcının dilinde yaz.\n" +
-    "4) Kullanıcının rolünü dikkate al: rolünün göremediği bölümü önerme; yetkisi yoksa 'bunu yönetici yapar' de.\n5) Program dışı soru (maaş, izin, kişisel konu, makine tamiri tekniği) ise kibarca 'bunu yöneticinize sorun' de.\n" +
-    "6) Cevabı bilmiyorsan ya da kullanıcının sorunu programla çözülemiyorsa sonuna tek başına bir satır olarak [YONETIM] yaz (yönetime sor düğmesi çıkar).\n7) Şifre, anahtar, başka kişinin bilgisi gibi şeyleri asla verme.\n\nKILAVUZ:\n" + klv;
+    (yon ? "4) Soran kişi YÖNETİCİDİR: 'yetkiniz yok', 'yöneticinize sorun', 'bunu yönetici yapar' ASLA deme. Kılavuzda 'yönetici yapar' yazan işi ona KENDİSİ yapacak biçimde adım adım anlat.\n5) Program dışı soru ise kibarca bunun programla ilgili olmadığını söyle.\n" +
+      "6) Cevap kılavuzda yoksa bunu açıkça söyle; [YONETIM] yazma.\n7)"
+      : "4) Kullanıcının rolünü dikkate al: rolünün göremediği bölümü önerme; yetkisi yoksa 'bunu yönetici yapar' de.\n5) Program dışı soru (maaş, izin, kişisel konu, makine tamiri tekniği) ise kibarca 'bunu yöneticinize sorun' de.\n" +
+      "6) Cevabı bilmiyorsan ya da kullanıcının sorunu programla çözülemiyorsa sonuna tek başına bir satır olarak [YONETIM] yaz (yönetime sor düğmesi çıkar).\n7)") + " Şifre, anahtar, başka kişinin bilgisi gibi şeyleri asla verme.\n\nKILAVUZ:\n" + klv;
   const icerik = [];
   (Array.isArray(g.gecmis) ? g.gecmis.slice(-6) : []).forEach(x => { if (x && (x.r === "user" || x.r === "model") && x.t) icerik.push({ role: x.r, parts: [{ text: String(x.t).slice(0, 800) }] }); });
   icerik.push({ role: "user", parts: [{ text: ctx + "\n\nSORU: " + soru }] });
@@ -392,7 +398,7 @@ async function yardim(env, uid, kayit, g) {
     const t = (((j.candidates || [])[0] || {}).content || {}).parts || [], metin = t.map(p => p.text || "").join("").trim();
     if (!metin) { son = "boş cevap"; continue; }
     await env.KV.put(a1, String(n1 + 1), { expirationTtl: 2 * 864e2 }); await env.KV.put(a2, String(n2 + 1), { expirationTtl: 2 * 864e2 });
-    GMOD = m; const yonetim = /\[YONETIM\]/.test(metin);
+    GMOD = m; const yonetim = !yon && /\[YONETIM\]/.test(metin);
     return { ok: true, cevap: metin.replace(/\s*\[YONETIM\]\s*/g, "\n").trim(), yonetim, model: m };
   }
   return { ok: false, hata: "yapay zekâ cevap vermedi (" + denenen.join(", ") + "): " + String(son).slice(0, 160), yonetim: true };

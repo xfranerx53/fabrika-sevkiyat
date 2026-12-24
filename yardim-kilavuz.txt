@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v237 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v238 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -112,6 +112,8 @@ Sürüm v237 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Bildirim gelmiyor: 🔔 › Telefon bildirimlerini aç; telefon ayarlarından bildirim izni verin.
 - Program eski görünüyor / açılmıyor: «⟳ Sayfayı yenile» ya da uygulamayı kapatıp açın. Yeni sürüm gelince kendiliğinden yenilenir.
 - Yanlış işi ilerlettim: yöneticiye ✉️ ile yazın, o geri alır.
+- YÖNETİCİ yanlış girilen / yanlış ilerletilen kaydı kendisi geri alır: (1) iş kartı › «⋯ Diğer işlemler» › «↩️ Geri al» (bir önceki aşama). (2) ⚙️ Ayarlar › «🕘 İşlem geçmişi ve geri al»: herkesin yaptığı işlemler; yanında «↩ Geri al» (toplu yapılan işlem de tek seferde geri döner). (3) Sevkiyat › HAZIR ÜRÜN kartı › «↩️ İş emrine geri al». (4) Silinen kayıt: ⚙️ Ayarlar › «🛟 Çöp kutusu» › «♻️ Geri yükle».
+- İş emrindeki fiyatı yalnız yönetici ve muhasebe görür; operatörün telefonuna fiyat gönderilmez.
 - Makine arızalandı: 🔧 Arıza bildir (yukarıdaki adımlar).
 - Vardiya bitti: 🔁 Vardiya notu.
 - Yeni çalışanı programa almak (yönetici): ⚙️ Ayarlar › 👥 Kullanıcılar › kişinin yanında «📲 Davet et» → WhatsApp'tan bağlantı, kullanıcı adı ve kurulum adımları gider. Şifre mesajda yazmaz, siz söylersiniz.

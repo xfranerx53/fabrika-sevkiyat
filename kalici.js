@@ -18,7 +18,7 @@
 
   var yolu=function(r){try{var u=r.toString(),b=r.root.toString();return decodeURIComponent(u.slice(b.length)).replace(/^\/+|\/+$/g,"")}catch(e){return ""}};
   function etiket(p){var s=p.split("/"),x;try{
-    if(s[0]==="isEmirleri"){x=(typeof isE!=="undefined"?isE:[]).find(function(j){return j.id===s[1]});return"İş emri"+(x?" "+x.no:"")}
+    if(s[0]==="isEmirleri"||s[0]==="isFiyat"){x=(typeof isE!=="undefined"?isE:[]).find(function(j){return j.id===s[1]});return"İş emri"+(x?" "+x.no:"")}
     if(s[0]==="urunler"){x=(typeof urunler!=="undefined"?urunler:[]).find(function(u){return u.id===s[1]});return"Sevkiyat"+(x&&x.musteri?": "+x.musteri:"")}}catch(e){}
     return{tahsilatlar:"Tahsilat",sevkTalimat:"Talimat",stokKalem:"Stok",stokHareket:"Stok",siparisler:"Sipariş",granulKayit:"Granül",mesajKutu:"Mesaj",vardiyaTeslim:"Vardiya notu",sevkAdresleri:"Adres",fotoTam:"Fotoğraf"}[s[0]]||"Kayıt"}
 

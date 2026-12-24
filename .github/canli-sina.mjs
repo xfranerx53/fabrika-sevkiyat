@@ -65,8 +65,8 @@ const KUL = {
   sof: { ad: "SINAMA (Claude) Şoför", kullanici: "zzsinasof", onay: true, rol: "Sevkiyat Sorumlusu", yonetici: false },
 };
 const IS = (no, asama, extra = {}) => ({
-  no, musteri: `${ISARET} ${RUN}`, asama, baskiVar: false, isAdi: "SINAMA", urunAdi: "SINAMA", stok: "SINAMA", formul: "SINAMA", fx: "X-PEŞİN", fiyat: 1,
-  kdvDahil: false, renk: "", notB: "", notU: "", spNo: "", spTarih: "2026-12-17", ekleyen: KUL.adm.ad, ekleyenUid: UID.adm, eklenmeTarihi: Date.now(),
+  no, musteri: `${ISARET} ${RUN}`, asama, baskiVar: false, isAdi: "SINAMA", urunAdi: "SINAMA", stok: "SINAMA", formul: "SINAMA", fx: "X-PEŞİN",
+  renk: "", notB: "", notU: "", spNo: "", spTarih: "2026-12-17", ekleyen: KUL.adm.ad, ekleyenUid: UID.adm, eklenmeTarihi: Date.now(),
   siparis: [{ en: "10", boy: "10", mikron: "1", korona: "BOMSUZ", kg: 100, urunAdi: "SINAMA" }],
   log: { etiket: { kim: "x", zaman: Date.now() - 3600e3 } }, ...extra,
 });
@@ -229,6 +229,10 @@ try {
   ok("Operatör teslimK YAZAMIYOR (canlı kural)", tk === "RED", tk);
   const od = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/odeme").set({ bekle: true }).then(() => "YAZILDI", e => "RED"), J.j3);
   ok("Operatör ödeme işareti YAZAMIYOR (canlı kural)", od === "RED", od);
+  /* v238: fiyat operatörün telefonuna inmez */
+  const fyt = await C.evaluate(id => firebase.database().ref("isFiyat/" + id).once("value").then(() => "OKUDU", e => "RED"), J.j3);
+  ok("Operatör iş emri fiyatını OKUYAMIYOR (canlı kural)", fyt === "RED", fyt);
+  ok("Operatörün telefonundaki işlerde fiyat yok", await C.evaluate(() => isE.length > 0 && isE.every(e => !("fiyat" in e) && !("fiyatS" in e))));
   ok("Operatör sayfasında JS hatası yok", C.hatalar.length === 0, C.hatalar.join(" | "));
 
   globalThis.C_ = C;
