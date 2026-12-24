@@ -674,6 +674,18 @@
         }
       }
     },
+    "isFiyat": {
+      ".read": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('fiyat').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('fiyat').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe')))))",
+      "$id": {
+        ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('fiyat').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('fiyat').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe')))))",
+        ".validate": "newData.child('fiyat').exists() || newData.child('fiyatS').exists()",
+        "fiyat": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "fiyatS": { "$i": { ".validate": "$i.matches(/^[012]$/) && newData.isNumber() && newData.val() > 0" } },
+        "kdvDahil": { ".validate": "newData.isBoolean()" },
+        "paraBirimi": { ".validate": "newData.isString() && newData.val().length <= 3" },
+        "$other": { ".validate": "false" }
+      }
+    },
     "isHareket": {
       ".read": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('is').val() === true || root.child('kullanicilar/' + auth.uid).child('izin').child('uretim').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('is').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() != null && root.child('kullanicilar/' + auth.uid).child('rol').val() !== 'Sevkiyat Sorumlusu')) || (root.child('kullanicilar/' + auth.uid).child('izin').child('uretim').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() != null && root.child('kullanicilar/' + auth.uid).child('rol').val() !== 'Sevkiyat Sorumlusu'))) || (root.child('kullanicilar/' + auth.uid).child('izin').child('rap').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('rap').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe')))))",
       "$id": {

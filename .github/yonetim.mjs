@@ -37,6 +37,25 @@ if (env("SA")) {
 
   /* 🩺 teşhis: tüm veriyi (fotoğraf ve gizli anahtarlar HARİÇ) ./teshis/ klasörüne yazar; iş akışı bunu ÖZEL depoya (mag-yonetim) gönderir.
      Herkese açık kayda (log) yalnız sayılar yazılır. 30 günden eski hata kayıtları silinir. */
+  /* v238: iş emri fiyatı ayrı yerde (isFiyat/{id}; yalnız fiyat yetkisi okur). Eski sürüm telefonların isEmirleri'ne yazdığı fiyat buraya taşınır.
+     Her gece teşhisten önce çalışır; elle: islem=fiyat-tasi. Log'a yalnız sayılar. */
+  if ((islem === "teshis" || islem === "fiyat-tasi") && !env("KOK")) try {
+    const D = admin.database(), FIY = ["fiyat", "fiyatS", "kdvDahil", "paraBirimi"], up = {};
+    const J = (await D.ref("isEmirleri").once("value")).val() || {}, eski = Object.keys((await D.ref("isFiyat").once("value")).val() || {}).length; let tas = 0, bos = 0;
+    for (const [id, e] of Object.entries(J)) {
+      if (!e || !FIY.some(k => e[k] !== undefined && e[k] !== null)) continue;
+      const S = Object.fromEntries(Object.entries(e.fiyatS || {}).filter(([, x]) => +x > 0)), sv = Object.keys(S).length > 0;
+      if (+e.fiyat > 0 || sv) {
+        const o = {}; if (+e.fiyat > 0) o.fiyat = +e.fiyat; if (sv) o.fiyatS = S;
+        if (typeof e.kdvDahil === "boolean") o.kdvDahil = e.kdvDahil; if (e.paraBirimi) o.paraBirimi = String(e.paraBirimi).slice(0, 3);
+        up["isFiyat/" + id] = o; tas++;
+      } else bos++;
+      FIY.forEach(k => { if (e[k] !== undefined && e[k] !== null) up["isEmirleri/" + id + "/" + k] = null; });
+    }
+    if (Object.keys(up).length) await D.ref().update(up);
+    const son = Object.keys((await D.ref("isFiyat").once("value")).val() || {}).length;
+    log(`💰 İş emri fiyatı: ${tas} fiyat ayrı bölüme taşındı • ${bos} fiyatsız kayıt temizlendi • ayrı bölümde önce ${eski}, şimdi ${son}`);
+  } catch (e) { log("⚠ Fiyat taşıma yapılamadı:", e.message); if (islem === "fiyat-tasi") process.exit(1); }
   if (islem === "teshis") {
     const kok = env("KOK"), HARIC = new Set(env("HARIC").split(",").map(x => x.trim()).filter(Boolean));
     const temizle = v => { if (typeof v === "string") return /^data:/.test(v) ? "[dosya]" : v.length > 4000 ? v.slice(0, 4000) + "…[kesildi]" : v; if (Array.isArray(v)) return v.map(temizle); if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = HARIC.has(k) ? "[gizli/hariç]" : temizle(v[k]); return o; } return v; };
