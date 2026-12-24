@@ -69,10 +69,10 @@
   function ac(){yukle();var d=dlg();d.style.display="flex";if(!d.open)d.showModal();ciz();setTimeout(function(){try{el("ydS").focus()}catch(x){}},200)}
   window.yardimAc=ac;
   function dugme(){if(!el("bYardim")){var b=document.createElement("button");b.id="bYardim";b.type="button";b.title="Yardım";b.textContent="❓";
-      b.style.cssText="position:fixed;right:14px;bottom:84px;width:56px;height:56px;border-radius:50%;border:0;background:#4c1d95;color:#fff;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:900;cursor:pointer";
+      b.style.cssText="position:fixed;right:10px;bottom:10px;width:48px;height:48px;border-radius:50%;border:0;background:#4c1d95;color:#fff;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:900;cursor:pointer";
       b.onclick=ac;document.body.appendChild(b)}
     var mb=el("mBell");if(mb&&!el("mYardim")){var m=document.createElement("button");m.className="btn b7";m.id="mYardim";m.type="button";m.style.background="#4c1d95";m.textContent="❓ Yardım — programı nasıl kullanırım?";m.onclick=ac;mb.parentNode.insertBefore(m,mb)}
-    var g=el("bYardim"),giris=me()&&R().onay===true;if(g)g.style.display=giris?"":"none"}
+    var g=el("bYardim"),giris=me()&&R().onay===true;if(g){g.style.display=giris?"":"none";var sb=el("sesB");g.style.bottom=sb&&getComputedStyle(sb).display!=="none"?"84px":"10px"}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
   setInterval(dugme,2500);
 })();

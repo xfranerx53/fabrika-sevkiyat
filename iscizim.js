@@ -1,0 +1,52 @@
+/* iscizim.js — (v249) 🎬 GÜNLÜK İŞİN YAZISIZ ANLATIMI (kurcizim.js'in çizim parçalarıyla). Operatör ve şoförün 📖 penceresinde oynar, duvar kâğıdına basılır.
+   Sahneler gerçek ekranın sırası ve renkleridir: ekran değişirse buradaki sahne de değişmeli.
+   IS_KONU(rol) → [[simge, ad, KUR_ADIM anahtarı]…]   isKagitHtml(rol) → A4 duvar kâğıdı */
+(function(){
+  var C=window.KC;if(!C)return;var ci=C.ci,di=C.di,yz=C.yz,yo=C.yo,I=C.I,bas=C.bas,cz=C.cizgi,kar=C.karart,S=C.S,as="kesim";
+  var MAK={ekstruder:["eks-kunghsing-yeni","eks-kunghsing-eski","eks-f2-ldpe","eks-adaplasmak-aba"],baski:["matbaa-buyuk","matbaa-kucuk"],kesim:["kesim-eminis-atlet","kesim-esmak-torba","kesim-rollomatic-atlet","kesim-hemingstone-kulplu"]},
+      IK={ekstruder:"🏭",baski:"🖨️",kesim:"✂️",depo:"📦"},SON={ekstruder:"baski",baski:"kesim",kesim:"depo"};
+  var em=function(x,y,s,t){return yz(x,y,s,t,"#0f172a",'text-anchor="middle"')},ort=function(x,y,s,t,f){return yz(x,y,s,t,f,'text-anchor="middle" font-weight="800"')};
+  var zemin=function(){return di(14,14,212,432,0,"#f4f6f9")},ust=function(){return di(20,46,200,30,8,"#1e293b")+["📖","✉️","🔔","⚙️"].map(function(e,i){return di(116+i*25,50,22,22,5,"#64748b")+em(127+i*25,66,12,e)}).join("")};
+  var uclu=function(){return di(20,84,62,54,9,"#b91c1c")+em(51,119,26,"🔧")+di(89,84,62,54,9,"#0f766e")+em(120,119,26,"🔁")+di(158,84,62,54,9,"#2563eb")+em(189,119,26,"📦")};
+  /* iş kartı: üstte aşama simgesi, ölçü satırları */
+  var kart=function(y,h){return di(20,y,200,h,10,"#fff",'stroke="#dbe2ea" stroke-width="1.500"')+'<path d="M26 '+y+'h-1a5 5 0 0 0-5 5v'+(h-10)+'a5 5 0 0 0 5 5h1z" fill="#ffa21a"/>'+di(34,y+10,38,24,6,"#ffa21a")+em(53,y+28,16,IK[as])+cz(y+13,96,82)+cz(y+42,150,34)+cz(y+57,120,34)};
+  var dgm=function(x,y,w,h,r,f,t,s){return di(x,y,w,h,r,f)+ort(x+w/2,y+h/2+(s||22)*.36,s||22,t,"#fff")};
+  var mres=function(x,y,w,h,m,sec){return di(x,y,w,h,9,"#fff",'stroke="'+(sec?"#0f766e":"#cbd5e1")+'" stroke-width="'+(sec?4:2)+'"')+'<image href="makine/'+m+'.jpg" x="'+(x+4)+'" y="'+(y+4)+'" width="'+(w-8)+'" height="'+(h-8)+'" preserveAspectRatio="xMidYMid meet"/>'};
+  var makine=function(y){var M=MAK[as];return M.map(function(m,i){return mres(30+(i%2)*92,y+Math.floor(i/2)*82,86,76,m,i===0)}).join("")};
+  var pen=function(y,h){return kar+di(20,y,200,h,16,"#fff")},renk=function(x,y,c){return di(x,y,36,36,8,c,'stroke="#475569" stroke-width="2"')};
+  var say=function(dolu){var R=as==="ekstruder"||as==="baski"?[["#d31a1a","25"],["#1557c0","40"],["#facc15",""]]:null,L=R||[["📦","25"],["📦","40"],["📦",""]];
+    return zemin()+pen(40,386)+em(120,74,24,"📋")+L.map(function(r,i){var y=92+i*66,d=dolu||i===0;return di(28,y,184,58,8,d&&r[1]?"#f0fdf4":"#fff",'stroke="#dbe2ea" stroke-width="1.500"')+(R?renk(36,y+11,r[0]):em(54,y+40,30,r[0]))+cz(y+10,70,84)+di(84,y+25,116,26,6,"#fff",'stroke="'+(i===0&&!dolu?"#2563eb":"#94a3b8")+'" stroke-width="2"')+(d&&r[1]?yz(94,y+45,18,r[1],"#0f172a",'font-weight="800"'):"")}).join("")};
+  var ek={
+    o_basla:function(){return[zemin()+ust()+uclu()+kart(150,196)+dgm(34,228,112,42,9,"#0f766e","▶",24)+di(34,280,172,42,9,"#cbd5e1")+I.tamam(120,301,"#fff",1),bas(90,249,130,58,16,96)]},
+    o_makine:function(){var c=MAK[as].length>2?0:40;return[zemin()+ust()+uclu()+pen(112+c,258-c*2)+em(120,146+c,22,"▶")+makine(158+c),bas(73,196+c,98,88,14,80)]},
+    o_bitti:function(){return[zemin()+ust()+uclu()+kart(150,196)+di(34,226,118,28,14,"#dcfce7",'stroke="#16a34a" stroke-width="2"')+em(52,246,17,"⚙️")+ort(104,246,15,"2:30","#166534")+di(158,222,48,36,8,"#64748b")+ort(182,246,16,"⏸","#fff")+di(34,272,172,50,10,"#2ec4b6")+I.tamam(98,297,"#fff",1.3)+em(142,305,22,IK[SON[as]]),bas(120,297,188,66,18,128)]},
+    o_soru:function(){return[zemin()+ust()+uclu()+pen(120,240)+di(34,136,72,82,12,"#f8fafc",'stroke="#cbd5e1" stroke-width="2"')+em(70,190,38,IK[as])+yo("M111 177h16M121 170l7 7l-7 7","#15803d",5)+di(134,136,72,82,12,"#f0fdf4",'stroke="#15803d" stroke-width="2.500"')+em(170,190,38,IK[SON[as]])+cz(230,90,75)+di(34,256,80,70,12,"#64748b")+I.carpi(74,291,"#fff",1.7)+di(126,256,80,70,12,"#15803d")+I.tamam(166,291,"#fff",1.9),bas(166,291,96,86,18,172)]},
+    o_geri:function(){return[zemin()+ust()+uclu()+di(20,150,200,52,10,"#f0fdf4",'stroke="#16a34a" stroke-width="2"')+I.tamam(42,176,"#15803d",1)+em(84,185,22,IK[SON[as]])+di(124,158,86,36,8,"#64748b")+ort(167,185,24,"↩","#fff")+kart(214,120),bas(167,176,100,50,14,172)]},
+    a_ac:function(){return[zemin()+ust()+uclu()+kart(150,120)+kart(282,120),bas(51,111,74,66,14,60)]},
+    a_mak:function(){var c=MAK[as].length>2?0:40;return[zemin()+pen(60+c,300-c*2)+em(120,98+c,26,"🔧")+makine(112+c),bas(73,150+c,98,88,14,80)]},
+    a_dur:function(){return[zemin()+pen(60,340)+em(120,98,26,"🔧")+di(30,112,86,60,10,"#e11d2e")+em(73,153,32,"🛑")+di(124,112,86,60,10,"#64748b")+em(167,153,32,"⚠️")+["⚙️","⚡","🔥","🔪","🔄","💨"].map(function(e,i){var x=30+(i%3)*62,y=190+Math.floor(i/3)*54;return di(x,y,56,48,8,"#64748b")+em(x+28,y+33,24,e)}).join("")+dgm(30,310,180,48,10,"#b91c1c","🔧",24),bas(73,142,100,74,16,84)]},
+    a_gon:function(){return[zemin()+pen(60,300)+em(120,98,26,"🔧")+di(30,112,86,60,10,"#e11d2e")+em(73,153,32,"🛑")+di(124,112,86,60,10,"#e2e8f0")+["⚙️","⚡","🔥"].map(function(e,i){var x=30+i*62;return di(x,190,56,48,8,i===0?"#b91c1c":"#64748b")+em(x+28,223,24,e)}).join("")+dgm(30,256,180,54,10,"#b91c1c","🔧",26),bas(120,283,196,70,18,130)]},
+    s_ac:function(){return[zemin()+ust()+uclu()+kart(150,120)+kart(282,120),bas(189,111,74,66,14,184)]},
+    s_yaz:function(){return[say(),bas(142,130,132,42,12,150)]},
+    s_kay:function(){return[say(1)+di(28,300,84,46,10,"#64748b")+I.carpi(70,323,"#fff",1.1)+di(120,300,92,46,10,"#15803d")+em(166,332,24,"💾"),bas(166,323,108,62,16,172)]},
+    /* şoför */
+    t_menu:function(){return[zemin()+cz(56,90,75)+di(20,82,200,66,12,"#4c1d95")+em(50,126,28,"🤖")+cz(110,90,84)+di(20,158,200,66,12,"#ffa21a")+em(50,202,30,"🚚")+di(84,186,90,10,5,"#fff")+di(20,234,200,66,12,"#2563eb")+em(50,278,28,"📦")+di(84,262,90,10,5,"#fff"),bas(120,191,216,82,18,140)]},
+    t_yol:function(){return[zemin()+ust()+di(20,86,200,300,10,"#fff",'stroke="#dbe2ea" stroke-width="1.500"')+cz(100,140,34)+cz(116,100,34)+di(34,136,172,34,8,"#f0fdf4",'stroke="#86efac" stroke-width="2"')+em(52,160,19,"📍")+cz(149,120,68)+dgm(34,182,172,46,10,"#0f766e","🚀",26)+di(34,296,172,46,10,"#cbd5e1"),bas(120,205,188,62,16,132)]},
+    t_bitti:function(){return[zemin()+ust()+di(20,86,200,300,10,"#fff",'stroke="#dbe2ea" stroke-width="1.500"')+cz(100,140,34)+cz(116,100,34)+di(34,136,172,34,8,"#f0fdf4",'stroke="#86efac" stroke-width="2"')+em(52,160,19,"📍")+cz(149,120,68)+di(34,182,172,46,10,"#cbd5e1")+di(34,244,172,50,10,"#3b82f6")+I.tamam(120,269,"#fff",1.6),bas(120,269,188,66,16,132)]},
+    t_kagit:function(){return[zemin()+pen(96,290)+I.tamam(120,122,"#15803d",1.4)+dgm(32,144,176,54,10,"#3b82f6","📄",30)+dgm(32,208,176,46,10,"#64748b","📝",24)+dgm(32,264,176,46,10,"#e11d2e","↩️",24)+di(32,326,176,40,10,"#64748b")+I.carpi(120,346,"#fff",1),bas(120,171,192,70,18,140)]},
+    t_foto:function(){return[di(14,14,212,432,0,"#1e293b")+di(56,80,128,172,4,"#fff")+cz(96,80,68)+cz(114,100,68)+cz(132,90,68)+cz(150,100,68)+yo("M74 226c10 -26 16 -26 18 -8c2 14 8 6 12 -4c4 -8 8 8 14 4c8 -6 10 2 26 -4","#1d4ed8",4)+yo("M42 102V66H78M162 66H198V102M198 230V266H162M78 266H42V230","#facc15",6)+ci(120,318,26,"#fff",'stroke="#94a3b8" stroke-width="6"'),bas(120,318,70,70,35,122)]},
+    t_geri:function(){return[zemin()+pen(96,290)+I.tamam(120,122,"#15803d",1.4)+dgm(32,144,176,54,10,"#3b82f6","📄",30)+dgm(32,208,176,46,10,"#64748b","📝",24)+dgm(32,264,176,46,10,"#e11d2e","↩️",24)+di(32,326,176,40,10,"#64748b")+I.carpi(120,346,"#fff",1),bas(120,287,192,62,16,136)]},
+    t_neden:function(){return[zemin()+pen(76,300)+em(120,116,28,"↩️")+["🚪","🙅","💥","💰"].map(function(e,i){var x=34+(i%4)*44;return di(x,134,40,44,8,"#eef2f7")+em(x+20,165,22,e)}).join("")+di(32,194,176,52,10,"#e11d2e")+I.carpi(120,220,"#fff",1.6)+di(32,262,176,30,6,"#fff",'stroke="#94a3b8" stroke-width="2"')+di(32,304,176,46,10,"#cbd5e1"),bas(120,220,192,68,16,136)]},
+    t_say:function(){return[zemin()+cz(56,90,75)+di(20,82,200,66,12,"#4c1d95")+em(50,126,28,"🤖")+cz(110,90,84)+di(20,158,200,66,12,"#ffa21a")+em(50,202,30,"🚚")+di(84,186,90,10,5,"#fff")+di(20,234,200,66,12,"#2563eb")+em(50,278,28,"📦")+di(84,262,90,10,5,"#fff"),bas(120,267,216,82,18,140)]}
+  };
+  Object.keys(ek).forEach(function(k){S[k]=ek[k]});
+  KUR_ADIM.o_is=["o_basla","o_makine","o_bitti","o_soru","o_geri"];KUR_ADIM.o_ar=["a_ac","a_mak","a_dur","a_gon"];KUR_ADIM.o_say=["s_ac","s_yaz","s_kay"];
+  KUR_ADIM.t_is=["t_menu","t_yol","t_bitti","t_kagit","t_foto"];KUR_ADIM.t_ger=["t_bitti","t_geri","t_neden"];KUR_ADIM.t_sy=["t_say","s_yaz","s_kay"];
+  var ROL={"Ekstruder Operatörü":"ekstruder","Matbaa Operatörü":"baski","Kesim Operatörü":"kesim","Sevkiyat Sorumlusu":"sofor"};
+  /* rolün konuları; sahnelerdeki makine ve simgeler o bölüme göre çizilir */
+  window.IS_KONU=function(rol){var r=ROL[rol];if(!r)return null;as=r==="sofor"?"kesim":r;return r==="sofor"?[["🚚","Teslim","t_is"],["↩️","Mal geri geldi","t_ger"],["📦","Sayım","t_sy"]]:[[IK[r],"İş","o_is"],["🔧","Arıza","o_ar"],["📦","Sayım","o_say"]]};
+  var YZ={o_basla:"Başla",o_makine:"Makineni seç",o_bitti:"İş bitti",o_soru:"Evet",o_geri:"Yanlış bastım",a_ac:"Arıza",a_mak:"Hangi makine?",a_dur:"Durdu mu?",a_gon:"Gönder",s_ac:"Sayım",s_yaz:"Say, yaz",s_kay:"Kaydet",t_menu:"Sevkiyat",t_yol:"Yol tarifi",t_bitti:"Teslim ettim",t_kagit:"İrsaliye",t_foto:"Fotoğraf çek",t_geri:"Mal geri geldi",t_neden:"Nedenini seç"};
+  window.isKagitHtml=function(rol){var K=IS_KONU(rol);if(!K)return"";var sf=rol==="Sevkiyat Sorumlusu",R=sf?[["t_menu","t_yol","t_bitti"],["t_kagit","t_foto","t_geri"]]:[["o_basla","o_makine","o_bitti","o_soru"],["a_ac","a_mak","a_dur","a_gon"],["s_ac","s_yaz","s_kay","o_geri"]];
+    return'<div class="kkg is '+(sf?"sf":"op")+'"><div class="kb"><img src="siparis/logo-mag.png" alt="mag ambalaj"><h1>'+(sf?"🚚 ŞOFÖR":K[0][0]+" "+esc({ekstruder:"EKSTRUDER",baski:"MATBAA",kesim:"KESİM"}[ROL[rol]]))+'</h1><img class="kbi" src="icon-192.png" alt=""></div>'
+      +R.map(function(L,q){var n=sf?q*3:0;return'<div class="ki">'+(sf?"":'<div class="kt"><i>'+[K[0][0],"🔧","📦"][q]+'</i></div>')+L.map(function(a,i){var g=a==="o_geri";return'<div class="ks'+(g?" gr":"")+'"><b class="kNo">'+(g?"↩":a==="t_geri"?"↩":n+i+1)+'</b>'+kurSahne(a,1)+'<span>'+YZ[a]+'</span></div>'}).join("")+'</div>'}).join("")+'</div>'};
+})();
