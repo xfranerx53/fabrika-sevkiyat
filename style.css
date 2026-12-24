@@ -820,3 +820,4 @@ body:has(dialog.yn[open]) #sesB:not(.on){display:none!important}
  #iDlg table.ifm td[colspan]{grid-column:1/-1}
 }
 @media(max-width:600px){#iDlg .ifm th,#iDlg .ifm td{border-width:1px}#iDlg table.ifm td input[data-c]{font-size:15px;padding:7px 2px}}
+.pnYol.gri{background:#f8fafc;border-color:#e2e8f0;margin-top:8px}.ynF select{min-width:0;max-width:100%}

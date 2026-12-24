@@ -118,11 +118,12 @@
       kutu({g:"yk",n:cev==null?null:cev,u:kulH?" / "+kulH.filter(function(k){return k.onay===true}).length:"",b:"Şu an programda",a:"kişileri gör"})+'</div>';
     H+=S.is?akis(isl):"";
     /* dikkat kartları: sorunlu olan kart, sorunsuz olan «Yolunda» satırına */
-    var K=function(o){if(o.n===0&&!o.hata){YOL.push(o.kisa||o.baslik);return ""}return kart(o)};
+    var K=function(o){if(o.n===0&&!o.hata){YOL.push(o.kisa===undefined?o.baslik:o.kisa);return ""}return kart(o)};
     var D="";
     D+=K({ik:"👤",baslik:"Onay bekleyen kullanıcılar",hata:S.hata.kul,n:kul?kul.length:null,renk:"kr",git:"yk",gitTxt:"Rolünü seçip onayla",
       satir:(kul||[]).map(function(k){return{k:k.uid,a:(k.ad||"-")+" · "+(k.rol||"-"),b:"@"+(k.kullanici||"-")}})});
-    D+=K({ik:"⏰",baslik:"Geciken iş emirleri",hata:S.hata.is,n:S.is?gec.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",satir:gec.map(isSatir)});
+    var trm=isl.filter(function(e){return!!e.termin}).length; /* termin hiç yazılmadıysa «gecikme yok» demek yanıltıcı olur */
+    D+=!gec.length&&isl.length&&!trm?"":K({ik:"⏰",baslik:"Geciken iş emirleri",hata:S.hata.is,n:S.is?gec.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",satir:gec.map(isSatir)});
     D+=K({ik:"🔎",baslik:"Kontrol edilecek fişler",hata:S.hata.is,n:S.is?sup.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",
       satir:sup.map(function(x){return{r:x.e.no,a:(x.e.no||"-")+" · "+(x.e.musteri||"-"),b:String(ASL[x.e.asama]||x.e.asama)+" · "+x.m}})});
     D+=K({ik:"⏳",baslik:BEK+" günden uzun aynı aşamada bekleyenler",kisa:"Uzun süre bekleyen iş",hata:S.hata.is,n:S.is?bek.length:null,renk:"tu",git:"is",gitTxt:"İş emirlerine git",
@@ -139,11 +140,12 @@
     var G="";
     G+=K({ik:"⚙️",baslik:"Şu an çalışan işler",kisa:"",hata:S.hata.is,n:cal?cal.length:null,renk:"ye",git:"mak",gitTxt:"Makinelere git",
       satir:(cal||[]).map(function(x){return{r:x.j.no,a:(x.j.no||"-")+" · "+(x.j.musteri||"-"),b:x.ad+" · "+x.sure+(x.k?" · "+x.k:"")}})});
-    G+=K({ik:"📅",baslik:"Bugün termini olan işler",hata:S.hata.is,n:S.is?bug.length:null,renk:"ma",git:"is",gitTxt:"İş emirlerine git",satir:bug.map(isSatir)});
+    G+=K({ik:"📅",baslik:"Bugün termini olan işler",kisa:trm?"Bugün termini olan işler":"",hata:S.hata.is,n:S.is?bug.length:null,renk:"ma",git:"is",gitTxt:"İş emirlerine git",satir:bug.map(isSatir)});
     G+=K({ik:"🚚",baslik:"Sevk edilecekler",kisa:"",hata:S.hata.urun,n:ur?ur.length:null,renk:"ma",git:"sevk",gitTxt:"Sevkiyata git",
       satir:(ur||[]).map(function(u){return{a:(u.musteri||"-")+" · "+fmt(u.kg)+" kg",b:(ARACLAR[u.arac]||"araç seçilmedi")+(u.sevkSorumlu?" · "+u.sevkSorumlu:"")}})});
     H+='<div class="pnBas">'+(dikkat?"Dikkatinizi bekleyen "+dikkat+" konu":"✓ Dikkat isteyen bir konu yok")+'</div>'+(D?'<div class="pnGr">'+D+'</div>':"");
     YOL=YOL.filter(Boolean);if(YOL.length)H+='<div class="pnYol"><b>✓ Yolunda:</b> '+YOL.map(esc).join(" · ")+'</div>';
+    if(S.is&&isl.length&&trm<isl.length/2)H+='<div class="pnYol gri">ℹ️ Üretimdeki '+isl.length+' işin '+(trm?"yalnız "+trm+" tanesinde":"hiçbirinde")+' termin yazılı'+(trm?"":" değil")+'. Gecikme uyarısı yalnız termini yazılan işlerde çalışır.</div>';
     if(G)H+='<div class="pnBas">Şu an</div><div class="pnGr">'+G+'</div>';
     H+='<div class="pnBas">Yedek ve program durumu</div><div class="pnGr">'+(yedekEski?"":yedekKart())+'<div id="pnMz"></div><div id="pnMus"></div><div id="pnKur"></div></div>';
     if(box._h!==H){box._h=H;box.innerHTML=H;if(window.mikroPanoCiz)mikroPanoCiz($("pnMz"));if(window.musteriPanoCiz)musteriPanoCiz($("pnMus"));if(window.kurulumCiz)kurulumCiz($("pnKur"))}
