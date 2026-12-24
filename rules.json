@@ -1224,11 +1224,6 @@
         "son": {
           ".validate": "newData.isNumber() && newData.val() <= now + 600000"
         },
-        "kapat": {
-          "$t": {
-            ".validate": "newData.isBoolean() && $t.matches(/^(is|asama|sevk|talimat|tahsilat|stok|granul|hesap|duyuru|ozet)$/)"
-          }
-        },
         "$other": {
           ".validate": "false"
         }

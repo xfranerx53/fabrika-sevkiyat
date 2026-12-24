@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v241 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v242 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -20,7 +20,8 @@ Sürüm v241 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 === BİLDİRİMLER (🔔) ===
 - Size gelen işler, mesajlar, arızalar zilde görünür; kırmızı sayı okunmamış bildirim sayısıdır. Bildirime dokununca ilgili ekran açılır.
 - Telefona bildirim gelmesi için: ekranın üstünde «🔔 Telefonunuza bildirim gelsin mi?» şeridi varsa «Aç»; yoksa 🔔 › «Telefon bildirimlerini aç» ve telefonun sorduğu izne «İzin ver». İzin daha önce reddedildiyse: Chrome › ⋮ › Ayarlar › Site ayarları › Bildirimler › bu site › İzin ver. (Ana ekrandaki uygulama ise: simgeye uzun basın › Uygulama bilgisi › Bildirimler.)
-- ⚙️ Ayarlar › 🔔 Bildirimler bölümünde konular açılıp kapatılabilir, ses açılıp kapatılabilir ve bildirim sesi seçilebilir (Ding, Zil, Çift bip, Melodi, Damla, Alarm; «▶ Dinle» ile denenir). Bu ses uygulama açıkken çalar. Uygulama kapalıyken telefonun kendi bildirim sesi çalar; o ses Android'de gelen bildirime basılı tutup ⚙️ ile değiştirilir.
+- Konu seçimi yoktur: herkes kendi görevinin bütün bildirimlerini alır, kapatılamaz.
+- ⚙️ Ayarlar › 🔔 Bildirimler bölümünde ses açılıp kapatılabilir ve bildirim sesi seçilebilir (Ding, Zil, Çift bip, Melodi, Damla, Alarm; «▶ Dinle» ile denenir). Bu ses uygulama açıkken çalar. Uygulama kapalıyken telefonun kendi bildirim sesi çalar; o ses Android'de gelen bildirime basılı tutup ⚙️ ile değiştirilir.
 
 === ÜRETİM EKRANI (operatörler: Ekstruder, Matbaa, Kesim) ===
 - Operatör programı açınca doğrudan ÜRETİM açılır. Üstte aşama sekmeleri vardır (örn. 🏭 EKSTRUDER (14) = bu aşamada 14 iş var).

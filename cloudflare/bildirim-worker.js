@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v241
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v242
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -555,7 +555,7 @@ async function ozGonder(env, yalniz) {
   const p = gun.split("-"), b = "🌙 Gün özeti · " + p[2] + "." + p[1] + "." + p[0], m = ozYaz(o), key = "ozet-" + gun.replace(/-/g, "") + (yalniz ? "-" + Math.floor(Date.now() / 1000) : "");
   await dbIste(env, "bildirim/" + (yalniz ? "u_" + yalniz : "yon") + "/" + key, "PUT", { t: "ozet", b, m, ik: "🌙", git: "pano", k: "Otomatik özet", ku: "sistem", z: { ".sv": "timestamp" } });
   const A = await aboneOku(env), Y = yalniz ? [yalniz] : Object.keys(kul || {}).filter(u => kul[u] && kul[u].onay === true && kul[u].yonetici === true);
-  const E = Object.keys(A).filter(e => Y.includes(A[e].uid) && !(A[e].kapat || []).includes("ozet"));
+  const E = Object.keys(A).filter(e => Y.includes(A[e].uid)); /* v242: konu kapatma kaldırıldı; özet ⚙️ Ayarlar › 🌙 Gün özeti'nden kapatılır */
   return { ok: true, tel: E.length ? await dagit(env, E, { b, m: m.slice(0, 900), ik: "🌙", git: "pano", r: "", key, t: "ozet" }, "https://bildirim.magambalaj.com", A) : 0, m };
 }
 async function ozZaman(env) {
@@ -672,7 +672,7 @@ export default {
 
       if (yol === "/abone") {
         if (!gecerliSub(g.sub)) return cevap({ hata: "abonelik bilgisi hatalı" }, 400, origin);
-        const a = { uid, sub: { endpoint: g.sub.endpoint, keys: { p256dh: g.sub.keys.p256dh, auth: g.sub.keys.auth } }, kanallar: kanallar(uid, kayit), kapat: Array.isArray(g.kapat) ? g.kapat.slice(0, 20).map(String) : [], cihaz: String(g.cihaz || "").slice(0, 80), z: Date.now() };
+        const a = { uid, sub: { endpoint: g.sub.endpoint, keys: { p256dh: g.sub.keys.p256dh, auth: g.sub.keys.auth } }, kanallar: kanallar(uid, kayit), cihaz: String(g.cihaz || "").slice(0, 80), z: Date.now() };
         await aboneEkle(env, a);
         return cevap({ ok: true, kanallar: a.kanallar }, 200, origin);
       }
@@ -711,7 +711,7 @@ export default {
         if (!K.length || !g.b) return cevap({ hata: "eksik bilgi" }, 400, origin);
         const veri = { b: String(g.b).slice(0, 120), m: String(g.m || "").slice(0, 400), ik: String(g.ik || "").slice(0, 8), git: String(g.git || "").slice(0, 20), r: String(g.r || "").slice(0, 100), key: String(g.key || "").slice(0, 40), t: String(g.t || "").slice(0, 12) };
         const A = await aboneOku(env);
-        const L = Object.keys(A).filter(e => { const a = A[e]; return a.uid !== uid && !(a.kapat || []).includes(veri.t) && (a.kanallar || []).some(k => K.includes(k)); });
+        const L = Object.keys(A).filter(e => { const a = A[e]; return a.uid !== uid && (a.kanallar || []).some(k => K.includes(k)); });
         if (!L.length) return cevap({ ok: true, gonderilen: 0 }, 200, origin);
         ctx.waitUntil(dagit(env, L, veri, url.origin));
         return cevap({ ok: true, kuyruk: L.length }, 200, origin);
