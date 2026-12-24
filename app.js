@@ -54,10 +54,10 @@ function toast(m){const t=$("toast");t.textContent=m;
   t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.remove("on");setTimeout(()=>{try{if(!t.classList.contains("on")&&t.matches(":popover-open"))t.hidePopover()}catch(e){}},250)},Math.max(2800,String(m).length*70))}
 function safeUrl(s){try{const u=new URL(s);return(u.protocol==="http:"||u.protocol==="https:")?u.href:""}catch(e){return""}}
 function errText(e){const m={"auth/email-already-in-use":"Bu kullanıcı adı zaten alınmış.","auth/wrong-password":"Kullanıcı adı veya şifre hatalı.","auth/user-not-found":"Kullanıcı adı veya şifre hatalı.","auth/invalid-credential":"Kullanıcı adı veya şifre hatalı.","auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/too-many-requests":"Çok fazla deneme. Biraz bekleyin.","auth/network-request-failed":"İnternet bağlantısı yok.","PERMISSION_DENIED":"Bu işlem için yetkiniz yok."};const ms=e.message||"";
+  if(e.code==="auth/too-many-requests"||/TOO_MANY_ATTEMPTS|unusual activity/i.test(ms))return "Çok fazla yanlış deneme oldu; telefon bir süre kilitlendi. 10-15 dakika bekleyin. Şifrenizi hatırlamıyorsanız «Şifremi unuttum»a basın, yöneticinize haber gider."; /* v240: eskiden «API anahtarı izin vermiyor» yazıyordu */
   if(/EMAIL_EXISTS/.test(ms)||e.code==="auth/email-already-in-use")return "Bu kullanıcı adı zaten alınmış.";
   if(/ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED/.test(ms)||e.code==="auth/operation-not-allowed"||e.code==="auth/admin-restricted-operation")return "Yeni kayıt Firebase tarafında kapalı. Firebase > Authentication > Settings > User actions bölümünde 'Enable create (sign-up)' açık olmalı.";
   if(/WEAK_PASSWORD/.test(ms))return "Şifre en az 6 karakter olmalı.";
-  if(/TOO_MANY_ATTEMPTS/.test(ms))return "Çok fazla deneme. Biraz bekleyin.";
   if(/INVALID_EMAIL/.test(ms))return "Kullanıcı adı geçersiz (sadece harf, rakam, . _ - kullanın).";
   if(/API_KEY|API key|referer|blocked/i.test(ms))return "Firebase API anahtarı bu siteye izin vermiyor. Google Cloud > API ve Hizmetler > Kimlik Bilgileri bölümünde anahtarın site kısıtlamasını kontrol edin.";
   if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(ms))return "Kullanıcı adı veya şifre hatalı (ya da bu kullanıcı kayıtlı değil).";return m[e.code]||m[ms.split(":")[0]]||ms}
@@ -190,7 +190,7 @@ window.yetkiOzet=()=>({rol:rec&&rec.rol,yonetici:isAdmin(),uygula:YETKI_UYGULA,m
 /* ---------- Oturum ---------- */
 auth.onAuthStateChanged(u=>{
   window.__st.auth=1;bildDurdur();if(window.otrDurdur)otrDurdur();if(window.vrdDurdur)vrdDurdur();
-  if(recRef){recRef.off();recRef=null} if(uRef){uRef.off();uRef=null} if(window.sRef){sRef.off();sRef=null} if(window.tRef){tRef.off();tRef=null} if(window.oRef){oRef.off();oRef=null} if(window.aRef){aRef.off();aRef=null} if(window.dRef){dRef.off();dRef=null} if(window.dPdfRef){dPdfRef.off();window.dPdfRef=null} dosya=[]; if(window.fRef){fRef.off();fRef=null} if(window.iRef){iRef.off();iRef=null} fyat={sevk:{},stok:{},siparis:{}};
+  if(recRef){recRef.off();recRef=null} if(uRef){uRef.off();uRef=null} if(window.sRef){sRef.off();sRef=null} if(window.tRef){tRef.off();tRef=null} if(window.oRef){oRef.off();oRef=null} if(window.aRef){aRef.off();aRef=null} if(window.dRef){dRef.off();dRef=null} if(window.dPdfRef){dPdfRef.off();window.dPdfRef=null} dosya=[]; if(window.fRef){fRef.off();fRef=null} isKapat();isE=[];qrDurdur(); /* v240: aynı cihazda kişi değişince eski kişinin dinlemeleri (fiyat, işler) kalmasın */ fyat={sevk:{},stok:{},siparis:{}};
   started=false;menuOk=false;urunler=[];rec=null;user=u;
   if(!u){show("vLogin");return}
   if(window.otrBaslat)otrBaslat(u); /* v174: cihaz oturum kaydı (oturum.js) */

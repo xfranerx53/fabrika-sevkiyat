@@ -132,8 +132,8 @@
   var DEF={ekstruder:[["Rezistans ve termokupl kontrolü",30],["Vida / kovan / kalıp temizliği",90],["Hava halkası ve fan temizliği",14],["Yağlama (rulman, zincir)",7]],
     baski:[["Anilox ve klişe silindiri temizliği",7],["Mürekkep pompası ve hortum kontrolü",30],["Rakle (doktor bıçağı) kontrolü",14],["Yağlama (rulman, dişli)",7]],
     kesim:[["Bıçak bileme / değişimi",14],["Kaynak teflonu ve rezistans kontrolü",30],["Fotosel ve sensör temizliği",14],["Yağlama (zincir, rulman)",7]]};
-  var BK=null,bkRef=null;
-  function bkDinle(){if(bkRef||!me())return;bkRef=db.ref("makineBakim");bkRef.on("value",function(s){BK=s.val()||{};banner()},function(){BK={}})}
+  var BK=null,bkRef=null,bkKim="";
+  function bkDinle(){if(bkRef&&bkKim!==me()){try{bkRef.off()}catch(x){}bkRef=null;BK=null}if(bkRef||!me())return;bkKim=me();bkRef=db.ref("makineBakim");bkRef.on("value",function(s){BK=s.val()||{};banner()},function(){BK={}})}
   function bkGec(b){var g=gunOnce(b.son);return g==null?999:g-(+b.gun||0)} /* >=0 → zamanı geldi */
   function bkDue(asList){var o=[];Object.keys(BK||{}).forEach(function(mk){var m=mBul(mk);if(!m||(asList&&asList.indexOf(m.as)<0))return;var v=BK[mk]||{};Object.keys(v).forEach(function(id){var b=v[id];if(b&&b.ad&&bkGec(b)>=0)o.push({mk:mk,m:m,id:id,b:b})})});return o.sort(function(a,b){return bkGec(b.b)-bkGec(a.b)})}
   async function bkYapildi(mk,id,b){b.disabled=true;try{await db.ref("makineBakim/"+mk+"/"+id).update({son:Date.now(),kim:benAd()});toast("✓ Bakım yapıldı olarak kaydedildi")}catch(er){b.disabled=false;toast(hata(er))}}
