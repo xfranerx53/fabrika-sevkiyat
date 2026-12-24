@@ -93,6 +93,7 @@ try {
     pg.hatalar = []; pg.on("pageerror", e => pg.hatalar.push(String(e.message).slice(0, 120)));
     pg.wsBayt = 0; pg.on("websocket", ws => ws.on("framereceived", f => { pg.wsBayt += Buffer.byteLength(f.payload || ""); }));
     pg.on("dialog", d => d.accept().catch(() => { }));
+    await pg.addInitScript(() => { new MutationObserver(() => { const b = document.querySelector("#dSor[open] [data-sor=evet]"); if (b) b.click(); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] }); }); // v249: resimli soru (sor.js)
     await pg.route(/workers\.dev|bildirim\.magambalaj\.com/, r => /\/(yardim|konum|vapid)$/.test(new URL(r.request().url()).pathname) ? r.continue() : r.abort()); // push sunucusu çağrılmaz (yardım/konum serbest)
     await pg.goto(SITE, { waitUntil: "domcontentloaded" });
     await pg.waitForFunction(() => window.firebase && firebase.apps && firebase.apps.length, null, { timeout: 30000 });

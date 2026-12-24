@@ -98,8 +98,8 @@
       +'<div class="kq"><div class="kqr">'+qr()+'</div><i class="kOk"></i>'+S(A?"okut_a":"okut")+'<i class="kOk"></i>'+S(A?"baglanti_a":"baglanti")+'</div>'
       +'<div class="kg">'+L.map(function(x,k){return kr(k+1,x[0],x[1])}).join("")+'</div></div>'};
   window.kurKagitHtml=function(){return kurSayfaHtml("android")+kurSayfaHtml("iphone")};
-  window.kurKagit=function(){var P=document.getElementById("prn"),s=document.createElement("style"),t=document.title;s.textContent="@media print{@page{size:A4 portrait;margin:0}#prn{height:auto!important;overflow:visible!important;padding:0!important}}";
-    document.head.appendChild(s);P.innerHTML=window.kurKagitHtml();document.title="Fabrika programi kurulum kagidi";
+  window.kurKagit=function(html,ad){var P=document.getElementById("prn"),s=document.createElement("style"),t=document.title;s.textContent="@media print{@page{size:A4 portrait;margin:0}#prn{height:auto!important;overflow:visible!important;padding:0!important}}";
+    document.head.appendChild(s);P.innerHTML=html||window.kurKagitHtml();document.title=ad||"Fabrika programi kurulum kagidi";
     window.onafterprint=function(){document.title=t;P.innerHTML="";s.remove();window.onafterprint=null};setTimeout(function(){window.print()},400)};
   function paylas(){var m="📲 MAG AMBALAJ fabrika programını telefonunuza kurun:\n"+window.kurBaglanti()+"\n\nBağlantıya dokunun, ekranda yazanı yapın (Android'de «Telefona yükle», iPhone'da Paylaş › Ana Ekrana Ekle).\nSonra ana ekrandaki «Fabrika» simgesinden açın. Kullanıcı adı ve şifrenizi yöneticinizden alın.";
     window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank")}

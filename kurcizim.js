@@ -76,6 +76,7 @@
     giris:function(){return[sim(88,62,64)+di(32,152,176,50,12,"#fff",'stroke="#94a3b8" stroke-width="2.5"')+I.kisi(54,177,"#475569")+yz(74,184,18,"A b c","#94a3b8")+di(32,214,176,50,12,"#fff",'stroke="#94a3b8" stroke-width="2.5"')+I.kilit(54,239,"#475569")+yz(74,247,22,"• • • •","#475569")+di(32,282,176,56,14,"#2563eb")+I.tamam(120,310,"#fff",1.2),bas(120,310,194,74,22,132)]},
     bildirim:function(){return[sayfa()+karart+di(26,128,188,196,22,"#fff")+I.zil(120,186,1.35)+cizgi(226,110,65)+di(40,258,72,46,23,"#e2e8f0")+I.carpi(76,281,"#64748b")+di(124,258,78,46,23,"#15803d")+I.tamam(163,281,"#fff",1.2),bas(163,281,96,64,32,170)]}
   };
+  window.KC={ci:ci,di:di,yz:yz,yo:yo,sim:sim,I:I,el:el,hal:hal,bas:bas,basU:basU,cizgi:cizgi,sayfa:sayfa,karart:karart,S:S}; /* iscizim.js bunlarla çizer */
   ["giris","bildirim","okut","baglanti"].forEach(function(a){S[a+"_a"]=S[a]}); /* aynı sahne, Android gövdesiyle */
   var IOS=/^(i\w+|ev_i|giris|bildirim|okut|baglanti)$/;
   window.kurSahne=function(ad,dur){var f=S[ad];if(!f)return"";return'<svg class="kSah'+(dur?" dur":"")+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 460" role="img" aria-hidden="true">'+telefon(f(),IOS.test(ad),/^ev_/.test(ad)?"#1e3a5f":"")+'</svg>'};

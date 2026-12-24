@@ -41,10 +41,10 @@
   var gecen=function(z){var d=Math.max(0,Math.round((Date.now()-(+z||0))/6e4));return d<1?"şimdi başladı":d<60?d+" dk":d<2880?Math.floor(d/60)+" sa"+(d<600&&d%60?" "+d%60+" dk":""):Math.floor(d/1440)+" gün"};
   window.calisanOzet=function(L){return(L||[]).filter(window.calisiyorMu).map(function(j){var b=basl(j,j.asama),m=mBul(isMak(j,j.asama));return{j:j,m:m,ad:m?m.ad:"Makine seçilmemiş",sure:gecen(b.z),k:b.k||"",z:+b.z}}).sort(function(a,b){return a.z-b.z})};
   async function basla(j,m){var T=j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&!o.aktarildi&&o.asama===T&&isMak(o,T)===m&&basl(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
-    if(x&&!confirm(ma+" makinesinde şu an "+x.no+" ("+(x.musteri||"-")+") çalışıyor görünüyor.\n\nTamam derseniz o iş beklemeye alınır, "+j.no+" başlar."))return;
+    if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
     if(x)up["isEmirleri/"+x.id+"/bas/"+T]=null;if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]={z:TS(),uid:me(),k:benAd()};
     try{await db.ref().update(up);toast("▶ "+j.no+" başladı"+(ma?" · "+ma:""))}catch(er){toast(hata(er))}}
-  async function durdur(j){if(!confirm(j.no+" beklemeye alınsın mı?\n(İş bu aşamada kalır, yalnız «çalışıyor» işareti kalkar.)"))return;try{await db.ref("isEmirleri/"+j.id+"/bas/"+j.asama).remove();toast("⏸ "+j.no+" beklemeye alındı")}catch(er){toast(hata(er))}}
+  async function durdur(j){if(!await sor({v:sorResim(isMak(j,j.asama)?"makine/"+isMak(j,j.asama)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;try{await db.ref("isEmirleri/"+j.id+"/bas/"+j.asama).remove();toast("⏸ "+j.no+" beklemeye alındı")}catch(er){toast(hata(er))}}
   function secili(as){try{return localStorage.getItem("makinem_"+as)||""}catch(x){return""}}
   function seciliYaz(as,v){try{localStorage.setItem("makinem_"+as,v)}catch(x){}}
   window.makSirala=function(L,T){if(URAS.indexOf(T)<0)return L;var S=makSirala0(L,T);return S.filter(window.calisiyorMu).concat(S.filter(function(j){return!window.calisiyorMu(j)}))}; /* v231: çalışan iş en üstte */

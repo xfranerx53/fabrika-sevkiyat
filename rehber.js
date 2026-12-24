@@ -16,9 +16,9 @@
       ["🚚","<b>SEVKİYAT</b>: hazır malı şoföre ve araca verin; teslim edilenleri yönetici onaylar, iş DOSYALAR'a geçer."],["📁","<b>DOSYALAR</b>: onaylanan işler, irsaliye fotoğrafıyla burada durur."],["💰","Tahsilat, stok, sipariş, granül ve raporlar menüdeki kendi bölümlerinde."]]};
   const ROL=["Ekstruder Operatörü","Matbaa Operatörü","Kesim Operatörü","Depo Görevlisi","Muhasebe","Sevkiyat Sorumlusu"];let rSec="";
   const adim=()=>isAdmin()&&rSec?(S[rSec]||S.op):S[rec&&rec.rol]||(typeof opRol==="function"&&opRol()?S.op:null)||S["Depo Görevlisi"];
-  window.rehberAc=function(ilk){let d=$("dReh");if(!d){d=document.createElement("dialog");d.id="dReh";document.body.appendChild(d)}
-    d.innerHTML='<div class="rhB"><b>'+(ilk?"👋 Hoş geldiniz, "+esc(String(rec&&rec.ad||"").split(" ")[0]):"📖 Program nasıl kullanılır?")+'</b><small>'+esc(isAdmin()&&rSec||rec&&rec.rol||"")+'</small></div>'+(isAdmin()?'<div style="padding:10px 16px 0"><label style="font-size:13px">Hangi görevin anlatımı?</label><select id="rhRol">'+ROL.map(r=>'<option'+(r===(rSec||rec.rol)?" selected":"")+'>'+esc(r)+'</option>').join("")+'</select></div>':"")+'<div class="rhL">'+
-      adim().concat([["❓","Takılırsanız sağ alttaki <b>❓</b> düğmesine sorunuzu yazın; program size anlatır."]]).map(x=>'<div class="rhS"><i>'+x[0]+'</i><span>'+x[1]+'</span></div>').join("")+'</div><button type="button" class="btn b3 big" id="rhOk">'+(ilk?"✓ Anladım, başlayalım":"✓ Kapat")+'</button>';
+  window.rehberAc=function(ilk){const rolA=isAdmin()?(rSec||rec.rol):rec&&rec.rol,KN=window.IS_KONU&&IS_KONU(rolA),yazi=adim().concat([["❓","Takılırsanız sağ alttaki <b>❓</b> düğmesine sorunuzu yazın; program size anlatır."]]).map(x=>'<div class="rhS"><i>'+x[0]+'</i><span>'+x[1]+'</span></div>').join("");let d=$("dReh");if(!d){d=document.createElement("dialog");d.id="dReh";document.body.appendChild(d)}
+    d.innerHTML='<div class="rhB"><b>'+(ilk?"👋 Hoş geldiniz, "+esc(String(rec&&rec.ad||"").split(" ")[0]):"📖 Program nasıl kullanılır?")+'</b><small>'+esc(isAdmin()&&rSec||rec&&rec.rol||"")+'</small></div>'+(isAdmin()?'<div style="padding:10px 16px 0"><label style="font-size:13px">Hangi görevin anlatımı?</label><select id="rhRol">'+ROL.map(r=>'<option'+(r===(rSec||rec.rol)?" selected":"")+'>'+esc(r)+'</option>').join("")+'</select></div>':"")+'<div class="rhL">'+(KN?'<div class="rhT">'+KN.map((x,q)=>'<button type="button" data-rk="'+q+'"><i>'+x[0]+'</i>'+esc(x[1])+'</button>').join("")+'</div><div class="kOy" id="rhOy"></div><details class="kE"><summary>Yazılı anlatım</summary>'+yazi+'</details>'+(isAdmin()?'<button type="button" class="btn b6" id="rhYz">🖨️ Bu görevin resimli duvar kâğıdını yazdır</button>':''):yazi)+'</div><button type="button" class="btn b3 big" id="rhOk">'+(ilk?(KN?"✓":"✓ Anladım, başlayalım"):"✓ Kapat")+'</button>';
+    if(KN){const git=q=>{d.querySelectorAll("[data-rk]").forEach((b,k)=>b.classList.toggle("on",k===q));kurOynat($("rhOy"),KN[q][2])};d.querySelectorAll("[data-rk]").forEach(b=>b.onclick=()=>git(+b.dataset.rk));setTimeout(()=>git(0),30);d.onclose=()=>kurDur();const y=$("rhYz");if(y)y.onclick=()=>kurKagit(isKagitHtml(rolA),"Gunluk kullanim - "+rolA)}
     {const s=$("rhRol");if(s)s.onchange=()=>{rSec=s.value;rehberAc()}}
     $("rhOk").onclick=()=>d.close();if(!d.open)d.showModal()};
   /* v237: üst çubukta (✉️ 🔔 ⚙️ yanında) sabit 📖 düğmesi */
@@ -26,7 +26,7 @@
   let bak="";
   setInterval(()=>{try{const u=user&&rec&&rec.onay===true?user.uid:"";if(!u||u===bak)return;
     if($("vApp").classList.contains("hide")&&$("vMenu").classList.contains("hide"))return;bak=u;
-    if(isAdmin()||rec.kullanici==="magajan"||/^zz-/.test(u))return;const k="rehber_"+u;if(localStorage.getItem(k))return;localStorage.setItem(k,String(Date.now()));rehberAc(1)}catch(e){}},1200);
+    if(isAdmin()||rec.kullanici==="magajan"||/^zz-/.test(u))return;const k=(window.IS_KONU&&IS_KONU(rec.rol)?"rehber2_":"rehber_")+u;if(localStorage.getItem(k))return; /* v249: operatör ve şoföre resimli anlatım bir kez daha çıkar */ localStorage.setItem(k,String(Date.now()));rehberAc(1)}catch(e){}},1200);
 
   /* ---------- ⚙️ Ayarlar › 🌙 Gün özeti ---------- */
   window.gunOzetAyar=async function(K){if(!K||!isAdmin())return;K.innerHTML='<p class="mut">Yükleniyor…</p>';
