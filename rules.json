@@ -185,7 +185,7 @@
           ".validate": "newData.val() === 'sarf' || newData.val() === 'satis'"
         },
         "bolum": {
-          ".validate": "newData.val() === 'ekstruder' || newData.val() === 'baski' || newData.val() === 'kesim'"
+          ".validate": "newData.val() === 'ekstruder' || newData.val() === 'baski' || newData.val() === 'kesim' || newData.val() === 'sevk'"
         }
       },
       ".indexOn": [
@@ -1785,7 +1785,7 @@
       ".read": "root.child('kullanicilar/' + auth.uid).child('onay').val() === true",
       "$b": {
         ".write": "newData.exists() && ((root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('stok').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('stok').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))) || (root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('izin').child('stok').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Sevkiyat Sorumlusu' || ((root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Ekstruder Operatörü' && $b === 'ekstruder') || (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Matbaa Operatörü' && $b === 'baski') || (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Kesim Operatörü' && $b === 'kesim')))))",
-        ".validate": "newData.hasChildren(['kim', 'uid', 'z']) && newData.child('uid').val() === auth.uid && ($b === 'ekstruder' || $b === 'baski' || $b === 'kesim' || $b === 'ofis')",
+        ".validate": "newData.hasChildren(['kim', 'uid', 'z']) && newData.child('uid').val() === auth.uid && ($b === 'ekstruder' || $b === 'baski' || $b === 'kesim' || $b === 'sevk' || $b === 'ofis')",
         "kim": {
           ".validate": "newData.isString() && newData.val().length <= 100"
         },
