@@ -161,12 +161,11 @@ const modGor0=m=>yAcik()||(iz(m)!==undefined?iz(m):!!(yRol()&&yRol().mod.include
 /* bölümü görebilir mi. "dos" (Dosyalar) ayrı izin değildir: okuma yetkisi rules.json ile aynı → sevk veya raporlar */
 /* v127: Sevkiyat Sorumlusu (şoför) Dosyalar'ı görmez (onaylı arşiv ofisin işi); yönetici ona özel «Sevkiyat» iznini elle açarsa yine görmez, «Raporlar» izni verilirse görür */
 /* v220: STOK iki kademeli. stokTam = her şey (yönetici, depo, muhasebe ya da «Stok & sipariş» özel izni).
-   stokSay = yalnız miktar (sayım, giriş, çıkış): operatör KENDİ bölümünün kalemlerinde, Sevkiyat Sorumlusu hepsinde. Sipariş/tedarikçi/düzenleme yok. rules.json stokKalem/$id/mik ile aynı. */
-const OP_BOLUM={"Ekstruder Operatörü":"ekstruder","Matbaa Operatörü":"baski","Kesim Operatörü":"kesim"};
+   stokSay = yalnız miktar (sayım, giriş, çıkış): operatör ve Sevkiyat Sorumlusu yalnız KENDİ bölümünün kalemlerinde. Sipariş/tedarikçi/düzenleme yok. rules.json stokKalem/$id/mik ile aynı. */
+const OP_BOLUM={"Ekstruder Operatörü":"ekstruder","Matbaa Operatörü":"baski","Kesim Operatörü":"kesim","Sevkiyat Sorumlusu":"sevk"};
 const stokTam=()=>modGor0("stok"),stokBolum=()=>(rec&&OP_BOLUM[rec.rol])||null;
-/* v239: sayımından sorumlu olduğu bölüm. Hammaddeyi (granül) SEVKİYAT sayar (sahibin isteği 24.12.2026); şoför yine bütün kalemleri görür */
-const stokBenim=()=>stokBolum()||(rec&&rec.rol==="Sevkiyat Sorumlusu"?"sevk":null);
-const stokSay=()=>!stokTam()&&!!rec&&rec.onay===true&&iz("stok")!==false&&(!!stokBolum()||rec.rol==="Sevkiyat Sorumlusu");
+/* v241: SEVKİYAT da artık yalnız kendi kalemlerini görür ve sayar (bolum «sevk»: hammadde/granül + palet streç kolileri, 30'luk kraft, streç masuraları — sahibin isteği 24.12.2026) */
+const stokSay=()=>!stokTam()&&!!rec&&rec.onay===true&&iz("stok")!==false&&!!stokBolum();
 const sofor=()=>!isAdmin()&&!!rec&&rec.rol==="Sevkiyat Sorumlusu";
 const modGor=m=>m==="stok"?(stokTam()||stokSay()):m==="mal"?isAdmin():m==="dos"?((modGor0("sevk")&&!sofor())||modGor0("rap")):modGor0(m);
 /* Tahsilat + Talimatlar: sevkiyat yetkisi olan VEYA ayrı "tah" izni olan (örn. Muhasebe) görür. rules.json ile aynı */
@@ -706,7 +705,7 @@ async function uyelikKaldir(uid,adi,kul){
 $("ulist").onclick=async e=>{const b=e.target.closest("button[data-u]");if(!b)return;
   const u=b.dataset.u,f=b.dataset.f,adi=b.dataset.ad||"";
   if(u===ANA_UID&&user.uid!==ANA_UID){toast("Ana yönetici hesabında değişiklik yapılamaz.");return}
-  if(f==="sifre"){sfAc(u,adi);return}
+  if(f==="sifre"){sifreAc(u,adi);return}
   if(f==="uyelik"){await uyelikKaldir(u,adi,b.dataset.kul||"");return}
   const yeni=b.dataset.v==="true";
   /* v191: kritik hesap işlemlerinde ikinci onay */
@@ -805,16 +804,18 @@ $("denKapat").onclick=()=>$("dDen").close();
 
 /* ---------- Şifre değiştir / yönetici şifre sıfırla ---------- */
 let sfHedef=null;
-function sfAc(uid,adi){sfHedef=uid?{uid:uid,adi:adi}:null;
+/* v241: adı «sfAc» idi; sipform.js'deki window.sfAc (sipariş formu aç) bunu eziyordu → «Şifremi değiştir» ve yönetici «Şifre sıfırla» 22.12'den beri açılmıyordu. kontrol.js artık ad çakışmasını yakalar. */
+function sifreAc(uid,adi){sfHedef=uid?{uid:uid,adi:adi}:null;
   $("sfT").textContent=uid?"🔑 Şifre sıfırla: "+adi:"🔑 Şifremi değiştir";$("sfEskiW").classList.toggle("hide",!!uid);
-  ["sfEski","sfYeni","sfYeni2"].forEach(i=>$(i).value="");$("sfE").textContent="";$("dSf").showModal()}
+  ["sfEski","sfYeni","sfYeni2"].forEach(i=>{$(i).value="";$(i).type="password"});$("sfGor").checked=false;$("sfE").textContent="";$("dSf").showModal()}
+$("sfGor").onchange=function(){["sfEski","sfYeni","sfYeni2"].forEach(i=>$(i).type=this.checked?"text":"password")};
 function sfHata(er){const m=(er&&er.message)||"",c=(er&&er.code)||"";
-  if(/wrong-password|invalid-credential|INVALID_LOGIN|INVALID_PASSWORD/i.test(c+m))return"Mevcut şifre hatalı.";
+  if(/wrong-password|invalid-credential|INVALID_LOGIN|INVALID_PASSWORD/i.test(c+m))return"Mevcut şifre hatalı. Hatırlamıyorsanız yöneticiniz size yeni şifre verebilir.";
   if(/functions\/(not-found|internal|unavailable)/.test(c))return"Şifre sıfırlama fonksiyonu kurulu değil (bkz. functions/README.md).";
   if(/permission-denied/.test(c))return"Bu işlem için yönetici olmalısınız.";
   if(/requires-recent-login/.test(c))return"Güvenlik için çıkış yapıp yeniden giriş yapın, sonra tekrar deneyin.";
   return errText(er)}
-$("bSf").onclick=()=>sfAc(null,"");
+$("bSf").onclick=()=>sifreAc(null,"");
 $("sfIptal").onclick=()=>$("dSf").close();
 $("sfOk").onclick=async()=>{
   const y=$("sfYeni").value,y2=$("sfYeni2").value,e=$("sfE");e.textContent="";
@@ -955,7 +956,8 @@ const UN=[["adet","Adet"],["koli","Koli"],["paket","Paket"],["rulo","Rulo"],["ma
 const SGRUP={sarf:"🏭 SARF MALZEME",satis:"🛒 SATIŞ ÜRÜNLERİ"},SBOLUM={ekstruder:"Ekstruder",baski:"Matbaa",kesim:"Kesim",sevk:"Sevkiyat"};
 const SKAT={"hammadde (granül)":["sarf","sevk"],"masterbatch":["sarf","ekstruder"],"mürekkep":["sarf","baski"],"vernik":["sarf","baski"],"alkol":["sarf","baski"],"koli":["sarf","kesim"],"masura":["sarf","kesim"],"palet":["sarf","kesim"]};
 const katAnh=c=>String(c||"").trim().toLocaleLowerCase("tr");
-const katBilgi=c=>{const a=katAnh(c),k=a&&sKalem.find(x=>x.grup&&katAnh(x.kategori)===a);return k?[k.grup,k.bolum||""]:SKAT[a]||["satis",""]};
+/* v241: bir kategorinin kalemlerini farklı bölümler sayabilir (KOLİ: kesim + sevkiyat) → yeni kalem için önce tablo, yoksa kategorideki çoğunluk */
+const katBilgi=c=>{const a=katAnh(c);if(SKAT[a])return SKAT[a];const n={};if(a)sKalem.forEach(x=>{if(x.grup&&katAnh(x.kategori)===a){const k=x.grup+"|"+(x.bolum||"");n[k]=(n[k]||0)+1}});const e=Object.keys(n).sort((x,y)=>n[y]-n[x])[0];return e?e.split("|"):["satis",""]};
 const sGrup=k=>SGRUP[k.grup]?k.grup:katBilgi(k.kategori)[0],sBolum=k=>k.grup?k.bolum||"":katBilgi(k.kategori)[1];
 var sGr="sarf";
 const norm=k=>{
@@ -1079,7 +1081,7 @@ $("sGrs").onclick=e=>{const b=e.target.closest("[data-g]");if(!b||b.dataset.g===
 $("sGeri").onclick=()=>{modSec("uretim");window.scrollTo(0,0)};
 function kGrupHtml(L,hep){const G=new Map();L.forEach(k=>{const c=(k.kategori||"").trim()||"Kategorisiz";if(!G.has(c))G.set(c,[]);G.get(c).push(k)});
   return[...G.keys()].sort((a,b)=>a==="Kategorisiz"?1:b==="Kategorisiz"?-1:a.localeCompare(b,"tr")).map(c=>{const M=G.get(c),ac=hep||kGrAcik.has(c),nl=M.filter(k=>dur(k)==="lo").length,nn=M.filter(k=>dur(k)==="no").length,kl=M.some(k=>k.kalite);
-    return`<div class="kGr"><button type="button" class="kGrB" data-gr="${esc(c)}"><span>${ac?"▼":"▶"} <b>${esc(c.toLocaleUpperCase("tr"))}</b> (${M.length})${(stokTam()||!stokBolum())&&SBOLUM[sBolum(M[0])]?` <small class="mut">· ${SBOLUM[sBolum(M[0])]} sayar</small>`:""}</span><span class="kGrS">${nl?`<i class="lo">${nl} azalan</i>`:""}${nn?`<i class="no">${nn} tükenen</i>`:""}</span></button>${ac?(kl?'<div class="kBas"><span>STOK ADI</span><span>KALİTE</span><span>EBAT</span><span>MEVCUT</span><span></span></div>':"")+M.map(kkart).join(""):""}</div>`}).join("")}
+    return`<div class="kGr"><button type="button" class="kGrB" data-gr="${esc(c)}"><span>${ac?"▼":"▶"} <b>${esc(c.toLocaleUpperCase("tr"))}</b> (${M.length})${stokTam()&&M.some(k=>SBOLUM[sBolum(k)])?` <small class="mut">· ${[...new Set(M.map(k=>SBOLUM[sBolum(k)]).filter(Boolean))].join(" + ")} sayar</small>`:""}</span><span class="kGrS">${nl?`<i class="lo">${nl} azalan</i>`:""}${nn?`<i class="no">${nn} tükenen</i>`:""}</span></button>${ac?(kl?'<div class="kBas"><span>STOK ADI</span><span>KALİTE</span><span>EBAT</span><span>MEVCUT</span><span></span></div>':"")+M.map(kkart).join(""):""}</div>`}).join("")}
 function kkart(k){
   const d=dur(k),id=esc(k.id),n=norm(k),c={ok:["hazir-border","badge-hazir","YETERLİ"],lo:["sevk-border","badge-sevk","AZALIYOR"],no:["tamam-border","badge-no","TÜKENDİ"],bos:["","badge-bos","GİRİLMEDİ"]}[d];
   const canDel=isAdmin()||(k.ekleyenUid&&k.ekleyenUid===user.uid),open=kAcik.has(k.id),ph=safeImg(k.foto);
@@ -1184,8 +1186,8 @@ $("kOk").onclick=async()=>{
       const pos=Object.fromEntries(Object.entries(mik).filter(([,v])=>v>0));
       if(Object.keys(pos).length)await db.ref("stokHareket").push().set({kalemId:r.key,ad:nm,tip:"giris",mik:pos,kalan:mik,not:"İlk kayıt",kullanici:ad(),uid:user.uid,zaman:TS});
     }
-    /* aynı kategorinin öbür kalemleri de aynı listeye / bölüme geçer (kategori bölünmesin) */
-    {const up={};if(extra.kategori)sKalem.forEach(x=>{if(x.id!==(kEdit&&kEdit.id)&&x.id!==newId&&katAnh(x.kategori)===katAnh(extra.kategori)&&(x.grup!==extra.grup||(x.bolum||null)!==extra.bolum)){up["stokKalem/"+x.id+"/grup"]=extra.grup;up["stokKalem/"+x.id+"/bolum"]=extra.bolum}});if(Object.keys(up).length)await db.ref().update(up)}
+    /* aynı kategorinin öbür kalemleri de aynı LİSTEYE geçer (kategori bölünmesin). v241: sayan bölüm kalem kalem ayrı, ötekilere yazılmaz */
+    {const up={};if(extra.kategori)sKalem.forEach(x=>{if(x.id!==(kEdit&&kEdit.id)&&x.id!==newId&&katAnh(x.kategori)===katAnh(extra.kategori)&&x.grup!==extra.grup)up["stokKalem/"+x.id+"/grup"]=extra.grup});if(Object.keys(up).length)await db.ref().update(up)}
     sGr=extra.grup;
     $("dKalem").close();toast("Kaydedildi");kGrAcik.add(extra.kategori||"Kategorisiz");stokListele();if(oBekle&&newId){oBekle=false;setTimeout(()=>oKalemSec(newId),150)}
   }catch(e){err(errText(e))}

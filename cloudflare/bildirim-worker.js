@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v239
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v241
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -449,7 +449,7 @@ async function yedekUc(req, env, yol, url, origin) {
    Kişinin programındaki 🔔 listesine (bildirim/u_<uid>) yazılır; kayıtlı telefonu varsa telefona da gider. Anahtar güne bağlı: iki kez çalışsa da tek bildirim. */
 const SAY_ROL = { "Ekstruder Operatörü": "ekstruder", "Matbaa Operatörü": "baski", "Kesim Operatörü": "kesim", "Sevkiyat Sorumlusu": "sevk" }; /* v239: hammaddeyi (granül) sevkiyat sayar */
 const SAY_AD = { ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim", sevk: "Sevkiyat" };
-const SAY_NE = { sevk: "Hammadde (granül) stoğunu" };
+const SAY_NE = { sevk: "Hammadde (granül), streç kolisi ve streç masuralarını" }; /* v241 */
 const SAY_GEC = 3 * 60; /* saat kaçarsa en çok bu kadar dakika sonra yine gönderilir */
 function sayAyar(v) {
   v = v || {}; const hm = (s, y) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s || "") ? s : y;
@@ -476,7 +476,7 @@ function sayPlan(tur, K, S, gunBas) {
   Object.keys(SAY_AD).forEach(b => {
     if (bitti(b)) return;
     if (tur === 1) ek(b, "📋 Bugün stok sayımı günü", (SAY_NE[b] || SAY_AD[b] + " bölümünün malzemelerini") + " sayıp programa yazın. Buraya dokununca sayım açılır.", "📋");
-    else ek(b, "⏰ Stok sayımı bekleniyor", (SAY_NE[b] ? "Bugünkü hammadde (granül) sayımı" : SAY_AD[b] + " bölümünün bugünkü sayımı") + " henüz yapılmadı. Buraya dokununca sayım açılır.", "⏰");
+    else ek(b, "⏰ Stok sayımı bekleniyor", (SAY_NE[b] ? "Bugünkü hammadde ve streç malzemesi sayımı" : SAY_AD[b] + " bölümünün bugünkü sayımı") + " henüz yapılmadı. Buraya dokununca sayım açılır.", "⏰");
   });
   const adL = eksik.map(b => SAY_AD[b]).join(", "), sayan = Object.keys(SAY_AD).filter(bitti).map(b => SAY_AD[b] + (S[b].kim ? " (" + String(S[b].kim).replace(/\s*\([^)]*\)$/, "") + ")" : "")).join(", ");
   if (tur === 1) {

@@ -206,9 +206,17 @@
 
   /* ---------------- UYARI (ekranda + telefonda) ---------------- */
   function sesAcik(){try{return localStorage.getItem("bilSes")!=="0"}catch(e){return true}}
+  /* v241: sesi kişi seçer (bu cihazda). Notalar: [frekans, başlangıç sn, süre sn, (varsa) bitiş frekansı]. Dosya indirilmez, telefon üretir.
+     Uygulama kapalıyken çalan ses telefonun kendi bildirim sesidir; web uygulaması onu değiştiremez (telefon ayarlarından değişir). */
+  var SESLER={ding:["Ding (normal)","sine",.25,[[880,0,.14],[1175,.12,.26]]],zil:["Zil","triangle",.45,[[1568,0,.12],[1319,.13,.12],[1568,.26,.12],[1319,.39,.3]]],
+    cift:["Çift bip","square",.22,[[988,0,.12],[988,.2,.12]]],melodi:["Melodi","triangle",.45,[[523,0,.14],[659,.14,.14],[784,.28,.14],[1047,.42,.34]]],
+    damla:["Damla","sine",.5,[[1500,0,.16,600],[1700,.2,.18,700]]],alarm:["Alarm (yüksek, uzun)","square",.5,[[880,0,.2],[660,.2,.2],[880,.4,.2],[660,.6,.2],[880,.8,.2],[660,1,.3]]]};
+  function sesSec(){try{var v=localStorage.getItem("bilSesTur");return SESLER[v]?v:"ding"}catch(e){return"ding"}}
   function bip(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var a=bip.c||(bip.c=new C());if(a.state==="suspended")a.resume();
-    var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type="sine";o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1175,t+.12);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.4)}catch(e){}}
+    var S=SESLER[sesSec()],t=a.currentTime+.02;S[3].forEach(function(n){var o=a.createOscillator(),g=a.createGain(),b=t+n[1],s=b+n[2];o.type=S[1];o.frequency.setValueAtTime(n[0],b);if(n[3])o.frequency.exponentialRampToValueAtTime(n[3],s);
+      g.gain.setValueAtTime(.0001,b);g.gain.exponentialRampToValueAtTime(S[2],b+.015);g.gain.setValueAtTime(S[2],Math.max(b+.016,s-.06));g.gain.exponentialRampToValueAtTime(.0001,s);o.connect(g);g.connect(a.destination);o.start(b);o.stop(s+.02)})}catch(e){}}
+  function sesCiz(){var c=$("bdSes"),w=$("bdSesW"),k=$("bdSesT");if(c)c.checked=sesAcik();if(!w||!k)return;w.classList.toggle("hide",!sesAcik());
+    k.innerHTML=Object.keys(SESLER).map(function(x){return'<option value="'+x+'"'+(x===sesSec()?" selected":"")+'>'+SESLER[x][0]+'</option>'}).join("")}
   function telBildir(x){
     try{
       if(!("Notification" in window)||Notification.permission!=="granted")return false;
@@ -297,14 +305,14 @@
   function panelAc(){
     var d=$("dBild");if(!d)return;
     acikSon=son;sekme=okunmamis().length?"yeni":"tum";
-    ciz();katCiz();$("bdSes").checked=sesAcik();$("bdDuy").classList.toggle("hide",!isAdmin());
+    ciz();katCiz();sesCiz();$("bdDuy").classList.toggle("hide",!isAdmin());
     try{var A=bAyar();$("bdTel").value=A.tel;$("bdOner").checked=A.oner}catch(e){}
     if(!d.open)d.showModal();
     hepsiOku();hatirlatCiz();
   }
   window.bilPanelAc=panelAc;
   /* v182: bildirim ayarları ⚙️ Ayarlar penceresine taşındı; açılırken alanları doldur */
-  window.bilAyarHazirla=function(){try{katCiz()}catch(e){}try{$("bdSes").checked=sesAcik()}catch(e){}
+  window.bilAyarHazirla=function(){try{katCiz()}catch(e){}try{sesCiz()}catch(e){}
     try{var A=bAyar();$("bdTel").value=A.tel;$("bdOner").checked=A.oner}catch(e){}try{telDurum()}catch(e){}};
   window.bilIstek=function(yol,govde){return pushIstek(yol,govde)};
   $("bBell").onclick=panelAc;
@@ -313,7 +321,8 @@
   $("bdTabs").onclick=function(e){var b=e.target.closest("button[data-s]");if(!b)return;sekme=b.dataset.s;ciz()};
   $("bdL").onclick=function(e){var b=e.target.closest("[data-k]");if(!b)return;var x=LISTE.find(function(y){return y.key===b.dataset.k});if(x)git(x)};
   $("bdOku").onclick=function(){acikSon=Date.now()+864e5;hepsiOku();ciz();toast("✓ Hepsi okundu")};
-  $("bdSes").onchange=function(){try{localStorage.setItem("bilSes",this.checked?"1":"0")}catch(e){}if(this.checked)bip()};
+  $("bdSes").onchange=function(){try{localStorage.setItem("bilSes",this.checked?"1":"0")}catch(e){}sesCiz();if(this.checked)bip()};
+  $("bdSesT").onchange=function(){try{localStorage.setItem("bilSesTur",this.value)}catch(e){}bip()};$("bdSesD").onclick=function(){bip()};
   /* konu aç/kapat (kişiye özel, sunucuda) */
   function katCiz(){
     $("bdKat").innerHTML=TUR.filter(function(x){return x[0]!=="ozet"||isAdmin()}).map(function(x){return '<label class="chip" style="display:flex;padding:6px 10px;font-size:14px;margin:4px 0"><input type="checkbox" data-kt="'+x[0]+'"'+(kapat[x[0]]?"":" checked")+' style="width:auto;margin:0 8px 0 0"> '+esc(x[1])+'</label>'}).join("")}

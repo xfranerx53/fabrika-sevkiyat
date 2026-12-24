@@ -11,6 +11,7 @@
 //  5. rules.json ve manifest geçerli JSON mu, ikonlar var mı
 //  6. app.js'teki roller ile rules.json'daki roller aynı mı
 //  7. app.js'teki izin anahtarları ile rules.json'daki izin anahtarları aynı mı
+//  9. Aynı adlı fonksiyon iki dosyada tanımlanıp biri ötekini eziyor mu
 //  8. PROJE-NOTLARI.md'de yazan sürüm, gerçek sürümle aynı mı
 
 const fs = require("fs");
@@ -114,6 +115,24 @@ if (rules) {
   const yoksa = [...appIzin].filter((k) => !rulesIzin.includes(k) && /^(sevk|stok|is|rap|a_\w+|isAc|isDuzenle|geriAl|isSil|fiyat|tah)$/.test(k));
   if (yoksa.length) hata("app.js'te kullanılan izin rules.json'da tanımsız: " + yoksa.join(", "));
   else iyi("İzin anahtarları rules.json ile uyumlu (" + rulesIzin.length + " anahtar)");
+}
+
+// ---------- 9. Ad çakışması (v241): bir dosyanın üst düzey fonksiyonunu başka dosya window.X ile ezmesin ----------
+{
+  const SARAN = new Set(["errText", "iAc", "waOner"]); // bilerek saran/geçici değiştirenler (eskisini de çağırır)
+  const ust = {}, pen = {};
+  for (const f of fs.readdirSync(KOK).filter((f) => f.endsWith(".js") && !["kontrol.js", "test-fakefb.js", "sw.js"].includes(f))) {
+    const s = oku(f);
+    for (const m of s.matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)\(/gm)) (ust[m[1]] = ust[m[1]] || new Set()).add(f);
+    for (const m of s.matchAll(/^(?:var|let|const) ([A-Za-z_$][\w$]*)\s*=/gm)) (ust[m[1]] = ust[m[1]] || new Set()).add(f);
+    for (const m of s.matchAll(/window\.([A-Za-z_$][\w$]*)\s*=(?![=>])/g)) (pen[m[1]] = pen[m[1]] || new Set()).add(f);
+  }
+  let n = 0;
+  for (const [ad, F] of Object.entries(ust)) {
+    const d = new Set([...F, ...(pen[ad] || [])]);
+    if (d.size > 1 && !SARAN.has(ad)) { n++; hata("Ad çakışması: «" + ad + "» birden çok dosyada tanımlı (" + [...d].join(", ") + ") — biri ötekini ezer"); }
+  }
+  if (!n) iyi("Ad çakışması yok");
 }
 
 // ---------- 8. Notlardaki sürüm ----------
