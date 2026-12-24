@@ -225,6 +225,10 @@ try {
   if (basBt) await C.evaluate(() => { const m = document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
   const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
+  /* v238: ❓ yardım asistanı yöneticiye «yetkiniz yok» demez, operatöre fiyat/silme yetkisi varmış gibi anlatmaz */
+  const yrd = pg => pg.evaluate(async () => { try { const t = await firebase.auth().currentUser.getIdToken(), r = await sunucuIste("/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "yanlış girilen ürünü geri alma", dil: "tr", bolum: "", ekran: "", gecmis: [] }) }); return await r.json(); } catch (e) { return { hata: String(e.message || e) }; } });
+  const y1 = await yrd(A); if (y1 && y1.hata) console.log("⚠ yardım asistanı cevap vermedi: " + y1.hata);
+  else { ok("❓ Yardım yöneticiye «yetkiniz yok / yöneticinize sorun» demiyor", !!(y1 && y1.cevap) && !/yetkiniz (yok|dışında)|yetkinizin dışında|yöneticini(z|ze)|yönetici(niz)? yapar/i.test(y1.cevap) && !y1.yonetim, String(y1 && y1.cevap).slice(0, 300)); console.log("   yardım cevabı: " + String(y1.cevap).replace(/\s+/g, " ").slice(0, 500)); }
   const tk = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/teslimK").set({ 0: 1 }).then(() => "YAZILDI", e => "RED"), J.j3);
   ok("Operatör teslimK YAZAMIYOR (canlı kural)", tk === "RED", tk);
   const od = await C.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/odeme").set({ bekle: true }).then(() => "YAZILDI", e => "RED"), J.j3);
