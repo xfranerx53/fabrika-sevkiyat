@@ -192,8 +192,9 @@
       $("tahNot").placeholder="Not (isteğe bağlı)";
     }
     if(m==="al"&&x&&x.not){$("tahOn").classList.remove("hide");$("tahOn").textContent="Talep notu: "+x.not}else $("tahOn").classList.add("hide");
-    $("dTah").showModal();(x?$("tahNakit"):$("tahCari")).focus();
+    $("dTah").dataset.tsk=(x?"":"yeni")+(m==="talep"?"":"-"+m)+(x?"-"+x.id:"");$("dTah").showModal();(x?$("tahNakit"):$("tahCari")).focus();
   }
+  if(window.taslakEk)taslakEk("dTah",{ad:"tahsilat",dugme:"tahYeni",ozet:function(v){return v.f.tahCari&&v.f.tahCari[1]},al:function(){return TF.slice()},koy:function(v){TF=(v||[]).slice(0,FM);fCiz()}});
   $("tahYeni").onclick=function(){ac("talep",null)};
   $("tahDog").onclick=function(){ac("al",null)};
   $("tahX").onclick=function(){$("dTah").close()};

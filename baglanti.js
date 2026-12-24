@@ -144,14 +144,17 @@
   try{var cn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;if(cn&&cn.addEventListener)cn.addEventListener("change",function(){dene=0;cevir(true);setTimeout(cevir,3000)})}catch(e){}
 
   /* --- kayıt işlemlerini izle --- */
-  function sessiz(ref){try{return /\/ayarlar\/yedek$|\/bildirim(Oku)?\//.test(String(ref.toString()))}catch(e){return false}} /* v122: bildirim yazımı hata uyarısı vermez */
-  function izle(ref,p){
+  function sessiz(ref){try{return /\/ayarlar\/yedek$|\/(bildirim(Oku)?|oturum|islemler|hata)\//.test(String(ref.toString()))}catch(e){return false}} /* v122: bildirim yazımı hata uyarısı vermez. v243: oturum da (çıkışta ve şifre değişince «Kaydedilemedi» diye boşa uyarıyordu; kişinin kaydıyla ilgisi yok) */
+  /* v243: reddedilen her yazma nereye olduğuyla birlikte hata kaydına düşer (kişisel bilgi yok, yalnız yol) */
+  function yolYaz(ref,m,a,e){try{if(!window.hataKaydet)return;var u=ref.toString(),b=ref.root.toString(),p=decodeURIComponent(u.slice(b.length))||"/";if(m==="update"&&a&&a[0])p+=" {"+Object.keys(a[0]).slice(0,4).join(", ").slice(0,160)+"}";if(/^\/?hata/.test(p))return;hataKaydet("red",((e&&e.code)||"")+" "+m+" "+p)}catch(x){}}
+  function izle(ref,p,m,a){
     if(!p||typeof p.then!=="function")return p;
     var bitti=false,geciktiMi=false;bekle++;
     var tm=setTimeout(function(){if(!bitti){geciktiMi=true;gec++;ciz()}},8000);
     function son(ok,e){
       if(bitti)return;bitti=true;clearTimeout(tm);bekle=Math.max(0,bekle-1);
       if(geciktiMi)gec=Math.max(0,gec-1);
+      if(!ok)yolYaz(ref,m,a,e);
       if(!ok&&!sessiz(ref))toast("⚠ Kaydedilemedi: "+errText(e)+" — lütfen tekrar deneyin.");
       else if(ok&&geciktiMi&&bekle===0)toast("✓ Bekleyen kayıtlar gönderildi");
       ciz();
@@ -163,7 +166,7 @@
   if(R){
     ["set","update","remove","transaction"].forEach(function(m){
       var o=R[m];if(typeof o!=="function")return;
-      R[m]=function(){var k=window.kalici?kalici.hazirla(m,this,arguments):null,p=o.apply(this,arguments);if(k)kalici.izle(k,p);return izle(this,p)}; /* v231: kalici.js */
+      R[m]=function(){var k=window.kalici?kalici.hazirla(m,this,arguments):null,p=o.apply(this,arguments);if(k)kalici.izle(k,p);return izle(this,p,m,arguments)}; /* v231: kalici.js */
     });
   }
 

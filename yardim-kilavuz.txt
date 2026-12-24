@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v242 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v243 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -11,14 +11,15 @@ Sürüm v242 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Sol altta «● Çevrimiçi» bağlanınca birkaç saniye görünüp kaybolur; «● Bağlantı yok» kırmızı ise internet yoktur.
 
 === GİRİŞ, ŞİFRE, YAZI BOYUTU ===
-- Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Şifre kutusundaki 👁 yazdığınız şifreyi gösterir. Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan: giriş ekranında kullanıcı adını yazıp «🔑 Şifremi unuttum»a basar; yöneticilere haber gider, yönetici yeni şifre verip söyler (⚙️ Ayarlar › 👥 Kullanıcılar › «🔑 Şifre ver»).
+- Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Şifre kutusundaki 👁 yazdığınız şifreyi gösterir. Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan: giriş ekranında kullanıcı adını yazıp «🔑 Şifremi unuttum»a basar; yöneticilere haber gider, yönetici yeni şifre verip söyler (🛡️ YÖNETİCİ PANELİ › 👥 Kişiler › «🔑 Şifre ver»).
 - İlk girişte «👋 Hoş geldiniz» penceresi işinizi kısaca anlatır. Yeniden görmek için: üst çubuktaki 📖 düğmesi (✉️ ve 🔔 yanında), ⚙️ Ayarlar › «📖 Program nasıl kullanılır?» ya da ❓ Yardım › «📖 Kısa anlatım».
-- Şifre değiştirme (herkes): ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir → şu anki şifrenizi, sonra yeni şifreyi iki kez yazın → «Kaydet». «👁 Yazdığım şifreyi göster» işaretlenirse yazdığınız görünür. Şu anki şifresini unutana yönetici yeni şifre verir (⚙️ Ayarlar › 👥 Kullanıcılar › 🔑 Şifre ver).
+- Şifre değiştirme (herkes): ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir → şu anki şifrenizi, sonra yeni şifreyi iki kez yazın → «Kaydet». «👁 Yazdığım şifreyi göster» işaretlenirse yazdığınız görünür. Şu anki şifresini unutana yönetici yeni şifre verir (🛡️ YÖNETİCİ PANELİ › 👥 Kişiler › 🔑 Şifre ver).
 - Yazı boyutu: ⚙️ Ayarlar › 👤 Hesabım › Yazı boyutu (Normal / Büyük / Çok büyük).
 - Çıkış: Menü'de «Çıkış» ya da Ayarlar'da «🚪 Çıkış yap».
 
 === BİLDİRİMLER (🔔) ===
 - Size gelen işler, mesajlar, arızalar zilde görünür; kırmızı sayı okunmamış bildirim sayısıdır. Bildirime dokununca ilgili ekran açılır.
+- YARIM KALAN YAZI SİLİNMEZ: yeni iş emri, sipariş, tahsilat, talimat, stok kalemi, depo girişi, sayım, mesaj gibi bir formu doldururken geri tuşuna basarsanız, dışına dokunursanız ya da program kapanırsa yazdıklarınız o cihazda durur. Aynı formu yeniden açınca hepsi yerine gelir ve üstte «📝 Yarım kalan … geri geldi» yazar. Baştan başlamak için «🗑 Temizle». Kaydedince kendisi silinir. Yarım kalan 7 gün saklanır.
 - Telefona bildirim gelmesi için: ekranın üstünde «🔔 Telefonunuza bildirim gelsin mi?» şeridi varsa «Aç»; yoksa 🔔 › «Telefon bildirimlerini aç» ve telefonun sorduğu izne «İzin ver». İzin daha önce reddedildiyse: Chrome › ⋮ › Ayarlar › Site ayarları › Bildirimler › bu site › İzin ver. (Ana ekrandaki uygulama ise: simgeye uzun basın › Uygulama bilgisi › Bildirimler.)
 - Konu seçimi yoktur: herkes kendi görevinin bütün bildirimlerini alır, kapatılamaz.
 - ⚙️ Ayarlar › 🔔 Bildirimler bölümünde ses açılıp kapatılabilir ve bildirim sesi seçilebilir (Ding, Zil, Çift bip, Melodi, Damla, Alarm; «▶ Dinle» ile denenir). Bu ses uygulama açıkken çalar. Uygulama kapalıyken telefonun kendi bildirim sesi çalar; o ses Android'de gelen bildirime basılı tutup ⚙️ ile değiştirilir.
@@ -84,7 +85,7 @@ Sürüm v242 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Mal geri geldiyse (şoför): «✓ Teslim Edildi» → «↩️ Eksik teslim / teslim edilemedi» → neden seçilir. Hiç teslim edilemediyse kırmızı düğme; bir kısmı geri geldiyse geri gelen kg/paket yazılıp «📸 Kalanı teslim ettim» ile fotoğraf çekilir. Ofise bildirim gider. Ofis, SEVK EDİLEN'de kırmızı kutudaki «📥 Geri geleni depoya al» ile malı Hazır ürünler'e geri koyar; teslim kaydında yalnız teslim edilen miktar kalır.
 - Şoför başka şoföre verilmiş sevki teslim edemez, sevki iptal edemez (yalnız ofis iptal eder). Yanlış teslimi geri almak için ofise söyler.
 - Şoföre yeni sevk verilince ya da aracı değişince bildirim gelir.
-- Teslim edilen iş (SEVK EDİLEN) yöneticinin onayını bekler: «✅ ONAYLA (Dosyalara taşı)». Bekleyenler Yönetici Paneli'nde «Onayınızı bekleyen teslimler» kartında ve menüde SEVKİYAT kutusunda yazar.
+- Teslim edilen iş (SEVK EDİLEN) yöneticinin onayını bekler: «✅ ONAYLA (Dosyalara taşı)». Bekleyenler Yönetici Paneli'nde «Onay bekleyen teslim» kutusunda ve menüde SEVKİYAT kutusunda yazar.
 - Talimat (Sevkiyat › TALİMAT): ofis «+ Yeni talimat» ile şoförlere iş yazar (fotoğraf ve adres eklenebilir). Şoför işi bitirince «Yaptım»a basar; talimatı verene bildirim gider.
 - Tahsilat (Sevkiyat › TAHSİLAT): «+ Tahsilat talebi» = şu müşteriden para alınacak. Şoför parayı alınca o talepte «Tahsil ettim»e basıp nakit / çek tutarını ve makbuz numarasını yazar. Talep açılmadan alınan para için üstteki «✓ Tahsil ettim» kullanılır; aynı müşterinin bekleyen talebi varsa program kapatmayı sorar.
 - Aynı kaydı iki kişi aynı anda işlerse ikincisine «az önce başka biri işledi» uyarısı çıkar, hiçbir şey iki kez yazılmaz.
@@ -103,8 +104,8 @@ Sürüm v242 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - ⚙️ Şu an: hangi makinede hangi iş ne zamandır çalışıyor («▶ Başladım» denen işler). 📊 Verim: makine başına iş sayısı, kg, arıza/duruş (son 7 / 30 gün). 🛠 Bakım: bakım listesi, «✨ Önerilen bakım listesini ekle», «✓ Yapıldı». 🧪 Hammadde: bekleyen işlerin granül ihtiyacı ile stok karşılaştırması. 🔁 Vardiya notları.
 
 === 🌙 GÜN ÖZETİ (yönetici) ===
-- Her akşam 18:30'da yöneticilere tek bildirim gelir: yeni iş emri, biten aşamalar, depoya giren, teslim edilen, tahsilat, geciken iş, arıza, programı kaç kişi açtı. Saat ya da kapatma: ⚙️ Ayarlar › «🌙 Gün özeti». Hareket olmayan günde gelmez.
-- Yönetici Paneli › Program sağlığı › «👥 Programı açanlar»: 7 gündür açmayanları gösterir, «📲 Davet gönder» ile Kullanıcılar açılır.
+- Her akşam 18:30'da yöneticilere tek bildirim gelir: yeni iş emri, biten aşamalar, depoya giren, teslim edilen, tahsilat, geciken iş, arıza, programı kaç kişi açtı. Saat ya da kapatma: 🛡️ YÖNETİCİ PANELİ › ⚙️ Ayarlar › «🌙 Gün özeti». Hareket olmayan günde gelmez.
+- Yönetici Paneli › Program sağlığı › «👥 Programı açanlar»: 7 gündür açmayanları gösterir, «📲 Davet gönder» ile Kişiler açılır.
 
 === SIK SORULANLAR ===
 - «Düğme yok / işi göremiyorum»: o aşama sizin rolünüzde olmayabilir ya da iş başka aşamadadır. Arama kutusunda iş numarasını yazın. Göremiyorsanız yöneticiye sorun (yetkiyi yönetici verir).
@@ -113,11 +114,14 @@ Sürüm v242 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Bildirim gelmiyor: 🔔 › Telefon bildirimlerini aç; telefon ayarlarından bildirim izni verin.
 - Program eski görünüyor / açılmıyor: «⟳ Sayfayı yenile» ya da uygulamayı kapatıp açın. Yeni sürüm gelince kendiliğinden yenilenir.
 - Yanlış işi ilerlettim: yöneticiye ✉️ ile yazın, o geri alır.
-- YÖNETİCİ yanlış girilen / yanlış ilerletilen kaydı kendisi geri alır: (1) iş kartı › «⋯ Diğer işlemler» › «↩️ Geri al» (bir önceki aşama). (2) ⚙️ Ayarlar › «🕘 İşlem geçmişi ve geri al»: herkesin yaptığı işlemler; yanında «↩ Geri al» (toplu yapılan işlem de tek seferde geri döner). (3) Sevkiyat › HAZIR ÜRÜN kartı › «↩️ İş emrine geri al». (4) Silinen kayıt: ⚙️ Ayarlar › «🛟 Çöp kutusu» › «♻️ Geri yükle».
+- YÖNETİCİ yanlış girilen / yanlış ilerletilen kaydı kendisi geri alır: (1) iş kartı › «⋯ Diğer işlemler» › «↩️ Geri al» (bir önceki aşama). (2) 🛡️ YÖNETİCİ PANELİ › «🕘 Geçmiş»: herkesin yaptığı işlemler; yanında «↩ Geri al» (toplu yapılan işlem de tek seferde geri döner). (3) Sevkiyat › HAZIR ÜRÜN kartı › «↩️ İş emrine geri al». (4) Silinen kayıt: 🛡️ YÖNETİCİ PANELİ › 🕘 Geçmiş › «🗑️ Çöp kutusu» › «♻️ Geri yükle».
 - İş emrindeki fiyatı yalnız yönetici ve muhasebe görür; operatörün telefonuna fiyat gönderilmez.
 - Makine arızalandı: 🔧 Arıza bildir (yukarıdaki adımlar).
 - Vardiya bitti: 🔁 Vardiya notu.
-- Yeni çalışanı programa almak (yönetici): ⚙️ Ayarlar › 👥 Kullanıcılar › kişinin yanında «📲 Davet et» → WhatsApp'tan bağlantı, kullanıcı adı ve kurulum adımları gider. Şifre mesajda yazmaz, siz söylersiniz.
+- 🛡️ YÖNETİCİ PANELİ (yalnız yönetici; ana menüde en üstte) beş sayfadır. 🏠 Özet: üretimdeki iş, sevk, onay bekleyen teslim, tahsilat, stok sayıları; hangi aşamada kaç iş ve kaç kg var (dokununca o aşama açılır); altında yalnız dikkat isteyen konular (kontrol edilecek fişler, uzun süre bekleyen işler, kritik stok…). 👥 Kişiler: ad, rol ya da kullanıcı adıyla arama; «Şu an açık», «7 gündür girmeyen», «Telefon bildirimi kapalı» süzgeçleri; kişiye dokununca rolü, izinleri, cihazları, mesaj, davet, yeni şifre, engelleme. 📱 Oturumlar: hangi cihazda kim açık, «Çıkış yaptır», eski oturumları toplu kapatma. 🕘 Geçmiş: kim ne zaman ne yaptı, «↩ Geri al»; yanında 🗑️ Çöp kutusu ve 📜 Denetim kaydı, hepsinde arama. ⚙️ Ayarlar: stok sayımı günü, gün özeti, yedekleme, vardiya, bildirim sunucusu, okuma anahtarı.
+- Panelin üstündeki arama kutusu her şeyi arar: kişi adı, iş emri no, müşteri, stok kalemi, ayar adı (örn. «yedek», «çöp kutusu»). Enter ilk sonucu açar.
+- ⚙️ Ayarlar düğmesi (üst çubuk ve menü) herkesin KENDİ ayarıdır: hesabım, şifre, yazı boyutu, bildirimler.
+- Yeni çalışanı programa almak (yönetici): 🛡️ YÖNETİCİ PANELİ › 👥 Kişiler › kişinin yanında «📲 Davet et» → WhatsApp'tan bağlantı, kullanıcı adı ve kurulum adımları gider. Şifre mesajda yazmaz, siz söylersiniz.
 - İş emrinde stok adı BASKILI ama «Baskılı iş» işaretli değilse kaydederken sorar; «Tamam» derseniz baskı aşaması eklenir.
 - Yazılar küçük: ⚙️ Ayarlar › Hesabım › Yazı boyutu.
 - Kişisel konular (maaş, izin, mesai): program dışıdır, yöneticiye sorulur.
@@ -132,13 +136,14 @@ Sürüm v242 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Aynı siparişi yeniden vermek: kartta «🔁 Tekrarla». Mal gelince: «✅ Geldi — Stokta» → gelen miktarı yazın; stok kendisi artar. Teslim günü geçen sipariş kırmızı «GECİKTİ» yazar.
 - Fiyatları yalnız yönetici görür ve yazar.
 
-=== 📋 STOK SAYIMI (herkes kendi bölümü) ===
+=== 📋 STOK SAYIMI (herkes kendi bölümü, hammadde yöneticide) ===
 - Operatör: Üretim ekranında «📦 Stok ve sayım» → «📋 Stok sayımı» → saydığı miktarı yazar → «💾 Sayımı kaydet». Boş bırakılan kalem değişmez. Hepsini yazmadıysanız «✓ Sayım bitti» düğmesi çıkar: kalanlar değişmediyse ona basın. Üretime dönmek için «← Üretime dön».
 - SAYIM GÜNÜ: sayım günü (normalde Cuma) herkese otomatik bildirim gelir ve Üretim ekranının üstünde «📋 Bugün stok sayımı günü» şeridi çıkar → «Şimdi say». Bölüm sayılınca şerit kaybolur; sayılmazsa ertesi günlerde de durur. Öğleden sonra saymayan bölüme bir kez daha hatırlatılır.
-- Sayım gününü ve saatini YÖNETİCİ değiştirir: ⚙️ Ayarlar › «📋 Stok sayımı günü ve hatırlatma» → günleri seçin, saati yazın → «💾 Kaydet». «🔔 Şimdi hatırlat» o anda saymayan bölümlere bildirim yollar. Aynı yerde kimin telefonunda bildirimin kapalı olduğu yazar.
-- Kim neyi sayar: SEVKİYAT SORUMLUSU = hammadde (granül), magpack baskılı palet streç kolileri (1,75 kg, 2 kg, 17x300, 23x300), 30'luk markasız kraft koli, gıda streç masurası, palet streç masurası. Ekstruder = masterbatch. Matbaa = mürekkep, vernik, alkol. Kesim = diğer koliler, diğer masuralar, palet. Operatör ve sevkiyat sorumlusu yalnız kendi bölümünün kalemlerini görür ve değiştirir.
+- Sayım gününü ve saatini YÖNETİCİ değiştirir: 🛡️ YÖNETİCİ PANELİ › ⚙️ Ayarlar › «📋 Stok sayımı günü» → günleri seçin, saati yazın → «💾 Kaydet». «🔔 Şimdi hatırlat» o anda saymayan bölümlere bildirim yollar. Aynı yerde kimin telefonunda bildirimin kapalı olduğu yazar.
+- Kim neyi sayar: HAMMADDE (GRANÜL) = yalnız YÖNETİCİLER (muhasebe, depo ve sevkiyat sayamaz; sipariş gelince girişini ofis yine yapar). SEVKİYAT SORUMLUSU = magpack baskılı palet streç kolileri (1,75 kg, 2 kg, 17x300, 23x300), 30'luk markasız kraft koli, gıda streç masurası, palet streç masurası. Ekstruder = masterbatch. Matbaa = mürekkep, vernik, alkol. Kesim = diğer koliler, diğer masuralar, palet. Operatör ve sevkiyat sorumlusu yalnız kendi bölümünün kalemlerini görür ve değiştirir.
 - Bir kalemi başka bölüme saydırmak (yönetici, muhasebe, depo): STOK & SİPARİŞ › kaleme dokunun › ✏️ Düzenle › «Sayımı hangi bölüm yapar?».
 - Sevkiyat sorumlusu sayımı: sayım gününde ana menüde ve Sevkiyat ekranında «📋 Bugün stok sayımı günü» şeridi çıkar → «Şimdi say» → size ait kalemler açılır → miktarları yazın → «💾 Sayımı kaydet». Her zaman için: menü → STOK & SİPARİŞ → «📋 Stok sayımı».
+- Yöneticinin hammadde (granül) sayımı: sayım gününde ana menüdeki şeritte «Şimdi say», ya da STOK & SİPARİŞ → «📋 Stok sayımı» → «🔒 Hammadde (granül)».
 - Malzeme kullanınca / gelince: kaleme dokunun → «− Çıkış» ya da «＋ Giriş».
 - Yönetici, muhasebe ve depo görevlisi bütün kalemlerin miktarını değiştirebilir (menüde STOK & SİPARİŞ). Sipariş, tedarikçi, kalem ekleme/düzenleme yalnız yönetici, depo ve muhasebededir.
 - Stok ekranında her bölümün son sayımının ne zaman ve kim tarafından yapıldığı yazar. Sayımda azalan ya da tükenen çıkarsa ofise bildirim gider. Kritik miktarı ofis yazar.

@@ -151,7 +151,7 @@
 
   /* ====================== YÖNETİCİ: Ayarlar › 🕘 Vardiya ====================== */
   const Y={ay:{},plan:{},kul:{},gun:gKey(new Date()),kayit:{},edit:null,E:null,rRef:null,rCb:null,yuklu:false};
-  const kok=()=>document.querySelector('#dAyar [data-ay="vrd"] .ayI');
+  const kok=()=>document.querySelector('[data-ay="vrd"] .ayI');
   const kisiAd=uid=>{const k=Y.kul[uid]||{};return k.ad||k.kullanici||"?"};
   const onayli=()=>Object.entries(Y.kul).filter(([id,k])=>k&&k.onay===true).sort((x,y)=>String(x[1].ad||"").localeCompare(String(y[1].ad||""),"tr"));
   const sabAd=id=>{const s=(Y.ay.sablon||{})[id];return s?s.ad+" "+s.bas+"–"+s.bit:null};
@@ -180,7 +180,7 @@
       +'<details class="vrdB" id="vrdRap" open><summary>📋 Giriş / çıkış raporu</summary><div id="vrdRapI"></div></details>';
     cizDurum();cizSablon();cizKisi();cizRapor();raporDinle()}
   window.vrdYoneticiAc=vrdYoneticiAc;
-  const dAy=$("dAyar");if(dAy)dAy.addEventListener("close",()=>raporKes());
+  const dAy=$("dPano");if(dAy)dAy.addEventListener("close",()=>raporKes());
   function raporKes(){if(Y.rRef&&Y.rCb){try{Y.rRef.off("value",Y.rCb)}catch(e){}}Y.rRef=null;Y.rCb=null}
 
   /* ---- durum + süreler ---- */
@@ -314,7 +314,7 @@
 
   /* ---- olaylar ---- */
   document.addEventListener("click",e=>{
-    const b=e.target.closest("#dAyar [data-vr]");if(!b)return;const v=b.dataset.vr;
+    const b=e.target.closest("[data-ay=vrd] [data-vr]");if(!b)return;const v=b.dataset.vr;
     if(v==="tog")togle();else if(v==="ayKay")ayKay();
     else if(v==="sabEkle"){const r=sabOku();Y.ay.sablon=Object.assign({},r.o);let id="v"+Date.now().toString(36);Y.ay.sablon[id]={ad:"Yeni vardiya",bas:"08:00",bit:"16:00"};cizSablon()}
     else if(v==="sabKay")sabKay();else if(v==="sabSil")sabSil(b.dataset.sid);
