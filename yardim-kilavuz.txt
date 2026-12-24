@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v240 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v241 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -13,14 +13,14 @@ Sürüm v240 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 === GİRİŞ, ŞİFRE, YAZI BOYUTU ===
 - Giriş: Kullanıcı adı ve şifre ile «Sisteme Giriş Yap». Şifre kutusundaki 👁 yazdığınız şifreyi gösterir. Hesabı yalnız yönetici açar; hesabı olmayan yöneticisinden ister. Şifresini unutan: giriş ekranında kullanıcı adını yazıp «🔑 Şifremi unuttum»a basar; yöneticilere haber gider, yönetici yeni şifre verip söyler (⚙️ Ayarlar › 👥 Kullanıcılar › «🔑 Şifre ver»).
 - İlk girişte «👋 Hoş geldiniz» penceresi işinizi kısaca anlatır. Yeniden görmek için: üst çubuktaki 📖 düğmesi (✉️ ve 🔔 yanında), ⚙️ Ayarlar › «📖 Program nasıl kullanılır?» ya da ❓ Yardım › «📖 Kısa anlatım».
-- Şifre değiştirme: ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir.
+- Şifre değiştirme (herkes): ⚙️ Ayarlar › 👤 Hesabım › 🔑 Şifremi değiştir → şu anki şifrenizi, sonra yeni şifreyi iki kez yazın → «Kaydet». «👁 Yazdığım şifreyi göster» işaretlenirse yazdığınız görünür. Şu anki şifresini unutana yönetici yeni şifre verir (⚙️ Ayarlar › 👥 Kullanıcılar › 🔑 Şifre ver).
 - Yazı boyutu: ⚙️ Ayarlar › 👤 Hesabım › Yazı boyutu (Normal / Büyük / Çok büyük).
 - Çıkış: Menü'de «Çıkış» ya da Ayarlar'da «🚪 Çıkış yap».
 
 === BİLDİRİMLER (🔔) ===
 - Size gelen işler, mesajlar, arızalar zilde görünür; kırmızı sayı okunmamış bildirim sayısıdır. Bildirime dokununca ilgili ekran açılır.
 - Telefona bildirim gelmesi için: ekranın üstünde «🔔 Telefonunuza bildirim gelsin mi?» şeridi varsa «Aç»; yoksa 🔔 › «Telefon bildirimlerini aç» ve telefonun sorduğu izne «İzin ver». İzin daha önce reddedildiyse: Chrome › ⋮ › Ayarlar › Site ayarları › Bildirimler › bu site › İzin ver. (Ana ekrandaki uygulama ise: simgeye uzun basın › Uygulama bilgisi › Bildirimler.)
-- ⚙️ Ayarlar › 🔔 Bildirimler bölümünde konular açılıp kapatılabilir, ses açılıp kapatılabilir.
+- ⚙️ Ayarlar › 🔔 Bildirimler bölümünde konular açılıp kapatılabilir, ses açılıp kapatılabilir ve bildirim sesi seçilebilir (Ding, Zil, Çift bip, Melodi, Damla, Alarm; «▶ Dinle» ile denenir). Bu ses uygulama açıkken çalar. Uygulama kapalıyken telefonun kendi bildirim sesi çalar; o ses Android'de gelen bildirime basılı tutup ⚙️ ile değiştirilir.
 
 === ÜRETİM EKRANI (operatörler: Ekstruder, Matbaa, Kesim) ===
 - Operatör programı açınca doğrudan ÜRETİM açılır. Üstte aşama sekmeleri vardır (örn. 🏭 EKSTRUDER (14) = bu aşamada 14 iş var).
@@ -131,12 +131,13 @@ Sürüm v240 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Aynı siparişi yeniden vermek: kartta «🔁 Tekrarla». Mal gelince: «✅ Geldi — Stokta» → gelen miktarı yazın; stok kendisi artar. Teslim günü geçen sipariş kırmızı «GECİKTİ» yazar.
 - Fiyatları yalnız yönetici görür ve yazar.
 
-=== 📋 STOK SAYIMI (herkes kendi bölümü, hammaddeyi sevkiyat) ===
+=== 📋 STOK SAYIMI (herkes kendi bölümü) ===
 - Operatör: Üretim ekranında «📦 Stok ve sayım» → «📋 Stok sayımı» → saydığı miktarı yazar → «💾 Sayımı kaydet». Boş bırakılan kalem değişmez. Hepsini yazmadıysanız «✓ Sayım bitti» düğmesi çıkar: kalanlar değişmediyse ona basın. Üretime dönmek için «← Üretime dön».
 - SAYIM GÜNÜ: sayım günü (normalde Cuma) herkese otomatik bildirim gelir ve Üretim ekranının üstünde «📋 Bugün stok sayımı günü» şeridi çıkar → «Şimdi say». Bölüm sayılınca şerit kaybolur; sayılmazsa ertesi günlerde de durur. Öğleden sonra saymayan bölüme bir kez daha hatırlatılır.
 - Sayım gününü ve saatini YÖNETİCİ değiştirir: ⚙️ Ayarlar › «📋 Stok sayımı günü ve hatırlatma» → günleri seçin, saati yazın → «💾 Kaydet». «🔔 Şimdi hatırlat» o anda saymayan bölümlere bildirim yollar. Aynı yerde kimin telefonunda bildirimin kapalı olduğu yazar.
-- Kim neyi sayar: SEVKİYAT SORUMLUSU = hammadde (granül). Ekstruder = masterbatch. Matbaa = mürekkep, vernik, alkol. Kesim = koli, masura, palet. Operatör yalnız kendi bölümünün kalemlerini görür ve değiştirir.
-- Sevkiyat sorumlusu sayımı: sayım gününde ana menüde ve Sevkiyat ekranında «📋 Bugün stok sayımı günü» şeridi çıkar → «Şimdi say» → hammadde (granül) kalemleri açılır → miktarları yazın → «💾 Sayımı kaydet». Her zaman için: menü → STOK & SİPARİŞ → «📋 Stok sayımı».
+- Kim neyi sayar: SEVKİYAT SORUMLUSU = hammadde (granül), magpack baskılı palet streç kolileri (1,75 kg, 2 kg, 17x300, 23x300), 30'luk markasız kraft koli, gıda streç masurası, palet streç masurası. Ekstruder = masterbatch. Matbaa = mürekkep, vernik, alkol. Kesim = diğer koliler, diğer masuralar, palet. Operatör ve sevkiyat sorumlusu yalnız kendi bölümünün kalemlerini görür ve değiştirir.
+- Bir kalemi başka bölüme saydırmak (yönetici, muhasebe, depo): STOK & SİPARİŞ › kaleme dokunun › ✏️ Düzenle › «Sayımı hangi bölüm yapar?».
+- Sevkiyat sorumlusu sayımı: sayım gününde ana menüde ve Sevkiyat ekranında «📋 Bugün stok sayımı günü» şeridi çıkar → «Şimdi say» → size ait kalemler açılır → miktarları yazın → «💾 Sayımı kaydet». Her zaman için: menü → STOK & SİPARİŞ → «📋 Stok sayımı».
 - Malzeme kullanınca / gelince: kaleme dokunun → «− Çıkış» ya da «＋ Giriş».
-- Yönetici, muhasebe, depo görevlisi ve sevkiyat sorumlusu bütün kalemlerin miktarını değiştirebilir (menüde STOK & SİPARİŞ). Sipariş, tedarikçi, kalem ekleme/düzenleme yalnız yönetici, depo ve muhasebededir.
+- Yönetici, muhasebe ve depo görevlisi bütün kalemlerin miktarını değiştirebilir (menüde STOK & SİPARİŞ). Sipariş, tedarikçi, kalem ekleme/düzenleme yalnız yönetici, depo ve muhasebededir.
 - Stok ekranında her bölümün son sayımının ne zaman ve kim tarafından yapıldığı yazar. Sayımda azalan ya da tükenen çıkarsa ofise bildirim gider. Kritik miktarı ofis yazar.
