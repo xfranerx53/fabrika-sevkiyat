@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v244 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v245 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
@@ -19,7 +19,7 @@ Sürüm v244 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === BİLDİRİMLER (🔔) ===
 - Size gelen işler, mesajlar, arızalar zilde görünür; kırmızı sayı okunmamış bildirim sayısıdır. Bildirime dokununca ilgili ekran açılır.
-- YARIM KALAN YAZI SİLİNMEZ: yeni iş emri, sipariş, tahsilat, talimat, stok kalemi, depo girişi, sayım, mesaj gibi bir formu doldururken geri tuşuna basarsanız, dışına dokunursanız ya da program kapanırsa yazdıklarınız o cihazda durur. Aynı formu yeniden açınca hepsi yerine gelir ve üstte «📝 Yarım kalan … geri geldi» yazar. Baştan başlamak için «🗑 Temizle». Kaydedince kendisi silinir. Yarım kalan 7 gün saklanır.
+- YARIM KALAN YAZI SİLİNMEZ: yeni iş emri, sipariş, tahsilat, talimat, stok kalemi, depo girişi, sayım, mesaj gibi bir formu doldururken geri tuşuna basarsanız, dışına dokunursanız ya da program kapanırsa yazdıklarınız o cihazda durur. Aynı formu yeniden açınca hepsi yerine gelir ve üstte «📝 Yarım kalan … geri geldi» yazar. Baştan başlamak için «🗑 Temizle». Kaydedince kendisi silinir. Yeni kayıtlar 7 gün, var olan kaydı düzenleme 2 gün, miktar yazılan pencereler (depo girişi, kısmi sevk, elden teslim, stok giriş/çıkış, teslim alma) 12 saat saklanır. O arada başkası aynı kaydı değiştirdiyse güncel bilgi korunur ve üstte kırmızı yazıyla söylenir. Sayımda, siz yazdıktan sonra stoğu değişen kalem çıkarılır ve yeniden saymanız istenir.
 - Telefona bildirim gelmesi için: ekranın üstünde «🔔 Telefonunuza bildirim gelsin mi?» şeridi varsa «Aç»; yoksa 🔔 › «Telefon bildirimlerini aç» ve telefonun sorduğu izne «İzin ver». İzin daha önce reddedildiyse: Chrome › ⋮ › Ayarlar › Site ayarları › Bildirimler › bu site › İzin ver. (Ana ekrandaki uygulama ise: simgeye uzun basın › Uygulama bilgisi › Bildirimler.)
 - Konu seçimi yoktur: herkes kendi görevinin bütün bildirimlerini alır, kapatılamaz.
 - ⚙️ Ayarlar › 🔔 Bildirimler bölümünde ses açılıp kapatılabilir ve bildirim sesi seçilebilir (Ding, Zil, Çift bip, Melodi, Damla, Alarm; «▶ Dinle» ile denenir). Bu ses uygulama açıkken çalar. Uygulama kapalıyken telefonun kendi bildirim sesi çalar; o ses Android'de gelen bildirime basılı tutup ⚙️ ile değiştirilir.

@@ -1466,7 +1466,7 @@ function oAc(o,tid,pre,kop){
   $("oRows").innerHTML="";const L=o?satirlar(o).map((x,i)=>Object.assign({},x,{fiyat:pf&&pf.f?pf.f[i]:undefined})):(pre||[]);(L.length?L:[{}]).forEach(oRowAdd);
   $("ono").value=o?o.not||"":"";$("dSip").dataset.tsk=o?o.id:kop?"yeni-"+kop.id:pre?"yeni-"+pre.map(x=>x.kalemId).join(".").slice(0,80):tid?"yeni-"+tid:"yeni";$("dSip").showModal();oTopla();
 }
-if(window.taslakEk)taslakEk("dSip",{ad:"sipariş",dugme:"oAdd",haric:"#oRows",ozet:()=>"",
+if(window.taslakEk)taslakEk("dSip",{ad:"sipariş",eAd:"satırlar",dugme:"oAdd",haric:"#oRows",ozet:()=>"",
   al:()=>[...document.querySelectorAll("#oRows .orow")].map(r=>{const g=f=>{const x=r.querySelector('[data-f="'+f+'"]');return x?x.value:""};return{kalemId:g("k"),ozellik:g("o"),miktar:g("q"),birim:g("u"),fiyat:g("p"),gelen:+r.dataset.g||0}}),
   koy:L=>{$("oRows").innerHTML="";(L&&L.length?L:[{}]).forEach(oRowAdd)},sonra:()=>{oKalemTazele();kdvUI("sip");oTopla()}});
 function oTopla(){

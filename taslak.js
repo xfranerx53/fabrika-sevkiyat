@@ -7,7 +7,7 @@
      - Yazdıkça yalnız DEĞİŞEN alanlar bu cihazda saklanır (localStorage, kişiye ve kayda özel): tsk:<uid>:<pencere>:<tsk> = {z, f:{alan:[ilk,yeni]}, e:ek, g}
      - Geri tuşu, dışına dokunma, Esc, Vazgeç/Kapat/✕ → taslak DURUR.  Kaydet/Gönder başarılı olunca kod pencereyi kendisi kapatır → taslak SİLİNİR.
      - Var olan kaydı düzenlerken o arada kayıt başkası tarafından değiştiyse, değişen alana eski taslak YAZILMAZ (sunucudaki kalır).
-     - Şifre, dosya ve arama kutuları hiç saklanmaz. Süre: yeni kayıtta 7 gün, düzenlemede 2 gün.
+     - Şifre, dosya ve arama kutuları hiç saklanmaz. Süre: yeni kayıtta 7 gün, düzenlemede 2 gün, miktar yazılan pencerelerde (stok hareketi, teslim alma, depo girişi, elden teslim, kısmi sevk, geri gelen) 12 saat.
    Ek bilgi (fotoğraf, satırlar): taslakEk("pencereId",{al,koy,sonra,olay,haric,dugme,ad}). Pencere dışı tek kutu: taslakAlan(el,ad) / taslakAlanSil(ad). */
 (function(){
   if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
@@ -16,7 +16,8 @@
   var ls={al:function(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},sil:function(k){try{localStorage.removeItem(k)}catch(e){}},
     yaz:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
   var yeniMi=function(t){return/^yeni/.test(t)};
-  var sure=function(k){return/:yeni[^:]*$|:a:/.test(k)?7*GUN:2*GUN};
+  /* v245: miktar yazılan pencerelerde kısa: dünkü miktar ertesi gün yanlışlıkla kaydedilmesin */
+  var sure=function(k){return/:(dHar|dTes|dDepo|dElden|dKismi|dGeri):/.test(k)?GUN/2:/:yeni[^:]*$|:a:/.test(k)?7*GUN:2*GUN};
   function temizlik(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(ON)!==0)return;var v=ls.al(k);if(!v||Date.now()-(+v.z||0)>sure(k))ls.sil(k)})}catch(e){}}
   temizlik();
 
@@ -33,11 +34,13 @@
     if(ek.olay){w(true);w(true)}w(false);if(ek.sonra)try{ek.sonra()}catch(er){}}
 
   /* ---------- sakla / geri getir ---------- */
+  /* v245: satır ve fotoğrafların ilk hâlinin özeti. Düzenlenen kayıtta bunlar o arada başkasınca değiştiyse (ör. sipariş kısmen teslim alındı) eski taslak ÜZERİNE YAZILMAZ */
+  function iz32(e){var s=JSON.stringify(e==null?null:e),h=5381;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return s.length+"."+h}
   function kaydet(d,son){var t=d._tsk;if(!t)return false;clearTimeout(t.tm);if(me()!==t.uid)return false;var n=al(d),f={},c=0;
     Object.keys(n.f).forEach(function(k){var b=k in t.bas.f?t.bas.f[k]:"";if(n.f[k]!==b&&!(!(k in t.bas.f)&&!n.f[k])){f[k]=[b,n.f[k]];c++}});
     var ed=JSON.stringify(n.e)!==JSON.stringify(t.bas.e);
     if(!c&&!ed){ls.sil(t.key);return false}
-    var v={z:Date.now(),f:f,ad:t.ad};if(ed)v.e=n.e;if(son&&d.querySelector("button.btn:disabled:not([data-tskyok])"))v.g=1; /* kayıt giderken kapatıldı */
+    var v={z:Date.now(),f:f,ad:t.ad};if(ed){v.e=n.e;v.eb=t.eb}if(son&&d.querySelector("button.btn:disabled:not([data-tskyok])"))v.g=1; /* kayıt giderken kapatıldı */
     if(!ls.yaz(t.key,v)&&ed){delete v.e;v.fx=1;ls.yaz(t.key,v)} /* yer yetmezse fotoğrafsız sakla */
     return true}
   var zaman=function(z){var d=new Date(z),b=new Date();return(d.toDateString()===b.toDateString()?"bugün ":d.toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit"})+" ")+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})};
@@ -48,15 +51,15 @@
   function acildi(d){
     var tk=d.dataset.tsk,u=me();if(d._tasi&&d._tsk0){d._tsk=d._tsk0;d._tasi=0;d._tsk0=null;return} /* «Getir»: aynı yeni form, ilk hâli korunur */
     if(!tk||!u||!d.id){d._tsk=null;return}
-    var ek=EK[d.id]||d._tskEk||{},t=d._tsk={key:ON+u+":"+d.id+":"+tk,uid:u,ad:ek.ad||"form",bas:al(d),tm:0};d._tskSon=null;
+    var ek=EK[d.id]||d._tskEk||{},t=d._tsk={key:ON+u+":"+d.id+":"+tk,uid:u,ad:ek.ad||"form",bas:al(d),tm:0};t.eb=iz32(t.bas.e);d._tskSon=null;
     var es=d.querySelector(".tskS");if(es)es.remove();
     var v=ls.al(t.key);if(!v)return;if(Date.now()-v.z>sure(t.key)){ls.sil(t.key);return}
-    var F={},cak=0,n=0,yeni=yeniMi(tk);Object.keys(v.f||{}).forEach(function(k){var x=v.f[k];if(!yeni&&k in t.bas.f&&t.bas.f[k]!==x[0]&&t.bas.f[k]!==x[1]){cak++;return}F[k]=x[1];n++});
-    if(!n&&v.e===undefined){ls.sil(t.key);return}
+    var F={},cak=0,n=0,yeni=yeniMi(tk),eC=!yeni&&v.e!==undefined&&v.eb!==t.eb;if(eC)delete v.e;Object.keys(v.f||{}).forEach(function(k){var x=v.f[k];if(!yeni&&k in t.bas.f&&t.bas.f[k]!==x[0]&&t.bas.f[k]!==x[1]){cak++;return}F[k]=x[1];n++});
+    if(!n&&v.e===undefined&&!eC){ls.sil(t.key);return}
     doldur(d,F,v.e);
     var s="";if(v.g)s="⚠️ <b>Bu form kaydedilirken kapanmıştı.</b> Kaydetmeden önce listede olup olmadığına bakın.";
-    else s="📝 <b>Yarım kalan "+esk(t.ad)+" geri geldi</b> · "+zaman(v.z)+(cak?"<br>O arada kayıt değişmiş: "+cak+" alanda güncel bilgi bırakıldı.":"")+(v.fx?"<br>Fotoğrafları yeniden ekleyin.":"");
-    serit(d,"<span>"+s+'</span><button type="button">🗑 Temizle</button>',v.g?"kr":"")}
+    else s="📝 <b>Yarım kalan "+esk(t.ad)+" geri geldi</b> · "+zaman(v.z)+(cak?"<br>O arada kayıt değişmiş: "+cak+" alanda güncel bilgi bırakıldı.":"")+(eC?"<br><b>O arada başkası bu kaydı değiştirmiş; "+(ek.eAd||"fotoğraflar")+" güncel hâliyle bırakıldı.</b> Gerekirse değişikliğinizi yeniden yapın.":"")+(v.fx?"<br>Fotoğrafları yeniden ekleyin.":"");
+    serit(d,"<span>"+s+'</span><button type="button">🗑 Temizle</button>',v.g||eC?"kr":"")}
   /* kod kapatıyorsa (kayıt başarılı) taslak silinir; kişi kapatıyorsa durur */
   function kapaniyor(d){var t=d._tsk;if(d._tasi)return;
     if(!t){if(!iptal&&d._tskSon){ls.sil(d._tskSon);d._tskSon=null;rozet()}return}
