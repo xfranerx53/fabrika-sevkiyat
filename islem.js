@@ -69,7 +69,7 @@
     return pr};
 
   /* ====================== YÖNETİCİ EKRANI ====================== */
-  var ETK={isEmirleri:"İş emri",urunler:"Ürün",sevkAdresleri:"Adres",stokKalem:"Stok kalemi",stokHareket:"Stok hareketi",siparisler:"Sipariş",
+  var ETK={isEmirleri:"İş emri",isFiyat:"İş emri fiyatı",urunler:"Ürün",sevkAdresleri:"Adres",stokKalem:"Stok kalemi",stokHareket:"Stok hareketi",siparisler:"Sipariş",
     tahsilatlar:"Tahsilat",sevkTalimat:"Talimat",kullanicilar:"Kullanıcı",ayarlar:"Ayar",dosyalar:"Dosya",cop:"Çöp kutusu",maliyet:"Maliyet",
     granulKayit:"Granül kaydı",granulcular:"Granülcü",uretimOlay:"Üretim olayı",tedarikciler:"Tedarikçi",sevkSorumlulari:"Sevk sorumlusu",
     okumaAyar:"Okuma ayarı",fiyatlar:"Fiyat",etiketSablon:"Etiket şablonu",etiketGecmis:"Etiket geçmişi",musteriler:"Müşteri",
@@ -90,7 +90,7 @@
     Object.keys(Object.assign({},A,B)).forEach(function(k){if(JSON.stringify(A[k])!==JSON.stringify(B[k]))L.push({a:k,t:kisa(A[k])+" → "+kisa(B[k])})});return L}
   function kimlik(p,x){var sg=p.split("/"),n=sg[0],id=sg[1]||"",etk=ETK[n]||n,ad_="";
     var v=J(x.o)||J(x.s);
-    try{if(n==="isEmirleri"){var e=(typeof isBulId==="function"&&isBulId(id))||{};ad_=e.no||(sg.length===2&&v&&v.no)||"";
+    try{if(n==="isEmirleri"||n==="isFiyat"){var e=(typeof isBulId==="function"&&isBulId(id))||{};ad_=e.no||(sg.length===2&&v&&v.no)||"";
         if(!ad_){var c=aninda("isEmirleri/"+id+"/no");ad_=(c&&c.v)||id}}
       else if(sg.length===2&&v&&typeof v==="object")ad_=v.no||v.ad||v.adi||v.musteri||v.cari||v.unvan||v.urunAdi||id;
       else ad_=id}catch(e){ad_=id}

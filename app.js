@@ -756,11 +756,11 @@ async function bagliIsEmriSil(isEmriId,urunKey,u){
     const e=s.val(),no=e.no||"İş emri",K=e.aktarKeys?Object.keys(e.aktarKeys).filter(k=>k!==urunKey):[],kal=[];
     for(const k of K){const [a,d]=await Promise.all([db.ref("urunler/"+k).once("value"),db.ref("dosyalar/"+k).once("value")]);if(a.exists()||d.exists())kal.push(k)}
     if(kal.length){const up={};up["isEmirleri/"+isEmriId+"/aktarKeys/"+urunKey]=null;await db.ref().update(up);return ""}
-    await silCop("isEmirleri",isEmriId,no,isAdmin()?["isHareket/"+isEmriId,"etiketGecmis/"+isEmriId]:[]);
+    await silCop("isEmirleri",isEmriId,no,isEkler(isEmriId));
     return no}
   catch(err){return ""}}
 const COP_YOL=/^(urunler|stokKalem|tedarikciler|siparisler|sevkAdresleri|isEmirleri|dosyalar|tahsilatlar|sevkTalimat|granulKayit|granulcular|etiketSablon\/[^\/.$#\[\]]+)$/,
-  COP_EK=/^(fiyatlar\/(sevk|stok|siparis)|isHareket|etiketGecmis|dosyaFoto)\/[^\/.$#\[\]]+$/,COP_ID=/^[^\/.$#\[\]]+$/;
+  COP_EK=/^(fiyatlar\/(sevk|stok|siparis)|isFiyat|isHareket|etiketGecmis|dosyaFoto)\/[^\/.$#\[\]]+$/,COP_ID=/^[^\/.$#\[\]]+$/;
 const zamanTR=t=>t?new Date(t).toLocaleString("tr-TR",{timeZone:TRZ,day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
 const TURAD={granulKayit:"Granül kaydı",granulcular:"Granülcü",urunler:"Sevkiyat",stokKalem:"Stok kalemi",tedarikciler:"Tedarikçi",siparisler:"Sipariş",sevkAdresleri:"Sevk adresi",isEmirleri:"İş emri",dosyalar:"Dosya",etiketSablon:"Etiket şablonu",tahsilatlar:"Tahsilat",sevkTalimat:"Talimat"};
 async function copListele(){
@@ -866,7 +866,7 @@ $("fgBtn").onclick=async()=>{
   $("fgBtn").disabled=false};
 
 /* ---------- Yedekleme: tüm veriyi JSON / Excel olarak indir (sadece yönetici) ---------- */
-const BK_DUGUM=[["kullanicilar",1],["urunler",1],["dosyalar",1],["dosyaPdf",1],["dosyaFoto",1],["stokKalem",1],["stokHareket",1],["tedarikciler",1],["siparisler",1],["sevkAdresleri",1],["sevkTalimat",1],["tahsilatlar",1],["granulcular",1],["granulKayit",1],["fiyatlar",2],["isEmirleri",1],["isHareket",2],["etiketGecmis",2],["etiketSablon",2],["ayarlar",1],["cop",1],["denetim",1],["fotoTam",1]];
+const BK_DUGUM=[["kullanicilar",1],["urunler",1],["dosyalar",1],["dosyaPdf",1],["dosyaFoto",1],["stokKalem",1],["stokHareket",1],["tedarikciler",1],["siparisler",1],["sevkAdresleri",1],["sevkTalimat",1],["tahsilatlar",1],["granulcular",1],["granulKayit",1],["fiyatlar",2],["isEmirleri",1],["isFiyat",1],["isHareket",2],["etiketGecmis",2],["etiketSablon",2],["ayarlar",1],["cop",1],["denetim",1],["fotoTam",1]];
 const bkFotoMu=v=>typeof v==="string"&&(v.slice(0,5)==="data:"||v.length>5000);
 function bkTemizle(v,yerine){ // fotoğraf (base64) alanlarını çıkar/yer tutucu koy
   if(bkFotoMu(v))return yerine;
@@ -2132,11 +2132,24 @@ function hrkObj(o){return Object.assign({kim:ad(),uid:user.uid,zaman:firebase.da
 function hrkEk(up,id,o){up["isHareket/"+id+"/"+db.ref("isHareket/"+id).push().key]=hrkObj(o);if(window.bilHrk)window.bilHrk(up,id,o);return up} /* v122: bildirim, kayıt başarıyla yazılınca gider (bildirim.js) */
 function hrkYaz(id,o){return db.ref("isHareket/"+id).push().set(hrkObj(o))}
 var isKilit=new Set(),iLimit=300,iSon={},iAkt={},iAktRef=[];
-function isKapat(){if(iRef){iRef.off();iRef=null}iAktRef.forEach(r=>r.off());iAktRef=[];iAkt={}}
+/* v238: İŞ EMRİ FİYATI AYRI YERDE — isFiyat/{iş id} {fiyat, fiyatS, kdvDahil, paraBirimi}. Yalnız «fiyat» yetkisi olan okur/yazar (rules.json);
+   operatörün telefonuna fiyat hiç inmez. Ekranlar eskisi gibi e.fiyat okur: fiyEk() yetkili kişide fiyatı kayda ekler, yetkisizde eski kalıntıyı da siler.
+   Eski sürümün isEmirleri'ne yazdığı fiyat varsa o geçerlidir; gece yönetim işi (fiyat-tasi) isFiyat'a taşır. */
+const FIY=["fiyat","fiyatS","kdvDahil","paraBirimi"];
+var iFiy={},iFiyOk=false,iFiyRef=null;
+const fiyVar=o=>!!o&&(+o.fiyat>0||!!(o.fiyatS&&Object.keys(o.fiyatS).length));
+function fiyEk(id,o){const x=Object.assign({},o);FIY.forEach(k=>{delete x[k]});if(!islemYap("fiyat"))return x;
+  const p=fiyVar(o)?o:iFiy[id]||{};FIY.forEach(k=>{if(p[k]!=null)x[k]=p[k]});return x}
+function fiyKapat(){if(iFiyRef){iFiyRef.off();iFiyRef=null}iFiy={};iFiyOk=false}
+function fiyYukle(){fiyKapat();if(!islemYap("fiyat"))return;iFiyRef=db.ref("isFiyat");
+  iFiyRef.on("value",s=>{iFiy=s.val()||{};iFiyOk=true;isBirles()},e=>toast("İş emri fiyatları okunamadı: "+errText(e)))}
+/* iş emri çöp kutusuna giderken yanında gidecek kayıtlar */
+const isEkler=id=>(isAdmin()?["isHareket/"+id,"etiketGecmis/"+id]:[]).concat(islemYap("fiyat")?["isFiyat/"+id]:[]);
+function isKapat(){fiyKapat();if(iRef){iRef.off();iRef=null}iAktRef.forEach(r=>r.off());iAktRef=[];iAkt={}}
 /* Son iLimit kayıt + üretimdeki (bitmemiş) TÜM iş emirleri birleştirilir: eski ama hâlâ üretimde olan iş listeden kaybolmaz */
 function isBirles(){const m={};Object.keys(iAkt).forEach(s=>Object.assign(m,iAkt[s]));Object.assign(m,iSon);
-  isE=Object.keys(m).map(k=>Object.assign({id:k},m[k])).sort((a,b)=>(b.eklenmeTarihi||0)-(a.eklenmeTarihi||0));isListele()}
-function isYukle(){isKapat();iRef=db.ref("isEmirleri").orderByChild("eklenmeTarihi").limitToLast(iLimit);
+  isE=Object.keys(m).map(k=>Object.assign({id:k},fiyEk(k,m[k]))).sort((a,b)=>(b.eklenmeTarihi||0)-(a.eklenmeTarihi||0));isListele()}
+function isYukle(){isKapat();fiyYukle();iRef=db.ref("isEmirleri").orderByChild("eklenmeTarihi").limitToLast(iLimit);
   iRef.on("value",s=>{iSon=s.val()||{};isBirles()},
   e=>toast("İş emirleri okunamadı: "+errText(e)+" (Firebase kurallarını güncellediniz mi?)"));
   iAktRef=["etiket","ekstruder","baski","kesim","depo"].map(st=>{const r=db.ref("isEmirleri").orderByChild("asama").equalTo(st);
@@ -2295,7 +2308,7 @@ function isKart(e){
 }
 /* v172: tek ve toplu silmede ortak (sessiz=true → toast yok, sonuç döner) */
 async function isSilYap(e,sessiz){
-      await silCop("isEmirleri",e.id,e.no||"İş emri",isAdmin()?["isHareket/"+e.id,"etiketGecmis/"+e.id]:[]);
+      await silCop("isEmirleri",e.id,e.no||"İş emri",isEkler(e.id));
       if(window.bil)bil(["as_"+e.asama,"u_"+(e.ekleyenUid||""),"yon"],{t:"is",ik:"🗑️",b:"🗑️ İş emri silindi: "+(e.no||""),m:[e.musteri,e.isAdi,"aşama: "+String(ASL[e.asama]||e.asama||"").replace(/^\S+\s/,"")].filter(Boolean).join(" · ")});
       if(e.aktarildi||e.aktarKeys){let sk=0,kal=0;
         for(const k of Object.keys(e.aktarKeys||{})){if(e.aktarKeys[k]==="stok")continue;try{const x=await db.ref("urunler/"+k).once("value");
@@ -2401,7 +2414,7 @@ async function qrIsle(txt){
     try{
       for(const k of [...new Set([no,no.toUpperCase()])]){
         const s=await db.ref("isEmirleri").orderByChild("no").equalTo(k).limitToFirst(1).once("value"),v=s.val();
-        if(v){const id=Object.keys(v)[0];e=Object.assign({id},v[id]);break}
+        if(v){const id=Object.keys(v)[0];e=Object.assign({id},fiyEk(id,v[id]));break}
       }
     }catch(err){toast("Arama hatası: "+errText(err));return}
   }
@@ -2421,7 +2434,7 @@ function qrAc(e){
   qrDurdur();qrAcikId=e.id;qrCache[e.id]=e;
   qrRef=db.ref("isEmirleri/"+e.id);
   qrRef.on("value",s=>{const v=s.val();if(!v){qrCache[e.id]=null;delete qrCache[e.id];$("qrBody").innerHTML='<div class="empty">Bu iş emri silinmiş.</div>';return}
-    qrCache[e.id]=Object.assign({id:e.id},v);qrCiz()},er=>toast("İş emri okunamadı: "+errText(er)));
+    qrCache[e.id]=Object.assign({id:e.id},fiyEk(e.id,v));qrCiz()},er=>toast("İş emri okunamadı: "+errText(er)));
   qrCiz();const d=$("qrDlg");if(!d.open)d.showModal();isfSigdir()}
 function qrDurdur(){if(qrRef){qrRef.off();qrRef=null}}
 $("qrDlg").addEventListener("close",()=>{qrDurdur();qrAcikId=null});
@@ -2691,6 +2704,7 @@ function isYazdir(e){
 const canIsAc=()=>!!rec&&(rec.yonetici===true||islemYap("isAc")); /* adım 1: tablodan okunur, sonuç eskisiyle aynı */
 const PB={TRY:"₺",USD:"$",EUR:"€"};
 function iAc(e){
+  if(e&&islemYap("fiyat")&&!iFiyOk){toast("Fiyatlar yükleniyor, birkaç saniye sonra yeniden deneyin.");return} /* boş fiyatla açılıp kayıtlı fiyatın silinmesi önlenir */
   iEdit=e||null;const v=e||{},C=e?icolsTum(e):[];$("iT").textContent=e?"İş emrini düzenle":"Yeni iş emri";$("iGet").style.display=e?"none":"";$("iE").textContent="";
   [["iNo","no"],["iMu","musteri"],["iAdi","isAdi"],["iSt","stok"],["iFx","fx"],["iFo","formul"]].forEach(([i,f])=>$(i).value=v[f]||"");
   if(!e)$("iNo").value=iNext();iDL();
@@ -2729,15 +2743,19 @@ $("iOk").onclick=async()=>{
   if(islemYap("fiyat")){const fy=parseFloat(g("iFy").replace(",","."));d.fiyat=fy>0?fy:null;d.kdvDahil=!(/^F/i.test(g("iFx"))&&$("iKd").checked);d.paraBirimi=$("iPb").value;
     /* v176: ölçüye (sütuna) ayrı fiyat — boş olan sütun ana fiyatı kullanır */
     const fs={};[0,1,2].forEach(n=>{const x=parseFloat(($("iFyS"+n).value||"").replace(",","."));if(x>0&&SK[n]&&!SK[n]._bos)fs[n]=x});d.fiyatS=Object.keys(fs).length?fs:null}
+  /* v238: fiyat alanları iş emrinden ayrılır → isFiyat/{id} */
+  let FP=null;if(islemYap("fiyat")){const p={};FIY.forEach(k=>{if(d[k]!=null)p[k]=d[k];delete d[k]});if(fiyVar(p))FP=p}
   $("iOk").disabled=true;let woMsg=null;
   try{
     if(iEdit){d.duzenleyen=ad();if(!d.baskiVar&&iEdit.asama==="baski")d.asama=d.kesimYok?"depo":"kesim";else if(d.kesimYok&&iEdit.asama==="kesim")d.asama="depo";
       const up={};Object.keys(d).forEach(k=>{up["isEmirleri/"+iEdit.id+"/"+k]=d[k]});
+      if(islemYap("fiyat")){const id=iEdit.id,ham=iSon[id]||Object.values(iAkt).map(m=>m[id]).find(Boolean)||{};FIY.forEach(k=>{if(ham[k]!=null)up["isEmirleri/"+id+"/"+k]=null}); /* eski yerdeki kalıntı */
+        const sr=o=>JSON.stringify(FIY.map(k=>(o&&o[k])??null));if(sr(FP)!==sr(iFiy[id]))up["isFiyat/"+id]=FP}
       {const M=window.makFormOku?makFormOku(iEdit):{};Object.keys(M).forEach(a=>{up["isEmirleri/"+iEdit.id+"/mak/"+a]=M[a]})}
       hrkEk(up,iEdit.id,d.asama?{tur:"duzenle",kimden:iEdit.asama,kime:d.asama}:{tur:"duzenle"});await db.ref().update(up)}
     else{Object.assign(d,{asama:"etiket",ekleyen:ad(),ekleyenUid:user.uid,eklenmeTarihi:firebase.database.ServerValue.TIMESTAMP});
       {const M=window.makFormOku?makFormOku({}):{};Object.keys(M).forEach(a=>{if(!M[a])delete M[a]});if(Object.keys(M).length)d.mak=M}
-      const nk=db.ref("isEmirleri").push().key,up={};up["isEmirleri/"+nk]=d;hrkEk(up,nk,{tur:"olustur",kime:"etiket"});await db.ref().update(up);
+      const nk=db.ref("isEmirleri").push().key,up={};up["isEmirleri/"+nk]=d;if(FP)up["isFiyat/"+nk]=FP;hrkEk(up,nk,{tur:"olustur",kime:"etiket"});await db.ref().update(up);
       woMsg=["🆕 Yeni iş emri "+no,"🆕 *Yeni iş emri "+no+"*\nMüşteri: "+d.musteri+(d.isAdi?"\nİş: "+d.isAdi:"")+(d.stok?"\nStok: "+d.stok:"")+"\nMiktar: "+fmt(S.reduce((a,c)=>a+c.kg,0))+" kg"+(d.baskiVar?"\n🖨️ Baskılı":"")]}
     $("iDlg").close();toast("İş emri kaydedildi");
   }catch(e){err(errText(e))}
