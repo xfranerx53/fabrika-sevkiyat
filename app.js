@@ -2410,6 +2410,7 @@ $("iList").onclick=isListTik;$("uList").onclick=isListTik;
 var qrCache={},qrAcikId=null,qrRef=null,qrBekle=(function(){
   var v=null;try{v=new URLSearchParams(location.search).get("is")}catch(e){}
   try{if(v)sessionStorage.setItem("qrIs",v);else v=sessionStorage.getItem("qrIs")}catch(e){}
+  window.__kur=/[?&]kur\b/.test(location.search); /* v247: kur.js okur */
   try{if(location.search)history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   return v||null})();
 function isBulId(id){return isE.find(x=>x.id===id)||qrCache[id]||null}

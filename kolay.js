@@ -47,8 +47,8 @@
 
   /* ---------- 3) davet ---------- */
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-davet]");if(!b||!isAdmin())return;
-    const k=b.dataset.davet,a=b.dataset.dad||"",l=location.origin+location.pathname.replace(/index\.html$/,"")+"#k="+encodeURIComponent(k);
-    const m="Merhaba "+a+",\nMAG AMBALAJ fabrika programı hesabınız hazır.\n\n1) Bu bağlantıyı telefonunuzda Chrome (iPhone'da Safari) ile açın:\n"+l+"\n2) Kullanıcı adınız: "+k+"\n   Şifrenizi yöneticinizden alın.\n3) Açılınca «🔔 Aç» deyip bildirime izin verin.\n4) Ana ekrana ekleyin: Chrome'da ⋮ › Ana ekrana ekle, iPhone'da Paylaş › Ana Ekrana Ekle.\n\nTakılırsanız ekrandaki ❓ düğmesine sorun.";
+    const k=b.dataset.davet,a=b.dataset.dad||"",l=window.kurBaglanti?kurBaglanti(k):location.origin+location.pathname.replace(/index\.html$/,"")+"#k="+encodeURIComponent(k);
+    const m="Merhaba "+a+",\nMAG AMBALAJ fabrika programını telefonunuza kurun.\n\n1) Bağlantıya dokunun, ekranda yazanı yapın (Android'de «Telefona yükle», iPhone'da Paylaş › Ana Ekrana Ekle):\n"+l+"\n2) Ana ekrandaki «Fabrika» simgesinden açın.\n3) Kullanıcı adınız: "+k+"\n   Şifrenizi yöneticinizden alın.\n4) «🔔 Aç» deyip bildirime izin verin.\n\nTakılırsanız ekrandaki ❓ düğmesine sorun."; /* v247: kur.js */
     window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank")});
   try{const m=String(location.hash||"").match(/[#&]k=([^&]+)/);if(m){const k=decodeURIComponent(m[1]).toLowerCase();history.replaceState(null,"",location.pathname+location.search);if(/^[a-z0-9._-]{3,20}$/.test(k)&&!$("lk").value)$("lk").value=k}}catch(e){}
 
