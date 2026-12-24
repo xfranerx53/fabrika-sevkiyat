@@ -79,11 +79,12 @@
     if(h>A4H-4)P.firstElementChild.style.transform="scale("+((A4H-4)/h)+")";
     document.title=adi(o).replace(/\.pdf$/,"");window.onafterprint=function(){document.title=t;P.innerHTML="";s.remove();window.onafterprint=null};setTimeout(function(){window.print()},300)}
 
+  var kutuAcik=function(){var k=$("dSpf");return!!(k&&k.open)};window.sipFormAyar=async function(){await ayarOku();ayarAc2()}; /* v243: Yönetici Paneli › Ayarlar */
   function ayarAc2(){var d=$("dSpfA");if(!d){d=document.createElement("dialog");d.id="dSpfA";document.body.appendChild(d)}
     d.innerHTML='<h3 style="margin-bottom:6px">⚙️ Form yazıları</h3><label for="sfa1">Firma başlığı ve fatura bilgileri</label><textarea id="sfa1" rows="5" maxlength="600"></textarea><label for="sfa2" style="margin-top:8px">Şartlar (her satır bir madde)</label><textarea id="sfa2" rows="11" maxlength="4000"></textarea><label for="sfa3" style="margin-top:8px">Alt uyarı</label><textarea id="sfa3" rows="3" maxlength="600"></textarea><div class="err" id="sfaE" style="margin-top:6px"></div><div style="display:flex;gap:8px"><button type="button" class="btn b6" id="sfaX">Vazgeç</button><button type="button" class="btn b1" id="sfaK">Kaydet</button></div>';
     $("sfa1").value=T("ust");$("sfa2").value=T("sart");$("sfa3").value=T("alt");$("sfaX").onclick=function(){d.close()};
     $("sfaK").onclick=async function(){var v={ust:$("sfa1").value.trim(),sart:$("sfa2").value.trim(),alt:$("sfa3").value.trim()};if(!v.ust)return void($("sfaE").textContent="Firma başlığı gerekli.");
-      try{await db.ref("ayarlar/siparisForm").update(Object.assign({kim:String(rec.ad||"").slice(0,100),z:firebase.database.ServerValue.TIMESTAMP},v));ay=Object.assign({},ay,v);d.close();sfAc(acikId);toast("Kaydedildi")}catch(e){$("sfaE").textContent=errText(e)}};d.showModal()}
+      try{await db.ref("ayarlar/siparisForm").update(Object.assign({kim:String(rec.ad||"").slice(0,100),z:firebase.database.ServerValue.TIMESTAMP},v));ay=Object.assign({},ay,v);d.close();if(kutuAcik())sfAc(acikId);toast("Kaydedildi")}catch(e){$("sfaE").textContent=errText(e)}};d.showModal()}
 
   /* sıradaki sipariş no: yıl (2 hane) + sıra (26004, 26005 …). Excel'de en son 26003 vardı. */
   window.sfNo=function(){var y=new Date().getFullYear()%100,m=y===26?26003:y*1000;sSip.forEach(function(o){var n=+o.no;if(Math.floor(n/1000)===y&&n>m)m=n});return String(m+1)};

@@ -64,6 +64,7 @@
   window.makFormCiz=function(j){var k=el("iMak");if(!k)return;if(!planYetki()){k.innerHTML="";return}
     k.innerHTML='<div style="font-weight:800;margin:10px 0 4px">🏭 MAKİNE <span style="font-weight:400;color:#667085">(isteğe bağlı)</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+URAS.map(function(a){return secimHtml(a,isMak(j,a))}).join("")+'</div>';makFormGoster()};
   function makFormGoster(){var k=el("iMak");if(!k)return;var G=planAs(el("iBv").checked,el("iKy").checked);k.querySelectorAll("[data-maks]").forEach(function(s){s.parentNode.style.display=G.indexOf(s.dataset.maks)<0?"none":""})}
+  window.makFormTazele=makFormGoster;
   document.addEventListener("change",function(ev){var t=ev.target;if(t&&(t.id==="iBv"||t.id==="iKy"))makFormGoster()});
   /* formdan yalnız değişen seçimler: {aşama: makine id | null} */
   window.makFormOku=function(j){var k=el("iMak"),o={};if(!k)return o;k.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks,v=s.parentNode.style.display==="none"?"":s.value;if(v!==isMak(j,a))o[a]=v||null});return o};
@@ -115,6 +116,8 @@
         if(!m){E.textContent="Makineyi seçin.";return}if(durum==="dikkat"&&!not){E.textContent="Dikkat edilecek şeyi nota yazın.";return}
         var o={uid:me(),k:benAd(),as:as,mk:m.id,mad:m.ad,durum:durum,z:TS()};if(el("vtIs").value)o.isNo=el("vtIs").value.slice(0,20);if(kal>0)o.kalan=Math.min(kal,100000);if(not)o.not=not.slice(0,400);
         this.disabled=true;try{await db.ref("vardiyaTeslim").push().set(o);d.close();toast("✓ Vardiya teslim notu kaydedildi")}catch(er){this.disabled=false;E.textContent=hata(er)}}};
+    d.innerHTML=""; /* v243: kaydedilmiş eski not bir sonraki açılışta geri gelmesin */
+    d._tskEk={ad:"vardiya notu",al:function(){return[secM,durum]},koy:function(v){secM=v[0];durum=v[1];ciz()}};d.dataset.tsk="yeni-"+as;
     ciz();d.showModal()}
   async function teslimKontrol(){var as=benimAs();if(!as||adm()||teslimBakildi[me()])return;teslimBakildi[me()]=1;
     try{var v=(await db.ref("vardiyaTeslim").orderByChild("z").startAt(Date.now()-16*36e5).once("value")).val()||{};

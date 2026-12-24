@@ -243,10 +243,11 @@
     ALAN.forEach(function(a){var v=x?+x[a[0]]:0;$(a[1]).value=v?String(v).replace(".",","):""});
     $("grKp").value="";
     $("grAc").value=x?(x.aciklama||""):"";$("grAc").placeholder=T.ac;$("grE").textContent="";onizle();
-    $("dGr").showModal();
+    $("dGr").dataset.tsk=x?x.id:"yeni-"+t+"-"+sec;$("dGr").showModal();
     setTimeout(function(){var f=T.f[0],a=ALAN.find(function(z){return z[0]===f});if(a&&!x)$(a[1]).focus()},60);
   }
   $("grB").onclick=function(e){var b=e.target.closest("button[data-t]");if(b&&secili())ac(b.dataset.t,null)};
+  if(window.taslakEk)taslakEk("dGr",{ad:"granül kaydı",sonra:onizle});
   $("grX").onclick=function(){$("dGr").close()};
   ALAN.forEach(function(a){$(a[1]).oninput=function(){if(a[0]==="kdv")$("grKp").value="";onizle()}});
   $("grKp").onchange=onizle;

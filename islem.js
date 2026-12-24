@@ -77,9 +77,17 @@
   var ALAN={asama:"aşama",musteri:"müşteri",isAdi:"işin adı",siparis:"ölçüler",kg:"kg",en:"en",boy:"boy",mikron:"mikron",fiyat:"fiyat",fiyatS:"ölçü fiyatı",
     termin:"termin",spNo:"SP no",durum:"durum",not:"not",notU:"not",notB:"not",urunAdi:"ürün adı",formul:"formül",tik:"tik",log:"aşama kaydı",
     adet:"adet",paket:"paket",ad:"ad",rol:"rol",onay:"onay",yonetici:"yönetici",izin:"izin",baskiVar:"baskı",fx:"F/X",korona:"korona",renk:"renk"};
+  var DURUM={hazir:"Hazır ürün",sevk_edilecek:"Sevk edilecek",sevk_edildi:"Teslim edildi",bekliyor:"Bekliyor",yapildi:"Yapıldı",alindi:"Alındı",geldi:"Geldi"};
+  /* v243: kayıtların okunur adı (kod yerine). Önce geçmişteki değerlerden, bulunamazsa veritabanından tek tek okunur */
+  var ADA={urunler:["musteri"],dosyalar:["musteri"],sevkTalimat:["metin"],tahsilatlar:["cari"],stokKalem:["ad"],siparisler:["firma"],sevkAdresleri:["ad"],kullanicilar:["ad"],tedarikciler:["firma"],granulcular:["ad"],musteriler:["ad"],isEmirleri:["no"],isFiyat:["no"]},AD={},SORDU={};
+  var adB=function(v,n){if(!v||typeof v!=="object")return"";var a=(ADA[n]||[])[0];return String((a&&v[a])||v.no||v.ad||v.musteri||v.cari||v.firma||v.metin||v.baslik||v.unvan||"").replace(/\s+/g," ").slice(0,60)};
+  function adDoldur(){Object.keys(ham).forEach(function(k){var r=ham[k];(Array.isArray(r.d)?r.d:Object.values(r.d||{})).forEach(function(x){var sg=String(x.p).split("/");if(sg.length===2){var a=adB(J(x.s),sg[0])||adB(J(x.o),sg[0]);if(a)AD[sg[0]+"/"+sg[1]]=a}else if(sg.length===3&&(ADA[sg[0]]||[])[0]===sg[2]){var y=J(x.s)||J(x.o);if(typeof y==="string")AD[sg[0]+"/"+sg[1]]=y.slice(0,60)}})})}
+  async function adSor(L){var S=[];L.forEach(function(g){g.D.forEach(function(x){var sg=x.p.split("/"),k=sg[0]+"/"+sg[1];if(!ADA[sg[0]]||!sg[1]||AD[k]||SORDU[k])return;SORDU[k]=1;S.push([sg[0],sg[1],k])})});
+    if(!S.length)return false;S=S.slice(0,120);var n=0;await Promise.all(S.map(async function(y){var T=y[0]==="urunler"?["dosyalar","urunler"]:y[0]==="dosyalar"?["dosyalar"]:y[0]==="isFiyat"?["isEmirleri"]:[y[0]];for(var i=0;i<T.length;i++){try{var v=(await firebase.database().ref(T[i]+"/"+y[1]+"/"+ADA[y[0]][0]).once("value")).val();if(v){AD[y[2]]=String(v).replace(/\s+/g," ").slice(0,60);n++;return}}catch(e){}}}));return n>0}
   var J=function(s){if(s==null||s===BILINMEZ||s==="§büyük")return undefined;try{return JSON.parse(s)}catch(e){return undefined}};
   function kisa(v){if(v===undefined)return"?";if(v===null)return"(yok)";if(typeof v==="boolean")return v?"evet":"hayır";
     if(typeof v==="number"){if(v>1e12&&v<2e12)try{return new Date(v).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){}return String(v)}
+    if(typeof v==="string"&&DURUM[v])return DURUM[v];
     if(typeof v==="string"){var t=(typeof ASL!=="undefined"&&ASL[v])?ASL[v]:v;return t.length>40?t.slice(0,38)+"…":t}
     if(v&&v[".sv"])return"(saat)";var n=Object.keys(v).length;return "{"+n+" alan}"}
   function duz(v,on,out,d){if(v&&typeof v==="object"&&!v[".sv"]&&d<6){Object.keys(v).forEach(function(k){duz(v[k],on?on+"/"+k:k,out,d+1)});if(!Object.keys(v).length)out[on]=v}else out[on]=v;return out}
@@ -94,12 +102,39 @@
         if(!ad_){var c=aninda("isEmirleri/"+id+"/no");ad_=(c&&c.v)||id}}
       else if(sg.length===2&&v&&typeof v==="object")ad_=v.no||v.ad||v.adi||v.musteri||v.cari||v.unvan||v.urunAdi||id;
       else ad_=id}catch(e){ad_=id}
+    if(!ad_||ad_===id)ad_=AD[n+"/"+id]||(/^-[\w-]{15,}$/.test(id)?"":id);
     return {etk:etk,ad:ad_,alan:sg.slice(2).join("/")}}
   function alanAd(a){var sg=a.split("/"),o=[];sg.forEach(function(x,i){if(/^\d+$/.test(x)){if(sg[i-1]==="siparis"){o.pop();o.push((+x+1)+". ölçü")}else o.push((+x+1)+".")}else o.push(ALAN[x]||x)});return o.join(" › ")}
   function satirlar(gr){var L=[];gr.D.forEach(function(x){var k=kimlik(x.p,x);farklar(x).slice(0,10).forEach(function(f){
-    var al=[k.alan,f.a].filter(Boolean).join("/");L.push("<b>"+esc(k.etk)+" "+esc(k.ad)+"</b>"+(al?" · "+esc(alanAd(al)):"")+": "+esc(f.t))})});return L}
-  function ozet(gr){var S={};gr.D.forEach(function(x){var k=kimlik(x.p,x);S[k.etk+" "+k.ad]=1});var a=Object.keys(S);return a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"")}
+    var al=[k.alan,f.a].filter(Boolean).join("/");L.push("<b>"+esc((k.etk+" "+k.ad).trim())+"</b>"+(al?" · "+esc(alanAd(al)):"")+": "+esc(f.t))})});return L}
+  function ozet(gr){var S={};gr.D.forEach(function(x){var k=kimlik(x.p,x);S[(k.etk+" "+k.ad).trim()]=1});var a=Object.keys(S);return a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"")}
   var ham={},kisiler={};
+  /* v243: «ne yaptı» — değişikliklerden tek cümle */
+  function neYapti(g){var S=[],say={},ek=function(t,a){if(!say[t]){say[t]=[];S.push(t)}if(a&&say[t].indexOf(a)<0)say[t].push(a)},B=function(p){return AD[p]||""},yeni=function(x){return J(x.o)==null&&J(x.s)!=null},sil=function(x){return J(x.s)===null&&x.o!=="null"};
+    var no=function(id){var k=kimlik("isEmirleri/"+id,{});return k.ad},cop=g.D.some(function(x){return/^cop\/[^\/]+$/.test(x.p)&&yeni(x)}),dos=g.D.some(function(x){return/^dosyalar\/[^\/]+$/.test(x.p)&&yeni(x)});
+    g.D.forEach(function(x){var q=x.p.split("/"),n=q[0],id=q[1],a=q.slice(2).join("/"),v=J(x.s),k=n+"/"+id;
+      if(n==="cop"){if(q.length===2&&yeni(x))ek("Sildi (çöp kutusuna)",v&&v.baslik);else if(q.length===2&&sil(x))ek("Çöp kutusundan çıkardı",(J(x.o)||{}).baslik);return}
+      if(cop&&q.length===2&&sil(x))return;
+      if(n==="isEmirleri"){if(!a){if(yeni(x))ek("Yeni iş emri açtı",(v.no||"")+(v.musteri?" · "+v.musteri:""));else if(sil(x))ek("İş emri silindi",no(id));return}
+        if(a==="asama"){ek((ASL[v]||DURUM[v]||(v==="bitti"?"BİTEN":v))+" aşamasına geçirdi",no(id));return}
+        if(/^bas\//.test(a)||a==="bas"){ek(sil(x)?"Bekletti":"«Başladım» dedi",no(id));return}if(/^mak(\/|$)/.test(a)){ek("Makine seçti",no(id));return}if(/^tik(\/|$)/.test(a)){ek("Ölçüye tik koydu",no(id));return}
+        if(/^log\/depo/.test(a)){ek("Depoya giriş yaptı",no(id)+(v&&v.kg?" · "+v.kg+" kg":""));return}if(/^teslimK/.test(a)){ek("Kısmi sevk verdi",no(id));return}if(/^(aktarildi|aktarTarih|aktarKeys)/.test(a)){ek(sil(x)?"Sevkiyattan geri aldı":"Sevkiyata hazırladı",no(id));return}
+        if(/^(asamaT|etiketYapildi|etiketsiz|bekleAktar|duzenleyen|log)/.test(a))return;if(/^etiket/.test(a)){ek("Etiket hazırladı",no(id));return}ek("İş emrini düzenledi",no(id));return}
+      if(n==="isFiyat"){ek("Fiyat yazdı",no(id));return}
+      if(n==="urunler"){if(!a){if(yeni(x))ek("Sevkiyata ekledi",B(k));else if(!dos)ek("Sevkiyattan kaldırdı",B(k));return}
+        if(a==="durum"){ek({hazir:"Hazır ürünlere geri aldı",sevk_edilecek:"Sevk listesine aldı",sevk_edildi:"Teslim etti"}[v]||"Sevkiyat durumu değişti",B(k));return}if(/^geri/.test(a)){if(v!=null)ek("Geri gelen mal yazdı",B(k));return}ek("Sevkiyat kaydını düzenledi",B(k));return}
+      if(n==="dosyalar"){if(!a&&yeni(x))ek("Teslimi onayladı (Dosyalar'a geçti)",B(k));else ek("Dosya kaydını değiştirdi",B(k));return}
+      if(n==="sevkTalimat"){if(!a&&yeni(x))ek("Talimat verdi",B(k));else if(a==="durum")ek(v==="yapildi"?"Talimatı yaptı":"Talimatı yeniden açtı",B(k));else ek("Talimatı düzenledi",B(k));return}
+      if(n==="tahsilatlar"){if(!a&&yeni(x))ek("Tahsilat kaydı açtı",B(k));else ek(v==="alindi"?"Tahsil etti":"Tahsilatı düzenledi",B(k));return}
+      if(n==="stokKalem"){if(!a&&yeni(x))ek("Stok kalemi ekledi",B(k));else if(/^mik/.test(a))ek("Stok miktarı yazdı",B(k));else ek("Stok kalemini düzenledi",B(k));return}
+      if(n==="siparisler"){ek(!a&&yeni(x)?"Sipariş verdi":a==="durum"&&v==="geldi"?"Siparişi teslim aldı":"Siparişi düzenledi",B(k));return}
+      if(n==="kullanicilar"){ek({rol:"Rolünü değiştirdi",onay:v?"Hesabı onayladı":"Hesabı engelledi",yonetici:v?"Yönetici yaptı":"Yöneticiliğini aldı",ad:"Adını değiştirdi",cikisT:"Tüm cihazlardan çıkardı"}[a]||(/^izin/.test(a)?"İzinlerini değiştirdi":!a&&yeni(x)?"Yeni kişi ekledi":"Kişiyi değiştirdi"),B(k));return}
+      if(n==="stokHareket"||n==="stokSayim"){if(n==="stokSayim")ek("Stok sayımını bitirdi");return}
+      if(n==="ayarlar"||n==="vardiya"||n==="okumaAyar"){ek("Ayar değiştirdi");return}
+      ek((ETK[n]||n)+(yeni(x)?" ekledi":sil(x)?" sildi":" değiştirdi"),B(k))});
+    /* «kaldırdı / düzenledi» asıl işin yan etkisiyse yazılmaz */
+    if(S.length>1)S=S.filter(function(t){return!/( düzenledi|^Makine seçti|^Fiyat yazdı)$/.test(t)});if(!S.length)S=Object.keys(say).slice(0,1);
+    return S.slice(0,2).map(function(t){var L=say[t];return"<b>"+esc(t)+"</b>"+(L.length?": "+esc(L.slice(0,3).join(", "))+(L.length>3?" ve "+(L.length-3)+" kayıt daha":""):"")}).join(" · ")||"<b>"+esc(ozet(g))+"</b>"}
   function gruplar(){var G={};Object.keys(ham).forEach(function(key){var r=ham[key];var id=r.u+"|"+(r.g||key);
     var g=G[id]||(G[id]={id:id,u:r.u,k:r.k,z:r.z,e:r.e,keys:[],D:[],ga:null,gc:r.gc||null});
     g.keys.push(key);g.z=Math.max(g.z||0,r.z||0);if(r.ga)g.ga=r.ga;if(r.gc)g.gc=r.gc;
@@ -111,19 +146,17 @@
     catch(e){w.innerHTML='<div class="mut">Okunamadı: '+esc(errText(e))+'</div>';return}
     kisiler={};Object.keys(ham).forEach(function(k){var r=ham[k];if(r&&r.u)kisiler[r.u]=r.k||r.u});
     var sel=document.getElementById("igKisi");if(sel){var v=sel.value;sel.innerHTML='<option value="">Herkes</option>'+Object.keys(kisiler).sort(function(a,b){return String(kisiler[a]).localeCompare(String(kisiler[b]),"tr")}).map(function(u){return '<option value="'+esc(u)+'">'+esc(kisiler[u])+'</option>'}).join("");sel.value=v}
-    ciz();temizle()}
+    adDoldur();ciz();temizle();adSor(gruplar().filter(function(g){return!secKisi||g.u===secKisi}).slice(0,150)).then(function(d){if(d)ciz()})}
   function ciz(){var w=document.getElementById("igL");if(!w)return;var G=gruplar().filter(function(g){if(secKisi&&g.u!==secKisi)return false;
-      if(ara){var t=(g.k+" "+ozet(g)+" "+satirlar(g).join(" ")).toLocaleLowerCase("tr");if(t.indexOf(ara)<0)return false}return true});
+      if(ara){var t=(g.k+" "+neYapti(g)+" "+ozet(g)+" "+satirlar(g).join(" ")).toLocaleLowerCase("tr");if(t.indexOf(ara)<0)return false}return satirlar(g).length>0});
     if(!G.length){w.innerHTML='<div class="mut" style="padding:8px 0">Bu aralıkta işlem yok.</div>';return}
     var tarihOnce="";
     w.innerHTML=G.slice(0,400).map(function(g){var d=new Date(g.z||0),gt=d.toLocaleDateString("tr-TR",{weekday:"long",day:"2-digit",month:"long"}),
         st=d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}),L=satirlar(g),bil=g.D.some(function(x){return x.o===BILINMEZ||x.o==="§büyük"});
       var bas=gt!==tarihOnce?'<div class="igT">'+esc(gt)+'</div>':"";tarihOnce=gt;
-      return bas+'<div class="igK'+(g.ga?" ga":"")+'"><div class="igU"><b>'+esc(st)+'</b> · <b>'+esc(g.k||"?")+'</b>'+(g.e?' <span class="mut">('+esc(g.e)+')</span>':"")+(g.gc?' <span class="igE">↩ geri alma işlemi</span>':"")+'</div>'
-        +'<div class="igD">'+L.slice(0,3).join("<br>")+'</div>'
-        +(L.length>3?'<details><summary>+'+(L.length-3)+' değişiklik daha</summary><div class="igD">'+L.slice(3,60).join("<br>")+(L.length>60?"<br>…":"")+'</div></details>':"")
-        +(g.ga?'<div class="igE">✓ Geri alındı — '+esc(g.ga.k||"")+' · '+esc(new Date(g.ga.z||0).toLocaleString("tr-TR"))+'</div>'
-          :'<button type="button" class="btn sm b2" data-igga="'+esc(g.id)+'">↩ Geri al</button>'+(bil?'<span class="mut" style="font-size:12px"> · bir kısmının eski değeri bilinmiyor</span>':""))+'</div>'}).join("")
+      return bas+'<div class="igK'+(g.ga?" ga":"")+'"><span class="igS">'+esc(st.slice(0,5))+'</span><div class="igO"><div class="igN">'+neYapti(g)+'</div><small>'+esc(String(g.k||"?").replace(/\s*\([^)]*\)$/,""))+(g.gc?' · <span class="igE">geri alma işlemi</span>':"")+(g.ga?' · <span class="igE">✓ geri alındı ('+esc(String(g.ga.k||"").replace(/\s*\([^)]*\)$/,""))+')</span>':"")+(bil?" · bir kısmı geri alınamaz":"")+'</small>'
+        +'<details><summary>Ayrıntı ('+L.length+' değişiklik)</summary><div class="igD">'+L.slice(0,60).join("<br>")+(L.length>60?"<br>…":"")+'</div></details></div>'
+        +(g.ga?"":'<button type="button" class="ynB" data-igga="'+esc(g.id)+'">↩ Geri al</button>')+'</div>'}).join("")
       +(G.length>400?'<div class="mut">İlk 400 işlem gösteriliyor; kişi ya da arama ile daraltın.</div>':"")}
   function esit(a,b){if(b&&typeof b==="object"&&b[".sv"])return typeof a==="number";
     if(a&&b&&typeof a==="object"&&typeof b==="object"){var k=Object.keys(Object.assign({},a,b));return k.every(function(x){return esit(a[x]==null?null:a[x],b[x]==null?null:b[x])})}
@@ -155,22 +188,18 @@
   async function temizle(){try{var k="igTem",n=Date.now();if(+(localStorage.getItem(k)||0)>n-864e5)return;localStorage.setItem(k,String(n));
     var s=await firebase.database().ref("islemler").orderByChild("z").endAt(n-90*864e5).limitToFirst(500).once("value"),up={};
     s.forEach(function(c){up["islemler/"+c.key]=null});if(Object.keys(up).length)await oUpd.call(firebase.database().ref(),up)}catch(e){}}
-  /* Ayarlar'a bölüm */
-  function kur(){var d=document.getElementById("dAyar");if(!d||document.getElementById("igW"))return;
-    var s=document.createElement("details");s.className="ayB ayAdm";s.dataset.ay="ig";s.id="igW";
-    s.innerHTML='<summary>🕘 İşlem geçmişi ve geri al</summary><div class="ayI">'
-      +'<div class="mut" style="font-size:13px;margin-bottom:8px">Herkesin yaptığı her kayıt işlemi burada. Yanlış yapılan bir işlemi «↩ Geri al» ile eski haline döndürebilirsiniz. Kayıtlar 90 gün saklanır.</div>'
-      +'<div class="igF"><select id="igKisi"><option value="">Herkes</option></select><select id="igGun"><option value="1">Son 1 gün</option><option value="3" selected>Son 3 gün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select></div>'
-      +'<input id="igAra" placeholder="Ara: kişi, MG no, müşteri, alan…" style="margin:6px 0">'
-      +'<button type="button" class="btn sm b6" id="igYen" style="margin:0 0 8px">⟳ Yenile</button><div id="igL"></div></div>';
-    var yer=d.querySelector('[data-ay="kul"]');if(yer)yer.before(s);else d.appendChild(s);
-    s.addEventListener("toggle",function(){if(s.open)yukle()});
+  /* v243: Yönetici Paneli › «Geçmiş» sayfası (kabuk: yonetim.js) */
+  function kur(){var s=document.getElementById("ynGecmis");if(!s||document.getElementById("igL"))return;
+    s.innerHTML='<div class="ynF"><input id="igAra" type="search" placeholder="🔍 Ara: kişi, MG no, müşteri, alan…"><select id="igKisi" aria-label="Kişi"><option value="">Herkes</option></select><select id="igGun" aria-label="Süre"><option value="1">Son 1 gün</option><option value="3" selected>Son 3 gün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select><button type="button" class="ynB" id="igYen">⟳ Yenile</button></div>'
+      +'<p class="ynAc">Yapılan her kayıt burada. Yanlış bir işlemi «↩ Geri al» ile eski hâline döndürebilirsiniz. Kayıtlar 90 gün saklanır.</p><div id="igL"></div>';
     s.querySelector("#igKisi").onchange=function(){secKisi=this.value;ciz()};
     s.querySelector("#igGun").onchange=function(){gun=+this.value||3;yukle()};
     var tm;s.querySelector("#igAra").oninput=function(){var v=this.value;clearTimeout(tm);tm=setTimeout(function(){ara=v.trim().toLocaleLowerCase("tr");ciz()},250)};
     s.querySelector("#igYen").onclick=yukle;
-    s.addEventListener("click",function(e){var b=e.target.closest("[data-igga]");if(b){b.disabled=true;geriAl(b.dataset.igga).finally(function(){b.disabled=false})}});
-    if(window.ayarAc){var o=window.ayarAc;window.ayarAc=function(k){o(k==="ig"?null:k);if(k==="ig"){s.open=true;try{s.scrollIntoView({block:"start"})}catch(e){}}}}}
+    s.addEventListener("click",function(e){var b=e.target.closest("[data-igga]");if(b){b.disabled=true;geriAl(b.dataset.igga).finally(function(){b.disabled=false})}})}
+  /* sayfa açılınca; kisi verilirse yalnız onun işlemleri */
+  async function sayfa(kisi,adi){kur();secKisi=kisi||"";ara="";var a=document.getElementById("igAra");if(a)a.value="";await yukle();var k=document.getElementById("igKisi");if(!k)return;
+    if(secKisi&&![].some.call(k.options,function(o){return o.value===secKisi})){var o=document.createElement("option");o.value=secKisi;o.textContent=adi||"?";k.appendChild(o)}k.value=secKisi;ciz()}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",kur);else kur();
-  window.islemGecmisi={yukle:yukle};
+  window.islemGecmisi={yukle:yukle,sayfa:sayfa};
 })();
