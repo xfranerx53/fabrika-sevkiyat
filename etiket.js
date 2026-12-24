@@ -29,7 +29,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   var live=function(){return(window.isE||[]).find(function(x){return cur&&x.id===cur.id})||cur};
 
   /* ---- Etiket: işin adı / ÜRÜN / EBAT / KG ---- */
-  function row(t,k,n){return '<div class="lbr">'+(k?'<div class="lbc lbk" data-g="k"><span>'+k+'</span></div>':"")+'<div class="lbc"'+(n?' data-w="1"':"")+'><span>'+X(T(t))+'</span></div></div>'}
+  function row(t,k,n){return '<div class="lbr">'+(k?'<div class="lbc lbk" data-g="k"><span>'+k+'</span></div>':"")+'<div class="lbc" data-w="'+(n?1:0.8)+'"><span>'+X(T(t))+'</span></div></div>'}
   /* QR: etiketi okutan telefon / okuyucu uygulamayı bu iş emriyle açar */
   var qrMemo={};
   function qrUrl(no){return location.href.split(/[?#]/)[0].replace(/index\.html$/,"")+"?is="+encodeURIComponent(no)}
@@ -74,20 +74,22 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     if(c.mag)h+='<div class="lbf"><div class="lbc" data-g="f"><span>Cumhuriyet Mahallesi Meclis Caddesi No:62 Silivri/İSTANBUL</span></div><div class="lbc" data-g="f"><span>info@magambalaj.com</span></div><div class="lbc" data-g="f"><span>www.magambalaj.com</span></div></div>';
     return h+'</div>';
   }
-  /* v186: isim/işin adı tek satıra sıkışıp küçülmesin → kelimelerden bölünüp hücreye sığan EN BÜYÜK yazı boyutu (ikili arama) */
-  function fitWrap(c,s){
-    var av=c.clientWidth-parseFloat(getComputedStyle(c).paddingLeft)*2,ah=c.clientHeight;if(av<=0||ah<=0)return;
-    s.style.whiteSpace="normal";s.style.display="block";s.style.width=av+"px";s.style.textAlign="center";s.style.lineHeight="1.04";
-    var lo=5,hi=Math.max(6,Math.floor(ah*0.92)),best=5;
+  /* v186/v239: yazı, kelimelerden bölünebilir → hücreye sığan EN BÜYÜK yazı boyutu (ikili arama) */
+  function fitWrap(c,s,ust){
+    var ah=c.clientHeight*0.95;if(c.clientWidth<=6||ah<=0)return; /* 0.95: «İ» noktası / «Ş» çengeli çizgiye değmesin */
+    s.style.whiteSpace="normal";s.style.display="block";s.style.width="100%";s.style.textAlign="center";s.style.lineHeight="1.04";
+    var lo=5,hi=Math.max(6,Math.floor(c.clientHeight*(ust||0.82))),best=5;
     while(lo<=hi){var m=(lo+hi)>>1;s.style.fontSize=m+"px";
-      if(s.scrollHeight<=ah+0.5&&s.scrollWidth<=av+0.5){best=m;lo=m+1}else hi=m-1}
-    s.style.fontSize=best+"px"}
-  function fit(root){
+      if(s.scrollHeight<=ah+0.5&&s.scrollWidth<=s.clientWidth){best=m;lo=m+1}else hi=m-1}
+    s.style.fontSize=best+"px";
+    /* kelime hücreden uzunsa (yazı okunmayacak kadar küçülürse) harften böl */
+    if(best<9&&s.style.overflowWrap!=="anywhere"&&/\S{12,}/.test(s.textContent)){s.style.overflowWrap="anywhere";fitWrap(c,s,ust)}}
+  function fit1(root){
     root.querySelectorAll(".lbc").forEach(function(c){
       var s=c.firstElementChild;if(!s||s.tagName==="IMG")return;
-      if(c.dataset.w){fitWrap(c,s);return}
+      if(c.dataset.w){fitWrap(c,s,+c.dataset.w<1?+c.dataset.w:0);return}
       var av=c.clientWidth-parseFloat(getComputedStyle(c).paddingLeft)*2;
-      var sz=Math.max(6,Math.floor(c.clientHeight*(c.dataset.g==="f"?0.85:(c.dataset.g==="q"||c.classList.contains("qn")?0.7:0.82))));
+      var sz=Math.max(6,Math.floor(c.clientHeight*(c.dataset.g==="f"?0.85:c.dataset.g==="k"?0.76:(c.dataset.g==="q"||c.classList.contains("qn")?0.7:0.82))));
       s.style.fontSize=sz+"px";var w=s.offsetWidth;
       if(w>av&&w>0){sz=Math.max(5,Math.floor(sz*av/w));s.style.fontSize=sz+"px";var n=0;while(s.offsetWidth>av&&sz>5&&n++<40){sz--;s.style.fontSize=sz+"px"}}
     });
@@ -97,6 +99,11 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
       a.forEach(function(c){c.firstElementChild.style.fontSize=m+"px"});
     });
   }
+  /* v239: ölçü, kutuların SON boyuna göre alınmalı (bir yazı küçülünce komşu kutu değişebilir) → iki geçiş + son denetim: taşan yazı kalmaz */
+  function fit(root){fit1(root);fit1(root);
+    root.querySelectorAll(".lbc").forEach(function(c){var s=c.firstElementChild,n=0;if(!s||s.tagName==="IMG")return;
+      var av=c.clientWidth-parseFloat(getComputedStyle(c).paddingLeft)*2;
+      while(n++<60&&(s.scrollHeight>c.clientHeight+1||(c.dataset.w?s.scrollWidth>s.clientWidth+1:s.offsetWidth>av+1))){var z=parseFloat(s.style.fontSize);if(!(z>4))break;s.style.fontSize=(z-1)+"px"}})}
   function temizle(){var s=g("lbPage");if(s)s.remove();document.body.classList.remove("lblp");var p=g("lprn");p.innerHTML="";p.className=""}
 
   /* ---- Varsayılanlar (iş emrinden) ---- */
@@ -185,7 +192,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     P.style.transform="scale("+s+")";P.style.width=pw+"px";P.style.height=ph+"px";W.style.height=(ph*s+16)+"px";
     var qc=P.querySelector(".qrc"),qw=r.querySelector(".qrWarn");
     adetHint(r);
-    if(qw){var mm=qc?qc.offsetHeight*25.4/96:99;/* en az ~22 mm (test: 15 mm okunmuyor) */qw.style.display=qc&&mm<22?"block":"none";if(qc&&mm<22)qw.textContent="⚠️ QR çok küçük kalıyor (≈"+Math.round(mm)+" mm). Okunmayabilir: etiket boyunu büyütün veya QR'ı kapatın."}
+    if(qw){var mm=qc?Math.min(qc.offsetHeight,qc.offsetWidth)*25.4/96:99;/* en az ~22 mm (test: 15 mm okunmuyor) */qw.style.display=qc&&mm<22?"block":"none";if(qc&&mm<22)qw.textContent="⚠️ QR çok küçük kalıyor (≈"+Math.round(mm)+" mm). Okunmayabilir: etiket boyunu büyütün veya QR'ı kapatın."}
   }
   function prevAll(){g("lbRows").querySelectorAll(".lbrow").forEach(prevRow)}
   g("lbDlg").addEventListener("input",function(ev){var r=ev.target.closest(".lbrow");clearTimeout(prevAll.h);prevAll.h=setTimeout(function(){r&&!ev.target.closest("#lbMag,#lbW,#lbH")?prevRow(r):prevAll()},120)});

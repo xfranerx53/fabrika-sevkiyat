@@ -1,11 +1,11 @@
 /* ===================== SEVKİYAT TALİMATLARI =====================
-   Yönetici / Depo Görevlisi sevkiyat sorumlularına iş (talimat) verir: "A fabrikasından masura alınacak".
+   Yönetici / Depo Görevlisi / Muhasebe sevkiyat sorumlularına iş (talimat) verir: "A fabrikasından masura alınacak".
    Sevkiyat sorumlusu kendine verilenleri (veya "herkese" verilenleri) görür ve "Yaptım" der.
    Veri yolu: sevkTalimat/{id}  (app.js'teki db, user, rec, isAdmin, $, esc, toast, errText ortak kullanılır) */
 (function(){
   var ref=null,yuk=false,L=[],FM=6,TF=[],sek="bek";
   var rolSor=function(){return !!(rec&&rec.rol==="Sevkiyat Sorumlusu")};
-  var canAta=function(){return !!(rec&&rec.onay&&(isAdmin()||rec.rol==="Depo Görevlisi"))};
+  var canAta=function(){return !!(rec&&rec.onay&&(isAdmin()||rec.rol==="Depo Görevlisi"||rec.rol==="Muhasebe"))}; /* rules.json sevkTalimat ile aynı */
   var benim=function(x){return x.hedefUid==="*"||(user&&x.hedefUid===user.uid)};
   var gorunur=function(x){return canAta()||isAdmin()||!rolSor()||benim(x)};
   var yapabilir=function(x){return isAdmin()||(rolSor()&&benim(x))};
@@ -49,7 +49,7 @@
   window.talBaslat=function(){
     window.talDurdur();
     if(!rec||!rec.onay||!tahGor())return; /* sevkiyat yetkisi veya "tah" izni (Muhasebe) */
-    ref=db.ref("sevkTalimat").orderByChild("zaman").limitToLast(50);
+    ref=db.ref("sevkTalimat").orderByChild("zaman").limitToLast(150);
     ref.on("value",function(s){var v=s.val()||{};L=Object.keys(v).map(function(k){return Object.assign({id:k},v[k])});yuk=true;ciz();if(window.panoYenile)window.panoYenile()},
       function(e){toast("Talimatlar okunamadı: "+errText(e)+" (Firebase kuralını güncellediniz mi?)")});
   };

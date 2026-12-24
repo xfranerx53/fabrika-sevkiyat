@@ -19,7 +19,7 @@
     var o=A.filter(function(w){return B.some(function(x){return es(w,x)})}).length;if(!o)return 0;
     var ilk=es(A[0],B[0])&&A[0].length>=4;return Math.min(0.99,(o/Math.min(A.length,B.length))*0.6+(ilk?0.35:0)+(o>=2?0.1:0))}
   function konum(a){return window.adrKonum?window.adrKonum(a):null}
-  function yaz(){return typeof isAdmin==="function"&&isAdmin()||!!(typeof rec!=="undefined"&&rec&&rec.onay&&(rec.izin&&rec.izin.sevk===true||(!rec.izin||rec.izin.sevk!==false)&&(rec.rol==="Depo Görevlisi"||rec.rol==="Sevkiyat Sorumlusu")))}
+  function yaz(){return!!(typeof rec!=="undefined"&&rec&&rec.onay&&modGor("sevk"))} /* v239: YETKI tablosuyla aynı (Muhasebe dahil) */
   var ST={sek:"es",C:{},G:{},A:[],O:{},q:""};
 
   /* ---------------- 🗺 harita seçici ---------------- */

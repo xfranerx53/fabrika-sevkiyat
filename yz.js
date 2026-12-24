@@ -93,7 +93,7 @@
     var bag=function(ref,ad){ROTA.ref.push(ref);ref.on("value",function(s){var o=[];s.forEach(function(c){var v=c.val();if(v){v.__id=c.key;o.push(v)}});ham[ad]=o;tetik()},function(){ham[ad]=[];tetik()})};
     bag(db.ref("urunler").orderByChild("durum").equalTo("sevk_edilecek"),"u");
     bag(db.ref("sevkTalimat").orderByChild("zaman").limitToLast(150),"t");
-    bag(db.ref("tahsilatlar").orderByChild("zaman").limitToLast(300),"h");
+    if(tahsilatGor())bag(db.ref("tahsilatlar").orderByChild("zaman").limitToLast(300),"h");else ham.h=[]; /* v239: depo görevlisi tahsilat görmez */
     bag(db.ref("sevkAdresleri"),"a")}
   async function topla(ham){var uid=(firebase.auth().currentUser||{}).uid,adm=typeof isAdmin==="function"&&isAdmin(),D=[];
     ROTA.A=ham.a||[];
@@ -198,7 +198,7 @@
     otoSira(ROTA.fab);ROTA.kirli=D.length>0}
   function otoSira(S){var D=ROTA.D,K=sirala(S,ROTA.fab,D.filter(function(d){return d.k}));ROTA.sira=K.concat(D.filter(function(d){return!d.k})).map(function(d){return d.id})}
   function sirali(){var var_={};ROTA.D.forEach(function(d){var_[d.id]=d});return(ROTA.sira||[]).map(function(id){return var_[id]}).filter(Boolean)}
-  function yetkiYaz(){var r=(typeof rec!=="undefined"&&rec)||{},iz=r.izin||{};return(typeof isAdmin==="function"&&isAdmin())||iz.sevk===true||(iz.sevk!==false&&(r.rol==="Depo Görevlisi"||r.rol==="Sevkiyat Sorumlusu"))}
+  function yetkiYaz(){return typeof rec!=="undefined"&&!!rec&&modGor("sevk")} /* v239: Muhasebe dahil */
   function cizArac(el){var A=ROTA.arac,L=sirali(),kap=(window.ARAC_KAP||{})[A]||0,kg=L.reduce(function(t,d){return t+(d.kg||0)},0),K=L.filter(function(d){return d.k});
     var km_=K.length?turUzun(ROTA.bas||ROTA.fab,ROTA.fab,K):0,yol=Math.round(km_*1.3),dk=Math.round(yol/40*60+L.length*15);
     var h='<div style="font-size:13px;color:#667085;margin-bottom:6px">Sıra otomatik en kısa yola göre hazırlanır; isterseniz ↑ ↓ ile değiştirin ve <b>Sırayı kaydet</b>e basın — şoför de aynı sırayı görür.</div>';
@@ -238,7 +238,7 @@
   async function ac(){ROTA.arac=null;ROTA.sira=null;var d=dlg();d.querySelector("#yzBas").textContent="🤖 Yapay Zekâ — bugünkü iş";d.showModal();var B=d.querySelector("#yzB");B.textContent="Yükleniyor…";
     try{var s=await firebase.database().ref("ai").once("value").catch(function(){return null}),v=(s&&s.val())||null;
       /* v167: plan gece ajanının son turundan gelir; arada SİLİNEN ya da ilerletilen iş emirleri gösterilmesin, yeni açılanlar sona eklensin (canlı veriyle süzülür) */
-      if(v)try{var AS5=["etiket","ekstruder","baski","kesim","depo"],CA={};
+      if(v&&isVeriGor())try{var AS5=["etiket","ekstruder","baski","kesim","depo"],CA={};
         await Promise.all(AS5.map(function(a){return firebase.database().ref("isEmirleri").orderByChild("asama").equalTo(a).once("value").then(function(x){var o=x.val()||{};Object.keys(o).forEach(function(k){var j=o[k];if(j&&j.no)CA[j.no]=j})})}));
         var gun=function(j){var g=j.spTarih?Date.parse(j.spTarih+"T12:00:00+03:00"):(+j.eklenmeTarihi||0);return g?Math.floor((Date.now()-g)/864e5):0}; /* ajanla aynı: sipariş tarihinden bu yana */
         var kg=function(j){return Math.round(Object.keys(j.siparis||{}).reduce(function(t,k){var c=j.siparis[k];return t+(c&&!c._bos?(+c.kg||0):0)},0))};
@@ -252,7 +252,7 @@
           YK[a]={kg:Math.round(k),saat:Math.round(k/HZ[a]*10)/10,vardiya:Math.round(k/HZ[a]/12*10)/10}});v.yuk=YK}catch(er){}
       var rol=(typeof rec!=="undefined"&&rec&&rec.rol)||"",yon=typeof isAdmin==="function"&&isAdmin(),h=v?'<div style="color:#667085;font-size:13px">Son güncelleme: '+ts(v.t)+'</div>':'';
       var sofor=rol==="Sevkiyat Sorumlusu",asl=ROLAS[rol];
-      var rotaVar=sofor||yon||rol==="Depo Görevlisi";
+      var rotaVar=sofor||yon||modGor("sevk");
       if(rotaVar)h+='<div id="yzRota"></div>';
       if(!v){h+='<div style="color:#667085;margin-top:12px">İş sırası planı henüz yok. Gece ajanı ilk mesai turunda hazırlar.</div>';B.innerHTML=h;if(rotaVar)rotaKur(B.querySelector("#yzRota"));return}
       var gor=asl||(sofor?[]:["etiket","ekstruder","baski","kesim","depo"]);
