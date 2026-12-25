@@ -696,6 +696,24 @@
           "$other": {
             ".validate": "false"
           }
+        },
+        "stokG": {
+          ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('sevk').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('sevk').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))) && (root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('stok').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('stok').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe')))))",
+          ".validate": "newData.hasChildren(['kim', 'zaman', 'k'])",
+          "kim": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "zaman": {
+            ".validate": "newData.isNumber()"
+          },
+          "k": {
+            "$i": {
+              ".validate": "newData.hasChildren(['id', 'ad', 'mik'])"
+            }
+          },
+          "$other": {
+            ".validate": "false"
+          }
         }
       }
     },
@@ -704,11 +722,23 @@
       "$id": {
         ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('fiyat').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('fiyat').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe')))))",
         ".validate": "newData.child('fiyat').exists() || newData.child('fiyatS').exists()",
-        "fiyat": { ".validate": "newData.isNumber() && newData.val() > 0" },
-        "fiyatS": { "$i": { ".validate": "$i.matches(/^[012]$/) && newData.isNumber() && newData.val() > 0" } },
-        "kdvDahil": { ".validate": "newData.isBoolean()" },
-        "paraBirimi": { ".validate": "newData.isString() && newData.val().length <= 3" },
-        "$other": { ".validate": "false" }
+        "fiyat": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "fiyatS": {
+          "$i": {
+            ".validate": "$i.matches(/^[012]$/) && newData.isNumber() && newData.val() > 0"
+          }
+        },
+        "kdvDahil": {
+          ".validate": "newData.isBoolean()"
+        },
+        "paraBirimi": {
+          ".validate": "newData.isString() && newData.val().length <= 3"
+        },
+        "$other": {
+          ".validate": "false"
+        }
       }
     },
     "isHareket": {

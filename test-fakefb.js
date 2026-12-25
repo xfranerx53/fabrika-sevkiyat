@@ -4,7 +4,7 @@ var DB=window.__DB=window.__DB||{},L=[],TS={".sv":"timestamp"},kc=0;
 function P(p){return String(p||"").split("/").filter(Boolean)}
 function get(p){var o=DB;for(var s of P(p)){if(o==null||typeof o!=="object")return null;o=o[s]}return o===undefined?null:o}
 function res(v){if(v&&typeof v==="object"){if(v[".sv"])return Date.now();if(Array.isArray(v)){var a={};v.forEach(function(x,i){if(x!=null)a[i]=res(x)});return a}var o={};for(var k in v){var r=res(v[k]);if(r!=null)o[k]=r}return Object.keys(o).length?o:null}return v}
-function put(p,v){v=res(v);var s=P(p);if(!s.length){window.__DB=DB=v||{};return}var o=DB;for(var i=0;i<s.length-1;i++){if(o[s[i]]==null||typeof o[s[i]]!=="object")o[s[i]]={};o=o[s[i]]}if(v==null)delete o[s[s.length-1]];else o[s[s.length-1]]=v}
+function put(p,v){if(v&&v[".sv"]&&typeof v[".sv"]==="object")v=(+get(p)||0)+v[".sv"].increment;v=res(v);var s=P(p);if(!s.length){window.__DB=DB=v||{};return}var o=DB;for(var i=0;i<s.length-1;i++){if(o[s[i]]==null||typeof o[s[i]]!=="object")o[s[i]]={};o=o[s[i]]}if(v==null)delete o[s[s.length-1]];else o[s[s.length-1]]=v}
 function fire(){setTimeout(function(){L.slice().forEach(function(l){l.r._emit(l)})},0)}
 function Snap(key,v,ord){this.key=key;this._v=v==null?null:JSON.parse(JSON.stringify(v));this._o=ord}
 Snap.prototype.val=function(){return this._v};Snap.prototype.exists=function(){return this._v!=null};
@@ -47,6 +47,6 @@ var authObj={currentUser:U,onAuthStateChanged:function(cb){setTimeout(function()
   signInWithEmailAndPassword:function(){return Promise.resolve({user:U})},createUserWithEmailAndPassword:function(){return Promise.resolve({user:U})},sendPasswordResetEmail:function(){return Promise.resolve()},useDeviceLanguage:function(){}};
 var fb=window.firebase={initializeApp:function(){return{}},apps:[{}],app:function(){return{}},auth:function(){return authObj},database:function(){return dbObj}};
 fb.auth.Auth={Persistence:{LOCAL:"local",SESSION:"session",NONE:"none"}};fb.auth.EmailAuthProvider={credential:function(){return{}}};
-fb.database.Reference=Ref;fb.database.ServerValue={TIMESTAMP:TS,increment:function(n){return n}};
+fb.database.Reference=Ref;fb.database.ServerValue={TIMESTAMP:TS,increment:function(n){return{".sv":{increment:n}}}};
 // .info/connected
 })();

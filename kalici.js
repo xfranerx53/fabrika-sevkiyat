@@ -45,6 +45,7 @@
   /* karar: "yaz" (up dolu) · "var" (zaten sunucuda) · "cakisma" */
   function karar(x,C){var up={},cak=false,n=0;x.d.forEach(function(d,i){var s=JSON.parse(d.s),c=C[i];
       if(c&&esit(c.v,s,x.z))return;
+      if(s&&s[".sv"]&&typeof s[".sv"]==="object"&&x.d.some(function(q,j){return/^stokHareket\//.test(q.p)&&C[j]&&C[j].v!==null}))return; /* v264: artırma/azaltma; hareket satırı sunucudaysa miktar da işlenmiştir (hepsi tek seferde yazılır) */
       if(/^(fotoTam|dosyaFoto)\//.test(d.p)){if(!c||c.v===null){up[d.p]=s;n++}return}
       var bil=d.o!==undefined&&d.o!==null&&!/^§/.test(d.o);
       if(c&&(bil?!esit(c.v,JSON.parse(d.o),0):c.v!==null)){cak=true;return}

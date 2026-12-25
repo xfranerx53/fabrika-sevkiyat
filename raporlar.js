@@ -52,7 +52,7 @@
       if(u.isEmriId)var_["i:"+u.isEmriId]=1;if(u.isEmriNo)var_["n:"+u.isEmriNo]=1;var_["k:"+k]=1});
     var gercek=function(id,e){if(e.aktarildi){
         if(e.aktarKeys&&Object.keys(e.aktarKeys).some(function(k){return var_["k:"+k]}))return true;
-        return !!(var_["i:"+id]||(e.no&&var_["n:"+e.no]))}
+        return !!(e.stokG||var_["i:"+id]||(e.no&&var_["n:"+e.no]))}
       return e.asama==="bitti"};
     Object.keys(D.is).forEach(function(id){var e=D.is[id],lg=e.log||{};
       [["ekstruder","ek"],["baski","ba"],["kesim","ke"],["depo","de"]].forEach(function(s){var x=lg[s[0]];if(!x||!x.zaman)return;
@@ -79,13 +79,13 @@
       for(var i=0;i<L.length;i++){if(L[i].t<=ts)r=L[i];else break}return(r||L[0]).h};
     /* 4) Malzeme tüketimi: stok çıkışları */
     var C={},KT={};
-    Object.keys(D.har).forEach(function(id){var h=D.har[id];if(h.tip==="giris")return;var d=dKey(h.zaman);if(!inR(d))return;
+    Object.keys(D.har).forEach(function(id){var h=D.har[id];if(h.tip==="giris"||/^(Üretim girişi geri|↩ İşlem geri)/.test(h.not||""))return;var d=dKey(h.zaman);if(!inR(d))return;
       var k=D.kal[h.kalemId],mik=h.mik&&typeof h.mik==="object"?h.mik:null;
       if(!mik&&h.miktar)mik={[(UN.find(function(x){return k&&x[1]===k.birim})||UN[0])[0]]:+h.miktar};if(!mik)return;
       var key=h.kalemId||h.ad,o=C[key]||(C[key]={ad:(k&&k.ad)||h.ad||"?",eb:(k&&k.ebat)||"",kat:(k&&k.kategori)||"Diğer",q:{},n:0,tut:0,fysiz:false,tq:0});
       o.n++;var a=A[d.slice(0,7)];
       Object.keys(mik).forEach(function(u){var q=+mik[u]||0;if(!(q>0))return;o.q[u]=(o.q[u]||0)+q;o.tq+=q;
-        if(adm){var p=fiyatAt(h.kalemId,u,h.zaman||0);if(p==null)o.fysiz=true;else{o.tut+=q*p;a.tuk+=q*p;T.tuk+=q*p;KT[o.kat]=(KT[o.kat]||0)+q*p}}})});
+        if(adm){var p=fiyatAt(h.kalemId,u,h.zaman||0);if(p==null){if(!/^Satış: /.test(h.not||""))o.fysiz=true} /* v264: kendi ürettiğimizin alış fiyatı olmaz */else{o.tut+=q*p;a.tuk+=q*p;T.tuk+=q*p;KT[o.kat]=(KT[o.kat]||0)+q*p}}})});
     if(adm)Object.keys(C).forEach(function(k){if(C[k].fysiz)T.mfysiz++});
     /* 5) Dönem alımı (teslim alınan) + mevcut stok değeri */
     var SV=0,SVn=0;
