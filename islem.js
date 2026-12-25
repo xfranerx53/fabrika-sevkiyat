@@ -29,6 +29,8 @@
   function aninda(p){var v,ok=false;try{var q=firebase.database().ref(p).once("value",function(s){v=s.val();ok=true},function(){});if(q&&q.catch)q.catch(function(){}) /* v212: okuma izni yoksa sessiz (yazma yine yapılır) */}catch(e){}return ok?{v:v}:null}
   function okuBekle(p){return new Promise(function(res){var bitti=false;var t=setTimeout(function(){if(!bitti){bitti=true;res(null)}},2500);
     try{firebase.database().ref(p).once("value").then(function(s){if(!bitti){bitti=true;clearTimeout(t);res({v:s.val()})}},function(){if(!bitti){bitti=true;clearTimeout(t);res(null)}})}catch(e){bitti=true;clearTimeout(t);res(null)}})}
+  /* v264: artırma (increment) yazılınca geçmişe sonuçtaki sayı yazılır */
+  function art(x){if(!/^\{"\.sv":\{"increment"/.test(x.s||""))return;try{var n=JSON.parse(x.s)[".sv"].increment,o=JSON.parse(x.o);if(o===null||typeof o==="number")x.s=js(Math.round(((o||0)+n)*1e6)/1e6)}catch(e){}}
   function gunlukYaz(D,g,ek){
     try{if(!D.length||typeof user==="undefined"||!user)return;
       /* tek kayıt çok büyümesin (toplam ~1,5 MB): en büyük değerler «büyük» diye işaretlenir (o kısım geri alınamaz) */
@@ -45,7 +47,7 @@
     if(!D.length||ek&&ek.atla)return calistir();
     var g=grup();
     var hepsi=function(){return D.every(function(x){var a=aninda(x.p);if(a){x.o=js(a.v);return true}return false})};
-    var yaz=function(){var p;window.__eskiD=D;try{p=calistir()}finally{window.__eskiD=null} /* v231: kalici.js eski değerleri buradan alır */var son=D.map(function(x){return {p:x.p,o:x.o==null?BILINMEZ:x.o,s:x.s}});
+    var yaz=function(){var p;window.__eskiD=D;try{p=calistir()}finally{window.__eskiD=null}D.forEach(art); /* v231: kalici.js eski değerleri buradan alır */var son=D.map(function(x){return {p:x.p,o:x.o==null?BILINMEZ:x.o,s:x.s}});
       try{p.then(function(){gunlukYaz(son,g,ek&&ek.gunluk)},function(){})}catch(e){}return p};
     if(!bekleyen&&hepsi())return yaz();
     bekleyen++;
@@ -111,22 +113,22 @@
   var ham={},kisiler={};
   /* v243: «ne yaptı» — değişikliklerden tek cümle */
   function neYapti(g){var S=[],say={},ek=function(t,a){if(!say[t]){say[t]=[];S.push(t)}if(a&&say[t].indexOf(a)<0)say[t].push(a)},B=function(p){return AD[p]||""},yeni=function(x){return J(x.o)==null&&J(x.s)!=null},sil=function(x){return J(x.s)===null&&x.o!=="null"};
-    var no=function(id){var k=kimlik("isEmirleri/"+id,{});return k.ad},cop=g.D.some(function(x){return/^cop\/[^\/]+$/.test(x.p)&&yeni(x)}),dos=g.D.some(function(x){return/^dosyalar\/[^\/]+$/.test(x.p)&&yeni(x)});
+    var no=function(id){var k=kimlik("isEmirleri/"+id,{});return k.ad},cop=g.D.some(function(x){return/^cop\/[^\/]+$/.test(x.p)&&yeni(x)}),dos=g.D.some(function(x){return/^dosyalar\/[^\/]+$/.test(x.p)&&yeni(x)}),stG=g.D.some(function(x){return/\/stokG$/.test(x.p)});
     g.D.forEach(function(x){var q=x.p.split("/"),n=q[0],id=q[1],a=q.slice(2).join("/"),v=J(x.s),k=n+"/"+id;
       if(n==="cop"){if(q.length===2&&yeni(x))ek("Sildi (çöp kutusuna)",v&&v.baslik);else if(q.length===2&&sil(x))ek("Çöp kutusundan çıkardı",(J(x.o)||{}).baslik);return}
       if(cop&&q.length===2&&sil(x))return;
       if(n==="isEmirleri"){if(!a){if(yeni(x))ek("Yeni iş emri açtı",(v.no||"")+(v.musteri?" · "+v.musteri:""));else if(sil(x))ek("İş emri silindi",no(id));return}
         if(a==="asama"){ek((ASL[v]||DURUM[v]||(v==="bitti"?"BİTEN":v))+" aşamasına geçirdi",no(id));return}
         if(/^bas\//.test(a)||a==="bas"){ek(sil(x)?"Bekletti":"«Başladım» dedi",no(id));return}if(/^mak(\/|$)/.test(a)){ek("Makine seçti",no(id));return}if(/^tik(\/|$)/.test(a)){ek("Ölçüye tik koydu",no(id));return}
-        if(/^log\/depo/.test(a)){ek("Depoya giriş yaptı",no(id)+(v&&v.kg?" · "+v.kg+" kg":""));return}if(/^teslimK/.test(a)){ek("Kısmi sevk verdi",no(id));return}if(/^(aktarildi|aktarTarih|aktarKeys)/.test(a)){ek(sil(x)?"Sevkiyattan geri aldı":"Sevkiyata hazırladı",no(id));return}
+        if(/^log\/depo/.test(a)){ek("Depoya giriş yaptı",no(id)+(v&&v.kg?" · "+v.kg+" kg":""));return}if(/^teslimK/.test(a)){ek("Kısmi sevk verdi",no(id));return}if(/^stokG/.test(a)){ek(sil(x)?"Stok girişini geri aldı":"Stoğa ekledi",no(id));return}if(stG&&/^(aktarildi|aktarTarih)/.test(a))return;if(/^(aktarildi|aktarTarih|aktarKeys)/.test(a)){ek(sil(x)?"Sevkiyattan geri aldı":"Sevkiyata hazırladı",no(id));return}
         if(/^(asamaT|etiketYapildi|etiketsiz|bekleAktar|duzenleyen|log)/.test(a))return;if(/^etiket/.test(a)){ek("Etiket hazırladı",no(id));return}ek("İş emrini düzenledi",no(id));return}
       if(n==="isFiyat"){ek("Fiyat yazdı",no(id));return}
-      if(n==="urunler"){if(!a){if(yeni(x))ek("Sevkiyata ekledi",B(k));else if(!dos)ek("Sevkiyattan kaldırdı",B(k));return}
+      if(n==="urunler"){if(!a){if(yeni(x))ek(v&&v.stk?"Stoktan müşteriye verdi":"Sevkiyata ekledi",B(k));else if(!dos&&(J(x.o)||{}).stk)ek("Stoğa geri koydu",B(k));else if(!dos)ek("Sevkiyattan kaldırdı",B(k));return}
         if(a==="durum"){ek({hazir:"Hazır ürünlere geri aldı",sevk_edilecek:"Sevk listesine aldı",sevk_edildi:"Teslim etti"}[v]||"Sevkiyat durumu değişti",B(k));return}if(/^geri/.test(a)){if(v!=null)ek("Geri gelen mal yazdı",B(k));return}ek("Sevkiyat kaydını düzenledi",B(k));return}
       if(n==="dosyalar"){if(!a&&yeni(x))ek("Teslimi onayladı (Dosyalar'a geçti)",B(k));else ek("Dosya kaydını değiştirdi",B(k));return}
       if(n==="sevkTalimat"){if(!a&&yeni(x))ek("Talimat verdi",B(k));else if(a==="durum")ek(v==="yapildi"?"Talimatı yaptı":"Talimatı yeniden açtı",B(k));else ek("Talimatı düzenledi",B(k));return}
       if(n==="tahsilatlar"){if(!a&&yeni(x))ek("Tahsilat kaydı açtı",B(k));else ek(v==="alindi"?"Tahsil etti":"Tahsilatı düzenledi",B(k));return}
-      if(n==="stokKalem"){if(!a&&yeni(x))ek("Stok kalemi ekledi",B(k));else if(/^mik/.test(a))ek("Stok miktarı yazdı",B(k));else ek("Stok kalemini düzenledi",B(k));return}
+      if(n==="stokKalem"){if(a==="uretK"||a==="hk")return;if(!a&&yeni(x))ek("Stok kalemi ekledi",B(k));else if(/^mik/.test(a))ek("Stok miktarı yazdı",B(k));else ek("Stok kalemini düzenledi",B(k));return}
       if(n==="siparisler"){ek(!a&&yeni(x)?"Sipariş verdi":a==="durum"&&v==="geldi"?"Siparişi teslim aldı":/^irs/.test(a)?(sil(x)?"Sipariş irsaliyesini kaldırdı":"Sipariş irsaliyesi ekledi"):"Siparişi düzenledi",B(k));return}
       if(n==="kullanicilar"){ek({rol:"Rolünü değiştirdi",onay:v?"Hesabı onayladı":"Hesabı engelledi",yonetici:v?"Yönetici yaptı":"Yöneticiliğini aldı",ad:"Adını değiştirdi",cikisT:"Tüm cihazlardan çıkardı"}[a]||(/^izin/.test(a)?"İzinlerini değiştirdi":!a&&yeni(x)?"Yeni kişi ekledi":"Kişiyi değiştirdi"),B(k));return}
       if(n==="stokHareket"||n==="stokSayim"){if(n==="stokSayim")ek("Stok sayımını bitirdi");return}
@@ -163,7 +165,9 @@
     return (a==null?null:a)===(b==null?null:b)}
   async function geriAl(id){
     var g=gruplar().find(function(x){return x.id===id});if(!g||g.ga)return;
-    var D=g.D.filter(function(x){return x.o!==BILINMEZ&&x.o!=="§büyük"}),atl=g.D.length-D.length;
+    /* v264: stok hareketi satırı silinemez (kurallar) → silinmez, yerine ters hareket yazılır. Önceden stok işlemini geri alma bu yüzden yarıda kalıyordu. */
+    var hr=function(x){return/^stokHareket\/[^\/]+$/.test(x.p)},HR=g.D.filter(function(x){return hr(x)&&J(x.o)===null&&J(x.s)}),G0=g.D.filter(function(x){return!hr(x)}),
+      D=G0.filter(function(x){return x.o!==BILINMEZ&&x.o!=="§büyük"}),atl=G0.length-D.length;
     if(!D.length){alert("Bu işlemin eski değerleri kaydedilemediği için geri alınamıyor.");return}
     /* çakışma: her yolun şu anki değeri bu işlemin bıraktığı değerle aynı mı? */
     var sonS={};D.forEach(function(x){sonS[x.p]=x.s});var ck=[];
@@ -178,6 +182,8 @@
     catch(e){hata=e}
     var gz=gZorla;setTimeout(function(){if(gZorla===gz)gZorla=null},2500);
     if(hata){alert("⚠ Geri alma yarıda kaldı: "+errText(hata)+"\nYapılan kısım İşlem geçmişinde «geri alma işlemi» olarak görünür.");gZorla=null;yukle();return}
+    for(var j=0;j<HR.length;j++)try{var h=J(HR[j].s),kl=(await firebase.database().ref("stokKalem/"+h.kalemId+"/mik").once("value")).val();
+      await firebase.database().ref("stokHareket").push().set({kalemId:h.kalemId,ad:h.ad||"",tip:h.tip==="giris"?"cikis":"giris",mik:h.mik||null,kalan:kl,not:("↩ İşlem geri alındı: "+(h.not||"")).slice(0,190),kullanici:ad(),uid:user.uid,zaman:firebase.database.ServerValue.TIMESTAMP})}catch(e){}
     var up={};g.keys.forEach(function(k){up["islemler/"+k+"/ga"]={k:String(ad()).slice(0,100),z:firebase.database.ServerValue.TIMESTAMP}});
     try{await oUpd.call(firebase.database().ref(),up)}catch(e){}
     try{denetimYaz("geriAl",ozet(g),g.k+" kişisinin "+new Date(g.z).toLocaleString("tr-TR")+" işlemi geri alındı","islemler",g.keys[0])}catch(e){}

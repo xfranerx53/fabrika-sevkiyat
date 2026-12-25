@@ -13,7 +13,7 @@
     return[{ad:ad_,kg:+u.kg||0,paket:+u.paket||0}]}
   function miktarAlan(u,K){var D=K.filter(function(k){return k.kg>0||k.paket>0}),o={kg:r3(D.reduce(function(a,k){return a+k.kg},0)),paket:D.reduce(function(a,k){return a+k.paket},0)};
     o.kalem=D.length>1?D:null;
-    if(u.isEmriNo&&D.every(function(k){return k.ad}))o.urun=(u.urunAd||String(u.urun||"").split("\n")[0])+"\n"+D.map(function(k){return k.ad+": "+[k.kg>0?fmt(k.kg)+" kg":"",k.paket>0?k.paket+" paket":""].filter(Boolean).join(" · ")}).join("\n");
+    if((u.isEmriNo||u.stk)&&D.every(function(k){return k.ad}))o.urun=(u.urunAd||String(u.urun||"").split("\n")[0])+"\n"+D.map(function(k){return k.ad+": "+[k.kg>0?fmt(k.kg)+" kg":"",k.paket>0?k.paket+" paket":""].filter(Boolean).join(" · ")}).join("\n");
     return o}
   function kkYap(K){var o={};K.forEach(function(k){if(!(k.kg>0||k.paket>0))return;var m=/^(\d+)/.exec(k.ad),i=m?+m[1]-1:0,x=o[i]||{kg:0,paket:0};o[i]={kg:r3(x.kg+k.kg),paket:x.paket+k.paket}});return o}
   /* u kaydından A (kalem sırasıyla {kg,paket}) kadarını AYIRIP yeni «hazir» kayıt yapar; up'a yazar, yeni anahtarı döner */

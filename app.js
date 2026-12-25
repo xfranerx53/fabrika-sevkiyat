@@ -501,7 +501,7 @@ $("bSave").onclick=async()=>{
 function duzenle(u){
   if(!sevForm())return;
   editId=u.id;sevFormAc(true);
-  {const km=isAdmin()&&!u.isEmriNo;$("kgBox").classList.toggle("hide",!km);if(km){$("kg").value=u.kg||0;$("pk").value=u.paket||0}}
+  {const km=isAdmin()&&!u.isEmriNo&&!u.stk;$("kgBox").classList.toggle("hide",!km);if(km){$("kg").value=u.kg||0;$("pk").value=u.paket||0}}
   $("mu").value=u.musteri==="Etikete Bakınız"?"":u.musteri||"";$("ur").value=u.urun==="Etikete Bakınız"?"":u.urun||"";
   $("tr").value=u.tarih;$("du").value=u.durum==="sevk_edildi"?"sevk_edilecek":u.durum;
   $("no").value=u.not||"";$("ad").value=u.adres||"";$("hu").value=u.haritaUrl||"";{const f=(fyat.sevk||{})[u.id];$("sfi").value=f?f.tutar:"";$("sfe").value=f?f.esas:"kg";kdvSet("sevk",f)}
@@ -542,7 +542,7 @@ function kart(u){
   const both=geri&&ileri,canDel=sevForm()&&(isAdmin()||(u.ekleyenUid&&u.ekleyenUid===user.uid));
   const nx=(geri?bt(geri[0],geri[1],geri[2],!both):"")+(ileri?bt(ileri[0],ileri[1],ileri[2],!both):"");
   const eb=!sevForm()?"":`<button class="btn b6" ${canDel?"":'style="grid-column:span 2" '}data-a="edit" data-id="${id}">✏️ Düzenle</button>`;
-  const db2=canDel?`<button class="btn b5" data-a="del" data-id="${id}">🗑️ Sil</button>`:"";
+  const db2=canDel?`<button class="btn b5" data-a="del" data-id="${id}">${stkMi(u)?"📦 Stoğa geri koy":"🗑️ Sil"}</button>`:"";
   const onb=(u.durum==="sevk_edildi"&&mod==="sevk"&&isAdmin())?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="onay" data-id="${id}">✅ ONAYLA (Dosyalara taşı)</button>`:"";
   const K2=Array.isArray(u.kalem)&&u.kalem.length>1?u.kalem:null,FK=isFormKutu(u);
   const mid=K2?`<div class="grid" style="margin-top:8px"><div class="info"><small>Müşteri</small><b>${esc(u.musteri)}</b></div><div class="info"><small>Ürün</small><b>${esc(u.urunAd||u.urun)}</b></div></div>`+K2.map(k=>`<div style="margin:12px 0 4px;font-weight:800;font-size:16px;color:#334155">${esc(k.ad)}</div><div class="grid"><div class="hl"><small>AĞIRLIK</small><b>${esc(fmt(k.kg))} KG</b></div><div class="hl"><small>PAKET / ADET</small><b>${esc(fmt(k.paket))} Adet</b></div></div>`).join(""):`  <div class="grid"><div class="hl"><small>AĞIRLIK</small><b>${esc(fmt(u.kg))} KG</b></div><div class="hl"><small>PAKET / ADET</small><b>${esc(fmt(u.paket))} Adet</b></div></div>
@@ -585,7 +585,8 @@ function listele(){
   isfSigdir();
 }
 /* tek ve toplu silmede ortak */
-async function urunSil(u){await silCop(M().yol,u.id,(u.musteri||"")+" / "+(u.urun||""),isAdmin()?["fiyatlar/sevk/"+u.id]:[]);if(mod==="sevk"&&window.bil&&u.durum!=="hazir")bil(["u_"+(u.sevkSorumluUid||""),"yon"],{t:"sevk",ik:"🗑️",b:"🗑️ Sevkiyat kaydı silindi: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet"});const bn=await bagliIsEmriSil(u.isEmriId,u.id,u);return bn}
+const stkMi=u=>!!u.stk&&(u.durum==="hazir"||u.durum==="sevk_edilecek")&&!!window.SU; /* v264: stoktan verilen, henüz teslim edilmemiş mal silinmez, stoğa döner */
+async function urunSil(u){if(stkMi(u))await SU.geriKoy(u,"Sevk iptal");else await silCop(M().yol,u.id,(u.musteri||"")+" / "+(u.urun||""),isAdmin()?["fiyatlar/sevk/"+u.id]:[]);if(mod==="sevk"&&window.bil&&u.durum!=="hazir")bil(["u_"+(u.sevkSorumluUid||""),"yon"],{t:"sevk",ik:"🗑️",b:"🗑️ Sevkiyat kaydı silindi: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet"});const bn=await bagliIsEmriSil(u.isEmriId,u.id,u);return bn}
 $("liste").onclick=async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;
   const u=urunler.find(x=>x.id===b.dataset.id);if(!u)return;
@@ -607,7 +608,7 @@ $("liste").onclick=async e=>{
     else if(b.dataset.a==="durum"&&((u.durum==="sevk_edilecek"&&b.dataset.to==="hazir")||(u.durum==="sevk_edildi"&&b.dataset.to==="sevk_edilecek"))&&!await sor({v:sorResim("",[["🚚",u.musteri||"-",fmt(u.kg)+" kg","ok"],["↩️",b.dataset.to==="hazir"?"Sevkiyat iptal edilsin mi?":"Teslim geri alınsın mı?",String(u.urunAd||u.urun||"").split("\n")[0],"du"]]),kr:1}))return;
     else if(b.dataset.a==="durum"){const up={durum:b.dataset.to};up.teslimEden=b.dataset.to==="sevk_edildi"?ad():null;if(mod==="sevk"&&b.dataset.to==="hazir"&&sevForm()){up.geri=null;up.arac=null;up.sevkSorumlu=null;up.sevkSorumluUid=null;up.rotaSira=null}await durBak(M().yol+"/"+u.id,u.durum,"teslimEden");await db.ref(M().yol+"/"+u.id).update(up);
       if(mod==="sevk"&&window.bil&&u.sevkSorumluUid&&(b.dataset.to==="hazir"||b.dataset.to==="sevk_edilecek"))bil(["u_"+u.sevkSorumluUid,"yon"],{t:"sevk",ik:"↩️",b:b.dataset.to==="hazir"?"↩️ Sevkiyat iptal edildi (hazır ürünlere döndü): "+(u.musteri||"-"):"↩️ Teslim geri alındı: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet",git:"sev:"+b.dataset.to})}
-    else if(b.dataset.a==="del"&&confirm("Bu kayıt silinsin mi?"+(u.kismiK?"\nKısmi sevk parçası: iş emri ("+(u.isEmriNo||"")+") silinmez, miktar işe geri eklenir.":u.isEmriId?"\nBağlı iş emri ("+(u.isEmriNo||"")+") de silinecek.":""))){const bn=await urunSil(u);toast("Silindi (Çöp kutusuna alındı)"+(bn?" · iş emri "+bn+" de silindi":""))}
+    else if(b.dataset.a==="del"&&confirm(stkMi(u)?"Bu mal stoğa geri konsun mu?\n\n"+(u.musteri||"-")+" · "+String(u.urun||"").split("\n").slice(1).join("\n")+"\n\nSevkiyattan kalkar, miktar stoğa eklenir.":"Bu kayıt silinsin mi?"+(u.stk?"\nMal teslim edilmiş sayılır; miktar stoğa GERİ DÖNMEZ.":"")+(u.kismiK?"\nKısmi sevk parçası: iş emri ("+(u.isEmriNo||"")+") silinmez, miktar işe geri eklenir.":u.isEmriId?"\nBağlı iş emri ("+(u.isEmriNo||"")+") de silinecek.":""))){const st=stkMi(u),bn=await urunSil(u);toast(st?"✓ Stoğa geri kondu":"Silindi (Çöp kutusuna alındı)"+(bn?" · iş emri "+bn+" de silindi":""))}
   }catch(err){toast(errText(err))}
 };
 /* v233: pencere açıkken aynı işi başka biri yapmış olabilir → kaydetmeden önce sunucudaki son hâline bakılır.
@@ -1152,6 +1153,7 @@ function kkart(k){
     ${bek.length?`<div class="addr" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">🧾 Siparişte: ${esc(bek.join(" · "))}</div>`:""}
     ${isAdmin()?kFyHtml(k):""}
     ${k.not?`<div class="note">📌 ${esc(k.not)}</div>`:""}
+    ${sGrup(k)==="satis"&&window.SU&&SU.yetki()&&sevForm()?`<button class="btn b4" style="width:100%;margin:8px 0 0" data-a="ver" data-id="${id}">🚚 Müşteriye ver (stoktan düşer)</button>`:""}
     <div class="acts s"><button class="btn b3" data-a="in" data-id="${id}">＋ Giriş</button><button class="btn b2" data-a="out" data-id="${id}">− Çıkış</button>
     <button class="btn b6" data-a="gec" data-id="${id}">📜 Geçmiş</button>${stokTam()?`<button class="btn b6" data-a="yaz" data-id="${id}">🖨️ Yazdır</button><button class="btn b6" data-a="edit" data-id="${id}">✏️ Düzenle</button>`:""}
     ${canDel&&stokTam()?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️</button>`:""}</div>
@@ -1166,6 +1168,7 @@ $("sList").onclick=async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;const k=sKalem.find(x=>x.id===b.dataset.id);if(!k)return;
   const a=b.dataset.a;
   if(a==="in"||a==="out")hAc(k,a==="in"?"giris":"cikis");
+  else if(a==="ver")SU.verAc(k.id);
   else if(a==="gec")gecAc(k);
   else if(a==="edit")kAc(k);
   else if(a==="del"&&confirm(`"${k.ad}" silinsin mi? (Geçmiş hareket kayıtları saklanır)`)){try{await silCop("stokKalem",k.id,k.ad,isAdmin()?["fiyatlar/stok/"+k.id]:[]);toast("Silindi (Çöp kutusuna alındı)")}catch(err){toast(errText(err))}}
@@ -2210,7 +2213,7 @@ const bugun=()=>trIso(Date.now());
 const icols=e=>Object.values(e.siparis||{}).filter(c=>c&&!c._bos); /* v164: _bos = kg/en'i olmayan, yalnız not vb. yazılmış sütun (yalnız formda görünür) */
 const icolsTum=e=>Object.values(e.siparis||{}).filter(Boolean);
 /* ---- Hareket geçmişi: isHareket/<isEmriId>/<pushId> (sadece eklenir, değiştirilemez) ---- */
-const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",kismi:"📦 Kısmi sevk: çıkan kısmı sevkiyata verdi (iş açık)",elden:"🤝 Elden teslim: sevkiyatsız Dosyalar'a aldı",tasi:"⤴ Aşamaya taşıdı (toplu)",gonder:"⤴ Başka aşamaya gönderdi",iptal:"❌ İptal etti (müşteri vazgeçti)",iptalgeri:"↩ İptali kaldırdı",depoduz:"✏️ Depo girişini düzeltti",fason:"🏭 Fasona gönderdi",fasondan:"📥 Fasondan geldi",odeme:"💰 Ödeme bekleniyor işaretledi",odemealdi:"✅ Ödeme alındı dedi"};
+const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",kismi:"📦 Kısmi sevk: çıkan kısmı sevkiyata verdi (iş açık)",elden:"🤝 Elden teslim: sevkiyatsız Dosyalar'a aldı",tasi:"⤴ Aşamaya taşıdı (toplu)",gonder:"⤴ Başka aşamaya gönderdi",iptal:"❌ İptal etti (müşteri vazgeçti)",iptalgeri:"↩ İptali kaldırdı",depoduz:"✏️ Depo girişini düzeltti",fason:"🏭 Fasona gönderdi",fasondan:"📥 Fasondan geldi",odeme:"💰 Ödeme bekleniyor işaretledi",odemealdi:"✅ Ödeme alındı dedi",stok:"📥 Stoğa ekledi (müşterisi STOK)",stokgeri:"↩️ Stok girişini geri aldı"};
 /* v179: «Başka aşamaya gönder» hedefleri. İş düzenleme yetkisi olan (yönetici/depo/muhasebe): bitti hariç her aşama.
    Operatör: kendi aşamasından ileriye (depoya kadar) — kurallar da yalnız bunlara izin verir. */
 function gonderHedef(e){if(!e||e.asama==="bitti"||e.aktarildi)return[];
@@ -2391,7 +2394,7 @@ function isKisa(e){
   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div><b style="font-size:19px">${esc(e.no)}</b> <span style="font-size:16px">${esc(e.musteri||"-")}</span></div><div><span class="badge badge-sevk">${esc(ASL[e.asama]||e.asama)}</span>${gun!=null?` <span class="badge" style="background:${gun>=3?"#dc2626":"#64748b"}">${gun===0?"bugün geldi":gun+" gündür bekliyor"}</span>`:""}</div></div>
   ${e.formul?`<div style="margin-top:4px"><b>${esc(e.formul)}</b>${e.stok?` <span style="color:#667085">· ${esc(e.stok)}</span>`:""}</div>`:e.stok?`<div style="margin-top:4px">${esc(e.stok)}</div>`:""}
   ${sat}${terminRozet(e)}${window.tRozet?tRozet(e):""}${window.makRozet?makRozet(e):""}
-  ${e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&modGor("sevk")?`<button class="btn b4" style="width:100%;margin-top:8px;padding:14px;font-size:18px" data-a="aktar" data-id="${id}">🚚 Sevkiyata hazır yap</button><button class="btn b7" style="width:100%;margin-top:6px;padding:12px;font-size:16px;background:#0e7490" data-a="elden" data-id="${id}">🤝 Müşteri kendisi aldı (sevkiyatsız → Dosyalar)</button>`:""}
+  ${window.SU&&SU.stokMu(e)&&SU.yetki()?SU.btn(e):e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&modGor("sevk")?`<button class="btn b4" style="width:100%;margin-top:8px;padding:14px;font-size:18px" data-a="aktar" data-id="${id}">🚚 Sevkiyata hazır yap</button><button class="btn b7" style="width:100%;margin-top:6px;padding:12px;font-size:16px;background:#0e7490" data-a="elden" data-id="${id}">🤝 Müşteri kendisi aldı (sevkiyatsız → Dosyalar)</button>`:""}
   <div class="acts" style="margin-top:6px">${e.asama==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">🏷️ Etiket hazırla</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}${window.ksBtn?ksBtn(e):""}<button type="button" class="btn b6" data-ac="${id}" style="grid-column:span 2">🧾 Formu aç (tik, yazdır, düzenle)</button></div></div>`;
 }
 /* v215: seyrek kullanılan düğmeler tek satırda toplanır (kart sade kalsın) */
@@ -2410,7 +2413,7 @@ function isKart(e){
   ${tikPanel(e)}
   <div class="acts">${e.asama==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">🏷️ Etiket hazırla</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}${window.ksBtn?ksBtn(e):""}
   ${opRol()?"":`<button class="btn b6" data-a="yaz" data-id="${id}">🖨️ Yazdır</button>`}${islemYap("isDuzenle")?`<button class="btn b6" data-a="edit" data-id="${id}">✏️ Düzenle</button>`:""}</div>
-  ${e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&modGor("sevk")?`<button class="btn b4" style="width:100%;margin-top:8px;padding:14px;font-size:18px" data-a="aktar" data-id="${id}">🚚 Sevkiyata hazır yap</button><button class="btn b7" style="width:100%;margin-top:6px;padding:12px;font-size:16px;background:#0e7490" data-a="elden" data-id="${id}">🤝 Müşteri kendisi aldı (sevkiyatsız → Dosyalar)</button>`:""}${e.aktarildi?`<div class="note" style="margin-top:8px">${e.iptal?"❌ İptal edildi"+(e.iptal.neden?" — "+esc(e.iptal.neden):""):Object.values(e.aktarKeys||{}).includes("elden")?"🤝 Elden teslim edildi — Dosyalar'da":"✅ Hazır ürünlere aktarıldı"}</div>`:""}${digerHtml(`<div class="acts">${gonderBtn(e)}${i>0&&islemYap("geriAl")?`<button class="btn bgeri" data-a="geri" data-id="${id}">↩️ Geri al</button>`:""}${e.asama!=="etiket"&&asamaYap("etiket")?`<button class="btn b7" data-a="etik" data-id="${id}">🏷️ Etiket</button>`:""}${opRol()?"":`<button class="btn b6" data-a="gecmis" data-id="${id}">🕘 Geçmiş</button><button class="btn b6" data-a="qr" data-id="${id}">📱 QR</button>`}${canDel?`<button class="btn b5" data-a="del" data-id="${id}">🗑️ Sil</button>`:""}</div>${window.tBtn?tBtn(e):""}`)}</div>`;
+  ${window.SU&&SU.stokMu(e)&&SU.yetki()?SU.btn(e):e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&modGor("sevk")?`<button class="btn b4" style="width:100%;margin-top:8px;padding:14px;font-size:18px" data-a="aktar" data-id="${id}">🚚 Sevkiyata hazır yap</button><button class="btn b7" style="width:100%;margin-top:6px;padding:12px;font-size:16px;background:#0e7490" data-a="elden" data-id="${id}">🤝 Müşteri kendisi aldı (sevkiyatsız → Dosyalar)</button>`:""}${e.aktarildi?`<div class="note" style="margin-top:8px">${e.iptal?"❌ İptal edildi"+(e.iptal.neden?" — "+esc(e.iptal.neden):""):window.SU&&e.stokG?SU.not(e):Object.values(e.aktarKeys||{}).includes("elden")?"🤝 Elden teslim edildi — Dosyalar'da":"✅ Hazır ürünlere aktarıldı"}</div>`:""}${digerHtml(`<div class="acts">${gonderBtn(e)}${i>0&&islemYap("geriAl")?`<button class="btn bgeri" data-a="geri" data-id="${id}">↩️ Geri al</button>`:""}${e.asama!=="etiket"&&asamaYap("etiket")?`<button class="btn b7" data-a="etik" data-id="${id}">🏷️ Etiket</button>`:""}${opRol()?"":`<button class="btn b6" data-a="gecmis" data-id="${id}">🕘 Geçmiş</button><button class="btn b6" data-a="qr" data-id="${id}">📱 QR</button>`}${canDel?`<button class="btn b5" data-a="del" data-id="${id}">🗑️ Sil</button>`:""}${window.SU?SU.kucuk(e):""}</div>${window.tBtn?tBtn(e):""}`)}</div>`;
 }
 /* v172: tek ve toplu silmede ortak (sessiz=true → toast yok, sonuç döner) */
 async function isSilYap(e,sessiz){
@@ -2435,6 +2438,7 @@ const isAksiyon=async ev=>{
     $("tikAlt").textContent=var_?"Onaylarsanız bu ürünün tiki kaldırılır.":"Onaylarsanız bu ürün tamamlandı olarak işaretlenir; adınız ve saat kaydedilir.";
     $("tikOk").textContent=var_?"✓ ONAYLA (tiki kaldır)":"✓ ONAYLA";
     $("dTik").showModal();return}
+  if(window.SU&&(a==="stokgir"||a==="stokcik")){try{a==="stokgir"?SU.girisAc(e):await SU.girisGeri(e)}catch(er){toast(errText(er))}return} /* v264 */
   if(window.tAks&&window.tAks(a,e,b))return; /* v199: teslim.js — iptal, fason, ödeme, depo düzelt; ileri/aktar korumaları */
   const gec=a==="ileri"||a==="geri"||a==="gonder";
   let hedef=null;
@@ -2462,7 +2466,7 @@ const isAksiyon=async ev=>{
     else if(a==="edit"){if(!islemYap("isDuzenle")){toast("İş emrini düzenleme yetkiniz yok.");return}iAc(e)}
     else if(a==="gecmis")hrkAc(e);
     else if(a==="geri"&&i>0){if(!islemYap("geriAl")){toast("Geri alma yetkiniz yok.");return}if(!await sorAsama(e,e.asama,o[i-1],{geri:1})||!sorSon(e))return;const up={};up["isEmirleri/"+e.id+"/asama"]=o[i-1];hrkEk(up,e.id,{tur:"geri",kimden:e.asama,kime:o[i-1]});await db.ref().update(up)}
-    else if(a==="del"){if(!(isAdmin()||(islemYap("isSil")&&e.ekleyenUid===user.uid))){toast("Silme yetkiniz yok.");return}if(confirm(e.no+" silinsin mi?"+(e.aktarildi||e.aktarKeys?"\nHazır ürünlerdeki kaydı da silinir (sevk sürecine girmişse o kayıt kalır).":"")))await isSilYap(e)}
+    else if(a==="del"){if(!(isAdmin()||(islemYap("isSil")&&e.ekleyenUid===user.uid))){toast("Silme yetkiniz yok.");return}if(confirm(e.no+" silinsin mi?"+(e.aktarildi||e.aktarKeys?e.stokG?"\nStoğa eklenen miktar STOKTA KALIR (yanlış girişse önce «↩ Stok girişini geri al»).":"\nHazır ürünlerdeki kaydı da silinir (sevk sürecine girmişse o kayıt kalır).":"")))await isSilYap(e)}
     else if(a==="gonder"&&hedef&&hedef!==e.asama){
       const SR=["etiket","ekstruder","baski","kesim","depo"],ileriMi=SR.indexOf(hedef)>SR.indexOf(e.asama);
       {const sy=ileriMi&&(TIKAS.includes(e.asama)&&icols(e).length>1)?tikSay(e,e.asama):null,uy=sy&&sy.eksik.length?sy.eksik:null;
@@ -2551,6 +2555,7 @@ function qrOzet(e){
   const u=urunler.find(x=>x.isEmriId===e.id);
   if(e.asama==="depo"){m="📦 <b>Depoya giriş bekliyor.</b> Aşağıdaki «Depoya girişi kaydet» ile kg ve paket sayısını girin."}
   else if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi){m="✅ <b>Depoya girdi.</b> Sevkiyata hazır ürünlere aktarılması bekleniyor."}
+  else if(e.stokG&&window.SU){m=SU.not(e)}
   else if(e.asama==="bitti"||e.aktarildi){
     if(u){const L={hazir:"Sevke hazır",sevk_edilecek:"Sevk edilecekler listesinde",sevk_edildi:"Sevk edildi"+(u.teslimEden?" ("+esc(u.teslimEden)+")":"")}[u.durum]||esc(u.durum);
       m="🚚 <b>"+L+".</b> "+fmt(u.kg)+" kg · "+fmt(u.paket)+" paket"+(modGor("sevk")?`<button class="btn b7" style="margin-top:8px;padding:12px;font-size:17px" type="button" data-qr="sevk">🚚 Sevkiyatta göster</button>`:"")}
@@ -2606,7 +2611,7 @@ async function hrkAc(e){
   /* Geçmiş özelliğinden önceki kayıtlar: mevcut verilerden tamamla */
   if(!L.some(x=>x.tur==="olustur")&&e.eklenmeTarihi)L.push({tur:"olustur",kim:e.ekleyen,zaman:e.eklenmeTarihi,kime:"etiket",eski:1});
   if(!L.some(x=>x.tur==="ileri")){const o=asOrd(e);Object.entries(e.log||{}).forEach(([k,v])=>{const j=o.indexOf(k);L.push({tur:"ileri",kimden:k,kime:o[j+1]||"",kg:v.kg,paket:v.paket,kim:v.kim,zaman:v.zaman,eski:1})})}
-  if(e.aktarildi&&!L.some(x=>x.tur==="aktar"))L.push({tur:"aktar",zaman:e.aktarTarih,kim:"",eski:1});
+  if(e.aktarildi&&!e.stokG&&!L.some(x=>x.tur==="aktar"))L.push({tur:"aktar",zaman:e.aktarTarih,kim:"",eski:1});
   L.sort((a,b)=>(a.zaman||0)-(b.zaman||0));
   $("hkL").innerHTML=L.length?L.map(x=>{
     const gec=x.kimden||x.kime?`<div class="sub">${x.kimden?esc(ASL[x.kimden]||x.kimden):""}${x.kimden&&x.kime?" → ":""}${x.kime?esc(ASL[x.kime]||x.kime):""}</div>`:"";
@@ -2642,7 +2647,8 @@ function depoAc(e,duz){
   depoE=e;depoDuz=!!duz;const C=icols(e),DK=duz?((e.log&&e.log.depo&&e.log.depo.kalem)||[]):[],DL=duz?((e.log&&e.log.depo)||{}):{};$("dpT").textContent=e.no+(duz?" — depo girişini DÜZELT":" — depoya giriş");$("dpE").textContent="";
   $("dpRows").innerHTML=(C.length?C:[{}]).map((c,i)=>`<div style="border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px"><b style="font-size:16px">${esc([i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" - "))}${c.kg?" · sipariş "+esc(fmt(c.kg))+" kg":""}</b><div class="grid" style="margin-top:6px"><input data-i="${i}" data-f="kg" type="number" inputmode="decimal" min="0" step="any" placeholder="Kg" value="${duz?esc(String(DK[i]?DK[i].kg:(i===0&&!DK.length?DL.kg||"":"")||"")):""}"><input data-i="${i}" data-f="paket" type="number" inputmode="numeric" min="0" step="1" placeholder="Paket / koli" value="${duz?esc(String(DK[i]?DK[i].paket:(i===0&&!DK.length?DL.paket||"":"")||"")):""}"></div></div>`).join("");
   {const tv=!duz&&e.teslimK?Object.values(e.teslimK).reduce((a,x)=>a+(+(x&&x.kg)||0),0):0;$("dpKs").classList.toggle("hide",!tv);$("dpKs").innerHTML=tv?"📦 Bu işten daha önce <b>"+esc(fmt(tv))+" kg</b> kısmi sevk edildi. Buraya <b>yalnız şimdi gelen KALANI</b> yazın; öncekiler kendisi eklenir. Kalan yoksa boş bırakıp kaydedin, iş kapanır.":""}
-  $("dpHz").checked=true;$("dpElW").classList.toggle("hide",duz||!modGor("sevk"));$("dpOk").textContent=duz?"✏️ Düzeltmeyi kaydet":"✓ Kaydet";
+  {const sS=!duz&&!!window.SU&&SU.stokMu(e)&&SU.yetki();$("dpStL").classList.toggle("hide",!sS);$("dpHzL").classList.toggle("hide",sS);$("dpElL").classList.toggle("hide",sS);$(sS?"dpSt":"dpHz").checked=true} /* v264: müşterisi STOK → stoğa */
+  $("dpElW").classList.toggle("hide",duz||!modGor("sevk"));$("dpOk").textContent=duz?"✏️ Düzeltmeyi kaydet":"✓ Kaydet";
   $("dDepo").dataset.tsk=e.id+(duz?"-duz":"");$("dDepo").showModal();
 }
 $("dpNo").onclick=()=>$("dDepo").close();
@@ -2675,6 +2681,7 @@ $("dpOk").onclick=async()=>{
     await db.ref().update(up);if(window.ileriNot&&!bosK)ileriNot(e,"depo","bitti");
     $("dDepo").close();
     if(bosK)toast("✓ "+e.no+" kapatıldı (tamamı kısmi sevklerle verildi)");
+    else if($("dpSt").checked&&window.SU&&SU.yetki())SU.girisAc(Object.assign({},e,{asama:"bitti",bekleAktar:true,log:Object.assign({},e.log,{depo:{kg:Tkg,paket:Tpk,kalem:KT}})})); /* v264 */
     else if($("dpEl").checked&&modGor("sevk")){
       const P=K.map((x,i)=>({i,kg:x.kg,paket:x.paket,c:icols(e)[i]||{}})).filter(x=>x.kg>0||x.paket>0);
       toast("✓ BİTEN'e alındı. Şimdi elden teslim bilgisini girin.");
@@ -2683,7 +2690,7 @@ $("dpOk").onclick=async()=>{
       const e2=Object.assign({},e,{asama:"bitti",bekleAktar:true,log:Object.assign({},e.log,{depo:{kg:Tkg,paket:Tpk,kalem:KT}})});
       if(window.tAks&&window.tAks("aktar",e2))toast("✓ Depoya girdi. Sevkiyata aktarılmadı; Üretim › BİTEN'de bekliyor.");
       else await hazirYap(e2)
-    }else{toast("✓ Depoya girdi. Üretim › BİTEN'de bekliyor.");waOner("✅ Üretim bitti","✅ *"+e.no+" üretimi bitti — depoya girdi*\nMüşteri: "+(e.musteri||"-")+"\nToplam: "+fmt(tkr)+" kg · "+fmt(tp)+" paket")}
+    }else{toast("✓ Depoya girdi. Üretim › BİTEN'de bekliyor.");if(!(window.SU&&SU.stokMu(e)))waOner("✅ Üretim bitti","✅ *"+e.no+" üretimi bitti — depoya girdi*\nMüşteri: "+(e.musteri||"-")+"\nToplam: "+fmt(tkr)+" kg · "+fmt(tp)+" paket")}
   }catch(err){$("dpE").textContent=errText(err)}
   $("dpOk").disabled=false;
 };

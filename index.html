@@ -773,8 +773,9 @@
   <div id="dpKs" class="note hide" style="background:#ecfeff;border-color:#0891b2;color:#155e75;margin-bottom:8px"></div>
   <div id="dpRows"></div>
   <div id="dpElW" class="hide dpSec"><b>Kaydedince ne olsun?</b>
-    <label><input type="radio" name="dpS" id="dpHz" checked><span><b>🚚 Sevkiyata hazır olsun</b><small>Sevkiyat › HAZIR ÜRÜN listesine eklenir.</small></span></label>
-    <label><input type="radio" name="dpS" id="dpEl"><span><b>🤝 Müşteri kendisi / şoförü alacak</b><small>Sevkiyata girmez, doğrudan Dosyalar'a geçer.</small></span></label>
+    <label id="dpStL" class="hide"><input type="radio" name="dpS" id="dpSt"><span><b>📥 Stoğa girsin</b><small>Müşterisi STOK: miktar STOK &amp; SİPARİŞ › SATIŞ ÜRÜNLERİ'ne eklenir.</small></span></label>
+    <label id="dpHzL"><input type="radio" name="dpS" id="dpHz" checked><span><b>🚚 Sevkiyata hazır olsun</b><small>Sevkiyat › HAZIR ÜRÜN listesine eklenir.</small></span></label>
+    <label id="dpElL"><input type="radio" name="dpS" id="dpEl"><span><b>🤝 Müşteri kendisi / şoförü alacak</b><small>Sevkiyata girmez, doğrudan Dosyalar'a geçer.</small></span></label>
     <label><input type="radio" name="dpS" id="dpBk"><span><b>📦 Şimdilik depoda beklesin</b><small>Üretim › BİTEN'de durur, sonra aktarılır.</small></span></label></div>
   <div class="err" id="dpE" style="margin-top:6px"></div>
   <div style="display:flex;gap:8px"><button class="btn b6" id="dpNo">Vazgeç</button><button class="btn b3" id="dpOk">Kaydet → BİTEN</button></div>
@@ -954,6 +955,7 @@
 <script src="vardiya.js?v=263"></script>
 <script src="vardiyaplan.js?v=263"></script>
 <script src="musfis.js?v=263"></script>
+<script src="stokuret.js?v=263"></script>
 <script src="yonetim.js?v=263"></script>
 <script src="ayarlar.js?v=263"></script>
 <script src="islem.js?v=263"></script>

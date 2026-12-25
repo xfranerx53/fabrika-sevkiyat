@@ -146,7 +146,7 @@ $("elOk").onclick=async function(){
    Her parça urunler/{key} (kismi:true, kismiK:{kalemNo:{kg,paket}}) olur; toplamı isEmirleri/{id}/teslimK'de birikir, aktarKeys/{key}="kismi".
    Son depo girişinde yalnız KALAN yazılır (depoAc teslimK'yi kendisi ekler). Parça geri alınır/silinirse miktar işe döner (parcaGeri). */
 var KS_AS=["ekstruder","baski","kesim","depo"];
-var ksOlur=function(e){return modGor("sevk")&&sevForm()&&!e.aktarildi&&!e.iptal&&!(e.fason&&e.fason.aktif)&&(KS_AS.indexOf(e.asama)>-1||(e.asama==="bitti"&&!!e.bekleAktar))};
+var ksOlur=function(e){return !(window.SU&&SU.stokMu(e))&&modGor("sevk")&&sevForm()&&!e.aktarildi&&!e.iptal&&!(e.fason&&e.fason.aktif)&&(KS_AS.indexOf(e.asama)>-1||(e.asama==="bitti"&&!!e.bekleAktar))};
 function kismiSevk(e0){
   if(!ksOlur(e0)){toast("Bu iş kısmi sevke uygun değil ya da yetkiniz yok.");return Promise.resolve()}
   var bit=e0.asama==="bitti",C=icols(e0),tk=e0.teslimK||{},DP=bit?depoKalem(e0):null,sip=sipKg(e0),onc=teslimKg(e0);
@@ -301,6 +301,7 @@ async function odemeAlindi(e){
   var up={};up["isEmirleri/"+e.id+"/odeme"]={bekle:false,alindi:firebase.database.ServerValue.TIMESTAMP,kim:ad()};
   hrkEk(up,e.id,{tur:"odemealdi"});await db.ref().update(up);toast("✅ Ödeme alındı")}
 window.tAks=function(a,e){
+  if(e.stokG&&["geri","gonder","aktar","elden","kismi","iptal","depoduz"].indexOf(a)>-1){toast("Bu iş stoğa eklenmiş. Önce «↩ Stok girişini geri al» deyin.");return true} /* v264 */
   if(a==="ileri"&&e.fason&&e.fason.aktif){toast("🏭 Bu iş şu an FASONDA ("+(e.fason.firma||"?")+"). Önce «📥 Fasondan geldi» deyin.");return true}
   if(a==="aktar"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de hazır ürünlere aktarılsın mı?"))return true;
   if(a==="kismi"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de sevkiyata verilsin mi?"))return true;
@@ -329,6 +330,7 @@ window.iadeAl=async function(d){
   var rec={musteri:d.musteri||"Etikete Bakınız",urun:d.urun||"Etikete Bakınız",kg:r3(f.kg),paket:+f.paket||0,tarih:bugun(),not:("↩️ İADE"+(d.isEmriNo?" ("+d.isEmriNo+")":"")+": "+f.neden+(f.not?" · "+f.not:"")).slice(0,190),adres:d.adres||"",haritaUrl:d.haritaUrl||"",ekleyen:ad(),ekleyenUid:user.uid,eklenmeTarihi:TS,durum:"hazir",iade:true,iadeKaynak:d.id};
   ["adresAd","urunAd"].forEach(function(k){if(d[k])rec[k]=d[k]});
   if(d.isEmriNo)rec.isEmriNo=d.isEmriNo;
+  if(Array.isArray(d.stk)&&d.stk.length===1)rec.stk=d.stk; /* v264: stoktan satılan mal iade gelince «Stoğa geri koy» yapılabilsin */
   up["urunler/"+key]=rec;up["dosyalar/"+d.id+"/iadeler/"+ik]={kg:r3(f.kg),paket:+f.paket||0,neden:f.neden+(f.not?" · "+f.not:""),kim:ad(),zaman:TS,urun:key};
   await db.ref().update(up);
   if(d.isEmriId){try{await hrkYaz(d.isEmriId,{tur:"iade",kg:r3(f.kg)})}catch(er){}}
