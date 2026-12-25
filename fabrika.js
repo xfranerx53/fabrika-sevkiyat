@@ -38,7 +38,7 @@
      Aşama geri alınırsa: o aşama başlamadan SONRA bitirilmişse artık «çalışıyor» sayılmaz. */
   var basl=function(j,as){var b=j&&j.bas&&j.bas[as],l=j&&j.log&&j.log[as];return b&&+b.z>0&&!(l&&+l.zaman>=+b.z)?b:null};
   window.calisiyorMu=function(j){return j&&!j.aktarildi&&URAS.indexOf(j.asama)>=0?basl(j,j.asama):null};
-  var gecen=function(z){var d=Math.max(0,Math.round((Date.now()-(+z||0))/6e4));return d<1?"şimdi başladı":d<60?d+" dk":d<2880?Math.floor(d/60)+" sa"+(d<600&&d%60?" "+d%60+" dk":""):Math.floor(d/1440)+" gün"};
+  var gecen=function(z){var d=Math.max(0,Math.round(calisMs(+z||0,null,1)/6e4));return d<1?"şimdi başladı":d<60?d+" dk":d<2880?Math.floor(d/60)+" sa"+(d<600&&d%60?" "+d%60+" dk":""):Math.floor(d/1440)+" gün"};
   window.calisanOzet=function(L){return(L||[]).filter(window.calisiyorMu).map(function(j){var b=basl(j,j.asama),m=mBul(isMak(j,j.asama));return{j:j,m:m,ad:m?m.ad:"Makine seçilmemiş",sure:gecen(b.z),k:b.k||"",z:+b.z}}).sort(function(a,b){return a.z-b.z})};
   async function basla(j,m){var T=j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&!o.aktarildi&&o.asama===T&&isMak(o,T)===m&&basl(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
     if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
@@ -128,8 +128,9 @@
     d._tskEk={ad:"vardiya notu",al:function(){return[secM,durum]},koy:function(v){secM=v[0];durum=v[1];ciz()}};d.dataset.tsk="yeni-"+as;
     ciz();d.showModal()}
   async function teslimKontrol(){var as=benimAs();if(!as||adm()||teslimBakildi[me()])return;teslimBakildi[me()]=1;
-    try{var v=(await db.ref("vardiyaTeslim").orderByChild("z").startAt(Date.now()-16*36e5).once("value")).val()||{};
-      var L=Object.keys(v).map(function(k){return Object.assign({id:k},v[k])}).filter(function(x){return x.as===as&&x.uid!==me()&&!(x.oku&&x.oku[me()])}).sort(function(a,b){return(+b.z||0)-(+a.z||0)});
+    try{var b16=Date.now()-16*36e5;if(calisMs(b16)<16*36e5)b16-=16*36e5-calisMs(b16)+48*36e5; /* v266: Pazartesi sabahı, Cuma gecesinin notu da görünür (arada fabrika kapalıydı) */
+      var v=(await db.ref("vardiyaTeslim").orderByChild("z").startAt(b16).once("value")).val()||{};
+      var L=Object.keys(v).map(function(k){return Object.assign({id:k},v[k])}).filter(function(x){return x.as===as&&x.uid!==me()&&calisMs(+x.z)<=16*36e5&&!(x.oku&&x.oku[me()])}).sort(function(a,b){return(+b.z||0)-(+a.z||0)});
       if(!L.length)return;var d=dlg("dTeslimOku","min(500px,95vw)");
       d.innerHTML='<div style="padding:12px 16px;background:#0f766e;color:#fff;border-radius:14px 14px 0 0"><b style="font-size:18px">🔁 Önceki vardiyadan teslim</b><div style="font-size:13px;opacity:.9">İşe başlamadan önce okuyun</div></div><div style="padding:12px 16px;max-height:70vh;overflow:auto">'+L.map(tsKart).join("")+
         '<button type="button" class="btn b3" id="vtOkudum" style="width:100%;margin-top:8px;font-size:17px;padding:14px">✓ Okudum, işe başlıyorum</button></div>';

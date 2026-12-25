@@ -156,7 +156,7 @@
     const [a,p,k]=await Promise.all([db.ref("vardiya/ayar").once("value"),db.ref("vardiya/plan").once("value"),db.ref("kullanicilar").once("value")]);
     Y.ay=a.val()||{};Y.plan=p.val()||{};Y.kul=k.val()||{};
     if(!Y.ay.sablon||!Object.keys(Y.ay.sablon).length){ /* ilk açılış: 12 saatlik Gündüz / Gece hazır gelsin (sistem kapalı olduğu için hiçbir şeyi değiştirmez) */
-      const S={gunduz:{ad:"Gündüz",bas:"07:00",bit:"19:00"},gece:{ad:"Gece",bas:"19:00",bit:"07:00"}};
+      const S={gunduz:{ad:"Gündüz",bas:"08:00",bit:"20:00"},gece:{ad:"Gece",bas:"20:00",bit:"08:00"}};
       try{await db.ref("vardiya/ayar/sablon").set(S);Y.ay.sablon=S}catch(e){}}
     Y.yuklu=true}
   async function vrdYoneticiAc(){

@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v265
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v266
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -516,8 +516,9 @@ async function vrdZaman(env) {
 /* ---------------- v222: 📋 STOK SAYIMI HATIRLATMASI ----------------
    Cloudflare zamanlayıcısı 15 dakikada bir «scheduled» çağırır (bildirim-yayinla kurar). Ayar: ayarlar/stokSayim
    {acik, gun:"5" (1 Pzt … 7 Paz, birden çok olabilir «15»), saat:"09:00", tekrar:"15:00" ya da ""}; yoksa Cuma 09:00 / 15:00.
-   v261: gece:{acik, gun:"6", saat:"22:00", tekrar:"02:00"} ikinci dilim (gece vardiyası); ikinci saat birinciden küçükse ERTESİ güne sayılır.
-   Dilim: sl "g" gündüz · "n" gece. Gece sayımı, ilk saatinden 4 saat önce başlayan süre için geçerlidir (gündüz yapılan sayım geceyi kapatmaz).
+   v261: gece:{acik, gun:"5", saat:"22:00", tekrar:"02:00"} ikinci dilim (gece vardiyası); ikinci saat birinciden küçükse ERTESİ güne sayılır.
+   v266: fabrika Pazartesi 08:00 – Cumartesi 08:00 çalışır → gece sayımı CUMA 22:00, tekrar Cumartesi 02:00.
+   Dilim: sl "g" gündüz · "n" gece. Gece sayımı, ilk saatinden 2 saat önce (gece vardiyası başında) başlayan süre için geçerlidir (gündüz yapılan sayım geceyi kapatmaz).
    tur 1 = ilk bildirim (herkese) · 2 = ikinci hatırlatma (yalnız saymayan bölümün çalışanları + ofise özet) · 3 = yönetici «Şimdi hatırlat» dedi.
    Vardiyası tanımlı kişiye YALNIZ o anda vardiyadaysa gider.
    Kişinin programındaki 🔔 listesine (bildirim/u_<uid>) yazılır; kayıtlı telefonu varsa telefona da gider. Anahtar güne bağlı: iki kez çalışsa da tek bildirim. */
@@ -536,7 +537,7 @@ function sayDilim(a, simdi) {
   const g0 = trBas(trIso(simdi)), L = []; if (!a.acik) return L;
   [["g", a], ["n", a.gece]].forEach(([sl, x]) => { if (!x) return;
     [0, 1].forEach(i => { const D = g0 - i * GUN_MS; if (!x.gun.includes(String(haftaG(D)))) return;
-      const s = dkS(x.saat), t = x.tekrar ? dkS(x.tekrar) : null, t1 = D + s * 60e3; L.push({ sl, gun: trIso(D), bas: sl === "n" ? t1 - 4 * 3600e3 : D, t1, t2: t === null ? 0 : D + (t + (t <= s ? 1440 : 0)) * 60e3 }); }); });
+      const s = dkS(x.saat), t = x.tekrar ? dkS(x.tekrar) : null, t1 = D + s * 60e3; L.push({ sl, gun: trIso(D), bas: sl === "n" ? t1 - 2 * 3600e3 : D, t1, t2: t === null ? 0 : D + (t + (t <= s ? 1440 : 0)) * 60e3 }); }); });
   return L;
 }
 /* şimdi gönderilmesi gerekenler: [{…dilim, tur}] */
@@ -557,7 +558,7 @@ function sayPlan(tur, K, S, d, V, simdi) {
   /* vardiya süzgeci: planı olan yalnız vardiyadaysa. Gece, bölümde vardiyası tanımlı biri varsa tanımsızlara gitmez. «Şimdi hatırlat»ta o an kimse yoksa bölümün hepsine. */
   Object.keys(G).forEach(t => { if (t === "yon") return; const hep = G[t], tanimli = hep.some(u => P[u]);
     let L = hep.filter(onda); if (n && tanimli) L = L.filter(u => P[u]);
-    /* v265: sayım gecesi kimsenin «çalıştığı gün» değilse (ör. Pzt–Cum çalışan gececi, Cumartesi 22:00 sayımı) o haftanın gececilerine gider; izinli olana gitmez */
+    /* v265: sayım gecesi kimsenin «çalıştığı gün» değilse (sayım, vardiyası olmayan bir geceye konmuşsa) o haftanın gececilerine gider; izinli olana gitmez */
     if (n && tanimli && !L.length) L = hep.filter(u => P[u] && vrdOnda(Object.assign({}, P[u], { g: "1234567" }), V.ay, simdi, 0)); if (n && !tanimli && !SAY_GECE.includes(t)) L = []; if (tur === 3 && !L.length && (!n || SAY_GECE.includes(t))) L = hep; G[t] = L; });
   const bek = Object.keys(SAY_AD).filter(b => n ? b !== "yon" && (G[b] || []).length : true), eksik = bek.filter(b => !bitti(b));
   const L = [], ek = (t, b, m, ik, tel) => { if (G[t] && G[t].length) L.push({ uidler: G[t], b, m, ik, tel: tel !== false }); }, bu = n ? "bu geceki" : "bugünkü";

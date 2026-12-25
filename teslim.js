@@ -199,7 +199,7 @@ window.parcaGeri=async function(up,isId,key,kk){
   return e.no||true};
 
 /* ------------------------------------------------------------------ kartlarda görünenler */
-function bekleGun(e){var z=+((e.log||{}).depo||{}).zaman||0;return z?gunFark(z):null}
+function bekleGun(e){var z=+((e.log||{}).depo||{}).zaman||0;return z?Math.floor(calisMs(z)/864e5):null}
 window.tRozet=function(e){
   var h="",ST=function(c){return 'margin-top:6px;font-weight:800;'+c};
   if(e.iptal)h+='<div class="note" style="'+ST("background:#fef2f2;border-color:#e71d36;color:#991b1b")+'">❌ İPTAL — '+esc(e.iptal.neden||"müşteri vazgeçti")+(e.iptal.not?" · "+esc(e.iptal.not):"")+(e.iptal.kim?' <span style="font-weight:400">('+esc(e.iptal.kim)+')</span>':"")+(e.iptal.stok?"<br><span style='font-weight:400'>📦 Üretilen mal stoğa alındı (Sevkiyat › Hazır ürünler)</span>":"")+'</div>';

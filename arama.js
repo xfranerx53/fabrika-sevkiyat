@@ -34,7 +34,7 @@
     var bt=g("gOk");if(bt){bt.disabled=!SEC.length;bt.textContent=SEC.length?"📋 Seçilen "+SEC.length+" ebadı getir":"Ebat seçin"}}
   g("iGet").onclick=function(){g("gQ").value="";g("gD1").value="";g("gD2").value="";SEC=[];liste();g("gDlg").showModal();
     if(!TUM||Date.now()-TZ>600000){g("gSum").textContent="Geçmiş iş emirleri yükleniyor…";db.ref("isEmirleri").once("value").then(function(x){var o=x.val()||{};TUM=Object.keys(o).map(function(k){return Object.assign({id:k},window.fiyEk?fiyEk(k,o[k]):o[k])});TZ=Date.now();liste()}).catch(function(){liste()})}};
-  ["gQ","gD1","gD2"].forEach(function(i){g(i).addEventListener("input",liste);g(i).addEventListener("change",liste)});
+  ["gQ","gD1","gD2"].forEach(function(i){g(i).addEventListener("input",liste);if(i!=="gQ")g(i).addEventListener("change",liste)});
   g("gX").onclick=function(){g("gDlg").close()};
   g("gtL").addEventListener("change",function(ev){var x=ev.target.closest("input[data-k]");if(!x)return;var k=x.dataset.k,p=SEC.indexOf(k);
     if(x.checked&&p<0){if(SEC.length>=3){x.checked=false;toast("Bir iş emrine en çok 3 ebat sığar.");return}SEC.push(k)}else if(!x.checked&&p>-1)SEC.splice(p,1);
