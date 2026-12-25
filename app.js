@@ -117,7 +117,10 @@ const show=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"]
    Bölüme girince geçmişe bir kayıt eklenir; menüye dönülünce o kayıt geri alınır. */
 let navGeri=false;
 /* v243: ana menüde pencere açılınca da kayıt eklenir ({mag:"dlg"}, taslak.js) → geri tuşu programdan çıkarmaz, pencereyi kapatır */
-window.geriSessiz=()=>{navGeri=true;history.back()};
+/* v253: history.back() hemen olmaz; iki pencere aynı anda kapanınca iki kez «geri» gidip programdan çıkılıyordu → biri sürerken ikincisi yok sayılır.
+   Kaydırma yeri tarayıcıya bırakılmaz (pencere kapanınca liste eski yerine zıplıyordu) */
+try{history.scrollRestoration="manual"}catch(e){}
+window.geriSessiz=()=>{if(navGeri)return;navGeri=true;setTimeout(()=>{navGeri=false},1500);history.back()};
 function navDurum(v){try{const m=history.state&&history.state.mag,ust=m==="app";
   if(v==="vApp"){if(!ust&&!$("bMenu").classList.contains("hide"))history[m==="dlg"?"replaceState":"pushState"]({mag:"app"},"")}
   else if(ust)geriSessiz()}catch(e){}}
@@ -2183,7 +2186,7 @@ function isListele(){
   const EA=st.aktif&&!u?isE.filter(e=>asamaGor(e.asama)):EG;
   const L=st.aktif?EA.filter(e=>fbEsles(st,[e.no,e.spNo,e.musteri,e.stok,e.isAdi,e.fx,e.formul,e.urunAdi,e.renk,e.notU,e.notB,...icols(e).flatMap(c=>[c.notU,c.notB,c.urunAdi]),e.ekleyen,ASL[e.asama]],e.spTarih||e.eklenmeTarihi)):EG.filter(e=>e.asama===T&&!e.aktarildi);
   fbSay(q,L.length,EA.length,"iş emri");
-  const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort(isYeniSira);if(u&&window.makSirala&&!st.aktif){const s=makSirala(L,T).slice();L.length=0;s.forEach(x=>L.push(x))} /* v205: seçili makinenin işleri üstte */ /* v180: en son açılan en üstte (gecikenler ayrıca üstteki kırmızı kutuda) */
+  const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort(isYeniSira);if(u&&window.makSirala&&!st.aktif){const s=makSirala(L,T).slice();L.length=0;s.forEach(x=>L.push(x))}else if(u&&window.calUst){const s=calUst(L.slice());L.length=0;s.forEach(x=>L.push(x))} /* v205: seçili makinenin işleri üstte */ /* v180: en son açılan en üstte (gecikenler ayrıca üstteki kırmızı kutuda) */
   const GE=isE.filter(x=>ST.includes(x.asama)&&asamaGor(x.asama)&&rk(x)>0&&(!opRol()||asamaYap(x.asama))).sort((x,y)=>rk(y)-rk(x));
   const gb=GE.length?'<div class="note" style="background:#fee2e2;border-color:#e71d36;color:#991b1b;margin:0 0 8px"><b>⏰ '+GE.length+' geciken iş</b>'+GE.slice(0,6).map(x=>'<div style="font-size:14px">'+esc(x.no)+' · '+esc(x.musteri||"-")+' · <b>'+rk(x)+' gün</b> · '+esc(ASL[x.asama]||x.asama)+'</div>').join("")+(GE.length>6?'<div style="font-size:13px">… ve '+(GE.length-6)+' tane daha</div>':"")+'</div>':"";
   $(u?"uList":"iList").innerHTML=gb+(u&&window.makBar&&!st.aktif?makBar(T):"")+(window.tBar&&u&&!st.aktif?tBar(T):"")+(st.aktif?'<div class="mut" style="font-size:13px;margin:0 0 6px">🔎 Arama/filtre açık: '+(u?"tüm üretim aşamalarında":"tüm aşamalarda")+' gösteriliyor</div>':"")+kisaBar(kisaMi()&&T!=="bitti"&&!st.aktif?L.filter(x=>asamaYap(x.asama)).length:0)+(izgaraMi()?izgaraHtml(st.aktif?L.filter(e=>e.asama!=="bitti"):isE.filter(e=>e.asama!=="bitti"&&!e.aktarildi&&asamaGor(e.asama))):(kisaMi()&&L.length?L.map(isKisa).join(""):izgaraHtml(L,st.aktif?"Aramaya uygun iş emri yok.":"Bu aşamada iş emri yok.")))+(u&&window.yoldaHtml&&!st.aktif&&!izgaraMi()?yoldaHtml(T):""); /* v181: «Form» görünümü yerine «Fişler»: bu aşamanın fişleri Tüm fişler ızgarasıyla aynı görünümde */
@@ -2282,6 +2285,7 @@ function isYeniSira(x,y){const t=e=>+e.eklenmeTarihi||(e.spTarih?Date.parse(e.sp
   return t(y)-t(x)||String(y.no||"").localeCompare(String(x.no||""),"tr",{numeric:true})}
 function izgaraHtml(L,bos){if(!L.length)return'<div class="empty">'+(bos||"Açık fiş yok.")+'</div>';
   izAs=new Set(L.map(e=>e.asama));L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
+  if(panel==="uretim"&&window.calUst&&(!izgaraMi()||opRol()))L=calUst(L); /* v253: başlatılan iş en üstte */
   if(!izSecMod||!topluYap())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
   return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
 function izgaraAc(id){const e=isE.find(x=>x.id===id);if(!e)return;let d=$("izDlg");if(!d){d=document.createElement("dialog");d.id="izDlg";d.style.cssText="width:96vw;max-width:760px;max-height:94vh;overflow:auto;margin:auto;inset:0;border:0;border-radius:14px;padding:8px";document.body.appendChild(d);

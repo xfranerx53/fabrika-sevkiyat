@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v252**
+**GÜNCEL SÜRÜM: v253**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -637,3 +637,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **25.12.2026 · v250 — 30'luk markasız kraft kolinin sayımı sevkiyattan KESİM'e geçti (sahibin isteği):** canlıda yalnız `stokKalem/…/bolum` «sevk» → «kesim» (sevk 7→6, kesim 21→22, toplam 96); ekran, rehber, kılavuz ve bildirim sunucusu metinlerinden kraft çıkarıldı.
 - **25.12.2026 · v251 — Stoğa «Palet 80X120 (Epal-Turpal)» eklendi (sahibin isteği; kesim sayar, sıra 1.5, stokKalem 96→97):** sayım çiziminde adında EPAL geçen palete mavi «EPAL» işareti (`sor.js` stokResim), düz 80x120 ile karışmasın.
 - **25.12.2026 · v252 — Yedek PDF'leri bölüm / ay / gün klasörlerinde + Google Drive (sahibin isteği):** `pdfKlasor(d)` = «Bölüm/2026-12 Aralık/24.12.2026» (gün = `dTarih`: işin tamamlandığı gün); elle ZIP, `.github/pdf-yedek.mjs`, ofis PC'si ve Drive aynı düzen. Paketler ≤ ~20 MB, içinde `_liste.json` {dosyalar:[{id, ad, boyut, eski?}]}. PC betiği «eski» yerdeki PDF'i taşır (kopya yok; `pc-yedek-sina.yml` 12/12). Drive: magambalajas hesabında Apps Script «MAG Fabrika Yedek» (aslı `mag-yonetim/araclar/drive-yedek/Kod.gs`, sınama `sina.mjs`), 2 saatte bir, Google sunucusunda (PC gerekmez), izin yalnız `drive.file`; kayıt `appProperties.kayit` ile tanınır. Bildirim sunucusu: `DRIVE_OZET` (görevin kendi ürettiği anahtarın özeti) yalnız pdf-*.zip görür; durum `ayarlar/yedekDurum/drive`, Yönetici Paneli › Yedek durumu.
+- **25.12.2026 · v253 — Başlatılan iş en üstte kalır (sahibin isteği, bütün operatörler):** `calUst(L)` (fabrika.js): çalışan işler üstte, sıra = benim başlattığım → benim aşamam → makinem → en son başlatılan; kalanların sırası değişmez. Kısa liste + Fişler + arama (herkes), Tüm fişler (yalnız operatör). `izgaraHtml` listeyi tarihe göre yeniden dizdiği için Fişler'de üste çıkmıyordu. «▶ Başladım» sonrası liste karta kayar (`ustGoster`, `.yeniU`). Ayrıca `geriSessiz`: iki pencere aynı anda kapanınca iki kez geri gidip programdan çıkma hatası kapandı; `history.scrollRestoration="manual"`.
