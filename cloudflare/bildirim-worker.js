@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v243
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v261
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -458,74 +458,145 @@ async function yedekUc(req, env, yol, url, origin) {
   return cevap({ ok: true, url: yer }, 200, origin);
 }
 
+/* ---------------- v261: 🕘 VARDİYA (vardiya.js / vardiyaplan.js ile AYNI hesap) ----------------
+   vardiya/ayar {sablon/{id}:{ad,bas,bit}, sessiz, haftalik} · vardiya/plan/{uid} {g:"12345", d1..d3, r:"ilk haftanın pazartesisi", o/{tarih}:"izin"|vardiya}.
+   Saatler Türkiye saatidir (+03:00, yaz saati yok). */
+const GUN_MS = 864e5, dkS = s => +s.slice(0, 2) * 60 + +s.slice(3), trIso = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), trBas = iso => Date.parse(iso + "T00:00:00+03:00"), haftaG = D => new Date(D + 3 * 3600e3).getUTCDay() || 7;
+const HMR = /^([01]\d|2[0-3]):[0-5]\d$/;
+function vrdGirdi(ay, e) {
+  if (!e) return null; const m = /^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(e), s = m ? { ad: m[1] + "–" + m[2], bas: m[1], bit: m[2] } : ay && ay.sablon && ay.sablon[e];
+  return s && HMR.test(s.bas || "") && HMR.test(s.bit || "") ? { ad: String(s.ad || e), b: dkS(s.bas), t: dkS(s.bit), bas: s.bas, bit: s.bit } : null;
+}
+/* D = o günün 00:00'ı (ms). O gün başlayan vardiya ya da null */
+function vrdGun(plan, ay, D) {
+  if (!plan) return null; const o = plan.o && plan.o[trIso(D)];
+  if (o) return o === "izin" ? null : vrdGirdi(ay, o);
+  const h = haftaG(D); if (!String(plan.g || "").includes(String(h))) return null;
+  const L = [plan.d1, plan.d2, plan.d3].filter(Boolean); if (!L.length) return null;
+  const pz = x => x - (haftaG(x) - 1) * GUN_MS, r = trBas(plan.r || ""), w = Math.round((pz(D) - pz(r || D)) / (7 * GUN_MS));
+  return vrdGirdi(ay, L[((w % L.length) + L.length) % L.length]);
+}
+/* t anında vardiyada mı? pay = vardiya başlamadan kaç dk önce «vardiyada» sayılsın */
+function vrdOnda(plan, ay, t, pay) {
+  const g0 = trBas(trIso(t));
+  for (const D of [g0 - GUN_MS, g0, g0 + GUN_MS]) { const v = vrdGun(plan, ay, D); if (v && t >= D + (v.b - (pay || 0)) * 60e3 && t < D + (v.t + (v.t <= v.b ? 1440 : 0)) * 60e3) return true; }
+  return false;
+}
+let VRD = null, VRD_T = 0;
+async function vrdOku(env) {
+  if (VRD && Date.now() - VRD_T < 60e3) return VRD;
+  const [ay, plan] = await Promise.all([dbIste(env, "vardiya/ayar"), dbIste(env, "vardiya/plan")]);
+  VRD = { ay: ay || {}, plan: plan || {} }; VRD_T = Date.now(); return VRD;
+}
+const vrdIk = v => (v.b >= 17 * 60 || v.b < 5 * 60 ? "🌙 " : "☀️ ") + v.ad + " " + v.bas + "–" + v.bit;
+const GUN_AD = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+/* pz haftasında kişinin vardiyası: «🌙 Gece 19:00–07:00 (Pzt–Cum)» */
+function vrdHafta(plan, ay, pz) {
+  const G = {}, sira = []; for (let i = 0; i < 7; i++) { const v = vrdGun(plan, ay, pz + i * GUN_MS); if (!v) continue; const k = vrdIk(v); if (!G[k]) { G[k] = []; sira.push(k); } G[k].push(i); }
+  const gy = L => L.length > 2 && L[L.length - 1] - L[0] === L.length - 1 ? GUN_AD[L[0]] + "–" + GUN_AD[L[L.length - 1]] : L.map(i => GUN_AD[i]).join(", ");
+  return sira.map(k => k + " (" + gy(G[k]) + ")").join(" · ");
+}
+/* Pazar 18:00: vardiyası haftadan haftaya değişen kişiye yeni haftanın vardiyası (vardiya/ayar/haftalik === false ise gönderilmez) */
+async function vrdZaman(env) {
+  const simdi = Date.now(), gun = trGun(), D = trBas(gun), dk = Math.floor((simdi - D) / 60e3); if (haftaG(D) !== 7 || dk < 18 * 60 || dk > 21 * 60) return;
+  const im = "vardiya:" + gun; if (await env.KV.get(im)) return; await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+  try {
+    const { ay, plan } = await vrdOku(env); if (ay.haftalik === false) return;
+    const K = (await dbIste(env, "kullanicilar")) || {}, bu = D - 6 * GUN_MS, yeni = D + GUN_MS, L = [];
+    Object.keys(plan).forEach(u => { const k = K[u]; if (!k || k.onay !== true) return; const a = vrdHafta(plan[u], ay, bu), b = vrdHafta(plan[u], ay, yeni); if (b && a !== b) L.push([u, b]); });
+    if (!L.length) return; const A = await aboneOku(env), key = "vardiya-" + gun.replace(/-/g, "");
+    for (const [u, b] of L) {
+      const v = { t: "vardiya", b: "🕘 Yarın başlayan hafta vardiyanız", m: b, ik: "🕘" };
+      await dbIste(env, "bildirim/u_" + u + "/" + key, "PUT", Object.assign({ git: "", k: "Otomatik hatırlatma", ku: "sistem", z: { ".sv": "timestamp" } }, v));
+      const E = Object.keys(A).filter(e => A[e].uid === u); if (E.length) await dagit(env, E, Object.assign({ git: "", r: "", key }, v), "https://bildirim.magambalaj.com", A);
+    }
+  } catch (e) { await env.KV.delete(im); throw e; }
+}
+
 /* ---------------- v222: 📋 STOK SAYIMI HATIRLATMASI ----------------
    Cloudflare zamanlayıcısı 15 dakikada bir «scheduled» çağırır (bildirim-yayinla kurar). Ayar: ayarlar/stokSayim
    {acik, gun:"5" (1 Pzt … 7 Paz, birden çok olabilir «15»), saat:"09:00", tekrar:"15:00" ya da ""}; yoksa Cuma 09:00 / 15:00.
-   tur 1 = sabah (herkese) · 2 = ikinci hatırlatma (yalnız saymayan bölümün çalışanları + ofise özet) · 3 = yönetici «Şimdi hatırlat» dedi.
+   v261: gece:{acik, gun:"6", saat:"22:00", tekrar:"02:00"} ikinci dilim (gece vardiyası); ikinci saat birinciden küçükse ERTESİ güne sayılır.
+   Dilim: sl "g" gündüz · "n" gece. Gece sayımı, ilk saatinden 4 saat önce başlayan süre için geçerlidir (gündüz yapılan sayım geceyi kapatmaz).
+   tur 1 = ilk bildirim (herkese) · 2 = ikinci hatırlatma (yalnız saymayan bölümün çalışanları + ofise özet) · 3 = yönetici «Şimdi hatırlat» dedi.
+   Vardiyası tanımlı kişiye YALNIZ o anda vardiyadaysa gider.
    Kişinin programındaki 🔔 listesine (bildirim/u_<uid>) yazılır; kayıtlı telefonu varsa telefona da gider. Anahtar güne bağlı: iki kez çalışsa da tek bildirim. */
 const SAY_ROL = { "Ekstruder Operatörü": "ekstruder", "Matbaa Operatörü": "baski", "Kesim Operatörü": "kesim", "Sevkiyat Sorumlusu": "sevk" };
 const SAY_AD = { ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim", sevk: "Sevkiyat", yon: "Yönetici (hammadde)" }; /* v243: hammaddeyi (granül) YALNIZ yönetici sayar */
 const SAY_NE = { sevk: "Streç kolisi ve streç masuralarını" };
+const SAY_GECE = ["ekstruder", "baski", "kesim"]; /* vardiya planı girilmemişse gece sayması beklenen bölümler */
 const SAY_GEC = 3 * 60; /* saat kaçarsa en çok bu kadar dakika sonra yine gönderilir */
 function sayAyar(v) {
-  v = v || {}; const hm = (s, y) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s || "") ? s : y;
-  return { acik: v.acik !== false, gun: /^[1-7]{1,7}$/.test(v.gun || "") ? v.gun : "5", saat: hm(v.saat, "09:00"), tekrar: v.tekrar === "" ? "" : hm(v.tekrar, "15:00") };
+  v = v || {}; const hm = (s, y) => HMR.test(s || "") ? s : y, gn = (g, y) => /^[1-7]{1,7}$/.test(g || "") ? g : y, n = v.gece;
+  return { acik: v.acik !== false, gun: gn(v.gun, "5"), saat: hm(v.saat, "09:00"), tekrar: v.tekrar === "" ? "" : hm(v.tekrar, "15:00"),
+    gece: n && n.acik !== false && gn(n.gun, "") && hm(n.saat, "") ? { gun: n.gun, saat: n.saat, tekrar: hm(n.tekrar, "") } : null };
 }
-/* şimdi hangi tur gönderilmeli? 0 = hiçbiri */
+/* bugün ve dün başlayan sayım dilimleri */
+function sayDilim(a, simdi) {
+  const g0 = trBas(trIso(simdi)), L = []; if (!a.acik) return L;
+  [["g", a], ["n", a.gece]].forEach(([sl, x]) => { if (!x) return;
+    [0, 1].forEach(i => { const D = g0 - i * GUN_MS; if (!x.gun.includes(String(haftaG(D)))) return;
+      const s = dkS(x.saat), t = x.tekrar ? dkS(x.tekrar) : null, t1 = D + s * 60e3; L.push({ sl, gun: trIso(D), bas: sl === "n" ? t1 - 4 * 3600e3 : D, t1, t2: t === null ? 0 : D + (t + (t <= s ? 1440 : 0)) * 60e3 }); }); });
+  return L;
+}
+/* şimdi gönderilmesi gerekenler: [{…dilim, tur}] */
 function sayTur(a, simdi) {
-  if (!a.acik) return 0;
-  const d = new Date(simdi + 3 * 3600e3), g = d.getUTCDay() || 7, dk = d.getUTCHours() * 60 + d.getUTCMinutes(), m = s => +s.slice(0, 2) * 60 + +s.slice(3);
-  if (!a.gun.includes(String(g))) return 0;
-  if (a.tekrar && m(a.tekrar) > m(a.saat) && dk >= m(a.tekrar)) return dk < m(a.tekrar) + SAY_GEC ? 2 : 0;
-  return dk >= m(a.saat) && dk < m(a.saat) + SAY_GEC ? 1 : 0;
+  const G = SAY_GEC * 60e3;
+  return sayDilim(a, simdi).map(d => Object.assign({ tur: d.t2 && simdi >= d.t2 ? (simdi < d.t2 + G ? 2 : 0) : simdi >= d.t1 && simdi < d.t1 + G ? 1 : 0 }, d)).filter(d => d.tur);
 }
-/* kime ne yazılacak: [{uidler, b, m, ik}] — K kullanicilar, S stokSayim (bölümün son sayımı), gunBas = bugün 00:00 (TR) */
-function sayPlan(tur, K, S, gunBas) {
-  S = S || {}; const bitti = b => !!(S[b] && +S[b].z >= gunBas), eksik = Object.keys(SAY_AD).filter(b => !bitti(b)), G = {};
+/* kime ne yazılacak: {L:[{uidler, b, m, ik, tel}], bek:[beklenen bölümler]} — K kullanicilar, S stokSayim (bölümün son sayımı), d dilim, V vardiya {ay, plan} */
+function sayPlan(tur, K, S, d, V, simdi) {
+  S = S || {}; d = d || {}; V = V || {}; const n = d.sl === "n", P = V.plan || {}, onda = u => !P[u] || vrdOnda(P[u], V.ay, simdi, 0);
+  const bitti = b => !!(S[b] && +S[b].z >= d.bas), G = {};
   Object.keys(K || {}).forEach(u => {
     const k = K[u]; if (!k || k.onay !== true || k.kullanici === "magajan") return;
     const iz = (k.izin && typeof k.izin.stok === "boolean") ? k.izin.stok : undefined, b = k.yonetici === true ? null : SAY_ROL[k.rol];
     const t = b ? (iz === false ? "" : b) : k.yonetici === true ? "yon" : iz === false ? "" : (iz === true || ["Depo Görevlisi", "Muhasebe"].includes(k.rol)) ? "ofis" : "";
     if (t) (G[t] = G[t] || []).push(u);
   });
-  const L = [], ek = (t, b, m, ik) => { if (G[t]) L.push({ uidler: G[t], b, m, ik }); };
-  Object.keys(SAY_AD).forEach(b => {
-    if (bitti(b) || b === "yon") return;
-    if (tur === 1) ek(b, "📋 Bugün stok sayımı günü", (SAY_NE[b] || SAY_AD[b] + " bölümünün malzemelerini") + " sayıp programa yazın. Buraya dokununca sayım açılır.", "📋");
-    else ek(b, "⏰ Stok sayımı bekleniyor", (SAY_NE[b] ? "Bugünkü streç malzemesi sayımı" : SAY_AD[b] + " bölümünün bugünkü sayımı") + " henüz yapılmadı. Buraya dokununca sayım açılır.", "⏰");
+  /* vardiya süzgeci: planı olan yalnız vardiyadaysa. Gece, bölümde vardiyası tanımlı biri varsa tanımsızlara gitmez. «Şimdi hatırlat»ta o an kimse yoksa bölümün hepsine. */
+  Object.keys(G).forEach(t => { if (t === "yon") return; const hep = G[t], tanimli = hep.some(u => P[u]);
+    let L = hep.filter(onda); if (n && tanimli) L = L.filter(u => P[u]); if (n && !tanimli && !SAY_GECE.includes(t)) L = []; if (tur === 3 && !L.length && (!n || SAY_GECE.includes(t))) L = hep; G[t] = L; });
+  const bek = Object.keys(SAY_AD).filter(b => n ? b !== "yon" && (G[b] || []).length : true), eksik = bek.filter(b => !bitti(b));
+  const L = [], ek = (t, b, m, ik, tel) => { if (G[t] && G[t].length) L.push({ uidler: G[t], b, m, ik, tel: tel !== false }); }, bu = n ? "bu geceki" : "bugünkü";
+  eksik.forEach(b => {
+    if (b === "yon") return;
+    if (tur === 1) ek(b, n ? "🌙 Bu gece stok sayımı var" : "📋 Bugün stok sayımı günü", (SAY_NE[b] || SAY_AD[b] + " bölümünün malzemelerini") + " sayıp programa yazın. Buraya dokununca sayım açılır.", n ? "🌙" : "📋");
+    else ek(b, "⏰ Stok sayımı bekleniyor", (SAY_NE[b] ? (n ? "Bu geceki" : "Bugünkü") + " streç malzemesi sayımı" : SAY_AD[b] + " bölümünün " + bu + " sayımı") + " henüz yapılmadı. Buraya dokununca sayım açılır.", "⏰");
   });
-  const adL = eksik.map(b => SAY_AD[b]).join(", "), sayan = Object.keys(SAY_AD).filter(bitti).map(b => SAY_AD[b] + (S[b].kim ? " (" + String(S[b].kim).replace(/\s*\([^)]*\)$/, "") + ")" : "")).join(", ");
-  if (tur === 1) {
+  const adL = eksik.map(b => SAY_AD[b]).join(", "), sayan = bek.filter(bitti).map(b => SAY_AD[b] + (S[b].kim ? " (" + String(S[b].kim).replace(/\s*\([^)]*\)$/, "") + ")" : "")).join(", ");
+  if (n) { /* gece: ofise ve yöneticiye telefon çalmaz; yalnız ikinci turda programdaki 🔔 listesine özet yazılır */
+    if (tur === 2 && bek.length) ek("yon", eksik.length ? "⏰ Gece sayımı eksik: " + adL : "✅ Gece sayımı tamamlandı", (sayan ? "Sayan: " + sayan + ". " : "") + (eksik.length ? "Vardiyadakilere yeniden hatırlatıldı." : ""), eksik.length ? "⏰" : "✅", false);
+  } else if (tur === 1) {
     ["ofis", "yon"].forEach(t => ek(t, "📋 Bugün stok sayımı günü", (t === "yon" && !bitti("yon") ? "Hammadde (granül) sayımı sizde: buraya dokununca açılır. " : "") + (eksik.length ? "Sayımı beklenenler: " + adL + ". " : "Bütün bölümler bugün saydı ✓ ") + "Bölümü olmayan kalemleri ofis ve depo sayar.", "📋"));
   } else if (tur === 3) { if (!bitti("yon")) ek("yon", "⏰ Hammadde (granül) sayımı bekleniyor", "Bu sayımı yalnız yöneticiler yapar. Buraya dokununca sayım açılır.", "⏰"); }
   else if (tur === 2) ["ofis", "yon"].forEach(t => ek(t, eksik.length ? "⏰ Stok sayımı eksik: " + adL : "✅ Stok sayımı tamamlandı", (sayan ? "Sayan: " + sayan + ". " : "") + (eksik.length ? "Saymayan bölümün çalışanlarına yeniden hatırlatıldı." : "") + (t === "yon" && !bitti("yon") ? " Hammadde (granül) sayımı sizde." : ""), eksik.length ? "⏰" : "✅"));
-  return L;
+  return { L, bek };
 }
-async function sayHatirlat(env, tur, kim, yalniz) {
-  const j = await dbJeton(env), oku = async y => { const r = await fetch(DB_URL + "/" + y + ".json?access_token=" + encodeURIComponent(j)); if (!r.ok) throw new Error(y + " okunamadı"); return r.json(); };
-  const simdi = Date.now(), gun = trGun(), gunBas = Date.parse(gun + "T00:00:00+03:00");
-  const [K0, S] = await Promise.all([oku("kullanicilar"), oku("stokSayim")]);
-  const K = yalniz ? (K0[yalniz] ? { [yalniz]: Object.assign({}, K0[yalniz], { kullanici: "deneme" }) } : {}) : K0, L = sayPlan(tur, K, S, gunBas);
-  const key = "sayim-" + gun.replace(/-/g, "") + "-" + (tur === 3 ? "e" + Math.floor(simdi / 1000) : tur), up = {}; let kisi = 0, tel = 0;
+async function sayHatirlat(env, tur, kim, yalniz, d) {
+  const simdi = Date.now(), gun0 = trGun();
+  const [K0, S, V, ayar] = await Promise.all([dbIste(env, "kullanicilar"), dbIste(env, "stokSayim"), vrdOku(env), d ? null : dbIste(env, "ayarlar/stokSayim")]);
+  /* elle hatırlatma / deneme: sürmekte olan dilim, yoksa bugün */
+  if (!d) d = sayDilim(sayAyar(ayar), simdi).filter(x => simdi >= x.bas && simdi < (x.sl === "n" ? x.t1 + 12 * 3600e3 : x.bas + GUN_MS)).sort((a, b) => b.bas - a.bas)[0] || { sl: "g", gun: gun0, bas: trBas(gun0) };
+  const K = yalniz ? (K0[yalniz] ? { [yalniz]: Object.assign({}, K0[yalniz], { kullanici: "deneme" }) } : {}) : K0, { L, bek } = sayPlan(tur, K, S, d, yalniz ? {} : V, simdi);
+  const key = "sayim-" + d.gun.replace(/-/g, "") + "-" + (tur === 3 ? "e" + Math.floor(simdi / 1000) : (d.sl === "n" ? "n" : "") + tur), up = {}; let kisi = 0, tel = 0;
   L.forEach(x => x.uidler.forEach(u => { kisi++; up["bildirim/u_" + u + "/" + key] = { t: "sayim", b: x.b, m: x.m, ik: x.ik, git: "sayim", k: kim || "Otomatik hatırlatma", ku: "sistem", z: { ".sv": "timestamp" } }; }));
   if (kisi) {
-    const r = await fetch(DB_URL + "/.json?print=silent&access_token=" + encodeURIComponent(j), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(up) });
-    if (!r.ok) throw new Error("bildirim yazılamadı (" + r.status + ")");
+    await dbIste(env, "", "PATCH", up);
     const A = await aboneOku(env);
-    for (const x of L) { const E = Object.keys(A).filter(e => x.uidler.includes(A[e].uid)); if (E.length) tel += await dagit(env, E, { b: x.b, m: x.m, ik: x.ik, git: "sayim", r: "", key, t: "sayim" }, "https://bildirim.magambalaj.com"); }
+    for (const x of L) { const E = x.tel ? Object.keys(A).filter(e => x.uidler.includes(A[e].uid)) : []; if (E.length) tel += await dagit(env, E, { b: x.b, m: x.m, ik: x.ik, git: "sayim", r: "", key, t: "sayim" }, "https://bildirim.magambalaj.com"); }
   }
-  await fetch(DB_URL + "/ayarlar/stokSayim/son.json?print=silent&access_token=" + encodeURIComponent(j), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ z: simdi, tur, kisi, tel }) }).catch(() => { });
+  if (!yalniz) await dbIste(env, "ayarlar/stokSayim/son", "PUT", { z: simdi, tur, kisi, tel, sl: d.sl, gun: d.gun, bek: bek.join(",") }).catch(() => { });
   return { ok: true, kisi, tel };
 }
 async function sayZaman(env) {
-  const r = await fetch(DB_URL + "/ayarlar/stokSayim.json?access_token=" + encodeURIComponent(await dbJeton(env)));
-  if (!r.ok) return;
-  const v = await r.json();
-  if (v && v.dene) { await sayHatirlat(env, 1, "Deneme", String(v.dene)); await fetch(DB_URL + "/ayarlar/stokSayim/dene.json?access_token=" + encodeURIComponent(await dbJeton(env)), { method: "DELETE" }); return; } /* canlı sınama: yalnız bu kişiye, bir kez */
-  const tur = sayTur(sayAyar(v), Date.now()); if (!tur) return;
-  const im = "sayim:" + trGun() + ":" + tur; if (await env.KV.get(im)) return;
-  await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
-  try { await sayHatirlat(env, tur); } catch (e) { await env.KV.delete(im); throw e; } /* olmadıysa 15 dk sonra yeniden dener */
+  const v = await dbIste(env, "ayarlar/stokSayim");
+  if (v && v.dene) { await sayHatirlat(env, 1, "Deneme", String(v.dene)); await dbIste(env, "ayarlar/stokSayim/dene", "DELETE"); return; } /* canlı sınama: yalnız bu kişiye, bir kez */
+  for (const d of sayTur(sayAyar(v), Date.now())) {
+    const im = "sayim:" + d.gun + ":" + (d.sl === "n" ? "n" : "") + d.tur; if (await env.KV.get(im)) continue;
+    await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+    try { await sayHatirlat(env, d.tur, "", "", d); } catch (e) { await env.KV.delete(im); throw e; } /* olmadıysa 15 dk sonra yeniden dener */
+  }
 }
 
 /* ---------------- v231: 🌙 GÜN ÖZETİ (yalnız yöneticilere) ----------------
@@ -603,7 +674,7 @@ async function sifreUnuttu(env, k) {
 }
 
 export default {
-  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); } },
+  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(vrdZaman(env)); } },
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -741,7 +812,10 @@ export default {
         if (!K.length || !g.b) return cevap({ hata: "eksik bilgi" }, 400, origin);
         const veri = { b: String(g.b).slice(0, 120), m: String(g.m || "").slice(0, 400), ik: String(g.ik || "").slice(0, 8), git: String(g.git || "").slice(0, 20), r: String(g.r || "").slice(0, 100), key: String(g.key || "").slice(0, 40), t: String(g.t || "").slice(0, 12) };
         const A = await aboneOku(env);
-        const L = Object.keys(A).filter(e => { const a = A[e]; return a.uid !== uid && (a.kanallar || []).some(k => K.includes(k)); });
+        let L = Object.keys(A).filter(e => { const a = A[e]; return a.uid !== uid && (a.kanallar || []).some(k => K.includes(k)); });
+        /* v261: iş bildirimi vardiyası dışındaki kişinin TELEFONUNU çaldırmaz (programdaki 🔔 listesinde durur). Yönetici, kişiye özel bildirim ve vardiyası tanımsız olan etkilenmez. */
+        if (L.length && env.FB_SA && ["is", "asama", "stok"].includes(veri.t)) try { const V = await vrdOku(env), t = Date.now();
+          if (V.ay.sessiz !== false) L = L.filter(e => { const a = A[e]; return !V.plan[a.uid] || (a.kanallar || []).includes("yon") || K.includes("u_" + a.uid) || vrdOnda(V.plan[a.uid], V.ay, t, 60); }); } catch (e) { }
         if (!L.length) return cevap({ ok: true, gonderilen: 0 }, 200, origin);
         ctx.waitUntil(dagit(env, L, veri, url.origin));
         return cevap({ ok: true, kuyruk: L.length }, 200, origin);

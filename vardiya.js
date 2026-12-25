@@ -1,4 +1,5 @@
 /* v195: VARDİYA / ÇALIŞMA SAATLERİ (deneme) — yönetici her kişiye vardiya planı verir (sabit ya da haftalık dönüşümlü),
+   v261: vardiya planını girme ekranı vardiyaplan.js'e taşındı (burada yalnız hesap, giriş–çıkış takibi ve raporu var).
    program planı olan kişinin ne zaman girip çıktığını kaydeder ve unutulan oturumları kendiliğinden kapatır.
    KURALLAR (varsayılan): esneklik 60 dk · vardiya bitince 10 dk boşta kalırsa çıkış · planlı bitişten 120 dk sonra her hâlükârda çıkış
    (kişi "Devam ediyorum" derse +60 dk) · vardiya dışı girişte 60 dk boşta kalırsa çıkış. Vardiya İÇİNDE hiçbir zaman otomatik çıkış yoktur.
@@ -143,9 +144,6 @@
       else{d.close();try{window.otrCikis?otrCikis():auth.signOut()}catch(er){}}};
     try{if(!d.open)d.showModal()}catch(e){}}
   window.vrdBaslat=vrdBaslat;window.vrdDurdur=vrdDurdur;window.vrdCikis=vrdCikis;
-  window.vrdOzet=()=>{const a=A;if(!a||!a.ay||a.ay.acik!==true||!a.plan)return"";
-    const v=vardiyaGun(a.plan,a.ay,new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
-    return v?"🕘 Bugün: "+v.ad+" "+pad(Math.floor(v.b/60))+":"+pad(v.b%60)+"–"+pad(Math.floor(v.t/60))+":"+pad(v.t%60):"🕘 Bugün vardiya yok"};
   window.vrdT={girdi:girdi,vardiyaGun:vardiyaGun,eslestir:eslestir,karar:karar,durum:durum,cikisSaati:cikisSaati,gKey:gKey,durumA:()=>A};
   window.addEventListener("load",()=>{try{if(auth.currentUser&&typeof rec!=="undefined"&&rec&&rec.onay)vrdBaslat(auth.currentUser)}catch(e){}});
 
@@ -153,15 +151,6 @@
   const Y={ay:{},plan:{},kul:{},gun:gKey(new Date()),kayit:{},edit:null,E:null,rRef:null,rCb:null,yuklu:false};
   const kok=()=>document.querySelector('[data-ay="vrd"] .ayI');
   const kisiAd=uid=>{const k=Y.kul[uid]||{};return k.ad||k.kullanici||"?"};
-  const onayli=()=>Object.entries(Y.kul).filter(([id,k])=>k&&k.onay===true).sort((x,y)=>String(x[1].ad||"").localeCompare(String(y[1].ad||""),"tr"));
-  const sabAd=id=>{const s=(Y.ay.sablon||{})[id];return s?s.ad+" "+s.bas+"–"+s.bit:null};
-  const girdiAd=e=>{if(!e)return"";if(/^\d\d:\d\d-\d\d:\d\d$/.test(e))return e.replace("-","–");return sabAd(e)||"(silinmiş vardiya)"};
-  const gunOzet=g=>{g=String(g||"");if(g==="12345")return"Pzt–Cum";if(g==="1234567")return"Her gün";if(g==="123456")return"Pzt–Cmt";return g.split("").map(x=>GUN[+x-1]).join(", ")};
-  const hftIdx=(plan,t)=>{const L=[plan.d1,plan.d2,plan.d3].filter(Boolean),r=gParse(plan.r)||pzt(t);return L.length?(((Math.round((pzt(t)-pzt(r))/(7*86400000))%L.length)+L.length)%L.length):0};
-  function planOzet(p){
-    if(!p)return'<span style="color:#94a3b8">Plan yok</span>';
-    const L=[p.d1,p.d2,p.d3].filter(Boolean),bu=hftIdx(p,new Date());
-    return gunOzet(p.g)+" · "+(L.length>1?L.map((e,i)=>(i===bu?"<b>":"")+girdiAd(e)+(i===bu?"</b>":"")).join(" → ")+' <span style="color:#64748b">(bu hafta kalın)</span>':girdiAd(L[0]))}
   const tutar=(s,a)=>String(s||"").slice(0,a);
   async function yukle(){
     const [a,p,k]=await Promise.all([db.ref("vardiya/ayar").once("value"),db.ref("vardiya/plan").once("value"),db.ref("kullanicilar").once("value")]);
@@ -174,11 +163,8 @@
     if(typeof isAdmin!=="function"||!isAdmin())return;const K=kok();if(!K)return;
     K.innerHTML='<div class="mut" style="padding:6px">Yükleniyor…</div>';
     try{await yukle()}catch(e){K.innerHTML='<div class="mut" style="padding:6px">Yüklenemedi: '+E_(errText(e))+'<br>Kurallar henüz yayınlanmamış olabilir.</div>';return}
-    K.innerHTML='<div id="vrdD"></div>'
-      +'<details class="vrdB" id="vrdSab"><summary>🧩 Vardiya şablonları (Gündüz, Gece…)</summary><div id="vrdSabI"></div></details>'
-      +'<details class="vrdB" id="vrdKis" open><summary>👥 Kişilerin çalışma planı</summary><div id="vrdKisI"></div></details>'
-      +'<details class="vrdB" id="vrdRap" open><summary>📋 Giriş / çıkış raporu</summary><div id="vrdRapI"></div></details>';
-    cizDurum();cizSablon();cizKisi();cizRapor();raporDinle()}
+    K.innerHTML='<div id="vpT"></div><details class="ynKu" id="vrdTk"><summary>🚪 Giriş–çıkış takibi <small>'+(Y.ay.acik===true?"açık":"kapalı")+' · deneme</small></summary><div id="vrdD"></div><div id="vrdRapI"></div></details>';
+    if(window.vardiyaTahta)vardiyaTahta($("vpT"));cizDurum();cizRapor();raporDinle()}
   window.vrdYoneticiAc=vrdYoneticiAc;
   const dAy=$("dPano");if(dAy)dAy.addEventListener("close",()=>raporKes());
   function raporKes(){if(Y.rRef&&Y.rCb){try{Y.rRef.off("value",Y.rCb)}catch(e){}}Y.rRef=null;Y.rCb=null}
@@ -202,79 +188,13 @@
   async function togle(){
     const ac=Y.ay.acik===true;
     if(!ac){
+      if(window.VP&&VP.tum())Y.plan=VP.tum();
       const n=Object.keys(Y.plan).length;
-      if(!n){toast("Önce en az bir kişiye plan verin (aşağıda «Kişilerin çalışma planı»).");return}
+      if(!n){toast("Önce yukarıdan kişilerin vardiyasını seçin.");return}
       if(!confirm("🕘 VARDİYA SİSTEMİ AÇILSIN MI?\n\n"+n+" kişinin giriş/çıkışı kaydedilecek. Planı olan kişi vardiyası bitince ekrana dokunmazsa otomatik çıkış yapılır.\n\nDeneme niyetine açılır; istediğiniz an «Kapat» diyebilirsiniz.\n\nEmin misiniz?"))return}
     else if(!confirm("Vardiya sistemi KAPATILSIN mı?\n\nOtomatik çıkış ve giriş/çıkış kaydı durur (eski kayıtlar silinmez)."))return;
     try{await db.ref("vardiya/ayar").update({acik:!ac,kim:tutar(ad0(),100),zaman:TSV()});Y.ay.acik=!ac;
       denetimYaz("vardiya","Vardiya sistemi",ac?"kapatıldı":"açıldı","vardiya");toast(ac?"Vardiya sistemi kapatıldı":"✓ Vardiya sistemi açıldı");cizDurum()}catch(e){toast(errText(e))}}
-
-  /* ---- şablonlar ---- */
-  function cizSablon(){
-    const S=Y.ay.sablon||{};
-    $("vrdSabI").innerHTML='<div class="mut" style="font-size:12px;margin-bottom:6px">Bitiş saati başlangıçtan küçükse vardiya gece yarısını aşar (ör. 19:00–07:00).</div>'
-      +Object.entries(S).map(([id,s])=>'<div class="vrdSr" data-sid="'+E_(id)+'"><input data-f="ad" maxlength="30" value="'+E_(s.ad)+'" aria-label="Vardiya adı"><input type="time" data-f="bas" value="'+E_(s.bas)+'" aria-label="Başlangıç"><input type="time" data-f="bit" value="'+E_(s.bit)+'" aria-label="Bitiş"><button type="button" class="btn sm b5" style="margin:0;padding:6px" data-vr="sabSil" data-sid="'+E_(id)+'" aria-label="Vardiyayı sil">🗑</button></div>').join("")
-      +'<button type="button" class="btn sm b6" data-vr="sabEkle">➕ Vardiya ekle</button><button type="button" class="btn sm b3" data-vr="sabKay">💾 Vardiyaları kaydet</button>'}
-  function sabOku(){const o={};let hata="";
-    document.querySelectorAll("#vrdSabI .vrdSr").forEach(r=>{const id=r.dataset.sid,f=n=>r.querySelector('[data-f="'+n+'"]').value.trim();
-      const s={ad:f("ad"),bas:f("bas"),bit:f("bit")};
-      if(!s.ad)hata="Her vardiyanın bir adı olmalı";else if(hm(s.bas)==null||hm(s.bit)==null)hata="«"+s.ad+"» için saatleri seçin";else if(s.bas===s.bit)hata="«"+s.ad+"»: başlangıç ve bitiş aynı olamaz";
-      o[id]=s});
-    return{o:o,hata:hata}}
-  const kullanimda=id=>Object.entries(Y.plan).filter(([u,p])=>[p.d1,p.d2,p.d3].includes(id)||Object.values(p.o||{}).includes(id)).map(([u])=>kisiAd(u));
-  async function sabKay(){
-    const r=sabOku();if(r.hata){toast(r.hata);return}
-    const eksik=Object.keys(Y.ay.sablon||{}).filter(id=>!r.o[id]&&kullanimda(id).length);if(eksik.length){toast("Planlarda kullanılan vardiya silinemez");return}
-    try{await db.ref("vardiya/ayar/sablon").set(Object.keys(r.o).length?r.o:null);Y.ay.sablon=r.o;denetimYaz("vardiya","Vardiya şablonları",Object.values(r.o).map(s=>s.ad+" "+s.bas+"–"+s.bit).join(" · "),"vardiya");toast("✓ Vardiyalar kaydedildi");cizSablon();cizKisi()}catch(e){toast(errText(e))}}
-  async function sabSil(id){
-    const kul=kullanimda(id);if(kul.length){toast("«"+((Y.ay.sablon||{})[id]||{}).ad+"» şu kişilerin planında: "+kul.join(", ")+". Önce onları değiştirin.");return}
-    const ad=((Y.ay.sablon||{})[id]||{}).ad||"Bu vardiya";
-    if(!confirm("«"+ad+"» vardiyası SİLİNECEK.\n\nEmin misiniz?"))return;
-    try{if((Y.ay.sablon||{})[id])await db.ref("vardiya/ayar/sablon/"+id).remove();if(Y.ay.sablon)delete Y.ay.sablon[id];denetimYaz("vardiya",ad,"vardiya şablonu silindi","vardiya");toast("Vardiya silindi");cizSablon();cizKisi()}catch(e){toast(errText(e))}}
-
-  /* ---- kişiler ---- */
-  function cizKisi(){
-    const L=onayli();
-    $("vrdKisI").innerHTML=L.map(([uid,k])=>{const p=Y.plan[uid];
-      return '<div class="vrdK" data-uid="'+E_(uid)+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><b>'+E_(k.ad||k.kullanici||"?")+'</b> <span class="sub">'+E_(k.rol||"")+(k.yonetici?" · Yönetici":"")+'</span><div style="font-size:13px;margin-top:2px">'+planOzet(p)+'</div></div><button type="button" class="btn sm b6" style="width:auto;margin:0;flex:none" data-vr="kisDuz" data-uid="'+E_(uid)+'">'+(Y.edit===uid?"Kapat":(p?"Düzenle":"Plan ver"))+'</button></div>'
-        +(Y.edit===uid?'<div class="vrdEd">'+planFormu(uid)+'</div>':"")+'</div>'}).join("")||'<div class="mut">Onaylı kullanıcı yok.</div>'}
-  const secenek=(sec,ozel)=>'<option value="">— yok —</option>'+Object.entries(Y.ay.sablon||{}).map(([id,s])=>'<option value="'+E_(id)+'"'+(sec===id?" selected":"")+'>'+E_(s.ad)+" "+E_(s.bas)+"–"+E_(s.bit)+'</option>').join("")+(ozel?'<option value="ozel"'+(sec==="ozel"?" selected":"")+'>Özel saat…</option>':"");
-  function formaBaslat(uid){
-    const p=Y.plan[uid],E={uid:uid,g:String(p?p.g:"12345"),sl:["","",""],ob:["","",""],ot:["","",""],k:1,o:Object.assign({},p&&p.o)};
-    if(p){[p.d1,p.d2,p.d3].forEach((e,i)=>{if(!e)return;const m=/^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(e);if(m){E.sl[i]="ozel";E.ob[i]=m[1];E.ot[i]=m[2]}else E.sl[i]=e});E.k=hftIdx(p,new Date())+1}
-    else E.sl[0]=Object.keys(Y.ay.sablon||{})[0]||"";
-    Y.E=E}
-  function planFormu(uid){
-    if(!Y.E||Y.E.uid!==uid)formaBaslat(uid);const E=Y.E,dolu=E.sl.filter(Boolean).length||1;
-    const gn=GUN.map((n,i)=>'<label class="vrdCk"><input type="checkbox" data-pg="'+(i+1)+'"'+(E.g.indexOf(String(i+1))>=0?" checked":"")+'><span>'+n+'</span></label>').join("");
-    const sl=[0,1,2].map(i=>'<div class="vrdSl"><span>'+(i+1)+'. hafta</span><select data-sl="'+i+'">'+secenek(E.sl[i],true)+'</select><span data-oz="'+i+'" class="'+(E.sl[i]==="ozel"?"":"hide")+'" style="display:flex;gap:4px;align-items:center"><input type="time" data-ob="'+i+'" value="'+E_(E.ob[i])+'"> – <input type="time" data-ot="'+i+'" value="'+E_(E.ot[i])+'"></span></div>').join("");
-    const bu='<select data-k="1">'+[1,2,3].filter(i=>i<=Math.max(dolu,1)).map(i=>'<option value="'+i+'"'+(E.k===i?" selected":"")+'>'+i+'. hafta</option>').join("")+'</select>';
-    const oz=Object.entries(E.o).sort().map(([d,v])=>'<div style="display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:2px 0"><span>'+E_(d.split("-").reverse().join("."))+' → <b>'+E_(v==="izin"?"Çalışmıyor (izin)":girdiAd(v))+'</b></span><button type="button" class="btn sm b5" style="width:auto;margin:0;padding:2px 8px" data-vr="ozelSil" data-d="'+E_(d)+'">✕</button></div>').join("");
-    return '<label style="text-transform:none;font-size:13px;margin-top:8px">Çalıştığı günler</label><div class="vrdGn">'+gn+'</div>'
-      +'<label style="text-transform:none;font-size:13px;margin-top:8px">Vardiya sırası <span class="mut" style="font-weight:400">(1 vardiya = hep aynı · 2–3 vardiya = haftalık dönüşümlü)</span></label>'+sl
-      +'<div class="vrdSl" id="vrdBuH" style="margin-top:4px"><span>Bu hafta</span>'+bu+'</div>'
-      +'<label style="text-transform:none;font-size:13px;margin-top:8px">Tek seferlik değişiklik <span class="mut" style="font-weight:400">(izin, o güne özel vardiya)</span></label>'+oz
-      +'<div style="display:grid;gap:6px;margin-top:4px"><input type="date" data-od="1"><select data-ov="1"><option value="izin">Çalışmıyor (izin)</option>'+secenek("",false).replace('<option value="">— yok —</option>',"")+'</select><button type="button" class="btn sm b6" style="margin:0" data-vr="ozelEkle">➕ Bu değişikliği ekle</button></div>'
-      +'<button type="button" class="btn b3" data-vr="planKay" data-uid="'+E_(uid)+'">💾 Planı kaydet</button>'+(Y.plan[uid]?'<button type="button" class="btn sm b5" data-vr="planSil" data-uid="'+E_(uid)+'">🗑 Planı kaldır</button>':"")}
-  function formOku(){ /* ekrandaki değerleri Y.E'ye al (yeniden çizimde kaybolmasın) */
-    const E=Y.E;if(!E)return;
-    const g=[...document.querySelectorAll("#vrdKisI [data-pg]")].filter(c=>c.checked).map(c=>c.dataset.pg).join("");if(document.querySelector("#vrdKisI [data-pg]"))E.g=g;
-    [0,1,2].forEach(i=>{const s=document.querySelector('#vrdKisI [data-sl="'+i+'"]');if(!s)return;E.sl[i]=s.value;E.ob[i]=(document.querySelector('#vrdKisI [data-ob="'+i+'"]')||{}).value||"";E.ot[i]=(document.querySelector('#vrdKisI [data-ot="'+i+'"]')||{}).value||""});
-    const k=document.querySelector("#vrdKisI [data-k]");if(k)E.k=+k.value||1}
-  async function planKay(uid){
-    formOku();const E=Y.E;if(!E||E.uid!==uid)return;
-    if(!E.g){toast("En az bir çalışma günü seçin");return}
-    const d=[];for(let i=0;i<3;i++){let e=E.sl[i];if(e==="ozel"){if(hm(E.ob[i])==null||hm(E.ot[i])==null||E.ob[i]===E.ot[i]){toast((i+1)+". hafta için özel saatleri doğru girin");return}e=E.ob[i]+"-"+E.ot[i]}d.push(e)}
-    const dz=d.filter(Boolean);if(!dz.length){toast("En az bir vardiya seçin");return}
-    if(d[1]===""&&d[2]){toast("2. hafta boşken 3. hafta seçilemez");return}
-    const r=pzt(new Date());r.setDate(r.getDate()-7*((Math.min(E.k,dz.length))-1));
-    const o={g:E.g,d1:dz[0],r:gKey(r),kim:tutar(ad0(),100),zaman:TSV()};if(dz[1])o.d2=dz[1];if(dz[2])o.d3=dz[2];
-    if(Object.keys(E.o).length)o.o=E.o;
-    try{await db.ref("vardiya/plan/"+uid).set(o);Y.plan[uid]=Object.assign({},o,{zaman:Date.now()});
-      denetimYaz("vardiya",kisiAd(uid),"plan: "+gunOzet(E.g)+" · "+dz.map(girdiAd).join(" → "),"vardiya",uid);toast("✓ Plan kaydedildi: "+kisiAd(uid));Y.edit=null;Y.E=null;cizKisi();cizDurum()}catch(e){toast(errText(e))}}
-  async function planSil(uid){
-    if(!confirm("🗑 "+kisiAd(uid)+" için vardiya planı KALDIRILACAK.\n\nBu kişi artık vardiyaya bağlı olmaz (otomatik çıkış uygulanmaz, giriş/çıkışı kaydedilmez). Eski kayıtlar silinmez.\n\nEmin misiniz?"))return;
-    try{await db.ref("vardiya/plan/"+uid).remove();delete Y.plan[uid];denetimYaz("vardiya",kisiAd(uid),"vardiya planı kaldırıldı","vardiya",uid);toast("Plan kaldırıldı");Y.edit=null;Y.E=null;cizKisi();cizDurum()}catch(e){toast(errText(e))}}
 
   /* ---- rapor ---- */
   function raporDinle(){raporKes();Y.rRef=db.ref("vardiya/kayit/"+Y.gun);Y.rCb=s=>{Y.kayit=s.val()||{};cizRaporListe()};Y.rRef.on("value",Y.rCb,()=>{})}
@@ -316,17 +236,8 @@
   document.addEventListener("click",e=>{
     const b=e.target.closest("[data-ay=vrd] [data-vr]");if(!b)return;const v=b.dataset.vr;
     if(v==="tog")togle();else if(v==="ayKay")ayKay();
-    else if(v==="sabEkle"){const r=sabOku();Y.ay.sablon=Object.assign({},r.o);let id="v"+Date.now().toString(36);Y.ay.sablon[id]={ad:"Yeni vardiya",bas:"08:00",bit:"16:00"};cizSablon()}
-    else if(v==="sabKay")sabKay();else if(v==="sabSil")sabSil(b.dataset.sid);
-    else if(v==="kisDuz"){const u=b.dataset.uid;if(Y.edit===u){Y.edit=null;Y.E=null}else{Y.edit=u;Y.E=null}cizKisi()}
-    else if(v==="planKay")planKay(b.dataset.uid);else if(v==="planSil")planSil(b.dataset.uid);
-    else if(v==="ozelEkle"){formOku();const d=(document.querySelector("#vrdKisI [data-od]")||{}).value,x=(document.querySelector("#vrdKisI [data-ov]")||{}).value;
-      if(!gParse(d)){toast("Önce tarihi seçin");return}Y.E.o[d]=x;cizKisi()}
-    else if(v==="ozelSil"){formOku();delete Y.E.o[b.dataset.d];cizKisi()}
     else if(v==="gunO")gunGit(-1);else if(v==="gunS")gunGit(1);
     else if(v==="rapDuz")rapDuz(b.dataset.uid,b.dataset.key)});
   document.addEventListener("change",e=>{
-    if(e.target.id==="vrdGun"){const d=gParse(e.target.value);if(d){Y.gun=gKey(d);raporDinle();cizRaporListe()}return}
-    const s=e.target.closest("#vrdKisI [data-sl]");if(s){const i=s.dataset.sl,z=document.querySelector('#vrdKisI [data-oz="'+i+'"]');if(z)z.classList.toggle("hide",s.value!=="ozel");formOku();
-      const bh=$("vrdBuH");if(bh&&Y.E){const dolu=Y.E.sl.filter(Boolean).length||1;Y.E.k=Math.min(Y.E.k,dolu);const sel=bh.querySelector("select");if(sel)sel.innerHTML=[1,2,3].filter(n=>n<=dolu).map(n=>'<option value="'+n+'"'+(Y.E.k===n?" selected":"")+'>'+n+'. hafta</option>').join("")}}});
+    if(e.target.id==="vrdGun"){const d=gParse(e.target.value);if(d){Y.gun=gKey(d);raporDinle();cizRaporListe()}return}});
 })();
