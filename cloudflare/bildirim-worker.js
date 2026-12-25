@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v261
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v265
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -556,7 +556,9 @@ function sayPlan(tur, K, S, d, V, simdi) {
   });
   /* vardiya süzgeci: planı olan yalnız vardiyadaysa. Gece, bölümde vardiyası tanımlı biri varsa tanımsızlara gitmez. «Şimdi hatırlat»ta o an kimse yoksa bölümün hepsine. */
   Object.keys(G).forEach(t => { if (t === "yon") return; const hep = G[t], tanimli = hep.some(u => P[u]);
-    let L = hep.filter(onda); if (n && tanimli) L = L.filter(u => P[u]); if (n && !tanimli && !SAY_GECE.includes(t)) L = []; if (tur === 3 && !L.length && (!n || SAY_GECE.includes(t))) L = hep; G[t] = L; });
+    let L = hep.filter(onda); if (n && tanimli) L = L.filter(u => P[u]);
+    /* v265: sayım gecesi kimsenin «çalıştığı gün» değilse (ör. Pzt–Cum çalışan gececi, Cumartesi 22:00 sayımı) o haftanın gececilerine gider; izinli olana gitmez */
+    if (n && tanimli && !L.length) L = hep.filter(u => P[u] && vrdOnda(Object.assign({}, P[u], { g: "1234567" }), V.ay, simdi, 0)); if (n && !tanimli && !SAY_GECE.includes(t)) L = []; if (tur === 3 && !L.length && (!n || SAY_GECE.includes(t))) L = hep; G[t] = L; });
   const bek = Object.keys(SAY_AD).filter(b => n ? b !== "yon" && (G[b] || []).length : true), eksik = bek.filter(b => !bitti(b));
   const L = [], ek = (t, b, m, ik, tel) => { if (G[t] && G[t].length) L.push({ uidler: G[t], b, m, ik, tel: tel !== false }); }, bu = n ? "bu geceki" : "bugünkü";
   eksik.forEach(b => {

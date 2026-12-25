@@ -45,7 +45,7 @@
   let notBak=0,notVar=false;
   function sonYaz(){const p=P.ben;if(!p||!opRol()||window.KISI)return"";const t=Date.now(),v=simdiki(p,t);if(!v||v.pt-t>60*DK){notVar=false;notBak=0;return""}
     if(t-notBak>4*DK){notBak=t;db.ref("vardiyaTeslim").orderByChild("z").startAt(v.pb).once("value").then(s=>{const x=s.val()||{};notVar=Object.keys(x).some(k=>x[k]&&x[k].uid===kim);serit()}).catch(()=>{});if(!notVar)return""}
-    return notVar?"":'<div class="srt mavi"><div><b>Vardiyanız '+hm(v.t)+"'de bitiyor</b><br>Sonraki vardiyaya makinenin durumunu yazın.</div><button type=\"button\" class=\"btn b2 sm\" data-vpnot=\"1\">🔁 Not yaz</button></div>"}
+    return notVar?"":'<div class="srt mavi"><div><b>Vardiyanızın bitişi: '+hm(v.t)+"</b><br>Sonraki vardiyaya makinenin durumunu yazın.</div><button type=\"button\" class=\"btn b2 sm\" data-vpnot=\"1\">🔁 Not yaz</button></div>"}
   window.vpNot=()=>{notVar=true;serit()};
   function serit(){if(!kim)return;const yer=opRol()?$("pUr"):sofor()?$("pSevk"):null;if(!yer)return;
     let h=P.ay&&P.ben!==undefined?benYaz():"";if(P.ay&&P.ben!==undefined)try{h?localStorage.setItem(LB(),h):localStorage.removeItem(LB())}catch(e){}else try{h=localStorage.getItem(LB())||""}catch(e){}
