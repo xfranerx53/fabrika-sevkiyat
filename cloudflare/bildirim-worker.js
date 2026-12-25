@@ -40,7 +40,7 @@ const VAPID_SUB = "mailto:xfranerxx@gmail.com";
 const ASAMALAR = ["etiket", "ekstruder", "baski", "kesim", "depo"];
 /* v191: ana yönetici (ÖMER BOSTAN @mag) — şifresi sıfırlanamaz, hesabı silinemez. rules.json ve app.js ANA_UID ile AYNI. */
 const ANA_UID = "ejEWsJWKvwakvYJ1bK3akWC6utJ2";
-const MAIL_ALAN = "@mag-sevkiyat.com", HESAP_GUNLUK = 3, HESAP_GENEL = 10;
+const MAIL_ALAN = "@mag-fabrika.invalid", HESAP_GUNLUK = 3, HESAP_GENEL = 10;
 const trGun = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 /* app.js YETKI tablosunun kopyası — rol/izin değişirse BURASI da güncellenir */
 const YETKI = {
@@ -599,7 +599,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     try {
       if (!env.KV) return cevap("KV bağlı değil: Worker > Settings > Bindings > KV namespace ekleyin, değişken adı: KV", 500, origin);
-      if (req.method === "GET" && yol === "/") { const A = await aboneOku(env); return cevap("MAG AMBALAJ bildirim sunucusu çalışıyor ✓ (kayıtlı telefon: " + Object.keys(A).length + ")", 200, origin); }
+      if (req.method === "GET" && yol === "/") return cevap("MAG AMBALAJ bildirim sunucusu çalışıyor ✓", 200, origin); /* v257: girişsiz istek veritabanını okutmaz, telefon sayısı söylenmez */
+      if (+(req.headers.get("Content-Length") || 0) > 200000) return cevap({ hata: "istek çok büyük" }, 413, origin);
       if (req.method === "GET" && yol === "/vapid") return cevap({ pub: (await vapid(env)).pub }, 200, origin);
       if (req.method === "GET" && yol === "/kur") return cevap(await tcmbKur(env), 200, origin);
       if (req.method === "GET" && (yol === "/yedek-liste" || yol === "/yedek-indir" || yol === "/yedek-tamam")) return await yedekUc(req, env, yol, url, origin);
@@ -617,7 +618,9 @@ export default {
 
       if (yol === "/sifre-unuttum") {
         const gs = JSON.parse(await req.text().catch(() => "{}") || "{}");
-        if (env.FB_SA) ctx.waitUntil(sifreUnuttu(env, gs && gs.k).catch(() => { }));
+        /* v257: aynı internet adresinden günde en çok 6 istek (dışarıdan biri yöneticileri bildirimle boğamasın, günlük hakkı bitiremesin) */
+        const ip = "sfi:" + (await kisaAd("sfu" + (req.headers.get("CF-Connecting-IP") || "?"))) + ":" + trGun(), ni = +(await env.KV.get(ip)) || 0;
+        if (env.FB_SA && ni < 6) { await env.KV.put(ip, String(ni + 1), { expirationTtl: 172800 }); ctx.waitUntil(sifreUnuttu(env, gs && gs.k).catch(() => { })); }
         return cevap({ ok: true }, 200, origin);
       }
 
@@ -631,7 +634,7 @@ export default {
       if (yol === "/sifre") {
         if (kayit.yonetici !== true) return cevap({ hata: "Bu işlem için yönetici olmalısınız." }, 403, origin);
         const hedef = String(g.uid || ""), sifre = String(g.sifre || "");
-        if (!/^[\w-]{10,128}$/.test(hedef) || sifre.length < 6 || sifre.length > 128) return cevap({ hata: "Geçersiz bilgi (şifre en az 6 karakter)." }, 400, origin);
+        if (!/^[\w-]{10,128}$/.test(hedef) || sifre.length < 6 || sifre.length > 128 || sifre.endsWith("#magfs")) return cevap({ hata: "Geçersiz bilgi (şifre en az 6 karakter)." }, 400, origin);
         if (hedef === ANA_UID && uid !== ANA_UID) return cevap({ hata: "Ana yönetici hesabında değişiklik yapılamaz." }, 403, origin);
         if (hedef === uid) return cevap({ hata: "Kendi şifrenizi «Şifremi değiştir» ile değiştirin." }, 400, origin);
         if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);

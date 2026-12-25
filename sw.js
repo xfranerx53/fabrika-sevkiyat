@@ -35,6 +35,15 @@ self.addEventListener('fetch', e => {
     return;
   }
   const sayfa = req.mode === 'navigate';
+  // v257: sürüm numaralı dosyalar (?v=…) önce telefondaki kopyadan açılır (açılış hızlı), arkadan tazelenir. Yeni sürümün numarası farklı olduğu için eskisi verilmez.
+  if (url.search === V) {
+    e.respondWith(caches.open(CACHE).then(c => c.match(req).then(r => {
+      const yeni = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; });
+      if (r) { e.waitUntil(yeni.catch(() => {})); return r; }
+      return yeni.catch(() => new Promise(z => setTimeout(z, 700)).then(() => fetch(req))).catch(() => Response.error());
+    })));
+    return;
+  }
   const ag = () => fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;

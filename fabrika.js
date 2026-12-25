@@ -232,6 +232,7 @@
   function tik(){uretimKur();menuKur();var m=el("mMak");if(m)m.style.display=yonDepo()?"":"none";var t=el("uTeslim");if(t)t.style.display=(benimAs()||adm())?"":"none";var st=el("uStok");if(st){var sg=opRol()&&modGor("stok");st.style.display=sg?"":"none";if(sg&&window.sayimBilgi)sayimBilgi()}
     if(me()&&R().onay===true){bkDinle();var u=el("pUr");if(u&&!u.classList.contains("hide")&&u.offsetParent!==null){banner();teslimKontrol()}}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tik);else tik();
+  (window.menuIs=window.menuIs||[]).push(tik);
   setInterval(tik,2500);
   setTimeout(function(){try{if(typeof isListele==="function")isListele()}catch(x){}},1500); /* liste bu dosyadan önce çizildiyse makine çubuğu için yeniden çiz */
   window.vardiyaTeslimAc=teslimAc;

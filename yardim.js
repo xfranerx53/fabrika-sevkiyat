@@ -74,5 +74,6 @@
     var mb=el("mBell");if(mb&&!el("mYardim")){var m=document.createElement("button");m.className="btn b7";m.id="mYardim";m.type="button";m.style.background="#4c1d95";m.textContent="❓ Yardım — programı nasıl kullanırım?";m.onclick=ac;mb.parentNode.insertBefore(m,mb)}
     var g=el("bYardim"),giris=me()&&R().onay===true;if(g){g.style.display=giris?"":"none";var sb=el("sesB");g.style.bottom=sb&&getComputedStyle(sb).display!=="none"?"84px":"10px"}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
+  (window.menuIs=window.menuIs||[]).push(dugme);
   setInterval(dugme,2500);
 })();

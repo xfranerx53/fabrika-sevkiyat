@@ -3,7 +3,7 @@
 import fs from "node:fs"; import admin from "firebase-admin";
 export default async function guvenlik({ sa, DB, KEY, SITE, log }) {
   const R = [], ok = (ad, iyi, ek) => R.push({ ad, iyi: !!iyi, ek: ek === undefined ? null : ek }), db = DB.replace(/\/$/, "");
-  const J = async (u, o) => { const r = await fetch(u, o).catch(e => ({ status: 0, headers: new Headers(), json: async () => ({ hata: e.message }) })); return { s: r.status, h: r.headers, j: await r.json().catch(() => ({})) }; };
+  const J = async (u, o) => { let r; for (let i = 0; i < 7; i++) { r = await fetch(u, o).catch(e => ({ status: 0, headers: new Headers(), json: async () => ({ hata: e.message }) })); if (r.status !== 429 || !u.startsWith(db)) break; await new Promise(b => setTimeout(b, 4000 * (i + 1))); } /* 429: çok hızlı soruldu, bekle */ return { s: r.status, h: r.headers, j: await r.json().catch(() => ({})) }; };
   const P = (yol, g) => J("https://identitytoolkit.googleapis.com/v1/accounts:" + yol + "?key=" + KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) });
   const t = (await admin.app().options.credential.getAccessToken()).access_token, H = { Authorization: "Bearer " + t, "Content-Type": "application/json" };
   /* giriş ayarları */

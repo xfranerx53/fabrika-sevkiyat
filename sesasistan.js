@@ -269,6 +269,7 @@
     q("sesR").onclick=function(ev){
       var o=ev.target.closest("button[data-on]");if(o&&onayBekle){var f=onayBekle;onayBekle=null;f(o.dataset.on==="1");return}
       var x=ev.target.closest("button[data-i]");if(!x)return;var e=(window.__sesL||[])[+x.dataset.i];if(e){ac(e);kapat()}};
+    (window.menuIs=window.menuIs||[]).push(gorBelirle);
     setInterval(gorBelirle,500);gorBelirle()}
   function gorBelirle(){
     var ok=false;try{ok=!!(rec&&rec.onay===true&&rec.yonetici===true)&&(!g("vMenu").classList.contains("hide")||!g("vApp").classList.contains("hide"))}catch(e){}

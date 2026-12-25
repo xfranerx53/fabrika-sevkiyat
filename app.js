@@ -66,8 +66,9 @@ if(CFG.apiKey.startsWith("BURAYA")){
   document.body.innerHTML='<div style="padding:24px;font-size:19px"><b>Ayar eksik.</b><br><br>Dosyanın içindeki <code>CFG</code> bölümüne Firebase apiKey ve appId değerlerini yazın.</div>';
   throw new Error("Firebase ayarı eksik");
 }
+if(window.top!==window.self){document.body.innerHTML="";throw new Error("gömülü açılamaz")} /* v257: başka bir sitenin içine gömülüp sahte ekran yapılamasın */
 window.__st={sdk:typeof firebase!=="undefined",init:0,auth:0,t0:Date.now()};
-function bootMsg(m,tani){const b=$("boot");b.classList.remove("hide");
+function bootMsg(m,tani){const b=$("boot");b.classList.remove("hide","yuk");
   let h="<b>Uygulama açılamadı</b><br><br>"+esc(m);
   if(tani){const S=window.__st||{};
     h+='<br><br><small style="line-height:1.6">Tanı: Firebase yüklendi: '+(S.sdk?"evet":"HAYIR")+' · başlatıldı: '+(S.init?"evet":"HAYIR")+' · giriş yanıtı: '+(S.auth?"geldi":"GELMEDİ")+' · çevrimiçi: '+(navigator.onLine?"evet":"HAYIR")+' · veritabanı yanıtı: '+(S.db?"geldi":"GELMEDİ")+(S.tok?' · oturum yenileme: '+esc(S.tok):'')+'</small><br><br><button class="btn b3" id="bootOut" type="button">🚪 Çıkış yap ve giriş ekranına dön</button><br><br><button class="btn b3" id="bootFix" type="button">🔄 Önbelleği temizle ve yeniden dene</button>'}
@@ -80,7 +81,7 @@ window.addEventListener("error",e=>{if(["vLogin","vWait","vMenu","vApp"].every(x
 if(typeof firebase==="undefined"){bootMsg("Firebase yüklenemedi. İnternet bağlantısını kontrol edin.");throw new Error("firebase yok")}
 if(!/^https?:$/.test(location.protocol))bootMsg("Uygulama dosyadan açılmış ("+location.protocol+"). Giriş sistemi sadece internet adresi (https) üzerinden çalışır.");
 setTimeout(async()=>{
-  if(!($("boot").classList.contains("hide"))&&$("boot").textContent==="Yükleniyor..."){
+  if(!ekBek&&!($("boot").classList.contains("hide"))&&$("boot").textContent==="Yükleniyor..."){
     /* giriş yanıtı geldiyse ama veritabanı susuyorsa: oturum anahtarını yenilemeyi sına, bağlantıyı tazele */
     const S=window.__st;
     try{
@@ -112,7 +113,19 @@ const MODS={
 let mod="sevk";const M=()=>MODS[mod];
 let user=null,rec=null,recRef=null,uRef=null,started=false,menuOk=false;
 let urunler=[],limit=60,tab="hazir",editId="",fotos=[],stream=null,irsHedef=null;
-const show=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v));navDurum(v)};
+/* v257: menü/bölüm ekranı YARIM görünmez. Eskiden giriş yanıtı, kalan dosyalar inmeden geliyor; menü birkaç saniye eski tek sütun hâliyle ve eksik
+   düğmelerle duruyordu. Artık bütün dosyalar çalışana kadar «Yükleniyor» kalır (en çok 30 sn); düğmeleri ekleyen modüller işlerini menuIs'e yazar,
+   menuSon (kolay.js) düzeni kurar: hepsi ekrana çizilmeden ÖNCE, aynı anda çalışır. */
+let ekHazir=false,ekBek=null,ekSay=0;
+const menuDuzen=()=>[...(window.menuIs||[]),window.menuSon].forEach(f=>{try{if(f)f()}catch(e){}});
+const goster=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v));navDurum(v);if(v==="vMenu"||v==="vApp")menuDuzen()};
+const ekAc=()=>{ekHazir=true;if(ekBek){const v=ekBek;ekBek=null;goster(v)}};
+const ekDene=()=>{if(ekHazir||!ekBek)return;ekSay++;
+  if(document.readyState==="loading"&&ekSay<600)return setTimeout(ekDene,50);
+  if(ekSay<600)ekSay=600;menuDuzen(); /* sayım şeridinin verisi de gelsin (en çok 0,8 sn): sonradan araya girip menüyü kaydırmasın */
+  if(window.sayimHazir&&!sayimHazir()&&ekSay<616)return setTimeout(ekDene,50);ekAc()};
+document.addEventListener("DOMContentLoaded",()=>setTimeout(ekDene,0));
+const show=v=>{if((v==="vMenu"||v==="vApp")&&!ekHazir){const ilk=!ekBek;ekBek=v;if(ilk)ekDene();return}ekBek=null;goster(v)};
 /* v183: telefonun GERİ tuşu — bir bölümdeyken (vApp) geri → önce açık pencere kapanır, sonra ana menüye döner; menüdeyken geri uygulamadan çıkar.
    Bölüme girince geçmişe bir kayıt eklenir; menüye dönülünce o kayıt geri alınır. */
 let navGeri=false;
@@ -196,7 +209,7 @@ auth.onAuthStateChanged(u=>{
   window.__st.auth=1;bildDurdur();if(window.otrDurdur)otrDurdur();if(window.vrdDurdur)vrdDurdur();
   if(recRef){recRef.off();recRef=null} if(uRef){uRef.off();uRef=null} if(window.sRef){sRef.off();sRef=null} if(window.tRef){tRef.off();tRef=null} if(window.oRef){oRef.off();oRef=null} if(window.aRef){aRef.off();aRef=null} if(window.dRef){dRef.off();dRef=null} if(window.dPdfRef){dPdfRef.off();window.dPdfRef=null} dosya=[]; if(window.fRef){fRef.off();fRef=null} isKapat();isE=[];qrDurdur(); /* v240: aynı cihazda kişi değişince eski kişinin dinlemeleri (fiyat, işler) kalmasın */ fyat={sevk:{},stok:{},siparis:{}};
   started=false;menuOk=false;urunler=[];rec=null;user=u;
-  if(!u){show("vLogin");return}
+  if(!u){ekHazir=false;ekSay=0;musEkran();show("vLogin");return}
   if(window.otrBaslat)otrBaslat(u); /* v174: cihaz oturum kaydı (oturum.js) */
   recRef=db.ref("kullanicilar/"+u.uid);
   recRef.on("value",s=>{
@@ -216,7 +229,11 @@ document.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>auth.signOut())
 
 /* Firebase Auth en az 6 karakter şart koşar (kapatılamaz). 6'dan kısa şifreler sabit bir ekle tamamlanıp Firebase'e öyle gönderilir. */
 const SF_EK="#magfs",sifreHz=p=>p.length<6?p+SF_EK:p;
-const mail=k=>k+"@mag-sevkiyat.com";
+/* v257: giriş adresi hiçbir zaman posta alamayan bir alan adında (.invalid) — «şifre sıfırlama» postası kimseye ulaşamaz */
+const MAIL_A="@mag-fabrika.invalid",mail=k=>k+MAIL_A;
+/* v257: kolay tahmin edilen YENİ şifre kabul edilmez (eski şifreyle giriş sürer, girişten sonra değiştirmesi önerilir) */
+const sifreZayif=(p,k,yon)=>{const q=String(p||"").toLowerCase(),n=yon?8:6;if(q.length<n)return"Şifre en az "+n+" karakter olmalı"+(yon?" (yönetici).":".");
+  if(/^(.)\1+$/.test(q)||/^(..)\1+$/.test(q)||"012345678901234567890".includes(q)||"098765432109876543210".includes(q)||/^(abc|qwe|asd)?123(456)?(789)?(abc|qwe|asd)?0?$/.test(q)||/^(qwerty|asdfgh|sifre|şifre|password|parola|magambalaj|ambalaj|fabrika|sevkiyat|silivri|istanbul)[\d.!*]{0,4}$/.test(q)||(k&&q.replace(/[\d._!*-]+/g,"")===String(k).toLowerCase().replace(/[\d._-]+/g,"")))return"Bu şifre kolay tahmin edilir. Başka bir şifre yazın (örn. iki kelime ve bir sayı).";return""};
 /* v231: telefon klavyesi «Ayşe », «@ayse», «AYŞE» yazsa da doğru ad bulunur (kullanıcı adları a-z 0-9 . _ -) */
 const kadDuz=s=>String(s||"").trim().replace(/[İIı]/g,"i").toLowerCase().replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/^@/,"").replace(/@.*$/,"").replace(/\s+/g,"");
 $("lu").onclick=async()=>{const k=kadDuz($("lk").value),E=$("eG"),B=$("lu");E.style.color="";
@@ -232,11 +249,19 @@ $("bG").onclick=async()=>{$("eG").style.color="";
   try{
     try{localStorage.setItem("otrYeni","1")}catch(_){} /* v174: gerçek giriş → oturum kaydı sunucu zamanıyla açılır */
     await auth.setPersistence(rem?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
-    try{await auth.signInWithEmailAndPassword(mail(k),sifreHz(p))}catch(e1){if(p!==p.trim()&&p.trim())await auth.signInWithEmailAndPassword(mail(k),sifreHz(p.trim()));else throw e1}
+    const gir=async q=>{try{await auth.signInWithEmailAndPassword(mail(k),sifreHz(q))}catch(e){if(!/invalid|not-found|wrong/i.test((e.code||"")+(e.message||"")))throw e;await auth.signInWithEmailAndPassword(k+"@mag-sevkiyat.com",sifreHz(q))}}; /* geçiş: eski adres */
+    try{await gir(p)}catch(e1){if(p!==p.trim()&&p.trim())await gir(p.trim());else throw e1}
+    if(sifreZayif(p.trim(),k))setTimeout(sifreOner,6000);
     try{if(rem){localStorage.setItem("hatirla_k",k);localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","1")}else{localStorage.removeItem("hatirla_k");localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","0")}}catch(_){}
     if(!rem)$("lp").value=""
   }catch(e){$("eG").textContent=errText(e)}
 };
+async function sifreOner(){if(!user||!rec||rec.onay!==true)return;if(document.querySelector("dialog[open]"))return setTimeout(sifreOner,8000);
+  if(await sor({v:'<span style="font-size:56px">🔑</span>',b:"Şifreniz kolay tahmin edilir",a:"Başkası sizin adınıza girebilir. Şimdi değiştirmek ister misiniz?",e:"Değiştir",h:"Sonra"}))sifreAc(null,"")}
+/* v257: etiketteki karekodu fabrika dışından (müşteri) okutan, giriş ekranı yerine bilgi görür. Çalışan «Fabrika çalışanıyım» ile girer; açık oturumu olan bunu hiç görmez */
+function musEkran(){const m=!!qrBekle&&!window.__cal;$("lMus").classList.toggle("hide",!m);$("fG").classList.toggle("hide",m)}
+window.qrMusteri=()=>!$("lMus").classList.contains("hide")&&!$("vLogin").classList.contains("hide");
+$("lCal").onclick=()=>{window.__cal=1;musEkran();$("lk").focus()};
 ["lk","lp"].forEach(i=>$(i).addEventListener("input",()=>{$("eG").style.color=""}));
 $("lpG").onclick=()=>{const i=$("lp"),g=i.type==="password";i.type=g?"text":"password";$("lpG").classList.toggle("on",g);$("lpG").setAttribute("aria-label",g?"Şifreyi gizle":"Şifreyi göster")};
 $("fG").addEventListener("submit",e=>{e.preventDefault();$("bG").click()});
@@ -684,7 +709,7 @@ async function kullanicilar(){
     const s=await db.ref("kullanicilar").once("value"),v=s.val()||{};
     Object.keys(izKayit).forEach(x=>delete izKayit[x]);Object.keys(v).forEach(x=>{izKayit[x]=v[x]});
     sevkSorYaz(v);
-    if(window.ynKul)ynKul(v); /* v243: liste ve kişi kartı yönetici panelinde (yonetim.js); düğmelerin işi aşağıda, #ulist üzerinden */
+    kulSon=v||{};if(window.ynKul)ynKul(v); /* v243: liste ve kişi kartı yönetici panelinde (yonetim.js); düğmelerin işi aşağıda, #ulist üzerinden */
   }catch(e){toast(errText(e))}
 }
 $("bAdm").onclick=()=>{if(window.yonAc)yonAc("kisi")}; /* v243: Yönetici Paneli › Kişiler */
@@ -805,7 +830,7 @@ async function denListele(){try{const s=await db.ref("denetim").orderByChild("za
 $("denQ").oninput=denCiz;$("denList").onclick=e=>{if(e.target.closest("[data-dahad]")){denN+=300;denListele()}};
 
 /* ---------- Şifre değiştir / yönetici şifre sıfırla ---------- */
-let sfHedef=null;
+let sfHedef=null,kulSon={};
 /* v241: adı «sfAc» idi; sipform.js'deki window.sfAc (sipariş formu aç) bunu eziyordu → «Şifremi değiştir» ve yönetici «Şifre sıfırla» 22.12'den beri açılmıyordu. kontrol.js artık ad çakışmasını yakalar. */
 function sifreAc(uid,adi){sfHedef=uid?{uid:uid,adi:adi}:null;
   $("sfT").textContent=uid?"🔑 Şifre sıfırla: "+adi:"🔑 Şifremi değiştir";$("sfEskiW").classList.toggle("hide",!!uid);
@@ -823,6 +848,7 @@ $("sfOk").onclick=async()=>{
   const y=$("sfYeni").value,y2=$("sfYeni2").value,e=$("sfE");e.textContent="";
   if(!y){e.textContent="Yeni şifre yazın.";return}
   if(y!==y2){e.textContent="Yeni şifreler aynı değil.";return}
+  {const h=sfHedef?kulSon[sfHedef.uid]||{}:rec||{},z=sifreZayif(y,h.kullanici,h.yonetici===true);if(z){e.textContent=z;return}}
   $("sfOk").disabled=true;
   try{
     if(sfHedef){
@@ -835,6 +861,7 @@ $("sfOk").onclick=async()=>{
     }else{
       const eski=$("sfEski").value;if(!eski){e.textContent="Mevcut şifrenizi yazın.";$("sfOk").disabled=false;return}
       const cu=auth.currentUser;
+      try{await cu.reload()}catch(_){} /* v257: giriş adresi değişmiş olabilir; güncelini al */
       await cu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(cu.email,sifreHz(eski)));
       await cu.updatePassword(sifreHz(y));
       denetimYaz("sifre",(rec&&rec.ad)||"","Kullanıcı şifresini değiştirdi","kullanicilar",user.uid);toast("✓ Şifreniz değiştirildi");
