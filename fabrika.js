@@ -168,7 +168,7 @@
     VERI={J:Object.keys(j).map(function(k){return Object.assign({id:k},j[k])}),O:Object.keys(o).map(function(k){return o[k]}).filter(Boolean),t:Date.now()};return VERI}
   function verim(V,gun){var bas=Date.now()-gun*864e5,M={},Sa={},add=function(k,f,n){(M[k]=M[k]||{is:0,kg:0,dk:0,ar:0})[f]+=n};
     URAS.forEach(function(a){Sa[a]={kg:0,v:{}}});
-    V.J.forEach(function(j){URAS.forEach(function(a){var l=j.log&&j.log[a];if(!l||!(+l.zaman>=bas))return;var kg=(j.log.depo&&+j.log.depo.kg)||kgIs(j),k=isMak(j,a)||"_"+a;add(k,"is",1);add(k,"kg",kg);Sa[a].kg+=kg;var w=window.VP&&VP.saatin(+l.zaman);if(w){var q=Sa[a].v[w]=Sa[a].v[w]||{is:0,kg:0};q.is++;q.kg+=kg}})});
+    V.J.forEach(function(j){URAS.forEach(function(a){var l=j.log&&j.log[a];if(!l||!(+l.zaman>=bas))return;var kg=(j.log.depo&&+j.log.depo.kg)||kgIs(j),k=isMak(j,a)||"_"+a;add(k,"is",1);add(k,"kg",kg);Sa[a].kg+=kg;var w=window.VP&&VP.saatin(+l.zaman,l.kim);if(w){var q=Sa[a].v[w]=Sa[a].v[w]||{is:0,kg:0};q.is++;q.kg+=kg}})});
     var adId={};MAK().forEach(function(m){adId[m.ad]=m.id});
     V.O.forEach(function(x){if(!(+x.zaman>=bas))return;var k=adId[x.makine]||(x.asama?"_"+x.asama:"_");if(x.tur==="ariza"){add(k,"dk",+x.dk||0);add(k,"ar",1)}});
     return{M:M,Sa:Sa}}

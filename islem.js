@@ -113,14 +113,14 @@
   var ham={},kisiler={};
   /* v243: «ne yaptı» — değişikliklerden tek cümle */
   function neYapti(g){var S=[],say={},ek=function(t,a){if(!say[t]){say[t]=[];S.push(t)}if(a&&say[t].indexOf(a)<0)say[t].push(a)},B=function(p){return AD[p]||""},yeni=function(x){return J(x.o)==null&&J(x.s)!=null},sil=function(x){return J(x.s)===null&&x.o!=="null"};
-    var no=function(id){var k=kimlik("isEmirleri/"+id,{});return k.ad},cop=g.D.some(function(x){return/^cop\/[^\/]+$/.test(x.p)&&yeni(x)}),dos=g.D.some(function(x){return/^dosyalar\/[^\/]+$/.test(x.p)&&yeni(x)}),stG=g.D.some(function(x){return/\/stokG$/.test(x.p)});
+    var no=function(id){var k=kimlik("isEmirleri/"+id,{});return k.ad},cop=g.D.some(function(x){return/^cop\/[^\/]+$/.test(x.p)&&yeni(x)}),dos=g.D.some(function(x){return/^dosyalar\/[^\/]+$/.test(x.p)&&yeni(x)}),stG=g.D.some(function(x){return/\/stokG$/.test(x.p)}),ipT=g.D.some(function(x){return/^isEmirleri\/[^\/]+\/iptal$/.test(x.p)});
     g.D.forEach(function(x){var q=x.p.split("/"),n=q[0],id=q[1],a=q.slice(2).join("/"),v=J(x.s),k=n+"/"+id;
       if(n==="cop"){if(q.length===2&&yeni(x))ek("Sildi (çöp kutusuna)",v&&v.baslik);else if(q.length===2&&sil(x))ek("Çöp kutusundan çıkardı",(J(x.o)||{}).baslik);return}
       if(cop&&q.length===2&&sil(x))return;
       if(n==="isEmirleri"){if(!a){if(yeni(x))ek("Yeni iş emri açtı",(v.no||"")+(v.musteri?" · "+v.musteri:""));else if(sil(x))ek("İş emri silindi",no(id));return}
         if(a==="asama"){ek((ASL[v]||DURUM[v]||(v==="bitti"?"BİTEN":v))+" aşamasına geçirdi",no(id));return}
         if(/^bas\//.test(a)||a==="bas"){ek(sil(x)?"Bekletti":"«Başladım» dedi",no(id));return}if(/^mak(\/|$)/.test(a)){ek("Makine seçti",no(id));return}if(/^tik(\/|$)/.test(a)){ek("Ölçüye tik koydu",no(id));return}
-        if(/^log\/depo/.test(a)){ek("Depoya giriş yaptı",no(id)+(v&&v.kg?" · "+v.kg+" kg":""));return}if(/^teslimK/.test(a)){ek("Kısmi sevk verdi",no(id));return}if(/^stokG/.test(a)){ek(sil(x)?"Stok girişini geri aldı":"Stoğa ekledi",no(id));return}if(stG&&/^(aktarildi|aktarTarih)/.test(a))return;if(/^(aktarildi|aktarTarih|aktarKeys)/.test(a)){ek(sil(x)?"Sevkiyattan geri aldı":"Sevkiyata hazırladı",no(id));return}
+        if(/^log\/depo/.test(a)){ek("Depoya giriş yaptı",no(id)+(v&&v.kg?" · "+v.kg+" kg":""));return}if(/^teslimK/.test(a)){ek("Kısmi sevk verdi",no(id));return}if(a==="iptalIst"){ek(sil(x)?"İptal bildirimini kapattı":"İptal bildirdi",no(id));return}if(a==="iptal"){ek(sil(x)?"İptali kaldırdı":"İşi iptal etti",no(id));return}if(ipT&&/^(aktarildi|aktarTarih|aktarKeys)/.test(a))return;if(/^stokG/.test(a)){ek(sil(x)?"Stok girişini geri aldı":"Stoğa ekledi",no(id));return}if(stG&&/^(aktarildi|aktarTarih)/.test(a))return;if(/^(aktarildi|aktarTarih|aktarKeys)/.test(a)){ek(sil(x)?"Sevkiyattan geri aldı":"Sevkiyata hazırladı",no(id));return}
         if(/^(asamaT|etiketYapildi|etiketsiz|bekleAktar|duzenleyen|log)/.test(a))return;if(/^etiket/.test(a)){ek("Etiket hazırladı",no(id));return}ek("İş emrini düzenledi",no(id));return}
       if(n==="isFiyat"){ek("Fiyat yazdı",no(id));return}
       if(n==="urunler"){if(!a){if(yeni(x))ek(v&&v.stk?"Stoktan müşteriye verdi":"Sevkiyata ekledi",B(k));else if(!dos&&(J(x.o)||{}).stk)ek("Stoğa geri koydu",B(k));else if(!dos)ek("Sevkiyattan kaldırdı",B(k));return}
