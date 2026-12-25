@@ -33,9 +33,9 @@
     {const pv=$("pSevk");if(pv&&(so||$("srtSev")))koy(yer("srtSev",pv),so?u:"")} /* v239: sayım şeridi şoförün Sevkiyat ekranında da */
     const mw=document.querySelector("#vMenu .menuWrap");koy(mw&&yer("srtMenu",mw,mw.querySelector(".menuBtn")),iz+m);
     const sb=$("sSayB");koy(sb&&yer("srtStok",sb.parentNode,sb),s)}
-  function izinGerek(){try{return"Notification"in window&&Notification.permission==="default"&&!!window.PushManager&&!!window.bilIzinIste&&Date.now()-(+localStorage.getItem("bilSus")||0)>3*864e5}catch(e){return false}}
+  function izinGerek(){try{return!window.KISI&&"Notification"in window&&Notification.permission==="default"&&!!window.PushManager&&!!window.bilIzinIste&&Date.now()-(+localStorage.getItem("bilSus")||0)>3*864e5}catch(e){return false}}
   /* v247: telefonda tarayıcıdan girmiş ama kurmamış → «Kur» (kur.js; Android'de tek düğme, iPhone'da resimli adımlar) */
-  function kurGerek(){try{if(!window.kurGerekli||!kurGerekli()||Date.now()-(+localStorage.getItem("kurSus")||0)<3*864e5)return"";
+  function kurGerek(){try{if(window.KISI||!window.kurGerekli||!kurGerekli()||Date.now()-(+localStorage.getItem("kurSus")||0)<3*864e5)return"";
     return kutu("mavi","<b>📲 Programı telefonunuza kurun</b><br>Ana ekrandan tek dokunuşla açılır, iş gelince telefon haber verir.",'<button type="button" class="btn b3 sm" data-say="kur">Kur</button><button type="button" class="srtX" data-say="kursus" aria-label="Şimdi değil">✕</button>')}catch(e){return""}}
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-say]");if(!b)return;const k=b.dataset.say;
     if(k==="ac"||k==="git")return sayimGit();if(k==="yon")return sayimGit(1);

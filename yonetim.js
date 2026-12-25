@@ -59,7 +59,7 @@
     if(k.onay!==true)h+=`<div class="ynOn"><b>Bu kişi onayınızı bekliyor</b><label>Rolü<select ${da} data-f="rol">${rol}</select></label><div><button class="ynB ana" ${da} data-f="onay" data-v="true">✓ Onayla</button><button class="ynB kr" ${da} data-kul="${esc(k.kullanici||"")}" data-f="uyelik">Reddet ve sil</button></div></div>`;
     if(self)h+='<p class="ynAc">Bu sizin hesabınız. Ad, şifre ve bildirim ayarınız ⚙️ Ayarlar › Hesabım bölümünde.</p><button type="button" class="ynB" data-kisihes="1">👤 Hesabım</button>';
     else if(kor)h+='<p class="ynAc">🔒 Ana yönetici hesabı korumalıdır; rolü, şifresi ve yöneticiliği değiştirilemez.</p>';
-    if(!self&&k.onay===true)h+=`<div class="ynHz"><button type="button" class="ynB" data-kisimsj="${esc(u)}">✉️ Mesaj yaz</button>${kor?"":`<button type="button" class="ynB" data-davet="${esc(k.kullanici||"")}" data-dad="${esc(k.ad||"")}">📲 WhatsApp'tan davet et</button><button type="button" class="ynB" ${da} data-f="sifre">🔑 Yeni şifre ver</button>`}<button type="button" class="ynB" data-kisigec="${esc(u)}">🕘 Ne yaptı?</button></div>`;
+    if(!self&&k.onay===true)h+=`<div class="ynHz">${user.uid===ANA_UID&&!window.KISI&&!kor?`<button type="button" class="ynB ana" data-kisigir="${esc(u)}">👁 Hesabına gir</button>`:""}<button type="button" class="ynB" data-kisimsj="${esc(u)}">✉️ Mesaj yaz</button>${kor?"":`<button type="button" class="ynB" data-davet="${esc(k.kullanici||"")}" data-dad="${esc(k.ad||"")}">📲 WhatsApp'tan davet et</button><button type="button" class="ynB" ${da} data-f="sifre">🔑 Yeni şifre ver</button>`}<button type="button" class="ynB" data-kisigec="${esc(u)}">🕘 Ne yaptı?</button></div>`;
     if(!self&&!kor&&k.onay===true)h+=`<label class="ynRl">Rolü<select ${da} data-f="rol">${rol}</select></label>`;
     if(!self&&k.yonetici!==true&&k.onay===true)h+=izHtml(u,k);
     h+=bl("otr",`📱 Açık oturumlar <span>${L.length} cihaz</span>`,(L.length?L.map(([s,o])=>otrYon.satir(u,s,o,k.ad||"",false)).join(""):'<p class="ynAc">Kayıtlı cihaz yok.</p>')+(self||kor||!L.length?"":`<button type="button" class="ynB kr" data-otrh="${esc(u)}" data-ad="${esc(k.ad||"")}">🚪 Tüm cihazlardan çıkar</button><p class="ynAc">Şifresi değişmez. Kişi işten ayrıldıysa aşağıdan «Engelle» deyin.</p>`));
@@ -72,6 +72,7 @@
   d.addEventListener("click",e=>{const t=e.target,B=s=>t.closest(s);let b;
     if(b=B("[data-kf]")){kF=b.dataset.kf;kisiler_()}
     else if(b=B("#ynKL [data-kisi]")){sec=b.dataset.kisi;kisiler_();if(matchMedia("(max-width:900px)").matches)$("ynG").scrollTop=0;else q$(".ynSag").scrollTop=0}
+    else if(b=B("[data-kisigir]")){kisiGir(b.dataset.kisigir,(K[b.dataset.kisigir]||{}).ad||"")}
     else if(B("[data-kisigeri]")){sec="";kisiler_()}
     else if(B("[data-kisihes]"))ayarAc2("hes");
     else if(b=B("[data-kisimsj]"))mesajYaz(b.dataset.kisimsj);

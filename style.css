@@ -908,3 +908,11 @@ body:has(dialog.yn[open]) #sesB:not(.on){display:none!important}
 #boot.yuk::after{content:"";width:38px;height:38px;border-radius:50%;border:4px solid #e2e8f0;border-top-color:#c82333;animation:bootDon .8s linear infinite}
 @keyframes bootDon{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#boot.yuk::after{animation-duration:3s}}
+
+/* v259: 👁 başkasının hesabındayken üstte duran şerit (kisi.js) */
+.kisiMod body{padding-top:56px}
+#kisiSer{position:fixed;top:0;left:0;right:0;z-index:950;height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#fbbf24;color:#1c1917;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#kisiSer span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}#kisiSer small{margin-left:6px;font-size:13px}
+#kisiSer button{flex:none;border:0;border-radius:10px;background:#1c1917;color:#fff;font:inherit;font-size:15px;font-weight:800;padding:9px 13px;cursor:pointer}
+.kisiMod #clk{top:58px}.kisiMod #bAd,.kisiMod #bSf{display:none}
+@media(max-width:699px){#kisiSer small{display:block;margin:0;line-height:1.1}#kisiSer span{font-size:15px;line-height:1.15}}

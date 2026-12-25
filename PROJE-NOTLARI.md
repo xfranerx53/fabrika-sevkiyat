@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v258**
+**GÜNCEL SÜRÜM: v259**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -645,3 +645,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **25.12.2026 · v257 — Açılışta yarım menü + güvenlik:** (1) menü/bölüm ekranı bütün dosyalar çalışmadan gösterilmez (app.js `show` → `ekBek/ekDene`, modüller işini `window.menuIs`'e, düzen `window.menuSon`'a yazar; YENİ menü düğmesi ekleyen modül menuIs'e eklenmeli); sw.js ?v= dosyaları önce telefondaki kopyadan. (2) Giriş e-postası alanı `@mag-fabrika.invalid` (posta alamaz; app.js MAIL_A, worker MAIL_ALAN, yonetim `giris-adres`, Mag Pazar SEVK_CFG.ep). (3) kolay şifre reddi `sifreZayif`; (4) karekodu okutan müşteriye bilgi ekranı `#lMus`; (5) site başlıkları (gömme yasağı, noindex), sunucuda istek sınırları; (6) `yonetim islem=guvenlik` = canlı güvenlik sınaması, sonuç özel depoda guvenlik.json.
 - **25.12.2026 · v258 — Dış kütüphane mührü (SRI):** cdnjs'ten gelen Excel/PDF/ZIP/harita dosyaları `window.SRI` özetiyle açılır (`muhur(el)`); kaynağında değiştirilirse tarayıcı çalıştırmaz. Sürüm yükseltilirse özet de değişmeli. Eski giriş adresi yedeği kaldırıldı (17/17 hesap taşındı). Herkese açık depo tarandı: müşteri adı, telefon, gizli anahtar yok.
 - **25.12.2026 (sürüm değişmedi) — Kesim stok resimleri:** sahibin 3 fotoğrafından 11 resim (`stok/masura-22/25/28/31`, `masura-strec-50`, `koli-*` 6 baskısız koli; kutu gerçek ölçü oranında, yazı ön yüzde). Üretim `mag-yonetim/araclar/stok-foto/kesim.py`. Kalem adı «PALET STRECH MASURA» → «50 CM STREÇ MASURA» (ölçü 51,5 aynen durur). Resimli kalem 40/86.
+- **25.12.2026 · v259 — 👁 Hesabına gir (sahibin isteği):** ana yönetici Yönetici Paneli › Kişiler'den bir çalışanın hesabını şifresiz ve kendi hesabından çıkmadan açar (`kisi.js`, sunucu `/kisi-gir`: 5 dk'lık giriş jetonu, içinde `yon`=giren). app.js o sekmede ayrı «kisi» Firebase uygulaması kullanır (`window.KISI`); asıl oturum durur. Kayıtta «ÖMER BOSTAN ➜ …» (`ad()`; düz ad `adS()`). O modda oturum/vardiya/abonelik/okundu/ilk anlatım yazılmaz: YENİ kişisel kayıt ekleyen modül `window.KISI` denetlemeli. Sınama: rol-tara `betik=kisi` 33/33 + yonetim `guvenlik`.
