@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>Sipariş Fişi · MAG AMBALAJ</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+/* Müşterinin doldurduğu sipariş fişi. Giriş ve veritabanı YOK: yazılanlar yalnız bu cihazda durur, müşteri göndermeden hiçbir yere gitmez. */
+:root{--k:#c8102e;--kk:#9d0c24;--m:#1f2937;--s:#64748b;--c:#d9dee6;--z:#f5f6f8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--z);color:var(--m);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header.u{background:#fff;border-bottom:3px solid var(--k)}header.u>div{max-width:720px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px}header.u img{height:44px;width:auto}header.u h1{font-size:20px;margin:0;line-height:1.2}header.u p{margin:0;font-size:14px;color:var(--s)}
+main{max-width:720px;margin:auto;padding:16px 16px 120px}
+section{background:#fff;border:1px solid var(--c);border-radius:12px;padding:16px;margin:0 0 14px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0}
+label.a{display:block;font-size:14px;font-weight:600;margin:0 0 12px}label.a>span{display:block;margin:0 0 4px}label.a i{font-style:normal;font-weight:400;color:var(--s)}
+input,textarea,select{width:100%;font:inherit;font-weight:400;color:inherit;padding:11px 12px;border:1px solid #b9c1cd;border-radius:9px;background:#fff;min-height:48px}textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #f3b6c0;outline-offset:1px;border-color:var(--k)}
+.hatali{border-color:var(--k)!important;background:#fff5f6}
+.i2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.i3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;align-items:end}.gy{font-size:14px;font-weight:600;margin:0 0 4px}
+button{font:inherit;cursor:pointer}
+.b{display:block;width:100%;border:1px solid var(--k);background:var(--k);color:#fff;font-weight:700;border-radius:10px;padding:13px 16px;min-height:50px;text-align:center}.b:active{background:var(--kk)}.b.ik{background:#fff;color:var(--k)}.b.gr{background:#fff;color:var(--m);border-color:#b9c1cd}.b.ye{background:#15803d;border-color:#15803d}.b+.b{margin-top:10px}.b[disabled]{opacity:.6}
+.sc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.sc button{flex:1 1 auto;border:1px solid #b9c1cd;background:#fff;color:var(--m);border-radius:9px;padding:9px 13px;min-height:46px;font-weight:600;font-size:15px}.sc button[aria-pressed=true]{background:var(--m);border-color:var(--m);color:#fff}
+.tp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tp button{border:1px solid var(--c);background:#fff;border-radius:10px;padding:10px 4px 8px;font-size:14px;font-weight:600;color:var(--m);line-height:1.25}.tp button:hover{border-color:var(--k)}.tp svg{display:block;margin:0 auto 6px;width:46px;height:46px}
+.ur{border:1px solid var(--c);border-radius:11px;padding:14px;margin:0 0 12px}.ur>header{display:flex;align-items:center;gap:10px;margin:0 0 12px}.ur>header svg{width:34px;height:34px;flex:none}.ur>header h3{flex:1;min-width:0}.ur>header small{display:block;font-weight:400;color:var(--s);font-size:14px}.sil{border:0;background:none;color:var(--k);font-weight:600;font-size:15px;min-height:44px;padding:0 6px}
+.es{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--c);background:#fff;border-radius:10px;padding:10px 12px;margin:0 0 8px;color:var(--m)}.es svg{width:32px;height:32px;flex:none}.es span{flex:1;min-width:0}.es small{display:block;color:var(--s);font-size:14px}.es b.ek{color:var(--k);font-size:15px;white-space:nowrap}
+.ip{font-size:14px;color:var(--s);margin:-4px 0 12px}.uy{font-size:14px;background:#fff8e6;border:1px solid #f3dfa6;border-radius:9px;padding:9px 12px;margin:0 0 12px}.ht{color:var(--k);font-weight:600;font-size:15px;margin:0 0 10px}
+.al{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--c);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.al>div{max-width:688px;margin:auto}
+.ht.iy{color:#166534}.gz{display:none!important}
+#kg{overflow:hidden;border:1px solid var(--c);background:#fff;margin:0 0 14px}#kg>div{transform-origin:0 0}
+/* A4 fiş */
+.fs{width:794px;min-height:1122px;background:#fff;color:#111;padding:34px 38px;font:13px/1.35 Arial,Helvetica,sans-serif;display:flex;flex-direction:column}
+.fs .h{display:flex;align-items:center;gap:18px;border-bottom:3px solid var(--k);padding-bottom:12px}.fs .h img{height:64px}.fs .h .o{flex:1;text-align:center;font-size:26px;font-weight:700;letter-spacing:.5px}.fs .h .q,.fs .h .q svg{width:128px;height:128px;display:block}
+.fs table{width:100%;border-collapse:collapse;margin-top:12px}.fs td,.fs th{border:1px solid #444;padding:6px 7px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}.fs th{background:#f1f2f4;font-size:12px}.fs .bl td:nth-child(odd){background:#f1f2f4;font-weight:700;width:120px;font-size:12px}.fs .bl td{height:32px}
+.fs .kl th{text-align:center;padding:5px 3px;font-size:11.5px}.fs .kl td{height:52px}.fs .kl td.o1{text-align:center}.fs .kl td.mk{text-align:center;font-weight:700;font-size:15px}.fs .kl b{font-size:14px}.fs .kl small{color:#444}
+.fs .im{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.fs .im div{border:1px solid #444;height:92px;padding:6px 8px;font-size:12px}.fs .im b{display:block;margin-bottom:4px}
+.fs .dn{margin-top:auto;padding-top:14px;font-size:12px;color:#333;border-top:1px solid #bbb}.fs .dn b{color:#111}
+.fs .cz{display:inline-block;width:12px;height:12px;border:1px solid #444;margin:0 4px -2px 0}
+@media(max-width:520px){.tp{grid-template-columns:repeat(3,1fr)}header.u img{height:36px}}
+@media print{@page{size:A4 portrait;margin:0}body{background:#fff}header.u,main>*:not(#kg),.al{display:none!important}main{padding:0;margin:0;max-width:none}#kg{border:0;margin:0;height:auto!important;overflow:visible}#kg>div{transform:none!important}.fs{min-height:1118px}}
+</style>
+</head>
+<body>
+<header class="u"><div><img src="siparis/logo-mag.png" alt="MAG AMBALAJ"><div><h1>Sipariş Fişi</h1><p id="ust">Doldurun, bize gönderin.</p></div></div></header>
+<main>
+<div id="form">
+  <section><h2>Firma bilgileriniz</h2>
+    <label class="a"><span>Firma adı</span><input id="f" maxlength="120" autocomplete="organization"></label>
+    <div class="i2"><label class="a"><span>Yetkili adı soyadı</span><input id="y" maxlength="80" autocomplete="name"></label><label class="a"><span>Telefon</span><input id="t" type="tel" inputmode="tel" maxlength="24" autocomplete="tel"></label></div>
+    <label class="a" style="margin:0"><span>Sizin sipariş numaranız <i>(varsa)</i></span><input id="sp" maxlength="40"></label>
+  </section>
+  <section class="gz" id="gec"><h2>Önceki siparişleriniz</h2><p class="ip">Aynısını istiyorsanız dokunun, yalnız miktarı yazmanız yeterli.</p><div id="gecL"></div></section>
+  <section id="urS"><h2>Ürünler</h2><div id="urL"></div><div id="tpW"><p class="ip" id="tpY" style="margin-top:0">Eklemek istediğiniz ürünü seçin.</p><div class="tp" id="tp"></div></div></section>
+  <section><h2>Teslimat</h2>
+    <label class="a"><span>İstediğiniz teslim tarihi <i>(isteğe bağlı)</i></span><input id="ter" type="date"></label>
+    <p class="ip">Baskılı ürünlerde ortalama teslim süremiz 10–15 iş günüdür.</p>
+    <div class="sc" id="tes"><button type="button" data-v="0">Adresimize gelsin</button><button type="button" data-v="1">Fabrikadan alacağız</button><button type="button" data-v="2">Ambara verilsin</button></div>
+    <label class="a" id="adrW"><span id="adrY">Teslim adresi</span><textarea id="adr" maxlength="300"></textarea></label>
+    <label class="a" style="margin:0"><span>Eklemek istedikleriniz <i>(isteğe bağlı)</i></span><textarea id="n" maxlength="500"></textarea></label>
+  </section>
+  <p class="ip" style="margin:0">Yazdıklarınız yalnız bu cihazda durur; siz göndermeden bize ulaşmaz.</p>
+</div>
+<div id="son" class="gz">
+  <p class="ht iy" id="sonH"></p><div id="kg"><div id="kgI"></div></div>
+  <div id="sonB"></div>
+</div>
+</main>
+<div class="al" id="alt"><div><p class="ht gz" id="hata"></p><button type="button" class="b" id="hazir">Fişi hazırla</button></div></div>
+<script src="qr.js"></script>
+<script src="siparis-fisi.js"></script>
+</body>
+</html>
