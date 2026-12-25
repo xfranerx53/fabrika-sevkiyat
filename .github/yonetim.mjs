@@ -153,6 +153,7 @@ if (env("SA")) {
       if (!r.ok) hata++;
     }
   }
+  if (islem === "guvenlik") { try { hata += await (await import("./guvenlik.mjs")).default({ sa, DB, KEY: env("WEB_KEY"), SITE: "https://sevkiyat-fc22b.web.app", log }); } catch (e) { hata++; log("❌ Güvenlik sınaması durdu:", e.message); } } /* v257 */
   if (islem === "teshis") {
     try { await depolamaOlc(true); } catch (e) { log("⚠ Depolama ölçülemedi:", e.message); }
     try { await indirmeOlc(true); } catch (e) { log("⚠ İndirme ölçülemedi:", e.message); }
