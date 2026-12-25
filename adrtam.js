@@ -25,8 +25,8 @@
   /* ---------------- 🗺 harita seçici ---------------- */
   var LY=null;
   function leaflet(){if(window.L&&window.L.map)return Promise.resolve();if(LY)return LY;
-    LY=new Promise(function(ok,no){var c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);
-      var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=function(){ok()};s.onerror=function(){LY=null;no(new Error("Harita yüklenemedi (internet?)"))};document.head.appendChild(s)});return LY}
+    LY=new Promise(function(ok,no){var c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";muhur(c);document.head.appendChild(c);
+      var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";muhur(s);s.onload=function(){ok()};s.onerror=function(){LY=null;no(new Error("Harita yüklenemedi (internet?)"))};document.head.appendChild(s)});return LY}
   function hDlg(){var d=$("dHarSec");if(d)return d;d=document.createElement("dialog");d.id="dHarSec";d.style.cssText="width:96vw;max-width:760px;border:0;border-radius:14px;padding:0";
     d.innerHTML='<div style="padding:10px 12px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="hsB" style="font-size:16px"></b><button type="button" id="hsX" style="font-size:20px;background:none;border:0">✕</button></div>'+
       '<div style="padding:8px 12px"><div id="hsI" style="font-size:13px;color:#667085;margin-bottom:6px"></div><div style="display:flex;gap:6px"><input id="hsQ" placeholder="Haritada ara (mahalle, cadde, firma…)" style="flex:1;min-width:0"><button type="button" class="btn b6 sm" id="hsAra">Ara</button><button type="button" class="btn b6 sm" id="hsBen" title="Konumum">📍</button><button type="button" class="btn b6 sm" id="hsKat">🛰 Uydu</button></div><div id="hsSon" style="font-size:13px;margin-top:4px"></div></div>'+
