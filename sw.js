@@ -1,5 +1,6 @@
-const CACHE = 'fabrika-v253';
-const V = '?v=253';
+const CACHE = 'fabrika-v254';
+const V = '?v=254';
+const STOK = 'stok-resim-1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './style.css'+V, './raporlar.js'+V, './xlsx-yaz.js'+V, './logo.js'+V, './app.js'+V, './taslak.js'+V, './hatakayit.js'+V, './yz.js'+V, './adrtam.js'+V, './yzmesaj.js'+V, './kurulum.js'+V, './sevkmesaj.js'+V, './musteri.js'+V, './musterikrm.js'+V, './mikroozet.js'+V, './oturum.js'+V, './vardiya.js'+V, './ayarlar.js'+V, './yonetim.js'+V, './islem.js'+V, './yzcek.js'+V, './foto-onizleme.js'+V, './saat.js'+V, './sor.js'+V, './diyalog.js'+V,
   './qr.js'+V, './etkyazici.js'+V, './etiket.js'+V, './arama.js'+V, './teslim.js'+V, './toplu.js'+V, './israpor.js'+V, './fotookut.js'+V, './sesasistan.js'+V, './adrsec.js'+V, './talimat.js'+V, './tahsilat.js'+V, './bildirim.js'+V, './surum.js'+V, './maliyet.js'+V, './granul.js'+V, './pano.js'+V, './sipform.js'+V, './msgyap.js'+V, './sipmail.js'+V, './parcala.js'+V, './sayim.js'+V, './kolay.js'+V, './kurcizim.js'+V, './iscizim.js'+V, './kur.js'+V, './kalici.js'+V, './rehber.js'+V, './siparis/logo-mag.png', './siparis/logo-magpack.png', './baglanti.js'+V, './sw-kayit.js'+V, './yazi.js'+V, './hesap.js'+V, './mesaj.js'+V, './fabrika.js'+V, './yardim.js'+V, './gemini-model.js'+V,
@@ -11,7 +12,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== STOK).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -28,6 +29,11 @@ self.addEventListener('fetch', e => {
   // sürümün dosyası) 0,7 sn sonra bir kez daha ağdan denenir; (3) index.html yedeği YALNIZ sayfa açılışında verilir —
   // eskiden .js isteğine de HTML veriliyordu, güncellemeden hemen sonra bağlantı kopunca «Unexpected token '<'» hataları
   // çıkıyor, uygulama açılmıyordu (16.12 kayıtları).
+  // v254: stok ürün resimleri (stok/*.jpg) sürümden bağımsız saklanır, önce telefondakine bakılır; resim değişince dosya adı değişir.
+  if (/\/stok\/[a-z0-9-]+\.jpg$/.test(url.pathname)) {
+    e.respondWith(caches.open(STOK).then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
+    return;
+  }
   const sayfa = req.mode === 'navigate';
   const ag = () => fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

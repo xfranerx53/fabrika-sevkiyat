@@ -391,6 +391,11 @@ async function fotoHazirla(list){
 window.fotoTamGetir=async function(key){const x=await db.ref("fotoTam/"+key).once("value"),v=x.val();return safeImg(v)&&!FRAG.test(v)?v:""};
 const ekFoto=u=>(Array.isArray(u.fotolar)?u.fotolar:Object.values(u.fotolar||{})).map(safeImg).filter(Boolean);
 const fotoListe=u=>[safeImg(u.foto)].filter(Boolean).concat(ekFoto(u));
+/* v254: stok kaleminin resmi — kendi çektiğiniz fotoğraf (foto) önce gelir; yoksa programın içindeki hazır resim: resim:"murekkep-mavi" → stok/murekkep-mavi.jpg
+   (site dosyasıdır: telefona bir kez iner, internetsiz de görünür, veritabanı kotası yemez; sw.js stok/ klasörünü kalıcı saklar. Resim değişirse dosya ADI da değişmeli). */
+const stokFoto=k=>safeImg(k.foto)||(/^[a-z0-9-]{1,60}$/.test(k.resim||"")?"stok/"+k.resim+".jpg":"");window.stokFoto=stokFoto;
+/* v254: adKg = 1 adet kaç kg (masterbatch paketi 25, mürekkep tenekesi 20). Stok ADET tutulur, kg yalnız gösterilir. */
+const adKgT=(k,u,q)=>u==="adet"&&+k.adKg>0&&+q>0?fmt(Math.round(q*k.adKg*100)/100)+" kg":"";window.adKgT=adKgT;
 /* ---------- Teslim fotoğrafları (çoklu): ana = irsaliye alanları, ekler = irsEkler/{anahtar} ---------- */
 const IRSMAX=6;
 function irsListe(u){
@@ -1082,9 +1087,9 @@ function kGrupHtml(L,hep){const G=new Map();L.forEach(k=>{const c=(k.kategori||"
     return`<div class="kGr"><button type="button" class="kGrB" data-gr="${esc(c)}"><span>${ac?"▼":"▶"} <b>${esc(c.toLocaleUpperCase("tr"))}</b> (${M.length})${stokTam()&&M.some(k=>SBOLUM[sBolum(k)])?` <small class="mut">· ${[...new Set(M.map(k=>SBOLUM[sBolum(k)]).filter(Boolean))].join(" + ")} sayar</small>`:""}</span><span class="kGrS">${nl?`<i class="lo">${nl} azalan</i>`:""}${nn?`<i class="no">${nn} tükenen</i>`:""}</span></button>${ac?(kl?'<div class="kBas"><span>STOK ADI</span><span>KALİTE</span><span>EBAT</span><span>MEVCUT</span><span></span></div>':"")+M.map(kkart).join(""):""}</div>`}).join("")}
 function kkart(k){
   const d=dur(k),id=esc(k.id),n=norm(k),c={ok:["hazir-border","badge-hazir","YETERLİ"],lo:["sevk-border","badge-sevk","AZALIYOR"],no:["tamam-border","badge-no","TÜKENDİ"],bos:["","badge-bos","GİRİLMEDİ"]}[d];
-  const canDel=isAdmin()||(k.ekleyenUid&&k.ekleyenUid===user.uid),open=kAcik.has(k.id),ph=safeImg(k.foto);
+  const canDel=isAdmin()||(k.ekleyenUid&&k.ekleyenUid===user.uid),open=kAcik.has(k.id),ph=stokFoto(k);
   const bek=sSip.filter(o=>o.durum==="bekliyor").flatMap(o=>satirlar(o).filter(x=>x.kalemId===k.id&&kalanQ(x)>0).map(x=>fmt(kalanQ(x))+" "+(UL[x.birim]||x.birim)+" ("+(o.firma||"")+")"));
-  const chips=UN.filter(([u])=>u in n.mik).map(([u,l])=>{const v=+n.mik[u]||0,m=+n.min[u]||0,col={ok:"#0c4a6e",lo:"#b45309",no:"#b91c1c"}[ust(v,m)];return `<span style="color:${col};font-weight:800">${esc(fmt(v))} ${l}</span>`}).join(" · ");
+  const chips=UN.filter(([u])=>u in n.mik).map(([u,l])=>{const v=+n.mik[u]||0,m=+n.min[u]||0,col={ok:"#0c4a6e",lo:"#b45309",no:"#b91c1c"}[ust(v,m)];const g=adKgT(k,u,v);return `<span style="color:${col};font-weight:800">${esc(fmt(v))} ${l}</span>${g?` <small class="mut">(${esc(g)})</small>`:""}`}).join(" · ");
   const kr=UN.filter(([u])=>u in n.mik&&+n.min[u]>0).map(([u,l])=>fmt(n.min[u])+" "+l).join(", ");
   const meta=k.tedarikci?"🏢 "+esc(k.tedarikci):"";
   return `<div class="item c ${c[0]}">
@@ -1096,7 +1101,7 @@ function kkart(k){
     </div><span class="chev">${open?"▲":"▼"}</span>
   </div>
   <div class="dt${open?"":" hide"}">
-    ${(()=>{const L=fotoListe(k);return L.length===1?`<img loading="lazy" src="${L[0]}" alt="" style="max-height:140px">`:L.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${L.map(x=>`<img loading="lazy" src="${x}" alt="" style="width:calc(50% - 3px);height:110px;margin:0;object-fit:cover">`).join("")}</div>`:""})()}
+    ${(()=>{let L=fotoListe(k);if(!L.length&&ph)L=[ph];return L.length===1?`<img loading="lazy" src="${L[0]}" alt="" style="max-height:140px">`:L.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${L.map(x=>`<img loading="lazy" src="${x}" alt="" style="width:calc(50% - 3px);height:110px;margin:0;object-fit:cover">`).join("")}</div>`:""})()}
     ${meta?`<div class="sub">${meta}</div>`:""}
     ${kr?`<div class="sub">Kritik seviye: ${esc(kr)}</div>`:""}
     ${bek.length?`<div class="addr" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">🧾 Siparişte: ${esc(bek.join(" · "))}</div>`:""}
@@ -1124,6 +1129,7 @@ $("sList").onclick=async e=>{
 function kRead(){document.querySelectorAll("#kur input").forEach(i=>{(kVals[i.dataset.u]=kVals[i.dataset.u]||{})[i.dataset.f]=i.value})}
 function kDraw(){
   const old=kEdit?norm(kEdit):{mik:{},min:{}};
+  $("sakgK").classList.toggle("hide",!kSel.has("adet"));
   $("ub").innerHTML=UN.map(([u,l])=>`<label class="chip"><input type="checkbox" data-c="${u}"${kSel.has(u)?" checked":""}>${l}</label>`).join("");
   $("kur").innerHTML=UN.filter(([u])=>kSel.has(u)).map(([u,l])=>{const v=kVals[u]||{};
     const m=(kEdit&&u in old.mik)?`<span class="mut">mevcut: ${esc(fmt(old.mik[u]))}</span>`:`<input data-u="${u}" data-f="mik" type="number" inputmode="decimal" min="0" step="any" placeholder="Mevcut" value="${esc(v.mik??"")}">`;
@@ -1132,7 +1138,7 @@ function kDraw(){
 $("ub").onchange=e=>{const u=e.target.dataset.c;if(!u)return;kRead();if(e.target.checked)kSel.add(u);else kSel.delete(u);kDraw()};
 function kAc(k){
   oBekle=false;kEdit=k||null;kFotos=k?fotoListe(k).slice(0,FMAX):[];kVals={};$("kT").textContent=k?"Kalemi düzenle":"Yeni kalem";$("kE").textContent="";
-  $("sad").value=k?k.ad:"";$("skat").value=k?k.kategori||"":"";$("seb").value=k?k.ebat||"":"";$("skal").value=k?k.kalite||"":"";$("sgrp").value=k?sGrup(k):sGr;$("sblm").value=k?sBolum(k):"";$("sblm").disabled=!!k&&sBolum(k)==="yon"&&!isAdmin();$("ste").value=k?k.tedarikci||"":"";$("sno").value=k?k.not||"":"";
+  $("sad").value=k?k.ad:"";$("skat").value=k?k.kategori||"":"";$("seb").value=k?k.ebat||"":"";$("skal").value=k?k.kalite||"":"";$("sgrp").value=k?sGrup(k):sGr;$("sblm").value=k?sBolum(k):"";$("sblm").disabled=!!k&&sBolum(k)==="yon"&&!isAdmin();$("ste").value=k?k.tedarikci||"":"";$("sno").value=k?k.not||"":"";$("sakg").value=k&&+k.adKg>0?k.adKg:"";
   if(k){const n=norm(k);kSel=new Set(Object.keys(n.mik).filter(u=>UL[u]));kSel.forEach(u=>{if(+n.min[u]>0)kVals[u]={min:n.min[u]}})}else kSel=new Set(["adet"]);
   kDraw();
   kFotoCiz();
@@ -1145,7 +1151,7 @@ $("skat").addEventListener("input",()=>{const a=katAnh($("skat").value);if(SKAT[
 $("kNo").onclick=()=>$("dKalem").close();
 function kFotoCiz(){
   $("kGrid").innerHTML=kFotos.map((x,i)=>`<div class="fth"><img src="${x}" alt="Foto ${i+1}" data-z="${i}"><button type="button" class="fx" data-x="${i}" aria-label="Kaldır">✖</button></div>`).join("");
-  $("kSay").textContent=kFotos.length?kFotos.length+"/"+FMAX+" fotoğraf":"";
+  $("kSay").textContent=kFotos.length?kFotos.length+"/"+FMAX+" fotoğraf":kEdit&&stokFoto(kEdit)&&!safeImg(kEdit.foto)?"Şu an programın hazır resmi görünüyor. Fotoğraf eklerseniz onun yerine sizinki görünür.":"";
 }
 $("kGrid").onclick=e=>{const x=e.target.closest("[data-x]");if(x){kFotos.splice(+x.dataset.x,1);kFotoCiz();return}
   const z=e.target.closest("[data-z]");if(z&&window.fvAc)window.fvAc(kFotos[+z.dataset.z])};
@@ -1168,7 +1174,7 @@ $("kOk").onclick=async()=>{
   if(!kEdit&&sKalem.some(x=>(x.ad||"").toLowerCase()===nm.toLowerCase()&&(x.ebat||"").trim().toLowerCase()===ebN)&&!confirm("Bu isim ve ebatta bir kalem zaten var. Yine de eklensin mi?"))return;
   const lost=Object.keys(old).filter(u=>!kSel.has(u)&&old[u]>0);
   if(lost.length&&!confirm("Kaldırdığınız birimlerin miktarı silinecek ("+fmtQ(Object.fromEntries(lost.map(u=>[u,old[u]])))+"). Devam edilsin mi?"))return;
-  const TS=firebase.database.ServerValue.TIMESTAMP,extra={kategori:$("skat").value.trim(),grup:$("sgrp").value,bolum:$("sblm").value||null,ebat:$("seb").value.trim(),kalite:$("skal").value.trim()||null,tedarikci:$("ste").value.trim(),not:$("sno").value.trim()};
+  const TS=firebase.database.ServerValue.TIMESTAMP,extra={kategori:$("skat").value.trim(),grup:$("sgrp").value,bolum:$("sblm").value||null,ebat:$("seb").value.trim(),kalite:$("skal").value.trim()||null,tedarikci:$("ste").value.trim(),not:$("sno").value.trim(),adKg:kSel.has("adet")&&parseFloat($("sakg").value)>0?parseFloat($("sakg").value):null};
   $("kOk").disabled=true;let newId="";
   try{
     if(kEdit){
@@ -1196,6 +1202,7 @@ $("kOk").onclick=async()=>{
 function hAc(k,tip){hs={id:k.id,tip};const n=norm(k);
   $("hT").textContent=`${k.ad}: stok ${tip==="giris"?"girişi":"çıkışı"}`;
   $("hRows").innerHTML=UN.filter(([u])=>u in n.mik).map(([u,l])=>`<div class="urow2" style="grid-template-columns:64px 1fr"><b>${l}</b><input data-u="${u}" type="number" inputmode="decimal" min="0" step="any" placeholder="mevcut ${esc(fmt(n.mik[u]))}"></div>`).join("");
+  if(+k.adKg>0&&"adet" in n.mik)$("hRows").insertAdjacentHTML("beforeend",`<p class="mut" style="margin:4px 0 0">1 adet = ${esc(fmt(k.adKg))} kg</p>`);
   $("hn").value="";$("hE").textContent="";$("dHar").dataset.tsk=k.id+"-"+tip;$("dHar").showModal();const f=$("hRows").querySelector("input");if(f)f.focus()}
 $("hNo").onclick=()=>$("dHar").close();
 $("hOk").onclick=async()=>{
@@ -1930,9 +1937,9 @@ function pdfHazir(){
    Klasörler: Üretim iş takip formu&imzalı irsaliye · Tahsilat · Talimat · İade · Diğer. Kaydı olmayan tür için klasör açılmaz.
    Dosya adı: sevk türlerinde «Müşteri - İşin adı - Tarih» (iade/diğerde sonuna (İade)/(Diğer)), tahsilatta «Firma - Tutar TL - Tarih», talimatta «Talimat ilk satırı - Tarih». Aynı ad çıkarsa sonuna (2), (3) eklenir. */
 const TUR_KLASOR={irsaliye:"Üretim iş takip formu&imzalı irsaliye",tahsilat:"Tahsilat",talimat:"Talimat",iade:"İade",diger:"Diğer"};
-/* v252: yedek klasörü = Bölüm / 2026-12 Aralık / 24.12.2026 (işin TAMAMLANDIĞI gün: imzalı irsaliye, tahsil, talimatın yapıldığı gün). Elle ZIP, GitHub yedeği (.github/pdf-yedek.mjs), ofis PC'si ve Google Drive aynı düzeni kullanır. */
+/* v252: yedek klasörü = Bölüm / 2026-Aralık / 24.12.2026 (işin TAMAMLANDIĞI gün: imzalı irsaliye, tahsil, talimatın yapıldığı gün). Elle ZIP, GitHub yedeği (.github/pdf-yedek.mjs), ofis PC'si ve Google Drive aynı düzeni kullanır. */
 const AY_AD=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-function pdfKlasor(d){const g=dTarih(d),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(g||"");return(TUR_KLASOR[turKey(d)]||"Diğer")+"/"+(m?m[1]+"-"+m[2]+" "+AY_AD[m[2]-1]+"/"+m[3]+"."+m[2]+"."+m[1]:"Tarihsiz/Tarihsiz")}
+function pdfKlasor(d){const g=dTarih(d),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(g||"");return(TUR_KLASOR[turKey(d)]||"Diğer")+"/"+(m?m[1]+"-"+AY_AD[m[2]-1]+"/"+m[3]+"."+m[2]+"."+m[1]:"Tarihsiz/Tarihsiz")}
 const dsAd=(s,n)=>String(s==null?"":s).replace(/[\\\/:*?"<>|\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().slice(0,n||45).trim().replace(/[. ]+$/,"");
 function pdfAdi(d){
   const t=turKey(d),tk=dTarih(d),tar=tk?trDate(tk):"tarihsiz";let p;
@@ -2837,7 +2844,7 @@ const bYaz=(k,v)=>{try{localStorage[k]=v}catch(e){}};
 function waTel(t){let d=String(t||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);
   if(d.length===11&&d[0]==="0")d="9"+d;else if(d.length===10&&d[0]==="5")d="90"+d;return d}
 const waUrl=m=>"https://wa.me/"+waTel(bAyar().tel)+"?text="+encodeURIComponent(m);
-const mevTxt=k=>{const n=norm(k);return UN.filter(([u])=>u in n.mik).map(([u,l])=>fmt(n.mik[u])+" "+l).join(" + ")};
+const mevTxt=k=>{const n=norm(k);return UN.filter(([u])=>u in n.mik).map(([u,l])=>{const g=adKgT(k,u,n.mik[u]);return fmt(n.mik[u])+" "+l+(g?" ("+g+")":"")}).join(" + ")};
 function stokWa(L){return "⚠️ *Stok uyarısı*\n"+L.map(k=>"• "+(k.ad||"-")+(k.ebat?" ("+k.ebat+")":"")+": "+mevTxt(k)+" — "+(dur(k)==="no"?"TÜKENDİ":"azalıyor")).join("\n")}
 function bildDurdur(){if(window.bilDurdur)window.bilDurdur();if(window.panoDurdur)window.panoDurdur();if(window.etAyarDurdur)window.etAyarDurdur();if(window.talDurdur)window.talDurdur();if(window.tahDurdur)window.tahDurdur();if(window.granKapat)window.granKapat()}
 function bildBaslat(){bildDurdur();if(window.etAyarBaslat&&isVeriGor())window.etAyarBaslat();if(window.talBaslat)window.talBaslat();if(window.tahBaslat)window.tahBaslat();

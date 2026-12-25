@@ -17,6 +17,8 @@ const D = tam.dosyalar || {}, F = tam.dosyaFoto || {}, FT = tam.fotoTam || {};
 const ozet = id => crypto.createHash("sha256").update(JSON.stringify(sirala([D[id], F[id] || null]))).digest("hex").slice(0, 20);
 /* v229: «Foto temizle» yapılmış kaydın fotoğraflı PDF'i zaten alınmışsa yeniden yapılmaz (yoksa fotoğrafsızı üstüne yazılırdı) */
 /* v252: yol = Bölüm / ay / gün / ad.pdf (4 parça). Eski düzendeki (Bölüm/ad.pdf) kayıtlar bir kez yeni yerine üretilir */
+/* v254: ay klasörü sayısız («2026-Ekim»). Eski ad burada çevrilir; PC ve Drive klasörün adını kendileri değiştirir, PDF yeniden üretilmez */
+for (const x of Object.values(durum)) if (x && x.ad) x.ad = x.ad.replace(/^([^/]+\/\d{4})-\d\d ([^/]+\/)/, "$1-$2");
 const yeniYer = a => String(a || "").split("/").length === 4;
 const degisen = Object.keys(D).filter(id => D[id] && typeof D[id] === "object" && (!durum[id] || ((durum[id].o !== ozet(id) || !yeniYer(durum[id].ad)) && !D[id].fotoTemiz)));
 console.log(`📄 Dosyalar: ${Object.keys(D).length} kayıt, PDF gereken (yeni/değişen): ${degisen.length}`);
