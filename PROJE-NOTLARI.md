@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v254**
+**GÜNCEL SÜRÜM: v255**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -640,3 +640,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **25.12.2026 · v253 — Başlatılan iş en üstte kalır (sahibin isteği, bütün operatörler):** `calUst(L)` (fabrika.js): çalışan işler üstte, sıra = benim başlattığım → benim aşamam → makinem → en son başlatılan; kalanların sırası değişmez. Kısa liste + Fişler + arama (herkes), Tüm fişler (yalnız operatör). `izgaraHtml` listeyi tarihe göre yeniden dizdiği için Fişler'de üste çıkmıyordu. «▶ Başladım» sonrası liste karta kayar (`ustGoster`, `.yeniU`). Ayrıca `geriSessiz`: iki pencere aynı anda kapanınca iki kez geri gidip programdan çıkma hatası kapandı; `history.scrollRestoration="manual"`.
 - **25.12.2026 (sürüm değişmedi, yalnız canlı veri) — Mürekkep ve vernik MARKASIZ (sahibin isteği):** 25 markalı kalem → 13 mürekkep + 1 «Vernik» (stokKalem 97→86, matbaa 27→16). Marka ürün kodları kalemin notunda («Ürün kodu: …»), iki markada da olanların tedarikçisi boş; fazla 11 kalem çöp kutusunda. Yeni mürekkep eklenirse adına marka YAZILMAZ.
 - **25.12.2026 · v254 — Stok ürün resimleri + telefonla sayım + adet/kg (sahibin isteği):** `stok/*.jpg` (29 hazır resim; üretim `mag-yonetim/araclar/stok-foto`), kalemde `resim:"murekkep-mavi"` → `stokFoto(k)` (önce `foto`, yoksa `resim`). sw.js `STOK` önbelleği sürümden bağımsız: resim değişirse DOSYA ADI değişmeli. `adKg` = 1 adet kaç kg (masterbatch 25, mürekkep 20); stok ADET tutulur, kg yalnız gösterilir (`adKgT`); Düzenle'de «1 adet kaç kg?». Alkol ve vernik kg. Sayım: telefonda tam ekran, 92 px resim (dokununca büyür), −/+ düğmeleri, Enter sonraki kalem, «Kaydet (5 / 16)». `fvAc` artık açık pencerenin üstünde. Yedek ay klasörü «2026-Ekim» (sayısız).
+- **25.12.2026 · v255 — Fişlerde titreme:** fişler genişliğe göre ölçeklenir; sayfa boyu pencere boyuna denk gelince kaydırma çubuğu çıkıp kayboluyordu (1905 ↔ 1920 px). Fareli cihazda `html{overflow-y:scroll}`. Sınama: `/tmp/rl/tit6.mjs` (18 titreyen boy → 0). «Tüm fişler»de çalışan işler herkeste üstte.

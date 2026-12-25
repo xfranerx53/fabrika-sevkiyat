@@ -48,7 +48,7 @@
   function secili(as){try{return localStorage.getItem("makinem_"+as)||""}catch(x){return""}}
   function seciliYaz(as,v){try{localStorage.setItem("makinem_"+as,v)}catch(x){}}
   /* v231/v253: ÇALIŞAN İŞ EN ÜSTTE, kalanların sırası hiç değişmez. Çalışanlar arasında: önce benim başlattığım, sonra benim aşamam, benim makinem; eşitse en son başlatılan üstte.
-     Kısa liste, Fişler ve (operatörde) Tüm fişler aynı kuralı kullanır (app.js isListele, izgaraHtml). */
+     Kısa liste, Fişler ve Tüm fişler aynı kuralı kullanır (app.js isListele, izgaraHtml). */
   window.calUst=function(L){var C=[],S=[];L.forEach(function(j){(window.calisiyorMu(j)?C:S).push(j)});if(!C.length)return L;
     var p=function(j){var s=secili(j.asama);return(basl(j,j.asama).uid===me()?4:0)+(benimAs()===j.asama?2:0)+(s&&isMak(j,j.asama)===s?1:0)};
     return C.sort(function(a,b){return p(b)-p(a)||(+basl(b,b.asama).z-+basl(a,a.asama).z)}).concat(S)};

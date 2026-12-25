@@ -2292,7 +2292,7 @@ function isYeniSira(x,y){const t=e=>+e.eklenmeTarihi||(e.spTarih?Date.parse(e.sp
   return t(y)-t(x)||String(y.no||"").localeCompare(String(x.no||""),"tr",{numeric:true})}
 function izgaraHtml(L,bos){if(!L.length)return'<div class="empty">'+(bos||"Açık fiş yok.")+'</div>';
   izAs=new Set(L.map(e=>e.asama));L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
-  if(panel==="uretim"&&window.calUst&&(!izgaraMi()||opRol()))L=calUst(L); /* v253: başlatılan iş en üstte */
+  if(panel==="uretim"&&window.calUst)L=calUst(L); /* v253: başlatılan iş en üstte · v255: «Tüm fişler»de herkeste (sahibin isteği) */
   if(!izSecMod||!topluYap())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
   return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
 function izgaraAc(id){const e=isE.find(x=>x.id===id);if(!e)return;let d=$("izDlg");if(!d){d=document.createElement("dialog");d.id="izDlg";d.style.cssText="width:96vw;max-width:760px;max-height:94vh;overflow:auto;margin:auto;inset:0;border:0;border-radius:14px;padding:8px";document.body.appendChild(d);
