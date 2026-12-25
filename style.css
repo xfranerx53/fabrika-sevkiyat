@@ -897,3 +897,6 @@ body:has(dialog.yn[open]) #sesB:not(.on){display:none!important}
 @media(max-width:600px){#dSay[open]{width:100vw!important;max-width:100vw!important;height:100dvh;max-height:100dvh!important;margin:0!important;border-radius:0;display:flex;flex-direction:column}#dSay>#syL{flex:1 0 auto}}
 @media(min-width:700px){.syU.st.kr>span small{display:block;font-size:11px;line-height:1.15}.syU.st.kr{grid-template-columns:92px 48px minmax(0,1fr) 48px 1fr!important}}
 @media(max-width:600px){body:has(#dSay[open]) #sesB{display:none!important}}
+/* v255: TİTREME — fişler genişliğe göre ölçeklenir; sayfa tam ekran boyuna denk gelince kaydırma çubuğu çıkıyor → genişlik daralıyor → fiş kısalıyor → çubuk kayboluyor → … (saniyede onlarca kez).
+   Fareli cihazda çubuğun yeri hep ayrılır; telefonda çubuk yer kaplamadığı için sorun yok. */
+@media(pointer:fine){html{overflow-y:scroll}#izDlg{scrollbar-gutter:stable}}
