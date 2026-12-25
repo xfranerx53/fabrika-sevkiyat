@@ -330,12 +330,8 @@
   };
 
   /* ---------- Excel'e aktar ---------- */
-  $("grXlsx").onclick=async function(){
-    var g=secili();if(!g)return;
-    var b=this;b.disabled=true;
-    try{
-      await xlsxHazir();
-      var L=K.slice().sort(eskiYeni);
+  /* v256: aynı tablo günlük Drive yedeğinde de kullanılır (.github/pdf-yedek.mjs): granulKitap(granülcü, kayıtlar) → çalışma kitabı */
+  window.granulKitap=function(g,L){L=L.slice().sort(eskiYeni);
       var t=topla(L);
       var A=[
         ["TOPLAM","",t.giden,t.gelen,t.satis,t.fire,"",t.top,t.kdv,t.sfy,t.odeme,t.kalan,t.bakiye],
@@ -346,8 +342,13 @@
         A.push([tarihTR(x.tarih),x.sn||"",+x.giden||"",+x.gelen||"",+x.satis||"",+x.fire||"",+x.fiyat||"",h.top,+x.kdv||"",h.sfy,+x.odeme||"",x.aciklama||""])});
       var ws=XLSX.utils.aoa_to_sheet(A);
       ws["!cols"]=[{wch:12},{wch:8},{wch:12},{wch:12},{wch:10},{wch:10},{wch:8},{wch:14},{wch:10},{wch:12},{wch:12},{wch:28},{wch:12}];
-      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,g.ad.replace(/[\\\/\?\*\[\]:]/g," ").slice(0,31)||"Granül");
-      XLSX.writeFile(wb,"granul-"+trn(g.ad).replace(/[^a-z0-9]+/g,"-")+"_"+bugun()+".xlsx");
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,g.ad.replace(/[\\\/\?\*\[\]:]/g," ").slice(0,31)||"Granül");return wb};
+  $("grXlsx").onclick=async function(){
+    var g=secili();if(!g)return;
+    var b=this;b.disabled=true;
+    try{
+      await xlsxHazir();
+      XLSX.writeFile(granulKitap(g,K),"granul-"+trn(g.ad).replace(/[^a-z0-9]+/g,"-")+"_"+bugun()+".xlsx");
     }catch(err){toast(errText(err))}
     b.disabled=false;
   };

@@ -412,7 +412,8 @@ async function yardim(env, uid, kayit, g) {
      GET /yedek-tamam?yeni=&var=&eksik= -> ayarlar/yedekDurum/pc (v229: son kontrol zamanı ve klasördeki PDF sayısı) */
 const YEDEK_OZET = "ecc11c0d9558431140c00601fb2685bb62c60158c8113a2b0e22488c50099974";
 /* v252: Google Drive görevi (magambalajas hesabındaki Apps Script, mag-yonetim/araclar/drive-yedek) kendi anahtarıyla sorar;
-   yalnız pdf-*.zip paketlerini görür ve indirir, tam yedeği göremez. Durumu ayarlar/yedekDurum/drive'a yazılır. */
+   yalnız pdf-*.zip paketlerini ve (v256) «drive-yedek» sürümündeki program yedeğini görür ve indirir. Durumu ayarlar/yedekDurum/drive'a yazılır. */
+const DRIVE_AD = /^(pdf-[\d-]+\.zip|veri-\d{4}-\d\d\.json\.gz(\.\d+)?|program\.zip|oku\.txt)$/;
 const DRIVE_OZET = "2339cd8344b1ca3264ae83c44c6e2bc5d0830ad734d33877922421811da04e71";
 const YEDEK_DEPO = "xfranerx53/mag-yonetim";
 async function yedekUc(req, env, yol, url, origin) {
@@ -428,7 +429,7 @@ async function yedekUc(req, env, yol, url, origin) {
       const r = await fetch("https://api.github.com/repos/" + YEDEK_DEPO + "/releases?per_page=100&page=" + s, { headers: H });
       if (!r.ok) return cevap({ hata: "GitHub listesi okunamadı (" + r.status + ")" }, 502, origin);
       const R = await r.json();
-      for (const x of R) if (/^yedek-/.test(x.tag_name || "")) for (const a of x.assets || []) if (!drive || /^pdf-[\d-]+\.zip$/.test(a.name)) L.push({ ad: a.name, id: a.id, boyut: a.size });
+      for (const x of R) if (/^yedek-/.test(x.tag_name || "") || (drive && x.tag_name === "drive-yedek")) for (const a of x.assets || []) if (!drive || DRIVE_AD.test(a.name)) L.push({ ad: a.name, id: a.id, boyut: a.size });
       if (R.length < 100) break;
     }
     return cevap({ ok: true, dosyalar: L }, 200, origin);
@@ -440,7 +441,7 @@ async function yedekUc(req, env, yol, url, origin) {
   }
   const id =String(url.searchParams.get("id") || "");
   if (!/^\d{1,15}$/.test(id)) return cevap({ hata: "geçersiz id" }, 400, origin);
-  if (drive) { const b = await fetch("https://api.github.com/repos/" + YEDEK_DEPO + "/releases/assets/" + id, { headers: H }), j = b.ok ? await b.json() : {}; if (!/^pdf-[\d-]+\.zip$/.test(j.name || "")) return cevap({ hata: "yetkisiz" }, 403, origin); }
+  if (drive) { const b = await fetch("https://api.github.com/repos/" + YEDEK_DEPO + "/releases/assets/" + id, { headers: H }), j = b.ok ? await b.json() : {}; if (!DRIVE_AD.test(j.name || "")) return cevap({ hata: "yetkisiz" }, 403, origin); }
   const r = await fetch("https://api.github.com/repos/" + YEDEK_DEPO + "/releases/assets/" + id, { headers: { ...H, Accept: "application/octet-stream" }, redirect: "manual" });
   const yer = r.headers.get("Location");
   if (!yer) return cevap({ hata: "indirme adresi alınamadı (" + r.status + ")" }, 502, origin);
