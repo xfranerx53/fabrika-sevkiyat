@@ -33,7 +33,8 @@ function fbKur(q,o){o=o||{};const inp=$(q);if(!inp||FB[q])return;
   if(r){r.classList.add("hide");const t=document.createElement("button"),w=document.createElement("div");t.type="button";t.className="btn b6 fbTar";t.textContent="📅";t.title="Tarihe göre süz";t.setAttribute("aria-label","Tarihe göre süz");t.onclick=()=>r.classList.toggle("hide");w.className="fbAra";inp.before(w);w.append(inp,t)} /* v215: sade */
   FB[q]={d1,d2,sel:o.sel||[],say:!o.nocount};
   const fn=()=>o.fn();
-  [q,d1,d2].concat(o.sel||[]).forEach(i=>{const e=$(i);e.addEventListener("input",fn);e.addEventListener("change",fn)});
+  /* v266: aramadan sonra listeye İLK dokunuş boşa gidiyordu: parmak basınca kutu «change» verip listeyi yeniden çiziyor, dokunulan kart yok oluyordu → değer değişmediyse yeniden çizilmez */
+  [q,d1,d2].concat(o.sel||[]).forEach(i=>{const e=$(i);let son=e.value;e.addEventListener("input",()=>{son=e.value;fn()});e.addEventListener("change",()=>{if(e.value===son)return;son=e.value;fn()})});
   $(q+"X").onclick=()=>{inp.value="";$(d1).value="";$(d2).value="";(o.sel||[]).forEach(i=>$(i).value="");fn();inp.focus()}}
 function fbDurum(q){const f=FB[q];if(!f)return{w:[],a:"",b:"",aktif:false};
   const w=trn($(q).value).trim().split(/\s+/).filter(Boolean);let a=$(f.d1).value,b=$(f.d2).value;
@@ -2229,7 +2230,12 @@ function gonderSec(e){return new Promise(res=>{let d=$("gnDlg");if(!d){d=documen
   d.oncancel=()=>res(null);d.showModal()})}
 function hrkObj(o){return Object.assign({kim:ad(),uid:user.uid,zaman:firebase.database.ServerValue.TIMESTAMP},o)}
 /* v243: aşamaya GİRİŞ zamanı (asamaT). Eskiden log'dan bulunuyordu; «⤴ gönder / taşı» log yazmadığı için kartta «14 gündür bekliyor» gibi yanlış gün çıkıyordu */
-const asGir=e=>+e.asamaT||Math.max(+e.eklenmeTarihi||0,...Object.values(e.log||{}).map(v=>+(v&&v.zaman)||0)),bekGun=e=>{const g=asGir(e);return g?Math.floor((Date.now()-g)/864e5):null};
+/* v266: FABRİKA PAZARTESİ 08:00 – CUMARTESİ 08:00 KESİNTİSİZ ÇALIŞIR (sahibi, 25.12.2026). Bekleme ve çalışma süreleri kapalı 48 saati (Cmt 08:00 – Pzt 08:00) saymaz.
+   calisMs(a, b=şimdi, mesai): a–b arasındaki çalışma süresi (ms). mesai=1: iş kapalı saatte BAŞLATILMIŞSA (hafta sonu mesaisi) o hafta sonu düşülmez. Termin tarihleri takvim günüdür. */
+function calisMs(a,b,mesai){a=+a||0;b=b==null?Date.now():+b;if(!a||b<=a)return 0;const H=7*864e5,K=48*36e5,R=Date.parse("2026-01-03T08:00:00+03:00");let t=b-a;
+  for(let k=Math.floor((a-R)/H);R+k*H<b;k++){const s=R+k*H,e=s+K;if(e<=a||mesai&&a>=s)continue;t-=Math.min(b,e)-Math.max(a,s)}return Math.max(0,t)}
+window.calisMs=calisMs;
+const asGir=e=>+e.asamaT||Math.max(+e.eklenmeTarihi||0,...Object.values(e.log||{}).map(v=>+(v&&v.zaman)||0)),bekGun=e=>{const g=asGir(e);return g?Math.floor(calisMs(g)/864e5):null};
 function hrkEk(up,id,o){const yk="isEmirleri/"+id;if(o.kime&&o.kime!==o.kimden&&yk+"/asama" in up&&!(yk in up))up[yk+"/asamaT"]=firebase.database.ServerValue.TIMESTAMP;up["isHareket/"+id+"/"+db.ref("isHareket/"+id).push().key]=hrkObj(o);if(window.bilHrk)window.bilHrk(up,id,o);return up} /* v122: bildirim, kayıt başarıyla yazılınca gider (bildirim.js) */
 function hrkYaz(id,o){return db.ref("isHareket/"+id).push().set(hrkObj(o))}
 var isKilit=new Set(),iLimit=300,iSon={},iAkt={},iAktRef=[];

@@ -21,6 +21,8 @@
     return[a||b||bg,b||a||bg]}
   var tarSaat=function(t){return t?new Date(t).toLocaleString("tr-TR",{timeZone:TRZ,day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-"};
   var tarGun=function(s){var p=String(s||"").split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:s};
+  /* v266: hafta sonu kapalı 48 saat süreye girmez; iş tamamen kapalı saatte yapıldıysa (mesai) olduğu gibi sayılır */
+  var sureC=function(a,b){return b>=a?(window.calisMs(a,b)||b-a):b-a};
   function sureTxt(ms){if(!(ms>=0))return"-";var dk=Math.round(ms/6e4),d=Math.floor(dk/1440),sa=Math.floor((dk%1440)/60),m=dk%60;
     return(d?d+" gün ":"")+(sa?sa+" sa ":"")+((m||(!d&&!sa))?m+" dk":"")}
   var kgTop=function(e){return Math.round(icols(e).reduce(function(a,c){return a+(parseFloat(String(c.kg).replace(",","."))||0)},0)*1000)/1000};
@@ -35,7 +37,7 @@
     var A=bas(a),B=son(b),L=Object.keys(v).map(function(k){return Object.assign({id:k},v[k])})
       .filter(function(e){var z=bitisZ(e);return z>=A&&z<=B}).sort(function(x,y){return bitisZ(y)-bitisZ(x)});
     var topS=0,topU=0,topP=0,topSure=0,nSure=0;
-    var X=L.map(function(e){var d=(e.log&&e.log.depo)||{},sk=kgTop(e),uk=+d.kg||0,pk=+d.paket||0,z=bitisZ(e),sure=z&&e.eklenmeTarihi?z-e.eklenmeTarihi:NaN;
+    var X=L.map(function(e){var d=(e.log&&e.log.depo)||{},sk=kgTop(e),uk=+d.kg||0,pk=+d.paket||0,z=bitisZ(e),sure=z&&e.eklenmeTarihi?sureC(e.eklenmeTarihi,z):NaN;
       topS+=sk;topU+=uk;topP+=pk;if(sure>=0){topSure+=sure;nSure++}
       return{"Seri no":e.no||"","Müşteri":e.musteri||"","İşin adı":e.isAdi||"","Stok adı":e.stok||"","Sipariş (kg)":sk,"Üretilen (kg)":uk,"Paket":pk,
         "Baskılı":e.baskiVar?"Evet":"Hayır","Termin":e.termin?tarGun(e.termin):"","Açılış":tarSaat(e.eklenmeTarihi),"Bitiş":tarSaat(z),"Toplam süre":sureTxt(sure),
@@ -54,7 +56,7 @@
       ev.forEach(function(x){
         if(x.tur==="olustur"){st=x.kime||"etiket";gir=+x.zaman}
         else if((x.tur==="ileri"||x.tur==="etiketsiz")&&x.kimden){
-          if(gir&&st===x.kimden&&+x.zaman>=A&&+x.zaman<=B&&+x.zaman>=gir)K.push({id:id,asama:x.kimden,kim:x.kim||"-",gir:gir,cik:+x.zaman,sure:+x.zaman-gir});
+          if(gir&&st===x.kimden&&+x.zaman>=A&&+x.zaman<=B&&+x.zaman>=gir)K.push({id:id,asama:x.kimden,kim:x.kim||"-",gir:gir,cik:+x.zaman,sure:sureC(gir,+x.zaman)});
           st=x.kime;gir=+x.zaman}
         else if((x.tur==="geri"||x.tur==="duzenle")&&x.kime){st=x.kime;gir=+x.zaman}})});
     var G={};

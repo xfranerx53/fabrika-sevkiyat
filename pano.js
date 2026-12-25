@@ -102,7 +102,7 @@
     var cal=S.is&&window.calisanOzet?calisanOzet(isl):null;
     /* v243: elle bakılması gereken fişler: baskı aşaması unutulmuş, «çalışıyor»da unutulmuş, ölçüsüz */
     var sup=[];isl.forEach(function(e){var w=baskiSup(e);if(w)sup.push({e:e,m:w+" ama baskı aşaması yok (matbaaya uğramaz)"});if(!icols(e).length)sup.push({e:e,m:"Ölçüsü yok"})});
-    (cal||[]).forEach(function(x){var s=(Date.now()-x.z)/36e5;if(s>14)sup.push({e:x.j,m:Math.round(s)+" saattir «çalışıyor» görünüyor; durduysa «Beklet» ya da «Bitti» denmeli"})});
+    (cal||[]).forEach(function(x){var s=calisMs(x.z,null,1)/36e5;if(s>14)sup.push({e:x.j,m:Math.round(s)+" saattir «çalışıyor» görünüyor; durduysa «Beklet» ya da «Bitti» denmeli"})});
     var yedekEski=!(+S.yedek)||(Date.now()-(+S.yedek))>=7*864e5||ydSorun();
 
     var dikkat=(gec.length?1:0)+(sup.length?1:0)+(bek.length?1:0)+(on.length?1:0)+(tah&&tah.length?1:0)+(tal&&tal.length?1:0)+(kul&&kul.length?1:0)+(stk&&stk.length?1:0)+(yedekEski?1:0);

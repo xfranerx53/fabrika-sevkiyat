@@ -14,13 +14,13 @@
   const HM=/^([01]\d|2[0-3]):[0-5]\d$/,dkS=s=>+s.slice(0,2)*60+ +s.slice(3),an=(D,dk)=>{const d=new Date(D);d.setHours(0,dk,0,0);return+d},GB=["ekstruder","baski","kesim"];
   const geceAy=()=>{const n=A&&A.gece;return n&&n.acik!==false&&/^[1-7]{1,7}$/.test(n.gun||"")&&HM.test(n.saat||"")?{gun:n.gun,saat:n.saat,tekrar:HM.test(n.tekrar||"")?n.tekrar:""}:null};
   const saatler=(x,D)=>{const s=dkS(x.saat),t=x.tekrar?dkS(x.tekrar):null;return[an(D,s),t===null?0:an(D,t+(t<=s?1440:0))]};
-  /* v265: gece sayımı, haftanın gececisine o gün «çalışma günü» olmasa da görünür (Pzt–Cum çalışan gececi, Cumartesi 22:00 sayımı); izinliye görünmez */
+  /* v265: gece sayımı, haftanın gececisine o gün «çalışma günü» olmasa da görünür (sayım, vardiyası olmayan bir geceye konmuşsa); izinliye görünmez */
   const herGun=p=>Object.assign({},p,{g:"1234567"});
   /* geçerli sayım: gündüz ya da gece diliminin en son başlayanı (7 gün geriye); ayar kaydedilmeden önceki günler sayılmaz.
      Gece sayımı, vardiyası tanımsız olana ve ofise yalnız o gece görünür; vardiyası tanımlı çalışana yalnız kendi vardiyasındaki sayım görünür. */
   function gunu(){const a=ayar();if(!A||!a.acik)return null;const t=Date.now(),b=g0(t),L=[],ofis=!opRol()&&!sofor(),pl=!ofis&&window.VP&&VP.benim();
     for(const[sl,x]of[["g",a],["n",a.gece]]){if(!x)continue;const n=sl==="n";for(let i=0;i<7;i++){const d=new Date(b);d.setDate(d.getDate()-i);const D=+d;if(D<g0(a.z))break;if(!x.gun.includes(String(gNo(D))))continue;
-      const[t1,t2]=saatler(x,D),bas=n?t1-4*36e5:D,bu=n?t<t1+12*36e5:i===0;if(t<bas)continue;
+      const[t1,t2]=saatler(x,D),bas=n?t1-2*36e5:D,bu=n?t<t1+12*36e5:i===0;if(t<bas)continue;
       if(n&&!pl&&(t<t1||!bu||!ofis&&!opRol()))continue;if(pl&&![pl].concat(n?[herGun(pl)]:[]).some(p=>VP.onda(p,t1)||t2&&VP.onda(p,t2)))continue;
       L.push({t:bas,bugun:bu,ad:GUNU[gNo(D)-1],gece:n});break}}
     return L.sort((p,q)=>q.t-p.t)[0]||null}
@@ -72,7 +72,7 @@
 
   /* ---------- ⚙️ Ayarlar › Stok sayımı ---------- */
   const DIL={g:["☀️","Gündüz sayımı"],n:["🌙","Gece sayımı"]};
-  window.sayimAyar=function(K){if(!isAdmin())return;const a=ayar(),n=(A&&A.gece)||{},ge=a.gece||{gun:/^[1-7]+$/.test(n.gun||"")?n.gun:"6",saat:HM.test(n.saat||"")?n.saat:"22:00",tekrar:n.tekrar!=null?n.tekrar:"02:00"};
+  window.sayimAyar=function(K){if(!isAdmin())return;const a=ayar(),n=(A&&A.gece)||{},ge=a.gece||{gun:/^[1-7]+$/.test(n.gun||"")?n.gun:"5",saat:HM.test(n.saat||"")?n.saat:"22:00",tekrar:n.tekrar!=null?n.tekrar:"02:00"};
     const G={g:a.gun,n:ge.gun},blok=(k,x,on)=>'<section class="saB" data-k="'+k+'"><label class="vpC" style="margin:0 0 8px"><input type="checkbox" data-sa="acik"'+(on?" checked":"")+'><span><b>'+DIL[k].join(" ")+'</b></span></label><div class="saI"><div class="vpG">'+GUN.map((y,i)=>'<button type="button" data-g="'+(i+1)+'" aria-pressed="'+x.gun.includes(String(i+1))+'" class="'+(x.gun.includes(String(i+1))?"on "+(k==="n"?"ge":"gu"):"")+'">'+y+'</button>').join("")+'</div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><label style="font-size:14px;text-transform:none">Bildirim saati<input type="time" data-sa="saat" value="'+esc(x.saat)+'"></label><label style="font-size:14px;text-transform:none">Saymayana tekrar<input type="time" data-sa="tekrar" value="'+esc(x.tekrar)+'"></label></div><div class="saO"></div></div></section>';
     K.innerHTML='<p class="mut" style="font-size:14px;margin:0 0 10px">Seçtiğiniz gün ve saatte otomatik bildirim gider. Her operatör ve sevkiyat kendi bölümünün malzemesini, hammaddeyi (granül) yalnız yöneticiler sayar. İkinci saatte yalnız saymayana yeniden hatırlatılır; istemezseniz o saati boş bırakın.</p>'+blok("g",a,a.acik)+blok("n",ge,a.acik&&!!a.gece)+
@@ -85,7 +85,7 @@
     $("saK").onclick=async function(){const g=oku("g"),n=oku("n"),E=$("saE");E.textContent="";
       for(const[k,x]of[["g",g],["n",n]]){if(!x.acik)continue;const ad="«"+DIL[k][1]+"» için ";if(!x.gun)return void(E.textContent=ad+"en az bir gün seçin.");if(!x.saat)return void(E.textContent=ad+"bildirim saatini yazın.");if(x.tekrar&&x.tekrar===x.saat)return void(E.textContent=ad+"iki saat aynı olamaz.");if(k==="g"&&x.tekrar&&x.tekrar<x.saat)return void(E.textContent=ad+"tekrar saati, bildirim saatinden sonra olmalı.")}
       const eski=ayar();if(!g.acik&&n.acik)return void(E.textContent="Yalnız gece sayımı seçilemez: gündüz sayımını da açın ya da ikisini birden kapatın.");
-      this.disabled=true;try{await db.ref("ayarlar/stokSayim").update({acik:g.acik,gun:g.gun||eski.gun,saat:g.saat||eski.saat,tekrar:g.tekrar,gece:{acik:n.acik,gun:n.gun||"6",saat:n.saat||"22:00",tekrar:n.tekrar},kim:ad().slice(0,100),z:Date.now()});toast(g.acik?"✓ Kaydedildi: "+ozetYaz():"✓ Otomatik hatırlatma kapatıldı")}catch(er){E.textContent=errText(er)}this.disabled=false};
+      this.disabled=true;try{await db.ref("ayarlar/stokSayim").update({acik:g.acik,gun:g.gun||eski.gun,saat:g.saat||eski.saat,tekrar:g.tekrar,gece:{acik:n.acik,gun:n.gun||"5",saat:n.saat||"22:00",tekrar:n.tekrar},kim:ad().slice(0,100),z:Date.now()});toast(g.acik?"✓ Kaydedildi: "+ozetYaz():"✓ Otomatik hatırlatma kapatıldı")}catch(er){E.textContent=errText(er)}this.disabled=false};
     KISI=null;yaz();durumYaz();telsiz().then(yaz)};
   const gunAd=g=>g.split("").map(x=>GUN[x-1]).join(", ");
   const ozetYaz=window.sayimOzet=v=>{if(v)A=A||v;const a=ayar();return!a.acik?"Kapalı":gunAd(a.gun)+" "+a.saat+(a.gece?" · 🌙 "+gunAd(a.gece.gun)+" "+a.gece.saat:"")};
