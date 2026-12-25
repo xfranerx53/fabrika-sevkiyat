@@ -45,7 +45,7 @@
   window.bil=bil;
 
   /* ---- İş emri olayları: app.js hrkEk() her iş emri hareketinde bilHrk'i çağırır; bildirim, kayıt BAŞARIYLA yazılınca gider ---- */
-  var BEK=new WeakMap();
+  var BEK=new WeakMap(),TAS=new WeakMap();
   try{
     var RP=firebase.database.Reference.prototype,oUp=RP.update;
     RP.update=function(v){
@@ -76,6 +76,9 @@
       else if(t==="duzenle"){var a=o.kime||e.asama,K=[eu];if(ASAMALAR.indexOf(a)>=0)K.push("as_"+a);if(o.kimden&&o.kimden!==a&&ASAMALAR.indexOf(o.kimden)>=0)K.push("as_"+o.kimden);
         L.push([K,{t:"is",ik:"✏️",b:"✏️ "+no+" iş emri düzenlendi",m:oz+" · şu an: "+asAd(a)+(o.kimden&&o.kimden!==a?" (aşama "+asAd(o.kimden)+" → "+asAd(a)+")":"")}])}
       else if(t==="aktar"||t==="kismi"){G="sev:hazir";L.push([["sevk","yon"],{t:"sevk",ik:"📦",b:(t==="kismi"?"📦 Kısmi sevke hazır: ":"📦 Sevke hazır: ")+(e.musteri||no),m:no+(o.kg!=null?" · "+fmt(o.kg)+" kg":"")+(o.paket?" · "+fmt(o.paket)+" paket":"")}])}
+      /* v267: başka aşamaya elle / toplu gönderilen ve fasondan dönen iş de o bölüme haber verilir */
+      else if((t==="gonder"||t==="fasondan")&&ASAMALAR.indexOf(t==="gonder"?o.kime:e.asama)>=0){var ka=t==="gonder"?o.kime:e.asama;L.push([["as_"+ka],{t:"asama",ik:"📥",b:"📥 "+no+(t==="gonder"?" → "+asAd(ka)+" aşamasına gönderildi":" fasondan geldi · "+asAd(ka)),m:oz}])}
+      else if(t==="tasi"&&ASAMALAR.indexOf(o.kime)>=0){var tp=TAS.get(up);if(tp){tp.push(no);return}tp=[no];TAS.set(up,tp);BEK.set(up,(BEK.get(up)||[]).concat([function(){bil(["as_"+o.kime],{t:"asama",ik:"📥",b:"📥 "+(tp.length>1?tp.length+" iş":tp[0])+" → "+asAd(o.kime)+" aşamasına gönderildi",m:tp.slice(0,12).join(", ")+(tp.length>12?"…":""),git:G,r:tp.length>1?"":tp[0]})}]));return}
       if(!L.length)return;
       var gonder=function(){L.forEach(function(x){x[1].git=x[1].git||G;x[1].r=R;bil(x[0],x[1])})};
       BEK.set(up,(BEK.get(up)||[]).concat([gonder]));
@@ -248,7 +251,7 @@
     if(x.t==="mesaj"&&!x._ac&&window.mesajGoster)return mesajGoster(x,function(y){git(Object.assign({},y,{_ac:1}))}); /* v203: önce mesajın tamamı */
     var ac=function(m){menuOk=true;modSec(m);show("vApp");window.scrollTo(0,0)};
     try{
-      if(g==="is"&&x.r){if(isVeriGor())qrIsle(x.r);else toast("İş emirlerine erişim yetkiniz yok.");return}
+      if(g==="is"&&x.r){if(isVeriGor())qrIsle(x.r,1);else toast("İş emirlerine erişim yetkiniz yok.");return}
       if(g.indexOf("sev")===0){if(!modGor("sevk"))return toast("Sevkiyat bölümüne erişim yetkiniz yok.");ac("sevk");vTabSet("sev");
         var t=g.split(":")[1];if(t){var b=document.querySelector('#tabs button[data-t="'+t+'"]');if(b)b.click()}return}
       if(g==="tal"||g==="tah"){if(!(g==="tah"?tahsilatGor():tahGor()))return toast("Bu bölüme erişim yetkiniz yok.");ac(modGor("sevk")?"sevk":"tah");vTabSet(g);return}

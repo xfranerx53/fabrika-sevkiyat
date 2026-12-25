@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v266
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v267
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -476,11 +476,17 @@ function vrdGun(plan, ay, D) {
   const pz = x => x - (haftaG(x) - 1) * GUN_MS, r = trBas(plan.r || ""), w = Math.round((pz(D) - pz(r || D)) / (7 * GUN_MS));
   return vrdGirdi(ay, L[((w % L.length) + L.length) % L.length]);
 }
-/* t anında vardiyada mı? pay = vardiya başlamadan kaç dk önce «vardiyada» sayılsın */
-function vrdOnda(plan, ay, t, pay) {
+/* t anında vardiyada mı? pay = vardiya başlamadan, son = bittikten sonra kaç dk daha «vardiyada» sayılsın (mesai esneyebilir) */
+function vrdOnda(plan, ay, t, pay, son) {
   const g0 = trBas(trIso(t));
-  for (const D of [g0 - GUN_MS, g0, g0 + GUN_MS]) { const v = vrdGun(plan, ay, D); if (v && t >= D + (v.b - (pay || 0)) * 60e3 && t < D + (v.t + (v.t <= v.b ? 1440 : 0)) * 60e3) return true; }
+  for (const D of [g0 - GUN_MS, g0, g0 + GUN_MS]) { const v = vrdGun(plan, ay, D); if (v && t >= D + (v.b - (pay || 0)) * 60e3 && t < D + (v.t + (v.t <= v.b ? 1440 : 0) + (son || 0)) * 60e3) return true; }
   return false;
+}
+/* v267: gece sayımının geçerli olduğu süre, t1'i içine alan gece vardiyasının BAŞLANGICINDAN sonradır (19:15); bulunamazsa t1'den 2 saat önce */
+function geceBas(ay, t1) {
+  const g0 = trBas(trIso(t1)); let en = 0;
+  Object.keys((ay && ay.sablon) || {}).forEach(id => { const v = vrdGirdi(ay, id); if (!v || v.t > v.b) return; for (const D of [g0 - GUN_MS, g0]) { const b = D + v.b * 60e3; if (b <= t1 && t1 < D + (v.t + 1440) * 60e3 && b > en) en = b; } });
+  return en || t1 - 2 * 3600e3;
 }
 let VRD = null, VRD_T = 0;
 async function vrdOku(env) {
@@ -518,7 +524,7 @@ async function vrdZaman(env) {
    {acik, gun:"5" (1 Pzt … 7 Paz, birden çok olabilir «15»), saat:"09:00", tekrar:"15:00" ya da ""}; yoksa Cuma 09:00 / 15:00.
    v261: gece:{acik, gun:"5", saat:"22:00", tekrar:"02:00"} ikinci dilim (gece vardiyası); ikinci saat birinciden küçükse ERTESİ güne sayılır.
    v266: fabrika Pazartesi 08:00 – Cumartesi 08:00 çalışır → gece sayımı CUMA 22:00, tekrar Cumartesi 02:00.
-   Dilim: sl "g" gündüz · "n" gece. Gece sayımı, ilk saatinden 2 saat önce (gece vardiyası başında) başlayan süre için geçerlidir (gündüz yapılan sayım geceyi kapatmaz).
+   Dilim: sl "g" gündüz · "n" gece. Gece sayımı, gece vardiyasının başlangıcından (geceBas) sonra yapılırsa geçerlidir (gündüz yapılan sayım geceyi kapatmaz).
    tur 1 = ilk bildirim (herkese) · 2 = ikinci hatırlatma (yalnız saymayan bölümün çalışanları + ofise özet) · 3 = yönetici «Şimdi hatırlat» dedi.
    Vardiyası tanımlı kişiye YALNIZ o anda vardiyadaysa gider.
    Kişinin programındaki 🔔 listesine (bildirim/u_<uid>) yazılır; kayıtlı telefonu varsa telefona da gider. Anahtar güne bağlı: iki kez çalışsa da tek bildirim. */
@@ -548,7 +554,7 @@ function sayTur(a, simdi) {
 /* kime ne yazılacak: {L:[{uidler, b, m, ik, tel}], bek:[beklenen bölümler]} — K kullanicilar, S stokSayim (bölümün son sayımı), d dilim, V vardiya {ay, plan} */
 function sayPlan(tur, K, S, d, V, simdi) {
   S = S || {}; d = d || {}; V = V || {}; const n = d.sl === "n", P = V.plan || {}, onda = u => !P[u] || vrdOnda(P[u], V.ay, simdi, 0);
-  const bitti = b => !!(S[b] && +S[b].z >= d.bas), G = {};
+  const bas = n && d.t1 ? geceBas(V.ay, d.t1) : d.bas, bitti = b => !!(S[b] && +S[b].z >= bas), G = {};
   Object.keys(K || {}).forEach(u => {
     const k = K[u]; if (!k || k.onay !== true || k.kullanici === "magajan") return;
     const iz = (k.izin && typeof k.izin.stok === "boolean") ? k.izin.stok : undefined, b = k.yonetici === true ? null : SAY_ROL[k.rol];
@@ -818,7 +824,7 @@ export default {
         let L = Object.keys(A).filter(e => { const a = A[e]; return a.uid !== uid && (a.kanallar || []).some(k => K.includes(k)); });
         /* v261: iş bildirimi vardiyası dışındaki kişinin TELEFONUNU çaldırmaz (programdaki 🔔 listesinde durur). Yönetici, kişiye özel bildirim ve vardiyası tanımsız olan etkilenmez. */
         if (L.length && env.FB_SA && ["is", "asama", "stok"].includes(veri.t)) try { const V = await vrdOku(env), t = Date.now();
-          if (V.ay.sessiz !== false) L = L.filter(e => { const a = A[e]; return !V.plan[a.uid] || (a.kanallar || []).includes("yon") || K.includes("u_" + a.uid) || vrdOnda(V.plan[a.uid], V.ay, t, 60); }); } catch (e) { }
+          if (V.ay.sessiz !== false) L = L.filter(e => { const a = A[e]; return !V.plan[a.uid] || (a.kanallar || []).includes("yon") || K.includes("u_" + a.uid) || vrdOnda(V.plan[a.uid], V.ay, t, 60, 60); }); } catch (e) { }
         if (!L.length) return cevap({ ok: true, gonderilen: 0 }, 200, origin);
         ctx.waitUntil(dagit(env, L, veri, url.origin));
         return cevap({ ok: true, kuyruk: L.length }, 200, origin);

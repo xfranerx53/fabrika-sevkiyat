@@ -2214,7 +2214,7 @@ const bugun=()=>trIso(Date.now());
 const icols=e=>Object.values(e.siparis||{}).filter(c=>c&&!c._bos); /* v164: _bos = kg/en'i olmayan, yalnız not vb. yazılmış sütun (yalnız formda görünür) */
 const icolsTum=e=>Object.values(e.siparis||{}).filter(Boolean);
 /* ---- Hareket geçmişi: isHareket/<isEmriId>/<pushId> (sadece eklenir, değiştirilemez) ---- */
-const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",kismi:"📦 Kısmi sevk: çıkan kısmı sevkiyata verdi (iş açık)",elden:"🤝 Elden teslim: sevkiyatsız Dosyalar'a aldı",tasi:"⤴ Aşamaya taşıdı (toplu)",gonder:"⤴ Başka aşamaya gönderdi",iptal:"❌ İptal etti (müşteri vazgeçti)",iptalgeri:"↩ İptali kaldırdı",depoduz:"✏️ Depo girişini düzeltti",fason:"🏭 Fasona gönderdi",fasondan:"📥 Fasondan geldi",odeme:"💰 Ödeme bekleniyor işaretledi",odemealdi:"✅ Ödeme alındı dedi",stok:"📥 Stoğa ekledi (müşterisi STOK)",stokgeri:"↩️ Stok girişini geri aldı"};
+const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",kismi:"📦 Kısmi sevk: çıkan kısmı sevkiyata verdi (iş açık)",elden:"🤝 Elden teslim: sevkiyatsız Dosyalar'a aldı",tasi:"⤴ Aşamaya taşıdı (toplu)",gonder:"⤴ Başka aşamaya gönderdi",iptal:"❌ İptal etti (müşteri vazgeçti)",iptalgeri:"↩ İptali kaldırdı",depoduz:"✏️ Depo girişini düzeltti",fason:"🏭 Fasona gönderdi",fasondan:"📥 Fasondan geldi",odeme:"💰 Ödeme bekleniyor işaretledi",odemealdi:"✅ Ödeme alındı dedi",stok:"📥 Stoğa ekledi (müşterisi STOK)",stokgeri:"↩️ Stok girişini geri aldı",iptalist:"❌ İptal bildirdi (onay bekliyor)",iptalred:"✅ İptali reddetti, iş sürüyor"};
 /* v179: «Başka aşamaya gönder» hedefleri. İş düzenleme yetkisi olan (yönetici/depo/muhasebe): bitti hariç her aşama.
    Operatör: kendi aşamasından ileriye (depoya kadar) — kurallar da yalnız bunlara izin verir. */
 function gonderHedef(e){if(!e||e.asama==="bitti"||e.aktarildi)return[];
@@ -2377,7 +2377,7 @@ function izgaraHtml(L,bos){if(!L.length)return'<div class="empty">'+(bos||"Açı
   izAs=new Set(L.map(e=>e.asama));L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
   if(panel==="uretim"&&window.calUst)L=calUst(L); /* v253: başlatılan iş en üstte · v255: «Tüm fişler»de herkeste (sahibin isteği) */
   if(!izSecMod||!topluYap())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
-  return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
+  return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}${window.IPT?IPT.etiket(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
 function izgaraAc(id){const e=isE.find(x=>x.id===id);if(!e)return;let d=$("izDlg");if(!d){d=document.createElement("dialog");d.id="izDlg";d.style.cssText="width:96vw;max-width:760px;max-height:94vh;overflow:auto;margin:auto;inset:0;border:0;border-radius:14px;padding:8px";document.body.appendChild(d);
     d.addEventListener("click",ev=>{if(ev.target===d){d.close();return}if(ev.target.closest("[data-izk]")){d.close();return}const a=ev.target.closest("[data-a]");if(a){isAksiyon(ev);if(a.dataset.a!=="tik")setTimeout(()=>{try{d.close()}catch(er){}},50)}})}
   d.innerHTML='<div style="display:flex;justify-content:flex-end"><button type="button" data-izk="1" style="font-size:22px;background:none;border:0;width:auto">✕</button></div><div class="list"></div>';izId=id;izSon="";if(!d.open)d.showModal();izTaze();d.scrollTop=0}
@@ -2520,7 +2520,10 @@ function qrNo(t){t=String(t==null?"":t).trim();if(!t)return"";
   const m=t.match(/[?&]is=([^&#\s]+)/);if(m){try{return decodeURIComponent(m[1]).trim().slice(0,60)}catch(e){return m[1].slice(0,60)}}
   return t.slice(0,60)}
 function qrBasla(){if(!qrBekle)return;const n=qrBekle;qrBekle=null;try{sessionStorage.removeItem("qrIs")}catch(e){}qrIsle(n)}
-async function qrIsle(txt){
+/* bilden=1: bildirimden / listeden açıldı (karekod okutulmadı) → «yanlış etiket olabilir» uyarısı ve QR başlığı gösterilmez */
+let qrBil=0;
+async function qrIsle(txt,bilden){
+  qrBil=bilden===1?1:0;
   if(!isVeriGor()){toast("İş emirlerine erişim yetkiniz yok.");return}
   const no=qrNo(txt);if(!no){toast("QR içinde iş emri numarası bulunamadı.");return}
   menuOk=true;modSec(modGor("is")?"is":"uretim");show("vApp");window.scrollTo(0,0);
@@ -2552,6 +2555,7 @@ function qrAc(e){
   qrRef=db.ref("isEmirleri/"+e.id);
   qrRef.on("value",s=>{const v=s.val();if(!v){qrCache[e.id]=null;delete qrCache[e.id];$("qrBody").innerHTML='<div class="empty">Bu iş emri silinmiş.</div>';return}
     qrCache[e.id]=Object.assign({id:e.id},fiyEk(e.id,v));qrCiz()},er=>toast("İş emri okunamadı: "+errText(er)));
+  {const h=$("qrDlg").querySelector("h3");h.textContent=qrBil?"📋 İş emri":"📷 QR ile açılan iş emri";$("qrYeni").classList.toggle("hide",!!qrBil)}
   qrCiz();const d=$("qrDlg");if(!d.open)d.showModal();isfSigdir()}
 function qrDurdur(){if(qrRef){qrRef.off();qrRef=null}}
 $("qrDlg").addEventListener("close",()=>{qrDurdur();qrAcikId=null});
@@ -2566,6 +2570,7 @@ function qrOzet(e){
     if(u){const L={hazir:"Sevke hazır",sevk_edilecek:"Sevk edilecekler listesinde",sevk_edildi:"Sevk edildi"+(u.teslimEden?" ("+esc(u.teslimEden)+")":"")}[u.durum]||esc(u.durum);
       m="🚚 <b>"+L+".</b> "+fmt(u.kg)+" kg · "+fmt(u.paket)+" paket"+(modGor("sevk")?`<button class="btn b7" style="margin-top:8px;padding:12px;font-size:17px" type="button" data-qr="sevk">🚚 Sevkiyatta göster</button>`:"")}
     else{t="warn";m="⚠️ Hazır ürünler listesinde bu iş emrine ait kayıt görünmüyor (sevk edilip dosyalanmış olabilir)."}}
+  else if(qrBil)m="";
   else{t="warn";m="⚠️ <b>Bu iş emri henüz «"+esc(ad_)+"» aşamasında.</b> Depoya giriş / sevk için hazır değil. Yanlış etiket ya da erken gelen ürün olabilir, kontrol edin."}
   const col=t==="ok"?"background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46":"background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b";
   const c=icols(e),top=c.reduce((a,x)=>a+(+x.kg||0),0);
@@ -2573,7 +2578,7 @@ function qrOzet(e){
     <div style="font-size:29px;font-weight:900;letter-spacing:.5px">${esc(e.no)}</div>
     <div style="font-size:19px;font-weight:800;margin-top:2px">${esc(e.musteri||"-")}${e.isAdi?" · "+esc(e.isAdi):""}</div>
     <div class="sub" style="font-size:16px;color:#0f172a">${esc(e.stok||"")}${top?" · sipariş "+esc(fmt(top))+" kg":""}</div></div>
-    <div style="${col};border-radius:10px;padding:10px;margin-bottom:8px;font-size:16px">${m}</div>`}
+    ${m?`<div style="${col};border-radius:10px;padding:10px;margin-bottom:8px;font-size:16px">${m}</div>`:""}`}
 function qrCiz(){const e=qrCache[qrAcikId];if(!e)return;$("qrBody").innerHTML=qrOzet(e)+isKart(e);isfSigdir()}
 $("qrBody").onclick=ev=>{
   const q=ev.target.closest("button[data-qr]");

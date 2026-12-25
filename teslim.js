@@ -202,6 +202,7 @@ window.parcaGeri=async function(up,isId,key,kk){
 function bekleGun(e){var z=+((e.log||{}).depo||{}).zaman||0;return z?Math.floor(calisMs(z)/864e5):null}
 window.tRozet=function(e){
   var h="",ST=function(c){return 'margin-top:6px;font-weight:800;'+c};
+  if(window.IPT)h+=IPT.kart(e);
   if(e.iptal)h+='<div class="note" style="'+ST("background:#fef2f2;border-color:#e71d36;color:#991b1b")+'">❌ İPTAL — '+esc(e.iptal.neden||"müşteri vazgeçti")+(e.iptal.not?" · "+esc(e.iptal.not):"")+(e.iptal.kim?' <span style="font-weight:400">('+esc(e.iptal.kim)+')</span>':"")+(e.iptal.stok?"<br><span style='font-weight:400'>📦 Üretilen mal stoğa alındı (Sevkiyat › Hazır ürünler)</span>":"")+'</div>';
   var f=e.fason;
   if(f&&f.aktif){var g=gunFark(f.giden),gec=f.donusTarih&&f.donusTarih<bugun();
@@ -224,8 +225,9 @@ window.tBtn=function(e){
   if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&isAdmin())L.push(B("b6","depoduz","✏️ Depo kg düzelt"));
   if(!e.aktarildi&&e.asama!=="bitti"&&["ekstruder","baski","kesim"].indexOf(e.asama)>-1&&(asamaYap(e.asama)||isAdmin()))L.push(e.fason&&e.fason.aktif?B("b3","fasongeldi","📥 Fasondan geldi"):B("b6","fason","🏭 Fasona gönder"));
   if(!e.aktarildi&&!e.iptal&&odemeYetki())L.push(odemeBekle(e)?B("b3","odemealindi","✅ Ödeme alındı"):B("b6","odeme","💰 Ödeme bekliyor"));
+  if(window.IPT)L.push(IPT.btn(e));
   if(isAdmin()){if(e.iptal)L.push(B("b6","iptalgeri","↩ İptali kaldır"));else if(!e.aktarildi)L.push(B("b5","iptal","❌ Müşteri vazgeçti / iptal"))}
-  return L.length?'<div class="acts" style="margin-top:6px">'+L.join("")+'</div>':""};
+  L=L.filter(Boolean);return L.length?'<div class="acts" style="margin-top:6px">'+L.join("")+'</div>':""};
 /* Üretim listelerinin üstündeki özet çubukları: fasonda, ödeme bekleyen, depoda bekleyen mal */
 window.tBar=function(T){
   var h=window.yanlisBar?yanlisBar():"",ok=function(e){return !e.aktarildi&&(typeof asamaGor!=="function"||asamaGor(e.asama))};
@@ -252,20 +254,26 @@ async function iptalEt(e){
   if(e.aktarildi){toast("Bu iş zaten aktarılmış / teslim edilmiş.");return}
   var P=(e.asama==="bitti"&&e.bekleAktar)?depoKalem(e):[],stokVar=P.length&&P.some(function(x){return x.kg>0||x.paket>0});
   var f=await tForm({t:"❌ "+e.no+" — iptal / müşteri vazgeçti",oz:"<b>"+esc(e.musteri||"-")+"</b> · "+esc(ASL[e.asama]||e.asama)+(stokVar?"<br>Depoda: <b>"+esc(fmt(r3(P.reduce(function(a,x){return a+x.kg},0))))+" kg</b> üretilmiş mal var.":"")+"<br><span class='mut' style='font-size:13px'>İş listelerden kalkar; geri alınabilir («↩ İptali kaldır»).</span>",
-    alan:[{k:"neden",l:"Neden?",tip:"select",opts:["Müşteri vazgeçti","Müşteri ödeme yapmadı","Yanlış / mükerrer sipariş","Üretim sorunu","Diğer"]},{k:"not",l:"Not (isteğe bağlı)",max:120},stokVar?{k:"stok",tip:"check",l:"📦 Üretilen mal stoğa alınsın (Sevkiyat › Hazır ürünler'de durur; başka müşteriye satılınca kaydı düzenleyip müşteriyi değiştirin)",val:true}:["ekstruder","baski","kesim","depo"].indexOf(e.asama)>-1?{k:"elde",l:"Üretilmiş, elde kalan mal varsa kg (stoğa alınır)",tip:"number",ph:"Yoksa boş bırakın"}:null],ok:"❌ İptal et"});
-  if(!f)return;
+    alan:[{k:"neden",l:"Neden?",tip:"select",opts:["Müşteri vazgeçti","Müşteri ödeme yapmadı","Yanlış / mükerrer sipariş","Üretim sorunu","Diğer"]},{k:"not",l:"Not (isteğe bağlı)",max:120},stokVar?{k:"stok",tip:"check",l:"📦 Üretilen mal stoğa alınsın (Sevkiyat › Hazır ürünler'de durur; başka müşteriye satılınca kaydı düzenleyip müşteriyi değiştirin)",val:true}:["ekstruder","baski","kesim","depo"].indexOf(e.asama)>-1?{k:"elde",l:"Üretilmiş, elde kalan mal varsa kg (stoğa alınır)",tip:"number",ph:"Yoksa boş bırakın",val:(e.iptalIst&&e.iptalIst.elde)||""}:null],ok:"❌ İptal et"});
+  if(!f)return;await iptalYap(e,f)}
+/* v267: iptali yazan ortak yer (yöneticinin formu ve tek dokunuşla onay). f {neden, not, stok, elde}. İşin bölümüne, işi açana ve iptali bildirene haber gider. */
+async function iptalYap(e,f){
+  {var c=await taze("isEmirleri/"+e.id);if(c===null)throw new Error("Bu iş emri silinmiş.");if(c&&c.aktarildi)throw new Error("Bu iş az önce kapatılmış ya da iptal edilmiş.")}
+  var P=(e.asama==="bitti"&&e.bekleAktar)?depoKalem(e):[],stokVar=!!(P.length&&P.some(function(x){return x.kg>0||x.paket>0}));
   if(!stokVar&&f.elde>0){P=[{i:0,kg:r3(f.elde),paket:0,c:icols(e)[0]||{}}];stokVar=true;f.stok=true}
   var TS=firebase.database.ServerValue.TIMESTAMP,up={},base="isEmirleri/"+e.id+"/";
-  up[base+"iptal"]={neden:f.neden,not:f.not||"",kim:ad(),zaman:TS,stok:!!(stokVar&&f.stok)};
+  up[base+"iptal"]={neden:f.neden,not:f.not||"",kim:ad(),zaman:TS,stok:!!(stokVar&&f.stok)};if(e.iptalIst){up[base+"iptal"].bildiren=String(e.iptalIst.kim||"").slice(0,100);up[base+"iptalIst"]=null}
   up[base+"aktarildi"]=true;up[base+"aktarTarih"]=TS;
   if(stokVar&&f.stok){var k=urunKaydi(e,P,false),key=db.ref("urunler").push().key;
     up["urunler/"+key]=Object.assign({durum:"hazir"},k.rec,{musteri:("📦 STOK — iptal ("+(e.musteri||"-")+")").slice(0,100),not:("İPTAL: "+f.neden+(f.not?" · "+f.not:"")+" · iş emri "+e.no).slice(0,190),iptalStok:true});
     up[base+"aktarKeys/"+key]="stok"}
   hrkEk(up,e.id,{tur:"iptal"});
-  await db.ref().update(up);toast("❌ "+e.no+" iptal edildi"+(stokVar&&f.stok?" — mal stoğa alındı":""))}
-async function iptalGeri(e){
+  await db.ref().update(up);toast("❌ "+e.no+" iptal edildi"+(stokVar&&f.stok?" — mal stoğa alındı":""));
+  if(window.bil)bil(["as_"+(e.asama==="bitti"?"depo":e.asama),"u_"+(e.ekleyenUid||""),"u_"+((e.iptalIst&&e.iptalIst.uid)||"")].filter(function(x,i,l){return l.indexOf(x)===i}),{t:"is",ik:"❌",b:"❌ "+e.no+" İPTAL EDİLDİ, bu işi yapmayın",m:[e.musteri,e.isAdi,"Neden: "+f.neden].filter(function(x){return x&&x!=="-"}).join(" · "),git:"is",r:e.no})}
+window.iptalYap=iptalYap;window.iptalGeriYap=function(e){return iptalGeri(e,1)};
+async function iptalGeri(e,sessiz){
   if(!isAdmin()||!e.iptal)return;
-  if(!confirm(e.no+" iptali kaldırılsın mı? İş emri kaldığı aşamada tekrar görünür."+(e.iptal.stok?"\n(Stoğa alınan mal kaydı Hazır ürünlerden silinir.)":"")))return;
+  if(!sessiz&&!confirm(e.no+" iptali kaldırılsın mı? İş emri kaldığı aşamada tekrar görünür."+(e.iptal.stok?"\n(Stoğa alınan mal kaydı Hazır ürünlerden silinir.)":"")))return;
   var up={},base="isEmirleri/"+e.id+"/";
   for(var k of Object.keys(e.aktarKeys||{})){
     if(e.aktarKeys[k]!=="stok")continue;
@@ -273,16 +281,15 @@ async function iptalGeri(e){
     if(x.exists()){if(x.val().durum!=="hazir"){toast("Stoğa alınan mal sevk sürecine girmiş; iptal kaldırılamaz.");return}up["urunler/"+k]=null}
     up[base+"aktarKeys/"+k]=null}
   up[base+"iptal"]=null;up[base+"aktarildi"]=null;up[base+"aktarTarih"]=null;
-  hrkEk(up,e.id,{tur:"iptalgeri"});await db.ref().update(up);toast("↩ İptal kaldırıldı: "+e.no)}
+  hrkEk(up,e.id,{tur:"iptalgeri"});await db.ref().update(up);if(!sessiz){toast("↩ İptal kaldırıldı: "+e.no);if(window.bil)bil(["as_"+(e.asama==="bitti"?"depo":e.asama),"u_"+(e.ekleyenUid||"")],{t:"is",ik:"↩️",b:"↩️ "+e.no+": iptal kaldırıldı, iş sürüyor",m:[e.musteri,e.isAdi].filter(function(x){return x&&x!=="-"}).join(" · "),git:"is",r:e.no})}return true}
 async function fasonGonder(e){
   var firmalar=[],S={};isE.forEach(function(x){if(x.fason&&x.fason.firma&&!S[x.fason.firma]){S[x.fason.firma]=1;firmalar.push(x.fason.firma)}});
   var f=await tForm({t:"🏭 "+e.no+" — fasona gönder",oz:"<b>"+esc(e.musteri||"-")+"</b> · şu an "+esc(ASL[e.asama]||e.asama)+" aşamasında; iş dışarıda yapılacak.",
     alan:[{k:"firma",l:"Fason firma",req:true,max:60,opts:firmalar,ph:"Örn: ABC Matbaa"},{k:"donus",l:"Tahmini dönüş tarihi (isteğe bağlı)",tip:"date"},{k:"not",l:"Not (isteğe bağlı)",max:120}],ok:"🏭 Fasona gönderildi"});
   if(!f)return;
-  /* v265: iptal yetkisi olmayan operatör, iptal olan işi buradan «firma: İptal edildi» diye işaretlemişti; iş fasonda görünüp takılıyordu */
+  /* v265/v267: iptal olan iş buradan «firma: İptal edildi» diye işaretlenmişti; iş fasonda görünüp takılıyordu → iptal penceresi açılır */
   if(/iptal|vazge[cç]|yap[ıi]lma/i.test(f.firma.toLocaleLowerCase("tr"))){
-    if(isAdmin()){alert("Fasona gönderilmedi: «"+f.firma+"» bir firma değil.\n\nİşi iptal etmek için: ⋯ Diğer işlemler › «❌ Müşteri vazgeçti / iptal».");return}
-    if(confirm("Fasona gönderilmedi: «"+f.firma+"» bir firma değil.\n\n"+e.no+" iptal oldu diye yöneticiye haber verilsin mi?")){bil(["yon"],{t:"is",ik:"❌",b:"❌ "+e.no+" iptal mi? İşi iptal etmeniz isteniyor",m:[e.musteri,e.isAdi,f.not].filter(function(x){return x&&x!=="-"}).join(" · "),git:"is",r:e.no});toast("✓ Yöneticiye haber verildi: "+e.no)}
+    if(isAdmin()){if(confirm("«"+f.firma+"» bir firma değil; iş fasona gönderilmedi.\n\n"+e.no+" iptal mi edilecek?"))await iptalEt(e)}else if(window.IPT)IPT.ac(e,f.not);
     return}
   var up={},TS=firebase.database.ServerValue.TIMESTAMP,o={aktif:true,asama:e.asama,firma:f.firma,giden:TS,kim:ad()};
   if(f.donus)o.donusTarih=f.donus;if(f.not)o.not=f.not;
@@ -306,6 +313,7 @@ async function odemeAlindi(e){
   var up={};up["isEmirleri/"+e.id+"/odeme"]={bekle:false,alindi:firebase.database.ServerValue.TIMESTAMP,kim:ad()};
   hrkEk(up,e.id,{tur:"odemealdi"});await db.ref().update(up);toast("✅ Ödeme alındı")}
 window.tAks=function(a,e){
+  if((a==="ileri"||a==="gonder"||a==="kismi")&&window.IPT&&IPT.bekler(e)&&!confirm("❌ "+e.no+" için iptal bildirilmiş, yönetici onayı bekleniyor.\nYine de devam edilsin mi?"))return true; /* v267 */
   if(e.stokG&&["geri","gonder","aktar","elden","kismi","iptal","depoduz"].indexOf(a)>-1){toast("Bu iş stoğa eklenmiş. Önce «↩ Stok girişini geri al» deyin.");return true} /* v264 */
   if(a==="ileri"&&e.fason&&e.fason.aktif){toast("🏭 Bu iş şu an FASONDA ("+(e.fason.firma||"?")+"). Önce «📥 Fasondan geldi» deyin.");return true}
   if(a==="aktar"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de hazır ürünlere aktarılsın mı?"))return true;

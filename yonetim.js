@@ -134,7 +134,7 @@
   $("ynQR").onclick=e=>{const b=e.target.closest("[data-ara]");if(!b)return;const v=JSON.parse(b.dataset.ara);araKapat();$("ynQ").value="";
     if(v[0]==="kisi")return yonAc("kisi",v[1]);if(v[0]==="syf")return yonAc(v[1],v[2]);
     d.close();
-    if(v[0]==="is")qrIsle(v[1]);
+    if(v[0]==="is")qrIsle(v[1],1);
     else if(v[0]==="mus"){musAc();setTimeout(()=>musteriDetay(v[1]),350)}
     else if(v[0]==="stok"){bilGit({git:"stok"});const y=()=>{sTabSet("kal");const k=sKalem.find(x=>x.ad===v[1]);if(k){const g=$("sGrs").querySelector('[data-g="'+sGrup(k)+'"]');if(g)g.click()}$("sq").value=v[1];stokListele()};setTimeout(y,900)}
     else bilGit({git:v[1]})};

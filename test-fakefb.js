@@ -17,7 +17,7 @@ Ref.prototype.child=function(c){return new Ref(this._p+"/"+c)};
 Ref.prototype.parent=null;
 ["orderByChild","orderByKey","orderByValue","equalTo","limitToLast","limitToFirst","startAt","endAt"].forEach(function(m){Ref.prototype[m]=function(a){var q=Object.assign({},this._q);q[m]=a===undefined?true:a;return new Ref(this._p,q)}});
 Ref.prototype._val=function(){var v=get(this._p),q=this._q;if(!q||!Object.keys(q).length||!v||typeof v!=="object")return{v:v};
-  var ks=Object.keys(v),c=q.orderByChild,f=function(k){return c?(v[k]&&typeof v[k]==="object"?v[k][c]:undefined):k};
+  var ks=Object.keys(v),c=q.orderByChild,f=function(k){return c?(v[k]&&typeof v[k]==="object"?String(c).split("/").reduce(function(o,s){return o==null?undefined:o[s]},v[k]):undefined):k};
   if(q.equalTo!==undefined)ks=ks.filter(function(k){return f(k)===q.equalTo});
   if(q.startAt!==undefined)ks=ks.filter(function(k){var x=f(k);return x!=null&&x>=q.startAt});
   if(q.endAt!==undefined)ks=ks.filter(function(k){var x=f(k);return x!=null&&x<=q.endAt});
@@ -33,7 +33,7 @@ Ref.prototype._emit=function(l,ilk){var r=this._val(),v=r.v,js=JSON.stringify(v)
   if(l.ev==="child_added")Object.keys(cur).forEach(function(k){if(!(k in (old||{})))setTimeout(function(){l.cb(new Snap(k,cur[k]))},0)});
   if(l.ev==="child_changed")Object.keys(cur).forEach(function(k){if(old&&k in old&&JSON.stringify(old[k])!==JSON.stringify(cur[k]))setTimeout(function(){l.cb(new Snap(k,cur[k]))},0)});
   if(l.ev==="child_removed")Object.keys(old||{}).forEach(function(k){if(!(k in cur))setTimeout(function(){l.cb(new Snap(k,old[k]))},0)})};
-Ref.prototype.off=function(){var p=this._p;L=L.filter(function(l){return l.r._p!==p})};
+Ref.prototype.off=function(){var p=this._p,q=JSON.stringify(this._q);L=L.filter(function(l){return l.r._p!==p||JSON.stringify(l.r._q)!==q})}; /* gerçek kitaplık gibi: yalnız aynı sorgunun dinleyicisi */
 Ref.prototype.set=function(v){put(this._p,v);fire();return Promise.resolve()};
 Ref.prototype.remove=function(){put(this._p,null);fire();return Promise.resolve()};
 Ref.prototype.update=function(o){var b=this._p;Object.keys(o).forEach(function(k){put((b?b+"/":"")+k,o[k])});fire();return Promise.resolve()};

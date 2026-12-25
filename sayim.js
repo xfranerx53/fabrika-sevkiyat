@@ -16,11 +16,13 @@
   const saatler=(x,D)=>{const s=dkS(x.saat),t=x.tekrar?dkS(x.tekrar):null;return[an(D,s),t===null?0:an(D,t+(t<=s?1440:0))]};
   /* v265: gece sayımı, haftanın gececisine o gün «çalışma günü» olmasa da görünür (sayım, vardiyası olmayan bir geceye konmuşsa); izinliye görünmez */
   const herGun=p=>Object.assign({},p,{g:"1234567"});
+  /* v267: gece sayımı, gece vardiyasının başladığı saatten (19:15) sonra yapılırsa geçerlidir; saat vardiya ayarından okunur */
+  const geceBas=t1=>{let en=0;const L=window.VP&&VP.sab?VP.sab().map(s=>s.v):[];[1,0].forEach(i=>{const g=new Date(g0(t1));g.setDate(g.getDate()-i);L.forEach(v=>{if(v.t>v.b)return;const b=an(+g,v.b);if(b<=t1&&t1<an(+g,v.t+1440)&&b>en)en=b})});return en||t1-2*36e5};
   /* geçerli sayım: gündüz ya da gece diliminin en son başlayanı (7 gün geriye); ayar kaydedilmeden önceki günler sayılmaz.
      Gece sayımı, vardiyası tanımsız olana ve ofise yalnız o gece görünür; vardiyası tanımlı çalışana yalnız kendi vardiyasındaki sayım görünür. */
   function gunu(){const a=ayar();if(!A||!a.acik)return null;const t=Date.now(),b=g0(t),L=[],ofis=!opRol()&&!sofor(),pl=!ofis&&window.VP&&VP.benim();
     for(const[sl,x]of[["g",a],["n",a.gece]]){if(!x)continue;const n=sl==="n";for(let i=0;i<7;i++){const d=new Date(b);d.setDate(d.getDate()-i);const D=+d;if(D<g0(a.z))break;if(!x.gun.includes(String(gNo(D))))continue;
-      const[t1,t2]=saatler(x,D),bas=n?t1-2*36e5:D,bu=n?t<t1+12*36e5:i===0;if(t<bas)continue;
+      const[t1,t2]=saatler(x,D),bas=n?geceBas(t1):D,bu=n?t<t1+12*36e5:i===0;if(t<bas)continue;
       if(n&&!pl&&(t<t1||!bu||!ofis&&!opRol()))continue;if(pl&&![pl].concat(n?[herGun(pl)]:[]).some(p=>VP.onda(p,t1)||t2&&VP.onda(p,t2)))continue;
       L.push({t:bas,bugun:bu,ad:GUNU[gNo(D)-1],gece:n});break}}
     return L.sort((p,q)=>q.t-p.t)[0]||null}

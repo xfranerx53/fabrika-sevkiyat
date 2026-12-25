@@ -105,11 +105,12 @@
     (cal||[]).forEach(function(x){var s=calisMs(x.z,null,1)/36e5;if(s>14)sup.push({e:x.j,m:Math.round(s)+" saattir «çalışıyor» görünüyor; durduysa «Beklet» ya da «Bitti» denmeli"})});
     var yedekEski=!(+S.yedek)||(Date.now()-(+S.yedek))>=7*864e5||ydSorun();
 
-    var dikkat=(gec.length?1:0)+(sup.length?1:0)+(bek.length?1:0)+(on.length?1:0)+(tah&&tah.length?1:0)+(tal&&tal.length?1:0)+(kul&&kul.length?1:0)+(stk&&stk.length?1:0)+(yedekEski?1:0);
+    var dikkat=(gec.length?1:0)+(sup.length?1:0)+(bek.length?1:0)+(on.length?1:0)+(tah&&tah.length?1:0)+(tal&&tal.length?1:0)+(kul&&kul.length?1:0)+(stk&&stk.length?1:0)+(yedekEski?1:0)+(window.IPT&&IPT.say()?1:0);
     var ms=$("mPanoS");if(ms)ms.textContent=dikkat?"⚠ "+dikkat+" konu dikkatinizi bekliyor":"Özet, kişiler, geçmiş, ayarlar";
     if(window.ynRozet)ynRozet({kisi:kul?kul.length:0,ozet:dikkat});
     if(!penAcik())return; /* pencere kapalıyken yalnız menüdeki yazı güncellenir */
     var cev=window.otrYon?otrYon.cevrimSay():null,H="",YOL=[];
+    H+=window.IPT?IPT.html():"";
     H+='<div class="pnSs">'+
       kutu({g:"is",n:S.is?isl.length:null,b:"Üretimdeki iş",a:S.is?topKg(isl,isKg)+" kg":""})+
       kutu({g:"sevk",n:ur?ur.length:null,b:"Sevk edilecek",a:ur&&ur.length?topKg(ur)+" kg":"liste boş"})+
@@ -208,7 +209,7 @@
     if(box&&box.open&&e.target===box){var r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){box.close();return}}
     if(!box||!box.contains(e.target))return;
     if(e.target.closest("#pnKapat")){box.close();return}
-    var is=e.target.closest("[data-is]");if(is){box.close();qrIsle(is.dataset.is);return}
+    var is=e.target.closest("[data-is]");if(is){box.close();qrIsle(is.dataset.is,1);return}
     var ks=e.target.closest("#pnBody [data-kisi]");if(ks){if(window.yonAc)yonAc("kisi",ks.dataset.kisi);return}
     var y=e.target.closest("[data-y]");if(y){yedekAl(y.dataset.y==="1");return}
     var g=e.target.closest("[data-g]");if(g){git(g.dataset.g);return}
