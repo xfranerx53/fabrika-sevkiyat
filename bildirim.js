@@ -172,7 +172,7 @@
   function pushYolla(L,o){if(!PUSH)return;try{var g=Object.assign({kanallar:L},o);pushIstek("/gonder",g).catch(function(){})}catch(e){}}
   var pushMesgul=false;
   async function pushKur(zorla){
-    if(pushMesgul||!PUSH||!user||!pushDestek()||Notification.permission!=="granted")return;
+    if(window.KISI||pushMesgul||!PUSH||!user||!pushDestek()||Notification.permission!=="granted")return;
     pushMesgul=true;
     try{
       var reg=await navigator.serviceWorker.ready;
@@ -274,7 +274,7 @@
   try{var hm=String(location.hash||"").match(/[#&]bil=([^&]*)/);if(hm){bekleyenKey=decodeURIComponent(hm[1]);history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
 
   function okuIsaretle(z){
-    z=Math.max(+z||0,son);if(!user||z<=son)return;son=z;rozet();
+    z=Math.max(+z||0,son);if(!user||z<=son)return;son=z;rozet();if(window.KISI)return; /* v259 */
     try{db.ref("bildirimOku/"+me()+"/son").set(z).catch(function(){})}catch(e){}}
   function hepsiOku(){var z=LISTE.reduce(function(a,x){return Math.max(a,+x.z||0)},0);if(z>son)okuIsaretle(z);else rozet()}
 
