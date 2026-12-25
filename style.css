@@ -886,3 +886,4 @@ body:has(dialog.yn[open]) #sesB:not(.on){display:none!important}
 .kkg.op .ks>.kSah{width:37mm}.kkg.sf .ks>.kSah{width:54mm}.kkg.op .ks>span{font-size:14pt;margin-top:1mm}.kkg.sf .ks>span{font-size:18pt}.kkg .ks.gr>.kNo{background:#64748b}.kkg.sf .ki{padding:7mm 0 5mm}
 .syR.rn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}.syR.rn em{font-style:normal;font-size:9.5px;font-weight:800;line-height:1.25;background:rgba(255,255,255,.92);color:#0f172a;border-radius:4px;padding:0 3px;border:1px solid #94a3b8}
 .syAlt{position:sticky;bottom:-18px;background:#fff;margin:0 -4px -18px;padding:8px 4px 18px;border-top:1px solid #e2e8f0;z-index:1}.syAlt .err:empty{display:none}
+.yeniU{animation:yeniU 2.4s ease-out}@keyframes yeniU{0%,60%{box-shadow:0 0 0 4px #16a34a}100%{box-shadow:0 0 0 0 transparent}}

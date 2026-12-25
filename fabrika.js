@@ -43,11 +43,19 @@
   async function basla(j,m){var T=j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&!o.aktarildi&&o.asama===T&&isMak(o,T)===m&&basl(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
     if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
     if(x)up["isEmirleri/"+x.id+"/bas/"+T]=null;if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]={z:TS(),uid:me(),k:benAd()};
-    try{await db.ref().update(up);toast("▶ "+j.no+" başladı"+(ma?" · "+ma:""))}catch(er){toast(hata(er))}}
+    try{await db.ref().update(up);toast("▶ "+j.no+" başladı"+(ma?" · "+ma:""));ustGoster(j.id)}catch(er){toast(hata(er))}}
   async function durdur(j){if(!await sor({v:sorResim(isMak(j,j.asama)?"makine/"+isMak(j,j.asama)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;try{await db.ref("isEmirleri/"+j.id+"/bas/"+j.asama).remove();toast("⏸ "+j.no+" beklemeye alındı")}catch(er){toast(hata(er))}}
   function secili(as){try{return localStorage.getItem("makinem_"+as)||""}catch(x){return""}}
   function seciliYaz(as,v){try{localStorage.setItem("makinem_"+as,v)}catch(x){}}
-  window.makSirala=function(L,T){if(URAS.indexOf(T)<0)return L;var S=makSirala0(L,T);return S.filter(window.calisiyorMu).concat(S.filter(function(j){return!window.calisiyorMu(j)}))}; /* v231: çalışan iş en üstte */
+  /* v231/v253: ÇALIŞAN İŞ EN ÜSTTE, kalanların sırası hiç değişmez. Çalışanlar arasında: önce benim başlattığım, sonra benim aşamam, benim makinem; eşitse en son başlatılan üstte.
+     Kısa liste, Fişler ve (operatörde) Tüm fişler aynı kuralı kullanır (app.js isListele, izgaraHtml). */
+  window.calUst=function(L){var C=[],S=[];L.forEach(function(j){(window.calisiyorMu(j)?C:S).push(j)});if(!C.length)return L;
+    var p=function(j){var s=secili(j.asama);return(basl(j,j.asama).uid===me()?4:0)+(benimAs()===j.asama?2:0)+(s&&isMak(j,j.asama)===s?1:0)};
+    return C.sort(function(a,b){return p(b)-p(a)||(+basl(b,b.asama).z-+basl(a,a.asama).z)}).concat(S)};
+  window.makSirala=function(L,T){return URAS.indexOf(T)<0?L:window.calUst(makSirala0(L,T))};
+  /* v253: iş başlayınca liste başa kaydırılır; yoksa kart üste çıkar ama ekran aşağıda kalır, operatör «iş kayboldu» sanır */
+  function ustGoster(id){setTimeout(function(){var L=el("uList"),b=L&&L.offsetParent&&(L.querySelector('.izgK[data-iz="'+id+'"]')||L.querySelector('[data-id="'+id+'"]')),c=b&&(b.closest(".izgK")||b.closest(".item"));if(!c)return;
+    c.classList.add("yeniU");window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+window.scrollY-12),behavior:"smooth"})},150)}
   function makSirala0(L,T){var m=secili(T);if(!m)return L;
     var a=L.filter(function(j){return isMak(j,T)===m}),b=L.filter(function(j){return!isMak(j,T)}),c=L.filter(function(j){var x=isMak(j,T);return x&&x!==m});
     return a.concat(b,c)}
