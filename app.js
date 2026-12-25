@@ -1927,6 +1927,9 @@ function pdfHazir(){
    Klasörler: Üretim iş takip formu&imzalı irsaliye · Tahsilat · Talimat · İade · Diğer. Kaydı olmayan tür için klasör açılmaz.
    Dosya adı: sevk türlerinde «Müşteri - İşin adı - Tarih» (iade/diğerde sonuna (İade)/(Diğer)), tahsilatta «Firma - Tutar TL - Tarih», talimatta «Talimat ilk satırı - Tarih». Aynı ad çıkarsa sonuna (2), (3) eklenir. */
 const TUR_KLASOR={irsaliye:"Üretim iş takip formu&imzalı irsaliye",tahsilat:"Tahsilat",talimat:"Talimat",iade:"İade",diger:"Diğer"};
+/* v252: yedek klasörü = Bölüm / 2026-12 Aralık / 24.12.2026 (işin TAMAMLANDIĞI gün: imzalı irsaliye, tahsil, talimatın yapıldığı gün). Elle ZIP, GitHub yedeği (.github/pdf-yedek.mjs), ofis PC'si ve Google Drive aynı düzeni kullanır. */
+const AY_AD=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function pdfKlasor(d){const g=dTarih(d),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(g||"");return(TUR_KLASOR[turKey(d)]||"Diğer")+"/"+(m?m[1]+"-"+m[2]+" "+AY_AD[m[2]-1]+"/"+m[3]+"."+m[2]+"."+m[1]:"Tarihsiz/Tarihsiz")}
 const dsAd=(s,n)=>String(s==null?"":s).replace(/[\\\/:*?"<>|\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().slice(0,n||45).trim().replace(/[. ]+$/,"");
 function pdfAdi(d){
   const t=turKey(d),tk=dTarih(d),tar=tk?trDate(tk):"tarihsiz";let p;
@@ -2017,10 +2020,10 @@ async function pdfZipIndir(L){
       const d=K[i],t=turKey(d);
       toast("PDF hazırlanıyor… "+(i+1)+" / "+K.length+" · "+(TUR_AD[t]||""));
       try{
-        const blob=await pdfKayit(d,kutu),ad=pdfAdi(d);let x=ad,s=2;
-        while(kul[t+"|"+x.toLowerCase()]){x=ad+" ("+s+")";s++}
-        kul[t+"|"+x.toLowerCase()]=1;
-        zip.file(TUR_KLASOR[t]+"/"+x+".pdf",blob,{compression:"STORE"});n++;tamam.push(d.id);
+        const blob=await pdfKayit(d,kutu),ad=pdfAdi(d),kl=pdfKlasor(d);let x=ad,s=2;
+        while(kul[kl+"|"+x.toLowerCase()]){x=ad+" ("+s+")";s++}
+        kul[kl+"|"+x.toLowerCase()]=1;
+        zip.file(kl+"/"+x+".pdf",blob,{compression:"STORE"});n++;tamam.push(d.id);
       }catch(er){hata++}
     }
     if(!n){toast("PDF hazırlanamadı");return}

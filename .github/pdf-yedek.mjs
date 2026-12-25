@@ -16,7 +16,9 @@ const sirala = o => Array.isArray(o) ? o.map(sirala) : o && typeof o === "object
 const D = tam.dosyalar || {}, F = tam.dosyaFoto || {}, FT = tam.fotoTam || {};
 const ozet = id => crypto.createHash("sha256").update(JSON.stringify(sirala([D[id], F[id] || null]))).digest("hex").slice(0, 20);
 /* v229: «Foto temizle» yapılmış kaydın fotoğraflı PDF'i zaten alınmışsa yeniden yapılmaz (yoksa fotoğrafsızı üstüne yazılırdı) */
-const degisen = Object.keys(D).filter(id => D[id] && typeof D[id] === "object" && (!durum[id] || (durum[id].o !== ozet(id) && !D[id].fotoTemiz)));
+/* v252: yol = Bölüm / ay / gün / ad.pdf (4 parça). Eski düzendeki (Bölüm/ad.pdf) kayıtlar bir kez yeni yerine üretilir */
+const yeniYer = a => String(a || "").split("/").length === 4;
+const degisen = Object.keys(D).filter(id => D[id] && typeof D[id] === "object" && (!durum[id] || ((durum[id].o !== ozet(id) || !yeniYer(durum[id].ad)) && !D[id].fotoTemiz)));
 console.log(`📄 Dosyalar: ${Object.keys(D).length} kayıt, PDF gereken (yeni/değişen): ${degisen.length}`);
 if (!degisen.length) process.exit(0);
 /* yedek-damga.mjs okur: iş yarıda kalırsa hepsi «yapılamadı» sayılır, bitince gerçek sayılar yazılır */
@@ -50,7 +52,7 @@ await sayfa.goto(ADRES, { waitUntil: "load" });
 await sayfa.evaluate(() => pdfHazir());
 
 /* ad: sitedeki pdfAdi; başka kaydın adıyla çakışırsa (2), (3)… Windows yol sınırı için kısaltılır */
-const kullanilan = new Set(Object.entries(durum).map(([, x]) => x.ad.toLowerCase()));
+const kullanilan = new Set(Object.entries(durum).map(([, x]) => x.ad.toLowerCase())), liste = [];
 fs.rmSync(CIKTI, { recursive: true, force: true });
 fs.mkdirSync(path.join(CIKTI, "pdf"), { recursive: true });
 let n = 0, hata = 0;
@@ -66,12 +68,13 @@ for (const id of degisen) {
       try {
         const blob = await pdfKayit(d, kutu);
         const veri = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
-        return { veri, klasor: TUR_KLASOR[turKey(d)] || "Diğer", ad: pdfAdi(d) };
+        return { veri, klasor: pdfKlasor(d), ad: pdfAdi(d) };
       } finally { kutu.remove(); }
     }, { d, foto, buyuk });
-    const govde = s.klasor + "/" + s.ad.slice(0, 100).replace(/[. ]+$/, "");
-    let ad = durum[id] && durum[id].ad;
-    if (!ad || !ad.startsWith(govde)) { ad = govde + ".pdf"; for (let i = 2; kullanilan.has(ad.toLowerCase()); i++) ad = `${govde} (${i}).pdf`; }
+    /* kaydın önceki dosya adı (varsa) korunur; yalnız klasörü değişebilir */
+    const temel = s.ad.slice(0, 100).replace(/[. ]+$/, ""), eski = durum[id] && durum[id].ad, eskiAd = eski && eski.split("/").pop();
+    let ad = s.klasor + "/" + (eskiAd && eskiAd.startsWith(temel) ? eskiAd : temel + ".pdf");
+    for (let i = 2; ad !== eski && kullanilan.has(ad.toLowerCase()); i++) ad = `${s.klasor}/${temel} (${i}).pdf`;
     /* bozuk / yarım PDF yedeğe girmesin; fotoğraf varsa PDF'te de olmalı */
     const pdf = Buffer.from(s.veri, "base64"), fotoN = [...JSON.stringify(foto || {}).matchAll(/"data:image\//g)].length;
     if (pdf.subarray(0, 5).toString() !== "%PDF-" || !pdf.subarray(-1024).includes("%%EOF")) throw new Error("bozuk PDF");
@@ -79,15 +82,23 @@ for (const id of degisen) {
     kullanilan.add(ad.toLowerCase());
     fs.mkdirSync(path.join(CIKTI, "pdf", s.klasor), { recursive: true });
     fs.writeFileSync(path.join(CIKTI, "pdf", ad), pdf);
+    liste.push({ id, ad, boyut: pdf.length, ...(eski && eski !== ad ? { eski } : {}) });
     durum[id] = { o: ozet(id), ad }; n++;
   } catch (e) { hata++; console.log("⚠ Bir kaydın PDF'i yapılamadı:", e.name, /^(bozuk PDF|fotoğraf sayfası yok)$/.test(e.message) ? e.message : ""); }
 }
 await tarayici.close(); sunucu.close();
 
 if (n) {
-  const z = new Date(Date.now() + 3 * 3600e3).toISOString(), zip = `pdf-${z.slice(0, 10)}-${z.slice(11, 13)}${z.slice(14, 16)}.zip`;
-  /* Python zipfile Türkçe adları UTF-8 işaretiyle yazar (Windows doğru açar) */
-  execFileSync("python3", ["-c", "import sys,os,zipfile\nk,h=sys.argv[1:]\nwith zipfile.ZipFile(h,'w') as z:\n for r,_,fs in os.walk(k):\n  for f in fs: z.write(os.path.join(r,f),os.path.relpath(os.path.join(r,f),k))", path.join(CIKTI, "pdf"), path.join(CIKTI, zip)]);
+  const z = new Date(Date.now() + 3 * 3600e3).toISOString(), kok = `pdf-${z.slice(0, 10)}-${z.slice(11, 13)}${z.slice(14, 16)}`;
+  /* paketler en çok ~20 MB (Google Drive görevi 50 MB'den büyüğünü alamaz). İlk dosya «_liste.json»: {dosyalar:[{id, ad, boyut, eski?}]} zip'teki sırayla;
+     Drive kaydı id'sinden tanır (aynı kayıt iki kez olmaz), PC «eski» yerdeki dosyayı yeni yerine taşır */
+  const paket = [[]]; let b = 0;
+  for (const x of liste) { if (b && b + x.boyut > 20e6) { paket.push([]); b = 0; } paket.at(-1).push(x); b += x.boyut; }
+  paket.forEach((dosyalar, k) => {
+    fs.writeFileSync(path.join(CIKTI, "_liste.json"), JSON.stringify({ dosyalar }));
+    /* Python zipfile Türkçe adları UTF-8 işaretiyle yazar (Windows doğru açar) */
+    execFileSync("python3", ["-c", "import sys,os,json,zipfile\nk,h=sys.argv[1:]\nL=json.load(open(os.path.join(k,'_liste.json'),encoding='utf-8'))['dosyalar']\nwith zipfile.ZipFile(h,'w') as z:\n z.write(os.path.join(k,'_liste.json'),'_liste.json')\n for x in L: z.write(os.path.join(k,'pdf',x['ad']),x['ad'])", CIKTI, path.join(CIKTI, `${kok}${k ? "-" + (k + 1) : ""}.zip`)]);
+  });
   fs.writeFileSync(path.join(CIKTI, "pdf-durum.json"), JSON.stringify(durum));
 }
 sonuc(n, hata);
