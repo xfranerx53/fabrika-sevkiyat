@@ -428,7 +428,9 @@ const fotoListe=u=>[safeImg(u.foto)].filter(Boolean).concat(ekFoto(u));
    (site dosyasıdır: telefona bir kez iner, internetsiz de görünür, veritabanı kotası yemez; sw.js stok/ klasörünü kalıcı saklar. Resim değişirse dosya ADI da değişmeli). */
 const stokFoto=k=>safeImg(k.foto)||(/^[a-z0-9-]{1,60}$/.test(k.resim||"")?"stok/"+k.resim+".jpg":"");window.stokFoto=stokFoto;
 /* v254: adKg = 1 adet kaç kg (masterbatch paketi 25, mürekkep tenekesi 20). Stok ADET tutulur, kg yalnız gösterilir. */
-const adKgT=(k,u,q)=>u==="adet"&&+k.adKg>0&&+q>0?fmt(Math.round(q*k.adKg*100)/100)+" kg":"";window.adKgT=adKgT;
+/* v260: koAd = 1 kolide kaç adet (streç 6, rulo poşet 20 «rulo»: koBr). Stok KOLİ tutulur, adet yalnız gösterilir; yarım koli 0,5 */
+const birEk=(k,u)=>u==="adet"&&+k.adKg>0?{c:+k.adKg,b:"kg"}:u==="koli"&&+k.koAd>0?{c:+k.koAd,b:k.koBr||"adet"}:null;window.birEk=birEk;
+const adKgT=(k,u,q)=>{const e=birEk(k,u);return e&&+q>0?fmt(Math.round(q*e.c*100)/100)+" "+e.b:""};window.adKgT=adKgT;
 /* ---------- Teslim fotoğrafları (çoklu): ana = irsaliye alanları, ekler = irsEkler/{anahtar} ---------- */
 const IRSMAX=6;
 function irsListe(u){
@@ -1167,7 +1169,7 @@ $("sList").onclick=async e=>{
 function kRead(){document.querySelectorAll("#kur input").forEach(i=>{(kVals[i.dataset.u]=kVals[i.dataset.u]||{})[i.dataset.f]=i.value})}
 function kDraw(){
   const old=kEdit?norm(kEdit):{mik:{},min:{}};
-  $("sakgK").classList.toggle("hide",!kSel.has("adet"));
+  $("sakgK").classList.toggle("hide",!kSel.has("adet"));$("skoaK").classList.toggle("hide",!kSel.has("koli"));
   $("ub").innerHTML=UN.map(([u,l])=>`<label class="chip"><input type="checkbox" data-c="${u}"${kSel.has(u)?" checked":""}>${l}</label>`).join("");
   $("kur").innerHTML=UN.filter(([u])=>kSel.has(u)).map(([u,l])=>{const v=kVals[u]||{};
     const m=(kEdit&&u in old.mik)?`<span class="mut">mevcut: ${esc(fmt(old.mik[u]))}</span>`:`<input data-u="${u}" data-f="mik" type="number" inputmode="decimal" min="0" step="any" placeholder="Mevcut" value="${esc(v.mik??"")}">`;
@@ -1176,7 +1178,7 @@ function kDraw(){
 $("ub").onchange=e=>{const u=e.target.dataset.c;if(!u)return;kRead();if(e.target.checked)kSel.add(u);else kSel.delete(u);kDraw()};
 function kAc(k){
   oBekle=false;kEdit=k||null;kFotos=k?fotoListe(k).slice(0,FMAX):[];kVals={};$("kT").textContent=k?"Kalemi düzenle":"Yeni kalem";$("kE").textContent="";
-  $("sad").value=k?k.ad:"";$("skat").value=k?k.kategori||"":"";$("seb").value=k?k.ebat||"":"";$("skal").value=k?k.kalite||"":"";$("sgrp").value=k?sGrup(k):sGr;$("sblm").value=k?sBolum(k):"";$("sblm").disabled=!!k&&sBolum(k)==="yon"&&!isAdmin();$("ste").value=k?k.tedarikci||"":"";$("sno").value=k?k.not||"":"";$("sakg").value=k&&+k.adKg>0?k.adKg:"";
+  $("sad").value=k?k.ad:"";$("skat").value=k?k.kategori||"":"";$("seb").value=k?k.ebat||"":"";$("skal").value=k?k.kalite||"":"";$("sgrp").value=k?sGrup(k):sGr;$("sblm").value=k?sBolum(k):"";$("sblm").disabled=!!k&&sBolum(k)==="yon"&&!isAdmin();$("ste").value=k?k.tedarikci||"":"";$("sno").value=k?k.not||"":"";$("sakg").value=k&&+k.adKg>0?k.adKg:"";$("skoa").value=k&&+k.koAd>0?k.koAd:"";
   if(k){const n=norm(k);kSel=new Set(Object.keys(n.mik).filter(u=>UL[u]));kSel.forEach(u=>{if(+n.min[u]>0)kVals[u]={min:n.min[u]}})}else kSel=new Set(["adet"]);
   kDraw();
   kFotoCiz();
@@ -1212,7 +1214,7 @@ $("kOk").onclick=async()=>{
   if(!kEdit&&sKalem.some(x=>(x.ad||"").toLowerCase()===nm.toLowerCase()&&(x.ebat||"").trim().toLowerCase()===ebN)&&!confirm("Bu isim ve ebatta bir kalem zaten var. Yine de eklensin mi?"))return;
   const lost=Object.keys(old).filter(u=>!kSel.has(u)&&old[u]>0);
   if(lost.length&&!confirm("Kaldırdığınız birimlerin miktarı silinecek ("+fmtQ(Object.fromEntries(lost.map(u=>[u,old[u]])))+"). Devam edilsin mi?"))return;
-  const TS=firebase.database.ServerValue.TIMESTAMP,extra={kategori:$("skat").value.trim(),grup:$("sgrp").value,bolum:$("sblm").value||null,ebat:$("seb").value.trim(),kalite:$("skal").value.trim()||null,tedarikci:$("ste").value.trim(),not:$("sno").value.trim(),adKg:kSel.has("adet")&&parseFloat($("sakg").value)>0?parseFloat($("sakg").value):null};
+  const TS=firebase.database.ServerValue.TIMESTAMP,extra={kategori:$("skat").value.trim(),grup:$("sgrp").value,bolum:$("sblm").value||null,ebat:$("seb").value.trim(),kalite:$("skal").value.trim()||null,tedarikci:$("ste").value.trim(),not:$("sno").value.trim(),adKg:kSel.has("adet")&&parseFloat($("sakg").value)>0?parseFloat($("sakg").value):null,koAd:kSel.has("koli")&&parseFloat($("skoa").value)>0?parseFloat($("skoa").value):null};
   $("kOk").disabled=true;let newId="";
   try{
     if(kEdit){
@@ -1240,7 +1242,7 @@ $("kOk").onclick=async()=>{
 function hAc(k,tip){hs={id:k.id,tip};const n=norm(k);
   $("hT").textContent=`${k.ad}: stok ${tip==="giris"?"girişi":"çıkışı"}`;
   $("hRows").innerHTML=UN.filter(([u])=>u in n.mik).map(([u,l])=>`<div class="urow2" style="grid-template-columns:64px 1fr"><b>${l}</b><input data-u="${u}" type="number" inputmode="decimal" min="0" step="any" placeholder="mevcut ${esc(fmt(n.mik[u]))}"></div>`).join("");
-  if(+k.adKg>0&&"adet" in n.mik)$("hRows").insertAdjacentHTML("beforeend",`<p class="mut" style="margin:4px 0 0">1 adet = ${esc(fmt(k.adKg))} kg</p>`);
+  UN.forEach(([u])=>{const e=u in n.mik&&birEk(k,u);if(e)$("hRows").insertAdjacentHTML("beforeend",`<p class="mut" style="margin:4px 0 0">1 ${u} = ${esc(fmt(e.c)+" "+e.b)}</p>`)});
   $("hn").value="";$("hE").textContent="";$("dHar").dataset.tsk=k.id+"-"+tip;$("dHar").showModal();const f=$("hRows").querySelector("input");if(f)f.focus()}
 $("hNo").onclick=()=>$("dHar").close();
 $("hOk").onclick=async()=>{
