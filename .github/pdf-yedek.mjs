@@ -21,11 +21,16 @@ const ozet = id => crypto.createHash("sha256").update(JSON.stringify(sirala([D[i
 for (const x of Object.values(durum)) if (x && x.ad) x.ad = x.ad.replace(/^([^/]+\/\d{4})-\d\d ([^/]+\/)/, "$1-$2");
 const yeniYer = a => String(a || "").split("/").length === 4;
 const degisen = Object.keys(D).filter(id => D[id] && typeof D[id] === "object" && (!durum[id] || ((durum[id].o !== ozet(id) || !yeniYer(durum[id].ad)) && !D[id].fotoTemiz)));
-console.log(`📄 Dosyalar: ${Object.keys(D).length} kayıt, PDF gereken (yeni/değişen): ${degisen.length}`);
-if (!degisen.length) process.exit(0);
+/* v256: GRANÜL defteri — her granülcünün Excel tablosu, YALNIZ kaydı değiştiyse. Granül/2026-Aralık/25.12.2026/AD GRANÜL TAKİP - 25.12.2026.xlsx (aynı gün yeniden değişirse aynı dosya güncellenir) */
+const GK = tam.granulKayit || {}, granul = Object.entries(tam.granulcular || {}).filter(([, g]) => g && g.ad).map(([gid, g]) => {
+  const L = Object.entries(GK).filter(([, x]) => x && x.gid === gid).map(([id, x]) => ({ id, ...x }));
+  return { gid, g: { ...g, id: gid }, L, o: crypto.createHash("sha256").update(JSON.stringify(sirala([g.ad, L.sort((a, b) => a.id < b.id ? -1 : 1)]))).digest("hex").slice(0, 20) };
+}).filter(x => x.L.length && (!durum["granul-" + x.gid] || durum["granul-" + x.gid].o !== x.o));
+console.log(`📄 Dosyalar: ${Object.keys(D).length} kayıt, PDF gereken (yeni/değişen): ${degisen.length} · 🌾 Granül defteri değişen: ${granul.length}`);
+if (!degisen.length && !granul.length) process.exit(0);
 /* yedek-damga.mjs okur: iş yarıda kalırsa hepsi «yapılamadı» sayılır, bitince gerçek sayılar yazılır */
 const sonuc = (n, hata) => fs.writeFileSync("pdf-sonuc.json", JSON.stringify({ n, hata }));
-sonuc(0, degisen.length);
+sonuc(0, degisen.length + granul.length);
 
 const TIP = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json" };
 const sunucu = http.createServer((q, r) => {
@@ -51,7 +56,7 @@ await baglam.route(u => !u.href.startsWith(ADRES) && u.protocol !== "data:" && u
 });
 const sayfa = await baglam.newPage();
 await sayfa.goto(ADRES, { waitUntil: "load" });
-await sayfa.evaluate(() => pdfHazir());
+if (degisen.length) await sayfa.evaluate(() => pdfHazir());
 
 /* ad: sitedeki pdfAdi; başka kaydın adıyla çakışırsa (2), (3)… Windows yol sınırı için kısaltılır */
 const kullanilan = new Set(Object.entries(durum).map(([, x]) => x.ad.toLowerCase())), liste = [];
@@ -87,6 +92,17 @@ for (const id of degisen) {
     liste.push({ id, ad, boyut: pdf.length, ...(eski && eski !== ad ? { eski } : {}) });
     durum[id] = { o: ozet(id), ad }; n++;
   } catch (e) { hata++; console.log("⚠ Bir kaydın PDF'i yapılamadı:", e.name, /^(bozuk PDF|fotoğraf sayfası yok)$/.test(e.message) ? e.message : ""); }
+}
+for (const x of granul) {
+  try {
+    const v = await sayfa.evaluate(async ({ g, L }) => { await xlsxHazir(); return XLSX.write(granulKitap(g, L), { type: "base64", bookType: "xlsx" }); }, x);
+    const xl = Buffer.from(v, "base64"); if (xl.subarray(0, 2).toString() !== "PK") throw new Error("bozuk Excel");
+    const [y, a, gn] = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10).split("-"), gt = `${gn}.${a}.${y}`;
+    const ay = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"][a - 1];
+    const ad = `Granül/${y}-${ay}/${gt}/${x.g.ad.toLocaleUpperCase("tr-TR").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").trim().slice(0, 60)} GRANÜL TAKİP - ${gt}.xlsx`;
+    fs.mkdirSync(path.join(CIKTI, "pdf", path.dirname(ad)), { recursive: true }); fs.writeFileSync(path.join(CIKTI, "pdf", ad), xl);
+    liste.push({ id: `granul-${x.gid}-${y}${a}${gn}`, ad, boyut: xl.length }); durum["granul-" + x.gid] = { o: x.o, ad }; n++;
+  } catch (e) { hata++; console.log("⚠ Bir granül defteri yapılamadı:", e.name); }
 }
 await tarayici.close(); sunucu.close();
 

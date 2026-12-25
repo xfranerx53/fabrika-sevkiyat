@@ -113,6 +113,11 @@ jobs:
           gh release upload pdf-durum teshis-pdf/pdf-durum.json -R $R --clobber
           touch pdf-yuklendi
           echo "✅ PDF yedeği yüklendi"
+      - name: Google Drive için program yedeği (v256, yalnız değiştiyse)
+        if: ${{ !cancelled() && env.ISLEM == 'teshis' }}
+        env:
+          GH_TOKEN: ${{ secrets.YONETIM_TOKEN }}
+        run: "[ -f teshis-tam/tam.json ] && bash .github/program-yedek.sh"
       - name: PDF yedek durumunu programa yaz (v229)
         if: ${{ !cancelled() && env.ISLEM == 'teshis' }}
         env:

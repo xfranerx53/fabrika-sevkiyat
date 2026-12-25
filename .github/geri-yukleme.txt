@@ -1,0 +1,27 @@
+MAG AMBALAJ - FABRİKA PROGRAMI YEDEĞİ
+=====================================
+Bu klasörü program kendisi doldurur. Dosyaları silmeyin, adlarını değiştirmeyin.
+
+NE VAR?
+- «Veriler 2026-Aralık.json.gz»: programdaki BÜTÜN kayıtlar (iş emirleri, sevkiyat, stok, sipariş, tahsilat, talimat, granül, müşteriler, kullanıcılar, fotoğraflar).
+  Her ay için bir dosya vardır; ay içinde değişiklik oldukça aynı dosya yenilenir. Ayın son hâli kalıcı olarak kalır.
+  Dosya çok büyürse .1 .2 .3 diye parçalara bölünür; hepsi gerekir.
+- «Program kodu.zip»: programın kendisi (site, kurallar, bildirim sunucusu, yedek görevleri).
+- Şifreler GÜVENLİK İÇİN yedekte yoktur. Geri yüklemede herkese yeni şifre verilir.
+
+NE ZAMAN GEREKİR?
+Bir kayıt yanlışlıkla silindiyse gerekmez: Yönetici Paneli › Çöp kutusu.
+Bu yedek, programın tamamı ya da veritabanı kaybolursa (hesap kapanması, silinme) gerekir.
+
+NASIL GERİ YÜKLENİR?
+En kolayı: bu klasörü Claude'a verip «fabrika programını bu yedekten geri yükle» deyin. Teknik adımlar:
+1) Firebase'de proje ve Realtime Database açılır (ücretsiz plan).
+2) «Program kodu.zip» içindeki rules.json veritabanı kurallarına yapıştırılır.
+3) Veriler dosyası açılır (gzip; parçalıysa önce sırayla birleştirilir), çıkan .json Realtime Database › «JSON içe aktar» ile yüklenir.
+4) Kullanıcı hesapları «kullanicilar» bölümündeki kimliklerle (uid) yeniden açılır, yeni şifre verilir.
+5) Program kodu Firebase Hosting'e yayınlanır; app.js başındaki proje ayarı yeni projeye göre değiştirilir.
+6) Bildirim sunucusu (cloudflare/) ve gizli anahtarlar yeniden kurulur.
+
+BAŞKA NEREDE YEDEK VAR?
+- GitHub özel deposu mag-yonetim › Releases › «yedek-YIL-AY»: her günün tam yedeği ayrı ayrı durur, hiçbiri silinmez.
+- Ofis bilgisayarı masaüstü «fabrika stok sevkiyat yedek dosyaları»: Dosyalar bölümünün PDF'leri.

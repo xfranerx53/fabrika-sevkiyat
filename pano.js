@@ -64,7 +64,7 @@
     if(p){var ek=ydEk(p),g0=gunF(+p.z);sat(ek>0||g0>=2?"⚠":"✓","Dosyalar PDF (GitHub): "+(+p.n||0)+" / "+(+p.top||0)+" kayıt · "+esc(zm(+p.z))+(ek>0?" · "+ek+" kaydın PDF'i eksik, kendiliğinden yeniden denenir":"")+(g0>=2?" · "+g0+" gündür alınmadı":""))}
     if(c){var g=gunF(+c.z);sat(g>=4||+c.eksik>0?"⚠":"✓","Ofis bilgisayarı: "+(+c.var||0)+" PDF klasörde · son kontrol "+esc(zm(+c.z))+(+c.eksik>0?" · "+(+c.eksik)+" PDF yazılamadı (açık olabilir), yeniden denenir":"")+(g>=4?" · "+g+" gündür bağlanmadı, bilgisayar açık mı?":""))}
     else if(p)sat("•","Ofis bilgisayarı: henüz haber gelmedi (açıkken 09:30, 14:00 ve 18:00'de kendiliğinden iner)");
-    var v=d.drive;if(v){var gv=gunF(+v.z);sat(gv>=2||+v.dolu>=85?"⚠":"✓","Google Drive: "+(+v.var||0)+" PDF · son kontrol "+esc(zm(+v.z))+(+v.dolu?" · doluluk %"+(+v.dolu):"")+(+v.dolu>=85?" · yer açın":"")+(gv>=2?" · "+gv+" gündür çalışmadı":""))}
+    var v=d.drive;if(v){var gv=gunF(+v.z);sat(gv>=2||+v.dolu>=85?"⚠":"✓","Google Drive: "+(+v.var||0)+" belge + programın tam yedeği · son kontrol "+esc(zm(+v.z))+(+v.dolu?" · doluluk %"+(+v.dolu):"")+(+v.dolu>=85?" · yer açın":"")+(gv>=2?" · "+gv+" gündür çalışmadı":""))}
     return h}
   function yedekKart(){
     var t=+S.yedek||0,g=t?Math.floor((Date.now()-t)/864e5):null,renk,mesaj;
