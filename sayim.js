@@ -14,12 +14,14 @@
   const HM=/^([01]\d|2[0-3]):[0-5]\d$/,dkS=s=>+s.slice(0,2)*60+ +s.slice(3),an=(D,dk)=>{const d=new Date(D);d.setHours(0,dk,0,0);return+d},GB=["ekstruder","baski","kesim"];
   const geceAy=()=>{const n=A&&A.gece;return n&&n.acik!==false&&/^[1-7]{1,7}$/.test(n.gun||"")&&HM.test(n.saat||"")?{gun:n.gun,saat:n.saat,tekrar:HM.test(n.tekrar||"")?n.tekrar:""}:null};
   const saatler=(x,D)=>{const s=dkS(x.saat),t=x.tekrar?dkS(x.tekrar):null;return[an(D,s),t===null?0:an(D,t+(t<=s?1440:0))]};
+  /* v265: gece sayımı, haftanın gececisine o gün «çalışma günü» olmasa da görünür (Pzt–Cum çalışan gececi, Cumartesi 22:00 sayımı); izinliye görünmez */
+  const herGun=p=>Object.assign({},p,{g:"1234567"});
   /* geçerli sayım: gündüz ya da gece diliminin en son başlayanı (7 gün geriye); ayar kaydedilmeden önceki günler sayılmaz.
      Gece sayımı, vardiyası tanımsız olana ve ofise yalnız o gece görünür; vardiyası tanımlı çalışana yalnız kendi vardiyasındaki sayım görünür. */
   function gunu(){const a=ayar();if(!A||!a.acik)return null;const t=Date.now(),b=g0(t),L=[],ofis=!opRol()&&!sofor(),pl=!ofis&&window.VP&&VP.benim();
     for(const[sl,x]of[["g",a],["n",a.gece]]){if(!x)continue;const n=sl==="n";for(let i=0;i<7;i++){const d=new Date(b);d.setDate(d.getDate()-i);const D=+d;if(D<g0(a.z))break;if(!x.gun.includes(String(gNo(D))))continue;
       const[t1,t2]=saatler(x,D),bas=n?t1-4*36e5:D,bu=n?t<t1+12*36e5:i===0;if(t<bas)continue;
-      if(n&&!pl&&(t<t1||!bu||!ofis&&!opRol()))continue;if(pl&&!(VP.onda(pl,t1)||t2&&VP.onda(pl,t2)))continue;
+      if(n&&!pl&&(t<t1||!bu||!ofis&&!opRol()))continue;if(pl&&![pl].concat(n?[herGun(pl)]:[]).some(p=>VP.onda(p,t1)||t2&&VP.onda(p,t2)))continue;
       L.push({t:bas,bugun:bu,ad:GUNU[gNo(D)-1],gece:n});break}}
     return L.sort((p,q)=>q.t-p.t)[0]||null}
   const bekl=g=>g.gece?(A.son&&A.son.sl==="n"&&+A.son.z>=g.t&&typeof A.son.bek==="string"?A.son.bek.split(",").filter(Boolean):GB):BL;
@@ -91,7 +93,7 @@
   let KISI=null;
   function onizle(k,x){if(!KISI||!window.VP||!VP.tum())return"";const pl=VP.tum(),t0=g0(Date.now()),OB={"Ekstruder Operatörü":"ekstruder","Matbaa Operatörü":"baski","Kesim Operatörü":"kesim","Sevkiyat Sorumlusu":"sevk"},n=k==="n";
     const say=(t,D)=>{const B={};let top=0;Object.keys(KISI).forEach(u=>{const y=KISI[u];if(!y||y.onay!==true||y.kullanici==="magajan"||y.izin&&y.izin.stok===false&&!y.yonetici)return;const b=y.yonetici?"yon":OB[y.rol]||"ofis";(B[b]=B[b]||[]).push(u)});
-      const ad=[];BL.concat("ofis").filter(b=>B[b]).forEach(b=>{if(b==="yon"){if(!n)top+=B[b].length;return}let L=B[b];const tn=L.some(u=>pl[u]);L=L.filter(u=>!pl[u]||VP.onda(pl[u],t));if(n){if(tn)L=L.filter(u=>pl[u]);else if(!GB.includes(b))L=[]}top+=L.length;if(L.length&&SBOLUM[b])ad.push(SBOLUM[b]+" "+L.length)});return{top,ad}};
+      const ad=[];BL.concat("ofis").filter(b=>B[b]).forEach(b=>{if(b==="yon"){if(!n)top+=B[b].length;return}let L=B[b];const tn=L.some(u=>pl[u]);L=L.filter(u=>!pl[u]||VP.onda(pl[u],t));if(n){if(tn){L=L.filter(u=>pl[u]);if(!L.length)L=B[b].filter(u=>pl[u]&&VP.onda(herGun(pl[u]),t))}else if(!GB.includes(b))L=[]}top+=L.length;if(L.length&&SBOLUM[b])ad.push(SBOLUM[b]+" "+L.length)});return{top,ad}};
     return x.gun.split("").map(g=>{let D=new Date(t0);while(gNo(+D)!==+g||+D===t0&&saatler(x,+D)[0]<Date.now())D.setDate(D.getDate()+1);const[t1,t2]=saatler(x,+D);return[t1,t2].filter(Boolean).map(t=>{const r=say(t),d=new Date(t);return"<div>"+(r.top?"→ ":"⚠️ ")+GUN[gNo(t)-1]+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+": "+(r.top?"<b>"+r.top+" kişi</b>"+(r.ad.length?" ("+esc(r.ad.join(", "))+")":""):"<b>o saatte vardiyada kimse yok, kimseye gitmez</b>")+"</div>"}).join("")}).join("")}
   let TEL="";
   function durumYaz(){const D=$("saD");if(!D)return;const s=A&&A.son;D.innerHTML="<b>Son sayımlar</b><br>"+BL.map(b=>SBOLUM[b]+": "+esc(sonYaz(b))).join("<br>")+(s&&s.z?'<br><span class="mut">Son hatırlatma: '+esc(new Date(+s.z).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))+" · "+(+s.kisi||0)+" kişi, "+(+s.tel||0)+" telefon</span>":"")+TEL}

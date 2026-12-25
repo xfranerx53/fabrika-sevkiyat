@@ -279,6 +279,11 @@ async function fasonGonder(e){
   var f=await tForm({t:"🏭 "+e.no+" — fasona gönder",oz:"<b>"+esc(e.musteri||"-")+"</b> · şu an "+esc(ASL[e.asama]||e.asama)+" aşamasında; iş dışarıda yapılacak.",
     alan:[{k:"firma",l:"Fason firma",req:true,max:60,opts:firmalar,ph:"Örn: ABC Matbaa"},{k:"donus",l:"Tahmini dönüş tarihi (isteğe bağlı)",tip:"date"},{k:"not",l:"Not (isteğe bağlı)",max:120}],ok:"🏭 Fasona gönderildi"});
   if(!f)return;
+  /* v265: iptal yetkisi olmayan operatör, iptal olan işi buradan «firma: İptal edildi» diye işaretlemişti; iş fasonda görünüp takılıyordu */
+  if(/iptal|vazge[cç]|yap[ıi]lma/i.test(f.firma.toLocaleLowerCase("tr"))){
+    if(isAdmin()){alert("Fasona gönderilmedi: «"+f.firma+"» bir firma değil.\n\nİşi iptal etmek için: ⋯ Diğer işlemler › «❌ Müşteri vazgeçti / iptal».");return}
+    if(confirm("Fasona gönderilmedi: «"+f.firma+"» bir firma değil.\n\n"+e.no+" iptal oldu diye yöneticiye haber verilsin mi?")){bil(["yon"],{t:"is",ik:"❌",b:"❌ "+e.no+" iptal mi? İşi iptal etmeniz isteniyor",m:[e.musteri,e.isAdi,f.not].filter(function(x){return x&&x!=="-"}).join(" · "),git:"is",r:e.no});toast("✓ Yöneticiye haber verildi: "+e.no)}
+    return}
   var up={},TS=firebase.database.ServerValue.TIMESTAMP,o={aktif:true,asama:e.asama,firma:f.firma,giden:TS,kim:ad()};
   if(f.donus)o.donusTarih=f.donus;if(f.not)o.not=f.not;
   up["isEmirleri/"+e.id+"/fason"]=o;hrkEk(up,e.id,{tur:"fason",kimden:e.asama,kime:f.firma.slice(0,20)});
