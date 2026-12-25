@@ -20,7 +20,7 @@
     if(modGor("uretim")){const ac=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+n(a),0),gec=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+(I[a]||[]).filter(e=>terminGun(e)>0).length,0);
       yaz("uretim",n("depo")&&asamaYap("depo")?n("depo")+" iş depoya giriş bekliyor"+(gec?" · "+gec+" geciken":""):ac+" açık iş"+(gec?" · "+gec+" geciken":""),asamaYap("depo")?n("depo"):gec)}
     if(stokTam()){const s=(await db.ref("siparisler").orderByChild("eklenmeTarihi").limitToLast(200).once("value").catch(()=>null)),v=s&&s.val()||{},b=Object.keys(v).filter(k=>v[k]&&v[k].durum==="bekliyor").length;yaz("stok",b?b+" sipariş yolda":"",0)}
-    if(sofor())yaz("stok","Streç, kraft koli ve masura sayımı",0)}
+    if(sofor())yaz("stok","Streç kolisi ve masura sayımı",0)}
   /* sevkiyat sayıları zaten bellekte: her turda güncel */
   function sevkYaz(){
     if(modGor("sevk")){const oy=isAdmin()?urunler.filter(u=>u.durum==="sevk_edildi").length:0,h=urunler.filter(u=>u.durum==="hazir").length,e=urunler.filter(u=>u.durum==="sevk_edilecek"),b=e.filter(u=>u.sevkSorumluUid===user.uid).length;
