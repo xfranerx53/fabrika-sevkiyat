@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://*.gstatic.com https://cdnjs.cloudflare.com https://*.google.com https://*.googleapis.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdnjs.cloudflare.com; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https: wss: http://127.0.0.1:9187; frame-src https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#c82333">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,7 +24,7 @@
 </head>
 <body>
 <input type="file" id="irsF" accept="image/*" capture="environment" class="hide">
-<div id="boot" style="padding:24px;font-size:18px;color:#334155">Yükleniyor...</div>
+<div id="boot" class="yuk" style="padding:24px;font-size:18px;color:#334155">Yükleniyor...</div>
 <div id="clk"></div>
 
 <div id="cam">
@@ -38,6 +40,11 @@
 <div id="vLogin" class="overlay hide">
   <div class="box">
     <h2 style="color:#c82333;margin-bottom:10px;font-weight:900">MAG AMBALAJ</h2>
+    <div id="lMus" class="hide">
+      <p style="font-size:17px;color:#334155;line-height:1.5;margin-bottom:14px">Bu karekod fabrikamızın iç takibi içindir.<br>Ürününüzle ilgili sorular için bize ulaşın:</p>
+      <a class="btn b3" style="display:block;text-decoration:none;text-align:center" href="https://magambalaj.com" rel="noopener noreferrer">🌐 magambalaj.com</a>
+      <button type="button" class="btn b6" id="lCal" style="margin-top:10px">🔑 Fabrika çalışanıyım</button>
+    </div>
     
     <form id="fG" autocomplete="on">
       <input id="lk" name="username" placeholder="Kullanıcı Adı" autocomplete="username" autocapitalize="none" autocorrect="off">

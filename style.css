@@ -900,3 +900,11 @@ body:has(dialog.yn[open]) #sesB:not(.on){display:none!important}
 /* v255: TİTREME — fişler genişliğe göre ölçeklenir; sayfa tam ekran boyuna denk gelince kaydırma çubuğu çıkıyor → genişlik daralıyor → fiş kısalıyor → çubuk kayboluyor → … (saniyede onlarca kez).
    Fareli cihazda çubuğun yeri hep ayrılır; telefonda çubuk yer kaplamadığı için sorun yok. */
 @media(pointer:fine){html{overflow-y:scroll}#izDlg{scrollbar-gutter:stable}}
+
+/* v257: açılış ekranı — menü bütün hâliyle hazır olana kadar */
+#boot.yuk{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f4f7fb;font-weight:700;z-index:5}
+#boot.yuk.hide{display:none}
+#boot.yuk::before{content:"MAG AMBALAJ";color:#c82333;font-size:30px;font-weight:900;letter-spacing:.5px}
+#boot.yuk::after{content:"";width:38px;height:38px;border-radius:50%;border:4px solid #e2e8f0;border-top-color:#c82333;animation:bootDon .8s linear infinite}
+@keyframes bootDon{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#boot.yuk::after{animation-duration:3s}}
