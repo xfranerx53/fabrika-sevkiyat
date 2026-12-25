@@ -84,5 +84,6 @@
       const a=db.ref("ayarlar/stokSayim"),v=db.ref("stokSayim");refs=[a,v];
       a.on("value",s=>{A=s.val();ciz();durumYaz()},()=>{});v.on("value",s=>{V=s.val()||{};hazir=1;ciz();sayimBilgi();durumYaz()},()=>{})}}
     if(u)ciz()}
+  (window.menuIs=window.menuIs||[]).push(tik);window.sayimHazir=()=>!kim||!!hazir;
   setInterval(tik,3000);
 })();

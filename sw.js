@@ -1,5 +1,5 @@
-const CACHE = 'fabrika-v256';
-const V = '?v=256';
+const CACHE = 'fabrika-v257';
+const V = '?v=257';
 const STOK = 'stok-resim-1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './style.css'+V, './raporlar.js'+V, './xlsx-yaz.js'+V, './logo.js'+V, './app.js'+V, './taslak.js'+V, './hatakayit.js'+V, './yz.js'+V, './adrtam.js'+V, './yzmesaj.js'+V, './kurulum.js'+V, './sevkmesaj.js'+V, './musteri.js'+V, './musterikrm.js'+V, './mikroozet.js'+V, './oturum.js'+V, './vardiya.js'+V, './ayarlar.js'+V, './yonetim.js'+V, './islem.js'+V, './yzcek.js'+V, './foto-onizleme.js'+V, './saat.js'+V, './sor.js'+V, './diyalog.js'+V,
@@ -35,6 +35,15 @@ self.addEventListener('fetch', e => {
     return;
   }
   const sayfa = req.mode === 'navigate';
+  // v257: sürüm numaralı dosyalar (?v=…) önce telefondaki kopyadan açılır (açılış hızlı), arkadan tazelenir. Yeni sürümün numarası farklı olduğu için eskisi verilmez.
+  if (url.search === V) {
+    e.respondWith(caches.open(CACHE).then(c => c.match(req).then(r => {
+      const yeni = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; });
+      if (r) { e.waitUntil(yeni.catch(() => {})); return r; }
+      return yeni.catch(() => new Promise(z => setTimeout(z, 700)).then(() => fetch(req))).catch(() => Response.error());
+    })));
+    return;
+  }
   const ag = () => fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;

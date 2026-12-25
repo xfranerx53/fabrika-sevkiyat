@@ -146,5 +146,6 @@
   window.musteriListe=hepsi;window.musteriDetay=function(k){detay(k)};window.musteriBakiye=function(k){return V.B&&V.B[k]||null};
   document.addEventListener("click",function(){setTimeout(dugme,80)},true);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
+  (window.menuIs=window.menuIs||[]).push(dugme);
   setInterval(dugme,4000);
 })();

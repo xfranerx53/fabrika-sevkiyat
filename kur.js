@@ -83,6 +83,7 @@
     var kk=document.getElementById("lk");if(kk&&kk.value&&!ls("hatirla_k"))ls("hatirla_k",kk.value)} /* Android: kurulan programda kullanıcı adı hazır gelir */
   var dene=0,iv=setInterval(function(){dene++;if(kurulu()||dene>40){clearInterval(iv);return}
     var b=document.getElementById("boot");if(b&&!b.classList.contains("hide"))return;
+    if(window.qrMusteri&&qrMusteri())return; /* v257: karekodu okutan müşteriye kurulum önerilmez */
     if(ist){clearInterval(iv);if(!document.querySelector("dialog[open]"))kurAc();return}
     if(!TEL){clearInterval(iv);return}
     var g=document.getElementById("vLogin");if(!g||g.classList.contains("hide"))return;clearInterval(iv);

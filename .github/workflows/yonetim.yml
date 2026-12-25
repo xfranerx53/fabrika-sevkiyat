@@ -57,7 +57,6 @@ jobs:
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           YONETIM_TOKEN: ${{ secrets.YONETIM_TOKEN }}
           PROJE_AD: fabrika
-          GUV_DENE: "mag-fabrika.invalid,giris.magambalaj.com"
           WEB_KEY: AIzaSyA_ZyOtWAvaYQvU8KaJnAJZK1s4Qd80FtU
       - name: Teşhisi özel depoya yaz
         if: always() && (env.ISLEM == 'guvenlik' || env.ISLEM == 'teshis' || env.ISLEM == 'adres-konum' || env.ISLEM == 'oneri-kaydet' || env.ISLEM == 'link-coz')
