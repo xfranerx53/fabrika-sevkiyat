@@ -26,6 +26,7 @@
      POST /ozet      -> (v231, yalnız yönetici) gün özetini yalnız isteyene hemen gönderir. Otomatiği «scheduled» yapar (ayarlar/gunOzet).
      POST /sifre-unuttum -> (v231, giriş gerekmez) {k}: yöneticilere «şifresini unuttu» bildirimi; hep {ok:true} döner.
      POST /hesap-ac  -> (v191, yalnız yönetici) Firebase giriş hesabı açar {k, sifre}; yönetici başına GÜNDE EN ÇOK 3, toplam 10 (KV sayacı). Kayıt (kullanicilar/<uid>) uygulamada yazılır.
+     POST /kisi-gir  -> (v259, yalnız ANA yönetici) {uid}: çalışanın hesabını açmak için 5 dk geçerli giriş jetonu; denetim kaydı yazar.
      POST /uye-sil   -> (v191, yalnız yönetici) {uid, bild?}: üyeliği kaldırılan kişinin telefon bildirimlerini keser; kullanıcı KAYDI artık yoksa giriş hesabını da siler. ANA YÖNETİCİ ASLA.
      POST /sifre     -> (v134, yalnız yönetici) başka kullanıcının şifresini sıfırlar {uid, sifre}; eski oturumlarını kapatır.
                         Gizli değişken FB_SA = Firebase hizmet hesabı JSON'u (GitHub «Yönetim» → bildirim-yayinla koyar). Ücretli Cloud Functions GEREKMEZ.
@@ -84,6 +85,15 @@ async function jetonDogrula(jeton) {
   const simdi = Math.floor(Date.now() / 1000);
   if (!ok || yuk.aud !== PROJE || yuk.iss !== "https://securetoken.google.com/" + PROJE || !(yuk.exp > simdi) || yuk.iat > simdi + 300 || !yuk.sub) throw new Error("jeton geçersiz");
   return yuk.sub;
+}
+/* v259: 👁 «Hesabına gir». Ana yöneticiye, seçtiği çalışanın hesabı için 5 dakika geçerli tek giriş jetonu üretir; jetonda giren yöneticinin
+   kimliği (yon) durur. yon taşıyan jetonla telefon aboneliği, şifre, hesap ve yeniden «hesabına gir» işlemleri yapılamaz. */
+const jetonYon = jeton => { try { return JSON.parse(new TextDecoder().decode(b64uDec(String(jeton).split(".")[1]))).yon || ""; } catch (e) { return "?"; } };
+async function kisiJeton(env, hedef, yon) {
+  const sa = JSON.parse(env.FB_SA), simdi = Math.floor(Date.now() / 1000), pem = String(sa.private_key).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const k = await crypto.subtle.importKey("pkcs8", b64uDec(pem.replace(/\+/g, "-").replace(/\//g, "_")), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const m = b64u(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" }))) + "." + b64u(enc.encode(JSON.stringify({ iss: sa.client_email, sub: sa.client_email, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: simdi, exp: simdi + 300, uid: hedef, claims: { yon } })));
+  return m + "." + b64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", k, enc.encode(m)));
 }
 /* v134: Firebase hizmet hesabıyla Google erişim jetonu (yalnız /sifre için; 50 dk önbellek) */
 let SA_JETON = null, SA_T = 0;
@@ -629,6 +639,16 @@ export default {
       const kayit = await kayitOku(uid, jeton);
       if (!kayit || kayit.onay !== true) return cevap({ hata: "hesap onaylı değil" }, 403, origin);
       const g = await req.json().catch(() => ({}));
+      if (jetonYon(jeton) && ["/abone", "/sil", "/sina", "/sifre", "/hesap-ac", "/uye-sil", "/kisi-gir"].includes(yol)) return cevap({ hata: "Başkasının hesabındayken bu işlem yapılamaz. Önce kendi hesabınıza dönün." }, 403, origin);
+      if (yol === "/kisi-gir") { /* v259: yalnız ana yönetici */
+        if (uid !== ANA_UID) return cevap({ hata: "Bu işlemi yalnız ana yönetici yapabilir." }, 403, origin);
+        const hedef = String(g.uid || ""); if (!/^[\w-]{10,128}$/.test(hedef) || hedef === uid) return cevap({ hata: "Geçersiz bilgi." }, 400, origin);
+        if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
+        const H = await dbIste(env, "kullanicilar/" + hedef); if (!H || H.onay !== true) return cevap({ hata: "Bu hesap açık değil." }, 400, origin);
+        const j = await kisiJeton(env, hedef, uid), ad = String(H.ad || "?").slice(0, 80);
+        await dbIste(env, "denetim", "POST", { tur: "kullanici", baslik: ad, detay: "👁 Ana yönetici bu kişinin hesabını açtı", kim: String(kayit.ad || "").slice(0, 100), uid, yol: "kullanicilar", id: hedef, zaman: { ".sv": "timestamp" } });
+        return cevap({ ok: true, jeton: j, ad, rol: String(H.rol || "") }, 200, origin);
+      }
       if (yol === "/konum") return cevap(await konumlar(env, g.u, g.iz === 1), 200, origin);
       if (yol === "/yardim") { if (!env.FB_SA) return cevap({ ok: false, hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA).", yonetim: true }, 200, origin); try { return cevap(await yardim(env, uid, kayit, g), 200, origin); } catch (e) { return cevap({ ok: false, hata: String(e.message || e).slice(0, 160), yonetim: true }, 200, origin); } }
       if (yol === "/sifre") {

@@ -24,7 +24,7 @@
   /* v237: üst çubukta (✉️ 🔔 ⚙️ yanında) sabit 📖 düğmesi */
   {const c=$("bBell");if(c&&!$("bReh")){const b=document.createElement("button");b.type="button";b.id="bReh";b.className="btn b6 sm";b.textContent="📖";b.title="Program nasıl kullanılır?";b.setAttribute("aria-label",b.title);b.onclick=()=>rehberAc();c.parentNode.insertBefore(b,$("bMsj")||c)}}
   let bak="";
-  setInterval(()=>{try{const u=user&&rec&&rec.onay===true?user.uid:"";if(!u||u===bak)return;
+  setInterval(()=>{try{const u=user&&rec&&rec.onay===true?user.uid:"";if(!u||u===bak||window.KISI)return;
     if($("vApp").classList.contains("hide")&&$("vMenu").classList.contains("hide"))return;bak=u;
     if(isAdmin()||rec.kullanici==="magajan"||/^zz-/.test(u))return;const k=(window.IS_KONU&&IS_KONU(rec.rol)?"rehber2_":"rehber_")+u;if(localStorage.getItem(k))return; /* v249: operatör ve şoföre resimli anlatım bir kez daha çıkar */ localStorage.setItem(k,String(Date.now()));rehberAc(1)}catch(e){}},1200);
 

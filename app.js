@@ -96,7 +96,11 @@ setTimeout(async()=>{
 },10000);
 /* Wi-Fi <-> mobil veri geçişinde takılmayı önlemek için: Firebase'in önbelleğe aldığı sunucu adı her açılışta silinir */
 try{Object.keys(localStorage).forEach(k=>{if(k.indexOf("firebase:host:")===0)localStorage.removeItem(k)})}catch(_){}
-firebase.initializeApp(CFG);window.__st.init=1;
+/* v259: 👁 ana yönetici bir çalışanın hesabını açtıysa (kisi.js) bu sekmede ayrı bir Firebase uygulaması kullanılır; asıl oturum olduğu gibi durur */
+const KISI=(()=>{try{const k=JSON.parse(sessionStorage.getItem("kisiMod")||"null");return k&&k.uid?k:null}catch(e){return null}})();window.KISI=KISI;
+if(KISI){const K=firebase.initializeApp(CFG,"kisi"),A=firebase.auth,D=firebase.database;[["auth",()=>K.auth(),A],["database",()=>K.database(),D]].forEach(x=>Object.defineProperty(firebase,x[0],{value:Object.assign(x[1],x[2]),configurable:true,writable:true}))}
+else firebase.initializeApp(CFG);
+window.__st.init=1;
 const auth=firebase.auth(),db=firebase.database();
 try{localStorage.removeItem("fbPoll")}catch(_){} /* v85'te yanlışlıkla açılan uzun-sorgu işareti silinir */
 try{firebase.database.INTERNAL.forceWebSockets()}catch(_){} /* uzun-sorgu CSP'ye takılır; sadece WebSocket */
@@ -141,7 +145,7 @@ window.addEventListener("popstate",()=>{if(navGeri){navGeri=false;if(window.gecE
   const app=!$("vApp").classList.contains("hide"),dl=[...document.querySelectorAll("dialog[open]")].pop();
   if(dl){try{if(window.taslakIptal)taslakIptal();dl.close()}catch(e){}try{if(app&&!$("bMenu").classList.contains("hide"))history.pushState({mag:"app"},"");else if(document.querySelector("dialog[open]"))history.pushState({mag:"dlg"},"")}catch(e){}return}
   if(app&&!$("bMenu").classList.contains("hide")){menuOk=false;show("vMenu");window.scrollTo(0,0);if(window.panoGoster)window.panoGoster()}});
-const ad=()=>rec?`${rec.ad} (${rec.rol})`:"Bilinmiyor";
+const adS=()=>`${rec.ad} (${rec.rol})`,ad=()=>rec?(KISI?KISI.yon+" ➜ ":"")+adS():"Bilinmiyor"; /* v259: başkasının hesabındayken yapılan işte girenin adı da yazar */
 const isAdmin=()=>!!(rec&&rec.yonetici===true&&rec.onay===true);
 /* v191: ANA YÖNETİCİ = ÖMER BOSTAN (@mag). Hesabı başka yönetici engelleyemez/silemez/yöneticiliğini alamaz/şifresini değiştiremez (rules.json aynı uid'yi kilitler). */
 const ANA_UID="ejEWsJWKvwakvYJ1bK3akWC6utJ2";window.ANA_UID=ANA_UID;
@@ -205,10 +209,14 @@ try{const rs=$("rr");if(rs)rs.innerHTML=Object.keys(YETKI).map(r=>`<option>${r}<
 window.yetkiOzet=()=>({rol:rec&&rec.rol,yonetici:isAdmin(),uygula:YETKI_UYGULA,moduller:["sevk","stok","is","uretim","rap","tah","granul"].filter(modGor),asamalar:["etiket","ekstruder","baski","kesim","depo"].filter(asamaYap),islemler:["isAc","isDuzenle","geriAl","isSil","fiyat"].filter(k=>k==="isAc"?canIsAc():islemYap(k))});
 
 /* ---------- Oturum ---------- */
+async function kisiBasla(){const j=KISI.j;try{if(!j)throw new Error("süre doldu");delete KISI.j;sessionStorage.setItem("kisiMod",JSON.stringify(KISI));
+    await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);await auth.signInWithCustomToken(j)}
+  catch(e){try{sessionStorage.removeItem("kisiMod");sessionStorage.setItem("kisiDon","1")}catch(_){}location.href=location.pathname+"?t="+Date.now()}}
 auth.onAuthStateChanged(u=>{
   window.__st.auth=1;bildDurdur();if(window.otrDurdur)otrDurdur();if(window.vrdDurdur)vrdDurdur();
   if(recRef){recRef.off();recRef=null} if(uRef){uRef.off();uRef=null} if(window.sRef){sRef.off();sRef=null} if(window.tRef){tRef.off();tRef=null} if(window.oRef){oRef.off();oRef=null} if(window.aRef){aRef.off();aRef=null} if(window.dRef){dRef.off();dRef=null} if(window.dPdfRef){dPdfRef.off();window.dPdfRef=null} dosya=[]; if(window.fRef){fRef.off();fRef=null} isKapat();isE=[];qrDurdur(); /* v240: aynı cihazda kişi değişince eski kişinin dinlemeleri (fiyat, işler) kalmasın */ fyat={sevk:{},stok:{},siparis:{}};
   started=false;menuOk=false;urunler=[];rec=null;user=u;
+  if(!u&&KISI){kisiBasla();return}
   if(!u){ekHazir=false;ekSay=0;musEkran();show("vLogin");return}
   if(window.otrBaslat)otrBaslat(u); /* v174: cihaz oturum kaydı (oturum.js) */
   recRef=db.ref("kullanicilar/"+u.uid);
@@ -522,7 +530,7 @@ function kart(u){
   const bt=(to,t,cl,span)=>`<button class="btn ${cl}" ${span?'style="grid-column:span 2" ':''}data-a="durum" data-to="${to}" data-id="${id}">${t}</button>`;
   /* v128: şoför (Sevkiyat Sorumlusu) sevki iptal edip Hazır ürünlere geri alamaz; başka şoföre verilmiş sevki «Teslim edildi» yapamaz, kendi teslimini geri alabilir */
   const sof=mod==="sevk"&&!sevForm(),benim=!u.sevkSorumluUid||u.sevkSorumluUid===user.uid;
-  const geri=u.durum==="sevk_edilecek"?(sof?null:["hazir",M().geri[0],"bgeri"]):u.durum==="sevk_edildi"?((sof&&!(benim||(u.teslimEden&&u.teslimEden===ad())))?null:["sevk_edilecek",M().geri[1],"bgeri"]):null;
+  const geri=u.durum==="sevk_edilecek"?(sof?null:["hazir",M().geri[0],"bgeri"]):u.durum==="sevk_edildi"?((sof&&!(benim||(u.teslimEden&&u.teslimEden===adS())))?null:["sevk_edilecek",M().geri[1],"bgeri"]):null;
   const ileri=u.durum==="hazir"?(sof?null:["sevk_edilecek",M().ileri[0],"b2"]):u.durum==="sevk_edilecek"?((sof&&!benim)?null:["sevk_edildi",M().ileri[1],"b4"]):null;
   const both=geri&&ileri,canDel=sevForm()&&(isAdmin()||(u.ekleyenUid&&u.ekleyenUid===user.uid));
   const nx=(geri?bt(geri[0],geri[1],geri[2],!both):"")+(ileri?bt(ileri[0],ileri[1],ileri[2],!both):"");
