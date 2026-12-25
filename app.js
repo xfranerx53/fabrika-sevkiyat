@@ -249,7 +249,7 @@ $("bG").onclick=async()=>{$("eG").style.color="";
   try{
     try{localStorage.setItem("otrYeni","1")}catch(_){} /* v174: gerçek giriş → oturum kaydı sunucu zamanıyla açılır */
     await auth.setPersistence(rem?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
-    const gir=async q=>{try{await auth.signInWithEmailAndPassword(mail(k),sifreHz(q))}catch(e){if(!/invalid|not-found|wrong/i.test((e.code||"")+(e.message||"")))throw e;await auth.signInWithEmailAndPassword(k+"@mag-sevkiyat.com",sifreHz(q))}}; /* geçiş: eski adres */
+    const gir=q=>auth.signInWithEmailAndPassword(mail(k),sifreHz(q));
     try{await gir(p)}catch(e1){if(p!==p.trim()&&p.trim())await gir(p.trim());else throw e1}
     if(sifreZayif(p.trim(),k))setTimeout(sifreOner,6000);
     try{if(rem){localStorage.setItem("hatirla_k",k);localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","1")}else{localStorage.removeItem("hatirla_k");localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","0")}}catch(_){}
@@ -936,9 +936,12 @@ $("bkJson").onclick=()=>bkCalistir(null,async()=>{
   const metin=JSON.stringify(v);
   bkIndir(new Blob([metin],{type:"application/json"}),"fabrika-yedek_"+bkTarih()+".json");
   bkBitir(r.hata,(metin.length/1048576).toFixed(1)+" MB")});
+/* v258: dış kütüphanelerin mührü (SRI): dosya kaynağında değiştirilmişse tarayıcı çalıştırmaz. Sürüm değişirse özet de değişmeli (yonetim islem=guvenlik gösterir) */
+window.SRI={"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js":"sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js":"sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js":"sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js":"sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG","https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js":"sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css":"sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js":"sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO"};
+window.muhur=el=>{const h=SRI[el.src||el.href];if(h){el.integrity=h;el.crossOrigin="anonymous"}return el};
 let xlsxYuk=null;
 function xlsxHazir(){if(window.XLSX)return Promise.resolve();
-  if(!xlsxYuk)xlsxYuk=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>{xlsxYuk=null;no(new Error("Excel bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."))};document.head.appendChild(sc)});
+  if(!xlsxYuk)xlsxYuk=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";muhur(sc);sc.onload=ok;sc.onerror=()=>{xlsxYuk=null;no(new Error("Excel bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."))};document.head.appendChild(sc)});
   return xlsxYuk}
 function bkHucre(k,v){
   if(v==null)return"";
@@ -1957,7 +1960,7 @@ $("dList").onclick=async e=>{
 var pdfYuk=null;
 function pdfHazir(){
   if(window.html2canvas&&window.jspdf)return Promise.resolve();
-  if(!pdfYuk){const yukle=u=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=u;sc.onload=ok;sc.onerror=()=>no(new Error("PDF bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."));document.head.appendChild(sc)});
+  if(!pdfYuk){const yukle=u=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=u;muhur(sc);sc.onload=ok;sc.onerror=()=>no(new Error("PDF bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."));document.head.appendChild(sc)});
     pdfYuk=Promise.all([yukle("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),yukle("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]).catch(er=>{pdfYuk=null;throw er})}
   return pdfYuk}
 /* Her KAYIT ayrı PDF olur; her TÜR ayrı klasöre konur; hepsi tek .zip olarak iner (v109).
@@ -1980,7 +1983,7 @@ function pdfAdi(d){
 var jzYuk=null;
 function zipHazir(){
   if(window.JSZip)return Promise.resolve();
-  if(!jzYuk)jzYuk=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";sc.onload=ok;sc.onerror=()=>{jzYuk=null;no(new Error("ZIP bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."))};document.head.appendChild(sc)});
+  if(!jzYuk)jzYuk=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";muhur(sc);sc.onload=ok;sc.onerror=()=>{jzYuk=null;no(new Error("ZIP bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."))};document.head.appendChild(sc)});
   return jzYuk}
 /* v229: iş takip formu PDF sayfasına tam sığsın: yazılar hücreye (isfFit), form sayfaya */
 function pdfSigdir(el){const F=el.querySelector(".isf.dp"),f=F&&F.firstElementChild;if(!f)return;isfFit(f);
@@ -2079,7 +2082,7 @@ async function pdfZipIndir(L){
    resimler tam kalitede gerçek resim nesnesi olarak aynı kaydın satırında yan yana (Excel'de büyütülebilir/kaydedilebilir). */
 var exYuk=null;
 function exceljsHazir(){if(window.ExcelJS)return Promise.resolve();
-  if(!exYuk)exYuk=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";sc.onload=ok;sc.onerror=()=>{exYuk=null;no(new Error("Excel bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."))};document.head.appendChild(sc)});
+  if(!exYuk)exYuk=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";muhur(sc);sc.onload=ok;sc.onerror=()=>{exYuk=null;no(new Error("Excel bileşeni yüklenemedi. İnternet bağlantısını kontrol edin."))};document.head.appendChild(sc)});
   return exYuk}
 $("dCsv").onclick=async()=>{
   try{toast("Excel hazırlanıyor…");await exceljsHazir()}catch(er){toast(errText(er));return}
