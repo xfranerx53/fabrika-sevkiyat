@@ -127,7 +127,7 @@
       if(n==="sevkTalimat"){if(!a&&yeni(x))ek("Talimat verdi",B(k));else if(a==="durum")ek(v==="yapildi"?"Talimatı yaptı":"Talimatı yeniden açtı",B(k));else ek("Talimatı düzenledi",B(k));return}
       if(n==="tahsilatlar"){if(!a&&yeni(x))ek("Tahsilat kaydı açtı",B(k));else ek(v==="alindi"?"Tahsil etti":"Tahsilatı düzenledi",B(k));return}
       if(n==="stokKalem"){if(!a&&yeni(x))ek("Stok kalemi ekledi",B(k));else if(/^mik/.test(a))ek("Stok miktarı yazdı",B(k));else ek("Stok kalemini düzenledi",B(k));return}
-      if(n==="siparisler"){ek(!a&&yeni(x)?"Sipariş verdi":a==="durum"&&v==="geldi"?"Siparişi teslim aldı":"Siparişi düzenledi",B(k));return}
+      if(n==="siparisler"){ek(!a&&yeni(x)?"Sipariş verdi":a==="durum"&&v==="geldi"?"Siparişi teslim aldı":/^irs/.test(a)?(sil(x)?"Sipariş irsaliyesini kaldırdı":"Sipariş irsaliyesi ekledi"):"Siparişi düzenledi",B(k));return}
       if(n==="kullanicilar"){ek({rol:"Rolünü değiştirdi",onay:v?"Hesabı onayladı":"Hesabı engelledi",yonetici:v?"Yönetici yaptı":"Yöneticiliğini aldı",ad:"Adını değiştirdi",cikisT:"Tüm cihazlardan çıkardı"}[a]||(/^izin/.test(a)?"İzinlerini değiştirdi":!a&&yeni(x)?"Yeni kişi ekledi":"Kişiyi değiştirdi"),B(k));return}
       if(n==="stokHareket"||n==="stokSayim"){if(n==="stokSayim")ek("Stok sayımını bitirdi");return}
       if(n==="ayarlar"||n==="vardiya"||n==="okumaAyar"){ek("Ayar değiştirdi");return}

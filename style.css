@@ -704,7 +704,6 @@ html.byz2 .full{grid-column:auto}
 .rhS{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #eef2f7;font-size:16px;line-height:1.4;color:#1e293b}.rhS i{font-style:normal;font-size:24px;width:32px;text-align:center;flex:none;line-height:1.2}#dReh #rhOk{width:calc(100% - 32px);margin:10px 16px 16px}
 .uBt{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:560px){#ulist .urow{flex-direction:column;align-items:stretch}#ulist .urow select{width:100%;padding:9px!important;font-size:16px!important}.uBt{display:grid;grid-template-columns:1fr 1fr;gap:6px}.uBt .btn{margin:0;width:100%}.uBt small{grid-column:1/-1}}
-@media(max-width:700px){body:has(dialog[open]) #sesB:not(.on){width:42px!important;height:42px!important;font-size:19px!important;inset:auto 4px 6px auto!important;opacity:.8}}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr)}#tabs button{line-height:1.2}
 /* v236 toplu seçim */
 .tpBar .btn{width:auto;margin:0}.tpBar>.btn{margin:0 0 8px}.tpK{cursor:pointer;position:relative;padding-right:44px!important}.tpK button,.tpK a{pointer-events:none}
@@ -795,7 +794,6 @@ dialog.yn[open]{display:grid;grid-template-columns:232px minmax(0,1fr)}
  body:has(dialog.yn[open]) #bagChip{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
 }
 /* panelde sesli asistan düğmesi alttaki sekmelerin/düğmelerin üstüne binmesin */
-body:has(dialog.yn[open]) #sesB:not(.on){display:none!important}
 .ynKs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.ynKs button{display:flex;gap:10px;align-items:center;border:1px solid #e2e8f0;background:#fff;border-radius:11px;padding:11px 13px;font-size:15px;font-weight:700;color:#1e293b;text-align:left;cursor:pointer}.ynKs button:hover{border-color:#94a3b8}.ynKs i{font-style:normal}
 /* v243: iş emri formu telefonda: üst bilgiler alt alta, ölçü satırlarında başlık üstte üç kutu yan yana */
 @media(max-width:600px){
@@ -882,7 +880,6 @@ body:has(dialog.yn[open]) #sesB:not(.on){display:none!important}
 @media(min-width:700px){.syU.st.kr{grid-template-columns:52px 48px minmax(0,1fr) 48px 1fr}.syU.st.kr>span{grid-column:auto;margin:0}.syU.kr:not(.st){grid-template-columns:52px 1fr 1fr}.syU.kr .syN{grid-column:auto;min-height:48px}}
 @media(max-width:600px){#dSay[open]{width:100vw!important;max-width:100vw!important;height:100dvh;max-height:100dvh!important;margin:0!important;border-radius:0;display:flex;flex-direction:column}#dSay>#syL{flex:1 0 auto}}
 @media(min-width:700px){.syU.st.kr>span small{display:block;font-size:11px;line-height:1.15}.syU.st.kr{grid-template-columns:92px 48px minmax(0,1fr) 48px 1fr!important}}
-@media(max-width:600px){body:has(#dSay[open]) #sesB{display:none!important}}
 /* v255: TİTREME — fişler genişliğe göre ölçeklenir; sayfa tam ekran boyuna denk gelince kaydırma çubuğu çıkıyor → genişlik daralıyor → fiş kısalıyor → çubuk kayboluyor → … (saniyede onlarca kez).
    Fareli cihazda çubuğun yeri hep ayrılır; telefonda çubuk yer kaplamadığı için sorun yok. */
 @media(pointer:fine){html{overflow-y:scroll}#izDlg{scrollbar-gutter:stable}}
