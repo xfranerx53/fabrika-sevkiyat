@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v259**
+**GÜNCEL SÜRÜM: v260**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -648,3 +648,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **25.12.2026 · v259 — 👁 Hesabına gir (sahibin isteği):** ana yönetici Yönetici Paneli › Kişiler'den bir çalışanın hesabını şifresiz ve kendi hesabından çıkmadan açar (`kisi.js`, sunucu `/kisi-gir`: 5 dk'lık giriş jetonu, içinde `yon`=giren). app.js o sekmede ayrı «kisi» Firebase uygulaması kullanır (`window.KISI`); asıl oturum durur. Kayıtta «ÖMER BOSTAN ➜ …» (`ad()`; düz ad `adS()`). O modda oturum/vardiya/abonelik/okundu/ilk anlatım yazılmaz: YENİ kişisel kayıt ekleyen modül `window.KISI` denetlemeli. Sınama: rol-tara `betik=kisi` 33/33 + yonetim `guvenlik`.
 - **25.12.2026 (sürüm değişmedi) — Hammadde (granül) stok listesi + resimleri:** sahibin verdiği 8 kalem (HDPE 7000F, HDPE (DİĞER), LLDPE SLİPSİZ, LLDPE SLİPLİ, MDPE, F2-12, 70LİK KALSİT, HURDA GRANÜL); `stok/hammadde-*.jpg`, üretim `mag-yonetim/araclar/stok-foto/hammadde.py`. Makineler › hammadde ihtiyacı (`stokEsle`) yeni adlarla da eşleşir (iki HDPE ve iki LLDPE toplanır).
 - **25.12.2026 (sürüm değişmedi) — Markalı rulo kolisi resimleri:** sahibin 6 tasarım görseli (magpack ve EKO × küçük/orta/büyük), `stok/koli-magpack-*`, `stok/koli-eko-*`; üretim `mag-yonetim/araclar/stok-foto/markali.py`.
+- **25.12.2026 · v260 — Satış ürünleri (sahibin listesi) + koli içi adet:** Streç Film 8 kalem, Rulo Poşet 6 (magpack/EKO), Çöp Torbası 2, PA-PE Vakum 12; hepsi resimli (`stok/strec-*`, `vakum-*`, `cop-*`, `koli-strec-*`, `masura-gida-30`; üretim `mag-yonetim/araclar/stok-foto/satis.py`: koli yüzleri fotoğraftan düzleştirilip gerçek ölçüde kutu). Yeni alan `koAd` (1 kolide kaç adet) + `koBr` (rulo): stok KOLİ tutulur, adet gösterilir (`birEk/adKgT`), formda «1 kolide kaç adet var?».
