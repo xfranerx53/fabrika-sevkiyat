@@ -413,7 +413,7 @@ async function yardim(env, uid, kayit, g) {
 const YEDEK_OZET = "ecc11c0d9558431140c00601fb2685bb62c60158c8113a2b0e22488c50099974";
 /* v252: Google Drive görevi (magambalajas hesabındaki Apps Script, mag-yonetim/araclar/drive-yedek) kendi anahtarıyla sorar;
    yalnız pdf-*.zip paketlerini görür ve indirir, tam yedeği göremez. Durumu ayarlar/yedekDurum/drive'a yazılır. */
-const DRIVE_OZET = "";
+const DRIVE_OZET = "2339cd8344b1ca3264ae83c44c6e2bc5d0830ad734d33877922421811da04e71";
 const YEDEK_DEPO = "xfranerx53/mag-yonetim";
 async function yedekUc(req, env, yol, url, origin) {
   const k = req.headers.get("X-Yedek") || "";
