@@ -12,7 +12,9 @@ export default async function guvenlik({ sa, DB, KEY, SITE, log }) {
   /* 1) girişsiz */
   const D = Object.keys((await J(db + "/.json?shallow=true", { headers: H })).j || {}), kotu = [];
   if ((await J(db + "/.json?shallow=true")).s !== 401) kotu.push("/");
-  for (const k of D) if ((await J(db + "/" + k + ".json?shallow=true")).s !== 401) kotu.push(k);
+  /* sunucu yetkisiz okumayı 401 ile (bazı bölümlerde kural hatası olarak 400/403 ile) reddeder; önemli olan verinin gelmemesi */
+  const kod = {}; for (const k of D) { const r = await J(db + "/" + k + ".json?shallow=true"), red = [400, 401, 403].includes(r.s) && r.j && typeof r.j.error === "string" && Object.keys(r.j).length === 1; const a = r.s + " " + String((r.j || {}).error || "").slice(0, 60); kod[a] = (kod[a] || 0) + 1; if (!red) kotu.push([k, r.s]); }
+  ayar.girissizKodlar = kod;
   ok("Girişsiz hiçbir bölüm okunamıyor (" + D.length + " bölüm)", !kotu.length, kotu);
   const y0 = []; for (const k of ["zz_sinama", ...D]) if ((await J(db + "/" + k + "/zz_guvenlik.json", { method: "PUT", body: '"x"' })).s !== 401) y0.push(k);
   ok("Girişsiz hiçbir bölüme yazılamıyor", !y0.length, y0);
