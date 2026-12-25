@@ -58,5 +58,6 @@
     if(sKim!==u){sKim=u;const b=document.querySelector('#tabs button[data-t="sevk_edilecek"]');if(b)b.click()}
     if(sArac!==u&&urunler.length){sArac=u;const L=urunler.filter(x=>x.durum==="sevk_edilecek"&&x.sevkSorumluUid===u);if(L.length&&!L.some(x=>x.arac===aracTab)&&ARACLAR[L[0].arac]){aracTab=L[0].arac;listele()}}}
 
-  setInterval(()=>{try{menu();operator();sof()}catch(e){}},1500);
+  window.menuSon=()=>{menu();operator();sof()};
+  setInterval(()=>{try{menuSon()}catch(e){}},1500);
 })();

@@ -153,6 +153,14 @@ if (env("SA")) {
       if (!r.ok) hata++;
     }
   }
+  /* v257: giriş adreslerini posta alamayan alan adına taşır (şifreler ve açık oturumlar aynı kalır). Yalnız sayılar yazılır. */
+  if (islem === "giris-adres") try {
+    const YENI = "@mag-fabrika.invalid", say = L => L.filter(x => x.email && !x.email.endsWith(YENI)).length, oku = async () => (await admin.auth().listUsers(1000)).users;
+    const L = await oku(), al = new Set(L.map(x => x.email)), T = L.filter(x => /@mag-sevkiyat\.com$/.test(x.email || "")); let n = 0, h = 0;
+    log(`🔑 Önce: ${L.length} hesap, eski adreste ${T.length}, yeni adreste ${L.length - say(L) - L.filter(x => !x.email).length}`);
+    for (const x of T) { const y = x.email.split("@")[0] + YENI; if (al.has(y)) { h++; continue; } try { await admin.auth().updateUser(x.uid, { email: y }); n++; } catch (e) { h++; log("   ⚠ taşınamadı:", e.code || "hata"); } }
+    const S = await oku(); log(`✅ Taşınan: ${n} · taşınamayan: ${h} · Sonra: ${S.length} hesap, başka adreste ${say(S)}`); if (h || say(S)) hata++;
+  } catch (e) { hata++; log("❌ Giriş adresi taşınamadı:", e.message); }
   if (islem === "guvenlik") { try { hata += await (await import("./guvenlik.mjs")).default({ sa, DB, KEY: env("WEB_KEY"), SITE: "https://sevkiyat-fc22b.web.app", log }); } catch (e) { hata++; log("❌ Güvenlik sınaması durdu:", e.message); } } /* v257 */
   if (islem === "teshis") {
     try { await depolamaOlc(true); } catch (e) { log("⚠ Depolama ölçülemedi:", e.message); }
@@ -183,7 +191,7 @@ if (env("SA")) {
       if (a.j.uid) {
         const var1 = await admin.auth().getUser(a.j.uid).then(() => true, () => false);
         log(`2) giriş hesabı gerçekten oluştu: ${var1 ? "✅" : "❌"}`); if (!var1) hata++;
-        const gir = await (await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + env("WEB_KEY"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: ad + "@mag-sevkiyat.com", password: "SinamaSifre-12345", returnSecureToken: true }) })).json();
+        const gir = await (await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + env("WEB_KEY"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: ad + "@mag-fabrika.invalid", password: "SinamaSifre-12345", returnSecureToken: true }) })).json();
         log(`3) yeni hesapla giriş yapılabiliyor: ${gir.idToken ? "✅" : "❌"}`); if (!gir.idToken) hata++;
         const sil = await cagri("/uye-sil", { uid: a.j.uid });
         const yok = await admin.auth().getUser(a.j.uid).then(() => false, () => true);
@@ -192,7 +200,7 @@ if (env("SA")) {
       const b = await cagri("/sifre", { uid: ANA, sifre: "Deneme12345" }), c = await cagri("/uye-sil", { uid: ANA });
       log(`5) ana yöneticinin şifresini sıfırlama denemesi: HTTP ${b.s} ${b.s === 403 ? "✅ reddedildi" : "❌ REDDEDİLMEDİ"}`); if (b.s !== 403) hata++;
       log(`6) ana yönetici hesabını silme denemesi: HTTP ${c.s} ${c.s === 403 ? "✅ reddedildi" : "❌ REDDEDİLMEDİ"}`); if (c.s !== 403) hata++;
-      const z = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + env("WEB_KEY"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "zzdisari" + Math.random().toString(36).slice(2, 8) + "@mag-sevkiyat.com", password: "SinamaSifre-12345", returnSecureToken: true }) });
+      const z = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + env("WEB_KEY"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "zzdisari" + Math.random().toString(36).slice(2, 8) + "@mag-fabrika.invalid", password: "SinamaSifre-12345", returnSecureToken: true }) });
       const zj = await z.json().catch(() => ({}));
       log(`7) dışarıdan (herkese açık) hesap açma: HTTP ${z.status} ${z.ok ? "AÇIK (hesap açıldı, siliniyor)" : "KAPALI ✅ (" + String((zj.error || {}).message || "").slice(0, 60) + ")"}`);
       if (z.ok && zj.localId) await admin.auth().deleteUser(zj.localId).catch(() => { });

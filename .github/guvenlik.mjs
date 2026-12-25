@@ -3,7 +3,7 @@
 import fs from "node:fs"; import admin from "firebase-admin";
 export default async function guvenlik({ sa, DB, KEY, SITE, log }) {
   const R = [], ok = (ad, iyi, ek) => R.push({ ad, iyi: !!iyi, ek: ek === undefined ? null : ek }), db = DB.replace(/\/$/, "");
-  const J = async (u, o) => { const r = await fetch(u, o).catch(e => ({ status: 0, headers: new Headers(), json: async () => ({ hata: e.message }) })); return { s: r.status, h: r.headers, j: await r.json().catch(() => ({})) }; };
+  const J = async (u, o) => { let r; for (let i = 0; i < 7; i++) { r = await fetch(u, o).catch(e => ({ status: 0, headers: new Headers(), json: async () => ({ hata: e.message }) })); if (r.status !== 429 || !u.startsWith(db)) break; await new Promise(b => setTimeout(b, 4000 * (i + 1))); } /* 429: çok hızlı soruldu, bekle */ return { s: r.status, h: r.headers, j: await r.json().catch(() => ({})) }; };
   const P = (yol, g) => J("https://identitytoolkit.googleapis.com/v1/accounts:" + yol + "?key=" + KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) });
   const t = (await admin.app().options.credential.getAccessToken()).access_token, H = { Authorization: "Bearer " + t, "Content-Type": "application/json" };
   /* giriş ayarları */
@@ -22,7 +22,7 @@ export default async function guvenlik({ sa, DB, KEY, SITE, log }) {
   ok("Dışarıdan hesap açılamıyor", z.s === 400 && !z.j.localId, (z.j.error || {}).message); if (z.j.localId) await admin.auth().deleteUser(z.j.localId);
   const an = await P("signUp", { returnSecureToken: true }); ok("İsimsiz (anonim) giriş kapalı", !an.j.localId, (an.j.error || {}).message); if (an.j.localId) await admin.auth().deleteUser(an.j.localId);
   /* 2) onaysız hesap: giriş yapmış ama kaydı yok */
-  const alan = process.env.GUV_ALAN || "mag-sevkiyat.com", ad = "zzguv" + Math.random().toString(36).slice(2, 8), sifre = "Guv-" + Math.random().toString(36).slice(2) + "9A";
+  const alan = process.env.GUV_ALAN || "mag-fabrika.invalid", ad = "zzguv" + Math.random().toString(36).slice(2, 8), sifre = "Guv-" + Math.random().toString(36).slice(2) + "9A";
   const u = await admin.auth().createUser({ email: ad + "@" + alan, password: sifre }), eposta = async () => (await admin.auth().getUser(u.uid)).email;
   try {
     const g = await P("signInWithPassword", { email: ad + "@" + alan, password: sifre, returnSecureToken: true }), T = "?auth=" + g.j.idToken; ok("Sınama hesabıyla giriş", !!g.j.idToken);
@@ -53,6 +53,12 @@ export default async function guvenlik({ sa, DB, KEY, SITE, log }) {
   const h = (await J(SITE + "/")).h; ayar.basliklar = Object.fromEntries(["x-frame-options", "x-content-type-options", "referrer-policy", "x-robots-tag", "content-security-policy", "strict-transport-security"].map(k => [k, h.get(k)]));
   for (const f of ["rules.json", ".github/yonetim.mjs", "CLAUDE.md", "PROJE-NOTLARI.md", "firebase.json"]) { const r = await fetch(SITE + "/" + f); ok("Sitede açıkta değil: " + f, r.status === 404, r.status); }
   const E = await admin.auth().listUsers(1000); ayar.hesap = { n: E.users.length, alan: E.users.reduce((a, x) => { const k = String(x.email || "-").split("@")[1] || "-"; a[k] = (a[k] || 0) + 1; return a; }, {}) };
+  ok("Sıfırlama postası başkasına gidemez (giriş adresleri sahipsiz alan adında değil)", E.users.every(x => !x.email || /\.invalid$/.test(x.email)), ayar.hesap.alan);
+  for (const [k, v] of [["x-frame-options", "DENY"], ["x-content-type-options", "nosniff"], ["x-robots-tag", "noindex, nofollow"]]) ok("Site başlığı: " + k, ayar.basliklar[k] === v, ayar.basliklar[k]);
+  /* dış kütüphaneler: bütünlük özeti (SRI) */
+  const cr = await import("node:crypto"), app = ["app.js", "adrtam.js", "index.html"].map(f => fs.readFileSync(f, "utf8")).join("\n"), U = [...new Set(app.match(/https:\/\/(?:cdnjs\.cloudflare\.com\/ajax|www\.gstatic\.com\/firebasejs)\/[\w./-]+\.(?:js|css)/g))]; ayar.sri = {};
+  for (const x of U) { const r = await fetch(x); ayar.sri[x] = r.ok ? "sha384-" + cr.createHash("sha384").update(Buffer.from(await r.arrayBuffer())).digest("base64") : r.status; }
+  ok("Dış kütüphaneler değiştirilmemiş (özetleri programdakiyle aynı)", U.filter(x => /cdnjs/.test(x)).every(x => app.includes(ayar.sri[x])), U.length);
   fs.mkdirSync("teshis", { recursive: true }); fs.writeFileSync("teshis/guvenlik.json", JSON.stringify({ z: new Date().toISOString(), R, ayar }, null, 1));
   const so = R.filter(x => !x.iyi).length; log(`🛡 Güvenlik sınaması: ${R.length} kontrol, ${so} sorun (ayrıntı özel depoda)`); return so;
 }

@@ -265,5 +265,6 @@
   function dugme(){if(document.getElementById("mYz"))return;var ref=document.querySelector('.menuBtn[data-go="is"]');if(!ref)return;
     var b=document.createElement("button");b.className="menuBtn";b.id="mYz";b.type="button";b.style.background="#4c1d95";b.innerHTML='<span class="ic">🤖</span><div>YAPAY ZEKÂ<small>Bugünkü iş sırası, sevkiyat rotası, stok uyarıları</small></div>';b.onclick=ac;ref.parentNode.insertBefore(b,ref)}
   window.yzAc=ac;
+  (window.menuIs=window.menuIs||[]).push(dugme);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
 })();
