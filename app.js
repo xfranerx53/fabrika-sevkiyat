@@ -166,7 +166,7 @@ const modGor0=m=>yAcik()||(iz(m)!==undefined?iz(m):!!(yRol()&&yRol().mod.include
    stokSay = yalnız miktar (sayım, giriş, çıkış): operatör ve Sevkiyat Sorumlusu yalnız KENDİ bölümünün kalemlerinde. Sipariş/tedarikçi/düzenleme yok. rules.json stokKalem/$id/mik ile aynı. */
 const OP_BOLUM={"Ekstruder Operatörü":"ekstruder","Matbaa Operatörü":"baski","Kesim Operatörü":"kesim","Sevkiyat Sorumlusu":"sevk"};
 const stokTam=()=>modGor0("stok"),stokBolum=()=>(rec&&OP_BOLUM[rec.rol])||null;
-/* v241: SEVKİYAT da artık yalnız kendi kalemlerini görür ve sayar (bolum «sevk»: palet streç kolileri, 30'luk kraft, streç masuraları — sahibin isteği 24.12.2026; hammadde/granül v243'te yöneticiye geçti) */
+/* v241: SEVKİYAT da artık yalnız kendi kalemlerini görür ve sayar (bolum «sevk»: palet streç kolileri, streç masuraları — sahibin isteği 24.12.2026; 30'luk kraft 25.12'de kesime geçti; hammadde/granül v243'te yöneticiye geçti) */
 const stokSay=()=>!stokTam()&&!!rec&&rec.onay===true&&iz("stok")!==false&&!!stokBolum();
 const sofor=()=>!isAdmin()&&!!rec&&rec.rol==="Sevkiyat Sorumlusu";
 const modGor=m=>m==="stok"?(stokTam()||stokSay()):m==="mal"?isAdmin():m==="dos"?((modGor0("sevk")&&!sofor())||modGor0("rap")):modGor0(m);

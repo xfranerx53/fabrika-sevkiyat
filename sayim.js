@@ -3,7 +3,7 @@
    Bildirimi bildirim sunucusu gönderir («scheduled», 15 dk'da bir bakar): uygulama kapalıyken de çalışır.
    Burada: sayım gününden bölüm sayılana kadar Üretim / ana menü / stok ekranında şerit; son sayım bilgisi (stokSayim/{bolum}); telefon bildirimi kapalı olana «Aç» şeridi. */
 (function(){
-  const BL=["ekstruder","baski","kesim","sevk","yon"],NE={sevk:"Streç kolisi, kraft koli ve streç masuralarını"},ne=b=>NE[b]||esc(SBOLUM[b])+" malzemelerini",GUN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],GUNU=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+  const BL=["ekstruder","baski","kesim","sevk","yon"],NE={sevk:"Streç kolisi ve streç masuralarını"},ne=b=>NE[b]||esc(SBOLUM[b])+" malzemelerini",GUN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],GUNU=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
   let A=null,V={},refs=[],kim=null,hazir=0;
   const g0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d},gNo=t=>(new Date(t).getDay()+6)%7+1;
   const kisa=s=>String(s||"").replace(/\s*\([^)]*\)$/,"");
