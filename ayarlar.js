@@ -13,8 +13,8 @@
     s.innerHTML=`<summary><i>${ik}</i><span><b>${ad}</b><small>${ac}</small></span><em data-dur></em></summary><div class="ayI"></div>`;return s};
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">⚙️ Ayarlar</h3><button type="button" class="btn b6 sm" data-ayk="1" style="width:auto;margin:0">✕ Kapat</button></div><div id="ayKim" class="sub" style="margin:0 0 8px"></div>`;
   const B={hes:bol("hes","👤 Hesabım — ad, şifre, yazı boyutu"),bil:bol("bil","🔔 Bildirimler — telefon bildirimi, ses, WhatsApp")};
-  const Y={say:kart("say","📋","Stok sayımı günü","Hangi gün, saat kaçta hatırlatılsın; kim saydı"),ozt:kart("ozt","🌙","Gün özeti","Her akşam yöneticilere giden tek özet"),
-    yed:kart("yed","💾","Yedekleme","Bütün veriyi indir (JSON ya da Excel)"),vrd:kart("vrd","🕘","Vardiya ve çalışma saatleri","Deneme: vardiya planı, giriş çıkış raporu"),
+  const Y={say:kart("say","📋","Stok sayımı günü","Gündüz ve gece hangi gün, saat kaçta hatırlatılsın; kim saydı"),ozt:kart("ozt","🌙","Gün özeti","Her akşam yöneticilere giden tek özet"),
+    yed:kart("yed","💾","Yedekleme","Bütün veriyi indir (JSON ya da Excel)"),vrd:kart("vrd","🕘","Vardiyalar","Kim gündüz, kim gece; haftalık değişim, izin, saatler"),
     sun:kart("sun","📡","Bildirim sunucusu","Adres, kimin telefonunda çalışıyor, herkese deneme"),oku:kart("oku","🔑","Fotoğraftan okuma anahtarı","İş emrini fotoğraftan ve mesajdan okuyan yapay zekâ"),
     fot:kart("fot","🖼️","Fotoğraf bakımı","Eski fotoğrafları hafifletir, yer açar")};
   /* v237: kısa anlatım herkese açık, en üstte sabit */

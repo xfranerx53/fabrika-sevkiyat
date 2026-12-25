@@ -984,6 +984,24 @@
         "tekrar": {
           ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3]):[0-5][0-9])?$/)"
         },
+        "gece": {
+          ".validate": "newData.hasChildren(['acik', 'gun', 'saat'])",
+          "acik": {
+            ".validate": "newData.isBoolean()"
+          },
+          "gun": {
+            ".validate": "newData.isString() && newData.val().matches(/^[1-7]{1,7}$/)"
+          },
+          "saat": {
+            ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+          },
+          "tekrar": {
+            ".validate": "newData.isString() && newData.val().matches(/^(([01][0-9]|2[0-3]):[0-5][0-9])?$/)"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
         "kim": {
           ".validate": "newData.isString() && newData.val().length <= 100"
         },
@@ -1195,7 +1213,7 @@
             ".validate": "newData.isString() && newData.val().length <= 400"
           },
           "t": {
-            ".validate": "newData.isString() && newData.val().matches(/^(is|asama|sevk|talimat|tahsilat|stok|granul|hesap|duyuru|genel|mesaj)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(is|asama|sevk|talimat|tahsilat|stok|granul|hesap|duyuru|genel|mesaj|vardiya)$/)"
           },
           "ik": {
             ".validate": "newData.isString() && newData.val().length <= 8"
@@ -1361,6 +1379,12 @@
         },
         "bosta": {
           ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 120"
+        },
+        "sessiz": {
+          ".validate": "newData.isBoolean()"
+        },
+        "haftalik": {
+          ".validate": "newData.isBoolean()"
         },
         "engec": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 720"

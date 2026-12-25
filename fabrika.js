@@ -123,7 +123,7 @@
       el("vtOk").onclick=async function(){var E=el("vtE"),m=mBul(secM),not=el("vtNot").value.trim(),kal=parseFloat(String(el("vtKal").value).replace(",","."))||0;
         if(!m){E.textContent="Makineyi seçin.";return}if(durum==="dikkat"&&!not){E.textContent="Dikkat edilecek şeyi nota yazın.";return}
         var o={uid:me(),k:benAd(),as:as,mk:m.id,mad:m.ad,durum:durum,z:TS()};if(el("vtIs").value)o.isNo=el("vtIs").value.slice(0,20);if(kal>0)o.kalan=Math.min(kal,100000);if(not)o.not=not.slice(0,400);
-        this.disabled=true;try{await db.ref("vardiyaTeslim").push().set(o);d.close();toast("✓ Vardiya teslim notu kaydedildi")}catch(er){this.disabled=false;E.textContent=hata(er)}}};
+        this.disabled=true;try{await db.ref("vardiyaTeslim").push().set(o);d.close();if(window.vpNot)vpNot();toast("✓ Vardiya teslim notu kaydedildi")}catch(er){this.disabled=false;E.textContent=hata(er)}}};
     d.innerHTML=""; /* v243: kaydedilmiş eski not bir sonraki açılışta geri gelmesin */
     d._tskEk={ad:"vardiya notu",al:function(){return[secM,durum]},koy:function(v){secM=v[0];durum=v[1];ciz()}};d.dataset.tsk="yeni-"+as;
     ciz();d.showModal()}
@@ -166,8 +166,8 @@
   async function veriOku(){var j=(await db.ref("isEmirleri").orderByChild("eklenmeTarihi").limitToLast(800).once("value")).val()||{},o=(await db.ref("uretimOlay").orderByChild("zaman").startAt(Date.now()-31*864e5).once("value")).val()||{};
     VERI={J:Object.keys(j).map(function(k){return Object.assign({id:k},j[k])}),O:Object.keys(o).map(function(k){return o[k]}).filter(Boolean),t:Date.now()};return VERI}
   function verim(V,gun){var bas=Date.now()-gun*864e5,M={},Sa={},add=function(k,f,n){(M[k]=M[k]||{is:0,kg:0,dk:0,ar:0})[f]+=n};
-    URAS.forEach(function(a){Sa[a]={kg:0}});
-    V.J.forEach(function(j){URAS.forEach(function(a){var l=j.log&&j.log[a];if(!l||!(+l.zaman>=bas))return;var kg=(j.log.depo&&+j.log.depo.kg)||kgIs(j),k=isMak(j,a)||"_"+a;add(k,"is",1);add(k,"kg",kg);Sa[a].kg+=kg})});
+    URAS.forEach(function(a){Sa[a]={kg:0,v:{}}});
+    V.J.forEach(function(j){URAS.forEach(function(a){var l=j.log&&j.log[a];if(!l||!(+l.zaman>=bas))return;var kg=(j.log.depo&&+j.log.depo.kg)||kgIs(j),k=isMak(j,a)||"_"+a;add(k,"is",1);add(k,"kg",kg);Sa[a].kg+=kg;var w=window.VP&&VP.saatin(+l.zaman);if(w){var q=Sa[a].v[w]=Sa[a].v[w]||{is:0,kg:0};q.is++;q.kg+=kg}})});
     var adId={};MAK().forEach(function(m){adId[m.ad]=m.id});
     V.O.forEach(function(x){if(!(+x.zaman>=bas))return;var k=adId[x.makine]||(x.asama?"_"+x.asama:"_");if(x.tur==="ariza"){add(k,"dk",+x.dk||0);add(k,"ar",1)}});
     return{M:M,Sa:Sa}}
@@ -189,13 +189,16 @@
     catch(er){B.innerHTML='<div class="err">Okunamadı: '+e(hata(er))+'</div>'}}
   function suAn(){var C=window.calisanOzet(VERI.J),by={};C.forEach(function(x){if(x.m)by[x.m.id]=x});
     return'<h3 style="margin:0 0 6px">⚙️ Şu an</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:12px">'+MAK().map(function(m){var x=by[m.id];return'<div style="padding:8px 10px;border-radius:10px;border:1.5px solid '+(x?'#16a34a':'#e2e8f0')+';background:'+(x?'#f0fdf4':'#fff')+';font-size:14px"><b>'+(x?'🟢':'⚪')+' '+e(m.ad)+'</b><br>'+(x?'<b>'+e(x.j.no)+'</b> '+e(x.j.musteri||"-")+'<br><span style="color:#166534">'+e(x.sure)+(x.k?' · '+e(x.k):'')+'</span>':'<span style="color:#667085">İşaretli iş yok</span>')+'</div>'}).join("")+'</div>'}
-  function vCiz(B){var r=verim(VERI,pgun),h=suAn()+'<div style="display:flex;gap:6px;margin-bottom:8px">'+[7,30].map(function(g){return'<button type="button" class="btn sm '+(g===pgun?"b3":"b6")+'" data-pg="'+g+'" style="width:auto;margin:0">Son '+g+' gün</button>'}).join("")+'</div>';
-    URAS.forEach(function(a){var S=r.Sa[a];h+='<h3 style="margin:12px 0 6px">'+ASAD[a]+' <span style="font-size:14px;font-weight:400;color:#667085">· toplam '+nf(S.kg)+' kg'+'</span></h3>';
+  /* v261: aynı işler hangi vardiyada bitti (iş, bittiği saatin vardiyasına yazılır) */
+  function vAyir(v){var L=window.VP?VP.sab().filter(function(s){return v[s.id]}):[];if(!L.length)return"";var t=L.reduce(function(a,s){return a+v[s.id].kg},0);
+    return'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">'+L.map(function(s){var x=v[s.id];return'<span style="flex:1 1 140px;border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;font-size:14px;background:#f8fafc"><b>'+e(VP.kisa(s.v))+'</b><br>'+x.is+' iş · <b>'+nf(x.kg)+' kg</b>'+(t?' · %'+Math.round(x.kg/t*100):'')+'</span>'}).join("")+'</div>'}
+  function vCiz(B){var r=verim(VERI,pgun),h='<div id="mpVr" style="font-size:15px;line-height:1.5"></div>'+suAn()+'<div style="display:flex;gap:6px;margin-bottom:8px">'+[7,30].map(function(g){return'<button type="button" class="btn sm '+(g===pgun?"b3":"b6")+'" data-pg="'+g+'" style="width:auto;margin:0">Son '+g+' gün</button>'}).join("")+'</div>';
+    URAS.forEach(function(a){var S=r.Sa[a];h+='<h3 style="margin:12px 0 6px">'+ASAD[a]+' <span style="font-size:14px;font-weight:400;color:#667085">· toplam '+nf(S.kg)+' kg'+'</span></h3>'+vAyir(S.v);
       var satir=function(id,ad,img){var x=r.M[id]||{is:0,kg:0,dk:0,ar:0};return'<div style="display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px">'+(img?'<img src="makine/'+id+'.jpg" alt="" style="width:64px;height:48px;object-fit:contain;background:#f8fafc;border-radius:6px;flex:none">':'<span style="width:64px;text-align:center;font-size:24px">❔</span>')+
         '<div style="flex:1"><b>'+e(ad)+'</b><div style="font-size:14px;display:flex;gap:12px;flex-wrap:wrap"><span>📦 <b>'+x.is+'</b> iş</span><span>⚖️ <b>'+nf(x.kg)+'</b> kg</span><span style="color:'+(x.dk?'#b91c1c':'#16a34a')+'">🔧 '+(x.ar?x.ar+' arıza, '+(Math.round(x.dk/6)/10)+' sa duruş':'arıza yok')+'</span></div></div></div>'};
       h+=MAK().filter(function(m){return m.as===a}).map(function(m){return satir(m.id,m.ad,true)}).join("");if(r.M["_"+a])h+=satir("_"+a,"Makine seçilmeden yapılan işler",false)});
     h+='<div style="font-size:13px;color:#667085;margin-top:8px">Kg: işin depo girişi (yoksa sipariş kg). Duruş: «✅ Arıza giderildi» denen arızalar. «Şu an»: Üretim ekranında «▶ Başladım» denen işler. Makine seçimi de oradan yapılır.</div>';
-    B.innerHTML=h;B.querySelectorAll("[data-pg]").forEach(function(b){b.onclick=function(){pgun=+b.dataset.pg;pCiz()}})}
+    B.innerHTML=h;if(window.VP)VP.simdi().then(function(x){var y=el("mpVr");if(y&&x){y.innerHTML=x;y.style.cssText+=";background:#f1f5f9;border-radius:10px;padding:8px 12px;margin:0 0 12px"}}).catch(function(){});B.querySelectorAll("[data-pg]").forEach(function(b){b.onclick=function(){pgun=+b.dataset.pg;pCiz()}})}
   function bCiz(B){var h='',bos=!Object.keys(BK||{}).length;
     if(bos)h+='<div class="note" style="margin:0 0 10px">Henüz bakım listesi yok. <button type="button" class="btn b3 sm" id="bkVars" style="width:auto;margin:0 0 0 6px">✨ Önerilen bakım listesini ekle</button><div style="font-size:13px;color:#667085;margin-top:4px">Her makineye türüne göre 4 bakım maddesi eklenir (bugün yapılmış sayılır). Sonra düzenleyebilirsiniz.</div></div>';
     MAK().forEach(function(m){var v=(BK||{})[m.id]||{},ids=Object.keys(v).filter(function(i){return v[i]&&v[i].ad});
