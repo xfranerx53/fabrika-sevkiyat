@@ -113,7 +113,7 @@
     durdur();if(!user||!rec||rec.onay!==true)return;basladi=true;
     okRef=db.ref("bildirimOku/"+me());
     okRef.on("value",function(s){var v=s.val();okVar=true;
-      if(!s.exists()){try{okRef.child("son").set(TS()).catch(function(){})}catch(e){}son=Date.now()} /* ilk kez: eski bildirimler «okunmuş» sayılır */
+      if(!s.exists()){if(!window.KISI)try{okRef.child("son").set(TS()).catch(function(){})}catch(e){}son=Date.now()} /* ilk kez: eski bildirimler «okunmuş» sayılır */
       else son=+(v&&v.son)||0;
       birles();if($("dBild").open)ciz()},function(e){okHata=errText(e);son=Date.now();birles()});
     var K=kanallarim();imza=K.join(",");
