@@ -7,7 +7,7 @@ Sürüm v261 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 === GENEL ===
 - Fabrikada iş akışı: İş emri açılır → 🏷️ ETİKET → 🏭 EKSTRUDER → (baskılıysa) 🖨️ BASKI → ✂️ KESİM → 📦 DEPO → ✅ BİTEN → 🚚 SEVKİYAT (HAZIR ÜRÜN → SEVK EDİLECEK → SEVK EDİLEN) → Dosyalar.
 - Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) SEVKİYAT'ı ve STOK'u görür; programa girince Sevkiyat'ta doğrudan kendi teslimatları (SEVK EDİLECEK) açılır. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Muhasebe etiket ve depo girişini yapar; stok, sevkiyat, tahsilat, granül ve raporları görür. Yönetici her şeyi görür.
-- Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ (Ayarlar). Sağ altta 🎤 (sesli komut) ve ❓ (bu yardım asistanı) vardır.
+- Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ (Ayarlar). Sağ altta ❓ (bu yardım asistanı) vardır.
 - Kırmızı «📴 İnternet yok» şeridi çıkarsa işinize devam edin: yaptığınız kayıtlar ve çektiğiniz fotoğraflar telefonda saklanır, internet gelince kendiliğinden gönderilir. Uygulama kapansa da kaybolmaz; programı internet varken yeniden açmanız yeterli. (Şeritte «Uygulamayı KAPATMAYIN» yazıyorsa o kayıt için bekleyin.) O arada başkası aynı kaydı değiştirdiyse program size söyler. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
 - Ana menü fabrikanın iş sırasıyla dizilidir: İŞ EMİRLERİ & ETİKET → ÜRETİM → SEVKİYAT → DOSYALAR, sonra diğer bölümler (yöneticide en üstte Yönetici Paneli, onun altında Yapay Zekâ). Herkes yalnız kendisine açık bölümleri görür.
 - Ana menüde düğmelerin üstündeki beyaz yuvarlak sayı ve altındaki yazı, o bölümde sizi bekleyen işi gösterir (örn. «14 iş etiket bekliyor»).
@@ -143,7 +143,7 @@ Sürüm v261 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Stok giriş / çıkış: KALEMLER'de ürüne dokunun → «＋ Giriş» ya da «− Çıkış».
 - Yeni sipariş: SİPARİŞLER → «＋ Yeni sipariş oluştur» → ekran kâğıttaki sipariş formunun aynısıdır: FİRMA seçilince İLGİLİ ve İRTİBAT kendisi gelir → ürün, miktar, birim (özellikler kendisi gelir) → ödeme şekli → «Kaydet ve formu aç». Ürün listede yoksa «🆕 Listede yok, yeni ürün».
 - Sipariş formu: kayıttan sonra kendisi açılır; sonra sipariş kartındaki «🧾 Form» ile açılır. «📤 Paylaş» (telefonda WhatsApp / e-posta), «📄 PDF indir», «🖨️ Yazdır», «✉️ E-posta».
-- Aynı siparişi yeniden vermek: kartta «🔁 Tekrarla». Mal gelince: «✅ Geldi — Stokta» → gelen miktarı yazın; stok kendisi artar. Teslim günü geçen sipariş kırmızı «GECİKTİ» yazar.
+- Aynı siparişi yeniden vermek: kartta «🔁 Tekrarla». Mal gelince: «✅ Geldi — Stokta» → gelen miktarı yazın → «✅ Stoğa ekle»; stok kendisi artar ve gelen irsaliyenin fotoğrafı istenir: «📸 İrsaliyenin fotoğrafını çek» ya da «🖼️ Galeriden / dosyadan seç». O an irsaliye yoksa «Sonra eklerim»; sonra sipariş kartındaki «📷 İrsaliye fotoğrafı ekle» ile eklenir. Bir siparişe en çok 6 fotoğraf eklenir; karttaki resme dokununca büyür, 🗑️ ile kaldırılır. Mal parça parça gelirse her gelişte yeni irsaliye eklenir. Teslim günü geçen sipariş kırmızı «GECİKTİ» yazar.
 - Fiyatları yalnız yönetici görür ve yazar.
 
 === 📋 STOK SAYIMI (herkes kendi bölümü, hammadde yöneticide) ===

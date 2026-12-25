@@ -216,6 +216,26 @@
       ],
       "$id": {
         ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('stok').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('stok').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))) && ((newData.exists() && (data.exists() ? newData.child('ekleyenUid').val() === data.child('ekleyenUid').val() : (newData.child('ekleyenUid').val() === auth.uid || (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true && root.child('kullanicilar/' + auth.uid).child('onay').val() === true)))) || (!newData.exists() && ((root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true && root.child('kullanicilar/' + auth.uid).child('onay').val() === true) || data.child('ekleyenUid').val() === auth.uid)))",
+        "irs": {
+          "$k": {
+            ".validate": "newData.hasChildren(['f', 'tarih'])",
+            "f": {
+              ".validate": "newData.isString() && newData.val().length < 90000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+(#[A-Za-z0-9_-]{20})?$/)"
+            },
+            "ceken": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "tarih": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
         "satirlar": {
           "$i": {
             "miktar": {

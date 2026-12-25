@@ -1,5 +1,5 @@
 /* gemini-model.js — (v208) Google eski model adlarını kaldırabiliyor («no longer available»). Sabit listeye ek olarak,
-   anahtarın erişebildiği güncel «flash» modelleri Google'dan okunur (cihazda 1 gün önbellek). yzmesaj.js ve sesasistan.js kullanır.
+   anahtarın erişebildiği güncel «flash» modelleri Google'dan okunur (cihazda 1 gün önbellek). yzmesaj.js kullanır.
    Kullanım: var M=await gmModeller(anahtar,[tercih…]) → denenecek sıra (en çok 5). */
 (function(){
   window.gmModeller=async function(anahtar,sabit){var L=[];try{var c=JSON.parse(localStorage.getItem("gmListe")||"null");if(c&&Date.now()-c.z<864e5)L=c.l||[]}catch(e){}

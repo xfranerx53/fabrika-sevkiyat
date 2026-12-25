@@ -342,9 +342,13 @@ function sikistirIrs(src,cb){
   im.src=src;
 }
 async function irsaliyeAc(u){
-  irsHedef=u;
   const tm=sevkTur.tur==="diger"?"📝 "+sevkTur.not+" — fotoğrafını çekin":"📄 İmzalı irsaliyenin fotoğrafını çekin (isim ve imza görünsün)";
-  $("camT").textContent=tm+" — "+(u.musteri&&u.musteri!=="Etikete Bakınız"?u.musteri:"sevk");
+  return irsKamera(u,tm+" — "+(u.musteri&&u.musteri!=="Etikete Bakınız"?u.musteri:"sevk"));
+}
+/* v262: sevkiyat (u = ürün) ve gelen sipariş (u = {sip:id}) aynı kamerayı kullanır */
+async function irsKamera(u,yazi){
+  irsHedef=u;
+  $("camT").textContent=yazi;
   $("camT").style.display="block";
   let st=null;
   for(const cfg of [{video:{facingMode:{ideal:"environment"}}},{video:true}]){
@@ -359,6 +363,7 @@ async function irsaliyeAc(u){
   stream=st;$("vid").srcObject=st;$("cam").style.display="flex";
 }
 function irsKaydet(u,src){
+  if(u&&u.sip)return sipIrsKaydet(u.sip,[src]);
   const st=Object.assign({},sevkTur);
   toast("Fotoğraf kaydediliyor...");
   sikistirIrs(src,async d=>{
@@ -1390,7 +1395,7 @@ function oSatirHtml(r){
   return `<div style="padding:6px 0;border-top:1px solid #f1f5f9;font-size:15px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${esc(tarih(o.eklenmeTarihi))}</b> · ${qt}</span><span class="badge ${ok?"badge-hazir":"badge-sevk"}" style="font-size:11px;padding:3px 6px">${ok?"STOKTA":"SİPARİŞTE"}</span></div>
     <div class="sub">🏢 ${esc(o.firma||"-")}${ok&&o.teslimTarihi?" · teslim "+esc(tarih(o.teslimTarihi)):""}${o.not?" · 📌 "+esc(o.not):""}</div>${fy}
-    ${ok?"":`<div class="acts s" style="margin-top:5px"><button class="btn b3 sm" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 sm i" data-a="edit" data-id="${id}">✏️</button></div>`}</div>`}
+    ${ok?"":`<div class="acts s" style="margin-top:5px"><button class="btn b3 sm" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 sm i" data-a="edit" data-id="${id}">✏️</button></div>`}${ok||g>0?(sipIrs(o).length?`<button type="button" class="btn b6 sm" style="margin-top:5px" data-a="sirs" data-id="${id}">📄 İrsaliyeyi gör${sipIrs(o).length>1?" ("+sipIrs(o).length+")":""}</button>`:`<button type="button" class="btn b4 sm" style="margin-top:5px" data-a="sirsadd" data-id="${id}">📷 İrsaliye fotoğrafı ekle</button>`):""}</div>`}
 function okart(o){
   const id=esc(o.id),ok=o.durum==="geldi",canDel=isAdmin()||(o.ekleyenUid&&o.ekleyenUid===user.uid),t=sTed.find(x=>x.id===o.tedId),L=satirlar(o),
         kismi=!ok&&L.some(x=>+x.gelen>0),pf=isAdmin()?(fyat.siparis||{})[o.id]:null,top=isAdmin()?sipTop(o):null;
@@ -1402,6 +1407,7 @@ function okart(o){
   ${o.not?`<div class="sub">📌 ${esc(o.not)}</div>`:""}
   ${!ok&&t&&t.tel?`<div class="sub">${t.yetkili?"👤 "+esc(t.yetkili)+" ":""}<a href="tel:${esc(String(t.tel).replace(/[^\d+]/g,""))}">📞 ${esc(t.tel)}</a></div>`:""}
   ${ok?`<div class="who" style="margin-top:2px">Stoğa eklendi: ${esc(tarih(o.teslimTarihi))} · ${esc(o.teslimAlan||"")}</div>`:""}
+  ${sipIrsHtml(o)}
   <div class="acts s">
   ${ok?"":`<button class="btn b3" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 i" data-a="edit" data-id="${id}" title="Düzenle">✏️</button>`}
   <button class="btn b1" style="flex:2" data-a="form" data-id="${id}">🧾 Form</button><button class="btn b7" style="flex:2" data-a="tek" data-id="${id}">🔁 Tekrarla</button>
@@ -1410,11 +1416,38 @@ function okart(o){
 $("oList").onclick=async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;const o=sSip.find(x=>x.id===b.dataset.id);if(!o)return;const a=b.dataset.a;
   if(a==="in")teslimAl(o);
+  else if(a==="sirs"){const L=sipIrs(o),x=L.find(y=>y.k===b.dataset.k)||L[0];if(x&&window.fvAc)window.fvAc(x.f)}
+  else if(a==="sirsadd")sipIrsSor(o);
+  else if(a==="sirsdel"){if(!confirm("Bu irsaliye fotoğrafı kaldırılsın mı?"))return;try{await db.ref("siparisler/"+o.id+"/irs/"+b.dataset.k).remove();toast("Fotoğraf kaldırıldı.")}catch(err){toast(errText(err))}}
   else if(a==="form")sfAc(o.id);
   else if(a==="tek"){const pf=isAdmin()?(fyat.siparis||{})[o.id]:null;oAc(null,sTed.some(t=>t.id===o.tedId)?o.tedId:"",satirlar(o).map((x,i)=>({kalemId:sKalem.some(k=>k.id===x.kalemId)?x.kalemId:"",birim:x.birim,miktar:x.miktar,ozellik:x.ozellik,fiyat:pf&&pf.f?pf.f[i]:undefined})),o)}
   else if(a==="edit")oAc(o);
   else if(a==="del"&&confirm(o.durum==="geldi"?"Bu teslim kaydı silinsin mi? (Stoktan düşmez)":"Sipariş iptal edilsin mi?")){try{await silCop("siparisler",o.id,"Sipariş: "+String(o.tedAd||o.tedarikci||o.firma||o.no||o.id),isAdmin()?["fiyatlar/siparis/"+o.id]:[]);toast("Silindi (Çöp kutusuna alındı)")}catch(err){toast(errText(err))}}
 };
+/* v262: gelen malın irsaliyesi (sahibin isteği 25.12.2026): «Geldi — Stokta» sonrası sevkiyattaki gibi fotoğraf istenir. Kayıt: siparisler/{id}/irs/{anahtar} {f: önizleme#fotoTam, ceken, uid, tarih} */
+const sipIrs=o=>Object.entries(o.irs||{}).filter(([,x])=>x&&safeImg(x.f)).sort((x,y)=>x[0]<y[0]?-1:1).map(([k,x])=>Object.assign({k},x));
+function sipIrsHtml(o){
+  const L=sipIrs(o),id=esc(o.id),gel=o.durum==="geldi"||satirlar(o).some(x=>+x.gelen>0);if(!gel&&!L.length)return"";
+  const zt=t=>t?esc(new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})):"";
+  return L.map(x=>`<div style="display:flex;gap:6px;align-items:stretch"><button type="button" class="dosya" style="flex:1;width:auto;min-width:0" data-a="sirs" data-id="${id}" data-k="${esc(x.k)}"><img class="th" src="${x.f}" alt=""><div class="dm"><div>📄 <b>Gelen irsaliye</b></div><div class="dd">${zt(x.tarih)}${x.ceken?" · "+esc(x.ceken):""}</div></div><span class="dz">🔍</span></button><button type="button" class="btn b5" style="width:46px;margin:8px 0 0;padding:0;font-size:19px" data-a="sirsdel" data-id="${id}" data-k="${esc(x.k)}" aria-label="Fotoğrafı kaldır">🗑️</button></div>`).join("")
+    +(gel&&L.length<IRSMAX?`<button type="button" class="btn ${L.length?"b6":"b4"}" style="margin-top:8px" data-a="sirsadd" data-id="${id}">${L.length?"➕ Fotoğraf ekle ("+L.length+"/"+IRSMAX+")":"📷 İrsaliye fotoğrafı ekle"}</button>`:"")}
+let sirO=null;
+function sipIrsSor(o,geldi){sirO=o;const n=sipIrs(o).length;
+  $("sirT").textContent=geldi?"✓ Stoğa eklendi":"📷 Gelen irsaliye";$("sirM").textContent=(o.firma||"Sipariş")+(o.no?" · "+o.no:"")+(geldi?" — şimdi gelen irsaliyenin fotoğrafını ekleyin.":n?" — "+n+" fotoğraf var, yenisini ekleyin.":"");$("sirX").textContent=geldi?"Sonra eklerim":"Vazgeç";$("dSir").showModal()}
+window.sipIrsSor=sipIrsSor;
+$("sirK").onclick=()=>{const o=sirO;$("dSir").close();if(o)irsKamera({sip:o.id},"📄 Gelen irsaliyenin fotoğrafını çekin — "+(o.firma||"sipariş"))};
+$("sirG").onclick=()=>$("sirF").click();$("sirX").onclick=()=>$("dSir").close();
+$("sirF").onchange=async e=>{const F=[...e.target.files].slice(0,IRSMAX),o=sirO;e.target.value="";$("dSir").close();if(!F.length||!o)return;
+  sipIrsKaydet(o.id,await Promise.all(F.map(f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=()=>r("");x.readAsDataURL(f)}))))};
+async function sipIrsKaydet(id,L){
+  const o=sSip.find(x=>x.id===id);if(!o)return toast("Bu sipariş artık listede yok. Fotoğraf kaydedilmedi.");
+  const yer=IRSMAX-sipIrs(o).length;if(yer<1)return toast("En fazla "+IRSMAX+" fotoğraf eklenebilir.");
+  toast("Fotoğraf kaydediliyor...");
+  try{const D=[];for(const s of L.filter(Boolean).slice(0,yer))D.push(await new Promise(r=>sikistirIrs(s,r)));const iyi=D.filter(Boolean);
+    if(!iyi.length)return toast("Fotoğraf çok büyük veya okunamadı, tekrar deneyin.");
+    const H=await fotoHazirla(iyi),up={};H.forEach(f=>{up["irs/"+db.ref().push().key]={f,ceken:ad().slice(0,100),uid:user.uid,tarih:firebase.database.ServerValue.TIMESTAMP}});
+    await db.ref("siparisler/"+id).update(up);toast("✓ İrsaliye fotoğrafı eklendi"+(iyi.length>1?" ("+iyi.length+")":"")+(L.length>iyi.length?". Bir kısmı eklenemedi.":""))}
+  catch(e){toast("⚠️ Fotoğraf eklenemedi: "+errText(e))}}
 var tesO=null,tesKilit=false;
 function teslimAl(o){
   tesO=o;const L=satirlar(o);
@@ -1468,6 +1501,7 @@ $("teOk").onclick=async()=>{
     $("dTes").close();
     if(r.hata.length)alert("Kısmen stoğa eklendi. Eklenemeyenler: "+r.hata.join(", ")+"\nBunları Giriş butonuyla elle ekleyin.");
     else toast(r.bitti?"Stoğa eklendi ✓":"Stoğa eklendi ✓ — kalan için sipariş açık");
+    sipIrsSor(sSip.find(x=>x.id===o.id)||o,1);
   }catch(e){err(errText(e))}
   finally{tesKilit=false;$("teOk").disabled=false}
 };
