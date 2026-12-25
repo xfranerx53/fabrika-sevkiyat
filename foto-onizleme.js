@@ -8,9 +8,12 @@ try{
     im.src=src;dl.href=src;
     if(mm&&window.fotoTamGetir){im.style.opacity=".6";window.fotoTamGetir(mm[1]).then(function(f){if(my!==tok)return;im.style.opacity="";if(f){im.src=f;dl.href=f}}).catch(function(){if(my===tok)im.style.opacity=""})}
     dl.setAttribute("download","foto-"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+".jpg");
+    /* v254: açık pencere (dialog) her şeyin üstündedir; büyütülen resim altında kalıyordu → pencerenin içine alınır, kapanınca yerine döner */
+    var D=[].slice.call(document.querySelectorAll("dialog[open]")).pop();(D||document.body).appendChild(box);
     box.classList.add("on");
   }
-  function kapat(){tok++;im.style.opacity="";box.classList.remove("on");im.removeAttribute("src")}
+  function kapat(){tok++;im.style.opacity="";box.classList.remove("on");im.removeAttribute("src");if(box.parentNode!==document.body)document.body.appendChild(box)}
+  document.addEventListener("close",function(e){if(e.target.contains&&e.target.contains(box))kapat()},true);
   function tikla(e){
     var t=e.currentTarget;
     e.preventDefault();e.stopPropagation();
