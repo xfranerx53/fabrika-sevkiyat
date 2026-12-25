@@ -28,7 +28,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (25.12.2026, v261)
+## Şu anki durum (25.12.2026, v262)
 Son eklenenler (ayrıntı PROJE-NOTLARI sonunda):
 - v231–235 (23.12, «program herkese açılıyor» turu) ▶ Başladım, 🔑 Şifremi unuttum, 👋 ilk giriş anlatımı (rehber.js), 🌙 gün özeti, internetsiz kayıt saklama (kalici.js), iki sunucu adresi (sunucuIste), bildirim kayıtları RTDB `pushAbone`, «aynı kaydı iki kişi işledi» koruması (taze/isTaze/durBak), onay bekleyen teslimler. **Menünün şekli ve sırası sahibin beğendiği hâl: DOKUNMA.**
 - v222–228 (22.12) **Stok sayımı günü hatırlatması** (sayim.js + bildirim sunucusu «scheduled», ayar ⚙️ Ayarlar › Stok sayımı) ve **her rolün ekranı sadeleşti** (kolay.js; menü kutucukları + bekleyen iş sayısı, operatörde işler önde, depo girişi tek adım, BİTEN'de kısa kart, BASKILI uyarısı, 📲 Davet et). Sahibi bu iş için tam yetki vermişti.
