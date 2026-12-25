@@ -36,6 +36,13 @@ export default async function guvenlik({ sa, DB, KEY, SITE, log }) {
     const w1 = [], w2 = [];
     for (const y of ["/gonder", "/sina", "/liste", "/sayim", "/ozet", "/sifre", "/hesap-ac", "/uye-sil", "/abone", "/yardim", "/konum"]) { const a = (await W(y)).s, b = (await W(y, g.j.idToken)).s; if (a !== 401) w1.push([y, a]); if (b !== 403) w2.push([y, b]); }
     ok("Bildirim sunucusu girişsiz isteği reddediyor", !w1.length, w1); ok("Bildirim sunucusu onaysız hesabı reddediyor", !w2.length, w2);
+    /* v259 «Hesabına gir»: yalnız ana yönetici; jetonla telefon aboneliği/şifre işi yapılamaz. Hedef: ajan hesabı; sınamanın geçmiş kaydı silinir */
+    const K = (await admin.database().ref("kullanicilar").once("value")).val() || {}, ANA = "ejEWsJWKvwakvYJ1bK3akWC6utJ2", ajan = Object.keys(K).find(x => K[x].kullanici === "magajan"), diger = Object.keys(K).find(x => K[x].yonetici === true && x !== ANA), bas = Date.now() - 5000;
+    const tok = async (x, ham) => (await P("signInWithCustomToken", { token: ham || await admin.auth().createCustomToken(x), returnSecureToken: true })).j.idToken, G = (y, a, b) => J(w + y, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + a }, body: JSON.stringify(b) });
+    const h1 = await G("/kisi-gir", await tok(diger), { uid: ajan }), h2 = await G("/kisi-gir", await tok(ANA), { uid: ajan }), kt = h2.j.jeton ? await tok(null, h2.j.jeton) : "", yk = kt ? JSON.parse(Buffer.from(kt.split(".")[1], "base64url").toString()) : {};
+    ok("Hesabına gir: başka yönetici yapamıyor", h1.s === 403, h1.s); ok("Hesabına gir: ana yönetici girebiliyor, jetonda girenin kimliği var", yk.user_id === ajan && yk.yon === ANA, [h2.s, h2.j.hata]);
+    const h3 = await G("/abone", kt, {}), h4 = await G("/kisi-gir", kt, { uid: diger }), h5 = await J(db + "/kullanicilar.json?shallow=true&auth=" + kt); ok("Hesabına gir: o modda abonelik ve yeniden girme kapalı, yönetici verisi okunamıyor", h3.s === 403 && h4.s === 403 && h5.s === 401, [h3.s, h4.s, h5.s]);
+    const DN = (await admin.database().ref("denetim").orderByChild("zaman").startAt(bas).once("value")).val() || {}, sd = Object.keys(DN).filter(k => DN[k].id === ajan && /hesabını açtı/.test(DN[k].detay || "")); ok("Hesabına gir: geçmişe yazılıyor", sd.length === 1, sd.length); for (const k of sd) await admin.database().ref("denetim/" + k).remove();
     ok("Yedekler anahtarsız indirilemiyor", (await J(w + "/yedek-liste")).s === 403);
     /* giriş adresinin alan adı: hangi ad kabul ediliyor, değişince açık oturum sürüyor mu */
     for (const a of (process.env.GUV_DENE || "").split(",").filter(Boolean)) {

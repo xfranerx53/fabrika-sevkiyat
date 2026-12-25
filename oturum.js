@@ -19,7 +19,7 @@
     const a=aktif;if(!a)return;try{if(window.vrdCikis)vrdCikis("y")}catch(e){}otrDurdur();lsS(LS(a.uid),null);
     try{toast(neden)}catch(e){}
     setTimeout(()=>{try{auth.signOut()}catch(e){}},50)}
-  async function otrBaslat(u){
+  async function otrBaslat(u){if(window.KISI)return; /* v259 */
     if(!u||typeof db==="undefined")return;if(aktif&&aktif.uid===u.uid)return;otrDurdur();
     const TS=firebase.database.ServerValue.TIMESTAMP;
     let sid=lsG(LS(u.uid));const yeni=lsG("otrYeni")==="1";lsS("otrYeni",null);

@@ -68,7 +68,7 @@
   /* ====================== ÇALIŞAN TARAFI ====================== */
   let A=null,OFF=0;
   const sv=()=>Date.now()+OFF;
-  function vrdBaslat(u){
+  function vrdBaslat(u){if(window.KISI)return; /* v259 */
     if(!u||typeof db==="undefined")return;if(A&&A.uid===u.uid)return;vrdDurdur();
     const a=A={uid:u.uid,kapali:false,kayitHazir:false,busy:false,ay:null,plan:null,planOk:false,cfg:Object.assign({},AYV),pt:0,u:0,a:0,h:0,ref:null};
     a.cbO=s=>{OFF=+s.val()||0};a.cbA=s=>{if(A!==a)return;a.ay=s.val();degerlendir(a)};a.cbP=s=>{if(A!==a)return;a.plan=s.val();a.planOk=true;degerlendir(a)};
