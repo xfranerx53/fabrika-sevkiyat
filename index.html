@@ -605,10 +605,19 @@
   <div class="err" id="talE" style="margin-top:6px"></div>
   <div style="display:flex;gap:8px"><button type="button" class="btn b6" id="talX">Vazgeç</button><button type="button" class="btn b3" id="talOk">✓ Kaydet</button></div>
 </dialog>
-<dialog id="dTalOn">
+<dialog id="dTalOn" style="max-height:92vh;overflow:auto">
   <h3 style="margin-bottom:8px">✓ Talimat yapıldı mı?</h3>
   <div id="talOnMetin" style="white-space:pre-wrap;background:#f1f5f9;border-radius:8px;padding:10px;font-size:16px;margin-bottom:10px"></div>
+  <label style="margin-top:4px">📷 Fotoğraf ekleyin (isteğe bağlı)</label>
+  <div style="display:flex;gap:6px;margin-bottom:4px">
+    <label for="talOnCam" class="btn b7" style="margin:0;flex:1;text-align:center;cursor:pointer">📸 Kamera</label>
+    <label for="talOnGal" class="btn b6" style="margin:0;flex:1;text-align:center;cursor:pointer">🖼️ Galeri</label>
+  </div>
+  <input type="file" id="talOnCam" accept="image/*" capture="environment" class="hide">
+  <input type="file" id="talOnGal" accept="image/*" multiple class="hide">
+  <div id="talOnFG" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px"></div><div id="talOnFS" style="font-size:13px;color:#64748b;margin:4px 0"></div>
   <p class="mut" style="font-size:14px;margin-bottom:10px">Onaylarsanız talimat «Tamamlananlar»a geçer; yapan olarak adınız ve saat kaydedilir.</p>
+  <div class="err" id="talOnE"></div>
   <div style="display:flex;gap:8px"><button type="button" class="btn b6" id="talOnX">Vazgeç</button><button type="button" class="btn b3" id="talOnOk">✓ Evet, yaptım</button></div>
 </dialog>
 <dialog id="dTik">

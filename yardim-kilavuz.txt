@@ -116,7 +116,7 @@ Sürüm v281 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Şoför başka şoföre verilmiş sevki teslim edemez, sevki iptal edemez (yalnız ofis iptal eder). Yanlış teslimi geri almak için ofise söyler.
 - Şoföre yeni sevk verilince ya da aracı değişince bildirim gelir.
 - Teslim edilen iş (SEVK EDİLEN) yöneticinin onayını bekler: «✅ ONAYLA (Dosyalara taşı)». Yönetici en kolay ana menüdeki «📋 Sizden beklenenler» listesinden tek dokunuşla onaylar («✅ Onayla» ya da «✅ Hepsini onayla»; yanlışsa 15 saniye «↩ Geri al»).
-- Talimat (Sevkiyat › TALİMAT): ofis «+ Yeni talimat» ile şoförlere iş yazar (fotoğraf ve adres eklenebilir). Şoför işi bitirince «Yaptım»a basar; talimatı verene bildirim gider.
+- Talimat (Sevkiyat › TALİMAT): ofis «+ Yeni talimat» ile şoförlere iş yazar (fotoğraf ve adres eklenebilir). Şoför işi bitirince «✓ Yaptım»a basar; isterse açılan pencerede «📸 Kamera» ya da «🖼️ Galeri» ile fotoğraf ekler (en çok 6), sonra «✓ Evet, yaptım» der. Talimatı verene ve yöneticilere bildirim gider; fotoğraflar TAMAMLANANLAR'daki kartta «📷 Yapınca çekilen» altında durur, Dosyalar'a ve PDF'ine de geçer.
 - Tahsilat (Sevkiyat › TAHSİLAT): «+ Tahsilat talebi» = şu müşteriden para alınacak. Şoför parayı alınca o talepte «Tahsil ettim»e basıp nakit / çek tutarını ve makbuz numarasını yazar. Talep açılmadan alınan para için üstteki «✓ Tahsil ettim» kullanılır; aynı müşterinin bekleyen talebi varsa program kapatmayı sorar.
 - Aynı kaydı iki kişi aynı anda işlerse ikincisine «az önce başka biri işledi» uyarısı çıkar, hiçbir şey iki kez yazılmaz.
 
