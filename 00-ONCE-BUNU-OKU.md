@@ -28,8 +28,10 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (28.12.2026, v273)
-- **SADELİK KURALI (sahip, 28.12.2026):** operatör ekranı (`sade.js`) tek iş + tek büyük düğmedir. Yeni özellik eklerken bu ekrana yeni düğme/kart KOYMA; ya fişin içine ya «🔍 Bütün işler ve arama»nın arkasına. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` ile geri alınabilir olmalı.
+## Şu anki durum (28.12.2026, v274)
+- **SADE EKRAN DENENDİ, OLMADI (sahip, 28.12.2026):** v271'deki tek işlik operatör ekranını sahip «bu olmadı, tamamen herkesten kaldır» dedi, v274'te kaldırıldı. YENİDEN YAPMA; operatör ekranı v270'teki hâlidir. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` (geri.js) ile geri alınabilir olmalı.
+- **SEÇİM KURALI (sahip, 28.12.2026):** tik / seçim konan her düğmeye ikinci dokunuş seçimi kaldırır (zorunluysa göndermeden önce sorulur).
+- **EKSTRUDER BOYASI (Masterbatch) KG sayılır**, paket değil (sahip, 28.12.2026).
 - **MİKRO VERİSİ YOK (sahip, 28.12.2026):** program yalnız kendi içindekileri baz alır. Mikro'dan gelen alacak / ödeme / bakiye / çek / satış özeti gösterilmez (mikroozet.js silindi; geri istenirse git geçmişi v270). Cari listesi (ad, adres, telefon) duruyor. `mikroOzet` ve `cariBakiye` verisi silinmedi ama hiçbir ekran okumaz.
 Son eklenenler (ayrıntı PROJE-NOTLARI sonunda):
 - v231–235 (23.12, «program herkese açılıyor» turu) ▶ Başladım, 🔑 Şifremi unuttum, 👋 ilk giriş anlatımı (rehber.js), 🌙 gün özeti, internetsiz kayıt saklama (kalici.js), iki sunucu adresi (sunucuIste), bildirim kayıtları RTDB `pushAbone`, «aynı kaydı iki kişi işledi» koruması (taze/isTaze/durBak), onay bekleyen teslimler. **Menünün şekli ve sırası sahibin beğendiği hâl: DOKUNMA.**

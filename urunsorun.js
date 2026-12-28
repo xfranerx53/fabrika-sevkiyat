@@ -11,28 +11,28 @@
     baski:[["🎯","Baskı kayık"],["🎨","Renk tutmuyor"],["🧽","Baskı siliniyor"],["🔤","Yazı / klişe hatalı"],["⚫","Leke / kir"],["🧵","Film bozuk geldi","ekstruder"],["❓","Diğer"]],
     kesim:[["🔥","Kaynak açılıyor"],["📏","Boy / ölçü tutmuyor"],["🎯","Baskı ortada değil"],["🕳️","Yırtık / delik"],["🤝","Ağzı açılmıyor"],["🧵","Film bozuk geldi","ekstruder"],["🖨️","Baskı bozuk geldi","baski"],["❓","Diğer"]],
     depo:[["🔢","Miktar tutmuyor"],["📦","Paket / koli hatalı"],["🏷️","Etiket yanlış"],["🕳️","Yırtık / delik"],["🖨️","Baskı bozuk","baski"],["🔥","Kesim / kaynak bozuk","kesim"],["❓","Diğer"]]};
-  let F={is:"",tip:-1,durdu:false,foto:[],not:""};
+  let F={is:"",tip:-1,durdu:false,foto:[],not:""}; /* v274: seçili olana yeniden dokununca seçim kalkar (is "", tip -1, durdu null); F.bos: kişi işi kendisi kaldırdı, kendiliğinden yeniden seçilmez */
   const acikIs=()=>isE.filter(e=>!e.aktarildi&&!e.iptal&&["ekstruder","baski","kesim","depo","bitti"].includes(e.asama)&&(!opRol()||asamaYap(e.asama)||!!calisiyorMu(e,MK.benimAs())));
   function isler(){const L=acikIs().slice().sort((a,b)=>(+b.eklenmeTarihi||0)-(+a.eklenmeTarihi||0));return window.calUst?calUst(L):L}
   const asOf=e=>opRol()&&MK.benimAs()||(e.asama==="bitti"?"depo":e.asama),tipler=e=>TIP[e?asOf(e):"kesim"]||TIP.kesim,iz=e=>[e.no,e.musteri||"-",e.isAdi&&e.isAdi!=="-"?e.isAdi:""].filter(Boolean).join(" · ");
 
   /* ---------- bildirim formu (Arıza penceresinin içine çizilir) ---------- */
   function form(B){const L=isler();if(!L.length){B.innerHTML='<div class="mut" style="padding:10px 0">Bölümünüzde açık iş yok.</div>';return}
-    if(!L.some(e=>e.id===F.is)){const b=L.find(e=>(calisiyorMu(e,asOf(e))||{}).uid===user.uid)||(L.length===1?L[0]:null);F.is=b?b.id:"";F.tip=-1}
+    if(!L.some(e=>e.id===F.is)){const b=F.bos?null:L.find(e=>(calisiyorMu(e,asOf(e))||{}).uid===user.uid)||(L.length===1?L[0]:null);F.is=b?b.id:"";F.tip=-1}
     const s=L.find(e=>e.id===F.is),U=L.slice(0,4);if(s&&!U.includes(s))U[3]=s;
     B.innerHTML='<b class="usH">1) Hangi iş?</b><div class="usI">'+U.map(e=>{const c=calisiyorMu(e,asOf(e));return'<button type="button" data-usi="'+E(e.id)+'" class="'+(e.id===F.is?"on":"")+'"><b>'+(e.id===F.is?"✓ ":"")+E(e.no)+(c?' <em>⚙️ çalışıyor</em>':"")+'</b><small>'+E([e.musteri,e.isAdi&&e.isAdi!=="-"?e.isAdi:""].filter(Boolean).join(" · ")||"-")+'</small></button>'}).join("")+'</div>'
       +(L.length>U.length?'<select id="usS"><option value="">Başka iş seç… ('+(L.length-U.length)+')</option>'+L.filter(e=>!U.includes(e)).map(e=>'<option value="'+E(e.id)+'">'+E(iz(e))+'</option>').join("")+'</select>':"")
       +(s?'<b class="usH">2) Sorun ne?</b><div class="usT">'+tipler(s).map((x,i)=>'<button type="button" data-ust="'+i+'" class="'+(i===F.tip?"on":"")+'"><i>'+x[0]+'</i>'+E(x[1])+'</button>').join("")+'</div>'
         +'<b class="usH">3) Fotoğraf <small>(en çok 3)</small></b><div class="usF">'+F.foto.map((f,i)=>'<span><img src="'+E(f)+'" alt=""><button type="button" data-usx="'+i+'" aria-label="Fotoğrafı sil">✕</button></span>').join("")+(F.foto.length<3?'<button type="button" data-usc="c">📷<small>Çek</small></button><button type="button" data-usc="g">🖼️<small>Galeriden</small></button>':"")+'</div><input type="file" id="usC" accept="image/*" capture="environment" class="hide"><input type="file" id="usG" accept="image/*" multiple class="hide">'
-        +'<b class="usH">4) İş ne durumda?</b><div class="usD"><button type="button" data-usd="0" class="'+(F.durdu?"":"on")+'">⚙️ Devam ediyor</button><button type="button" data-usd="1" class="'+(F.durdu?"on kr":"")+'">🛑 İşi durdurdum</button></div>'
+        +'<b class="usH">4) İş ne durumda?</b><div class="usD"><button type="button" data-usd="0" class="'+(F.durdu===false?"on":"")+'">⚙️ Devam ediyor</button><button type="button" data-usd="1" class="'+(F.durdu?"on kr":"")+'">🛑 İşi durdurdum</button></div>'
         +'<textarea id="usN" maxlength="300" rows="2" placeholder="Not (isteğe bağlı)">'+E(F.not)+'</textarea><div class="err" id="usE"></div><button type="button" class="btn b5" data-usok style="width:100%;margin-top:8px;font-size:17px;padding:14px">📦 Sorunu bildir</button>':"");
-    B.onclick=ev=>tik(ev,B);const ss=$("usS");if(ss)ss.onchange=()=>{oku();F.is=ss.value;F.tip=-1;form(B)};["usC","usG"].forEach(i=>{const f=$(i);if(f)f.onchange=()=>ekle(f,B)})}
+    B.onclick=ev=>tik(ev,B);const ss=$("usS");if(ss)ss.onchange=()=>{oku();F.is=ss.value;F.bos=!ss.value;F.tip=-1;form(B)};["usC","usG"].forEach(i=>{const f=$(i);if(f)f.onchange=()=>ekle(f,B)})}
   const oku=()=>{const n=$("usN");if(n)F.not=n.value};
   async function ekle(f,B){oku();const L=[...f.files].slice(0,3-F.foto.length);for(const x of L){const u=URL.createObjectURL(x),k=await kucult(u,1100);URL.revokeObjectURL(u);if(k&&k.length<390000)F.foto.push(k);else toast("Bu fotoğraf okunamadı, yeniden deneyin.")}if(B.isConnected)form(B)}
   async function tik(ev,B){const t=ev.target,b=a=>t.closest("["+a+"]");let x;
-    if(x=b("data-usi")){oku();if(F.is!==x.dataset.usi){F.is=x.dataset.usi;F.tip=-1}form(B)}else if(x=b("data-ust")){oku();F.tip=+x.dataset.ust;form(B)}else if(x=b("data-usd")){oku();F.durdu=x.dataset.usd==="1";form(B)}
+    if(x=b("data-usi")){oku();F.bos=F.is===x.dataset.usi;F.is=F.bos?"":x.dataset.usi;F.tip=-1;form(B)}else if(x=b("data-ust")){oku();F.tip=F.tip===+x.dataset.ust?-1:+x.dataset.ust;form(B)}else if(x=b("data-usd")){oku();const v=x.dataset.usd==="1";F.durdu=F.durdu===v?null:v;form(B)}
     else if(x=b("data-usx")){oku();F.foto.splice(+x.dataset.usx,1);form(B)}else if(x=b("data-usc"))$(x.dataset.usc==="c"?"usC":"usG").click();else if(x=b("data-usok"))await yolla(x)}
-  async function yolla(b){oku();const H=$("usE"),e=isler().find(x=>x.id===F.is),t=e&&tipler(e)[F.tip],not=F.not.trim();if(!e)return;if(!t)return void(H.textContent="Sorunun ne olduğuna dokunun.");if(t[1]==="Diğer"&&!not)return void(H.textContent="Sorunu kısaca nota yazın.");
+  async function yolla(b){oku();const H=$("usE"),e=isler().find(x=>x.id===F.is),t=e&&tipler(e)[F.tip],not=F.not.trim();if(!e)return;if(!t)return void(H.textContent="Sorunun ne olduğuna dokunun.");if(t[1]==="Diğer"&&!not)return void(H.textContent="Sorunu kısaca nota yazın.");if(F.durdu===null)return void(H.textContent="İş devam ediyor mu, durdu mu? Birine dokunun.");
     b.disabled=true;try{const key=db.ref("urunSorun").push().key,up={},as=asOf(e),k=String(rec.ad||"?").slice(0,100),o={uid:user.uid,k,z:TS(),as,isId:e.id,no:String(e.no||"").slice(0,20),mu:String(e.musteri||"-").slice(0,120),tip:t[1],durdu:F.durdu,durum:"acik"};if(not)o.not=not.slice(0,300);if(F.foto.length)o.foto=F.foto.reduce((a,x,i)=>(a[i]=x,a),{});
       up["urunSorun/"+key]=o;up["isEmirleri/"+e.id+"/sorun"]={s:key,tip:t[1],k,uid:user.uid,z:TS(),durdu:F.durdu};hrkEk(up,e.id,{tur:"sorun"});
       const c=calisiyorMu(e,as);if(F.durdu&&c&&c.uid===user.uid&&window.MK){MK.dilim(up,e,as,"b");up["isEmirleri/"+e.id+"/bas/"+as]=null}

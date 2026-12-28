@@ -77,7 +77,7 @@
     var J=(window.isE||[]).filter(function(j){return j.asama===T&&!j.aktarildi}),s=secili(T),say=function(id){return J.filter(function(j){return isMak(j,T)===id}).length},bos=J.filter(function(j){return!isMak(j,T)}).length;
     if(!s&&bos===J.length)return""; /* v224: hiçbir işte makine seçili değilse çubuk gereksiz */
     var op=function(id,t){return'<option value="'+e(id)+'"'+(s===id?' selected':'')+'>'+t+'</option>'};
-    return'<label class="makSec'+(s?' ak':'')+'">🏭 <span>'+(benimAs()===T&&!adm()?'Makinem':'Makine')+'</span><select data-makbar="'+T+'">'+op("","Hepsi")+M.map(function(x){return op(x.id,e(x.ad)+' ('+say(x.id)+')')}).join("")+'</select></label>'};
+    return'<label class="makSec'+(s?' ak':'')+(benimAs()===T&&!adm()?' op':'')+'">🏭 <span>'+(benimAs()===T&&!adm()?'Makinem':'Makine')+'</span><select data-makbar="'+T+'">'+op("","Hepsi")+M.map(function(x){return op(x.id,e(x.ad)+' ('+say(x.id)+')')}).join("")+'</select></label>'};
   document.addEventListener("change",function(ev){var t=ev.target;if(!t||!t.dataset||!t.dataset.makbar)return;seciliYaz(t.dataset.makbar,t.value);if(typeof isListele==="function")isListele()});
   /* v209: üretime almadan önce makine planı (iş emri formu + «Etiket» aşamasındaki fiş). Boş = makinesiz. */
   var planAs=function(bv,ky){return URAS.filter(function(a){return(a!=="baski"||bv)&&(a!=="kesim"||!ky)})};
@@ -280,5 +280,5 @@
   setInterval(tik,2500);
   setTimeout(function(){try{if(typeof isListele==="function")isListele()}catch(x){}},1500); /* liste bu dosyadan önce çizildiyse makine çubuğu için yeniden çiz */
   window.vardiyaTeslimAc=teslimAc;
-  window.MK={surdur:surdur,erkenOlur:function(j,T){return erkenOlur(j,T)},calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
+  window.MK={surdur:surdur,calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
 })();

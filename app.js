@@ -1202,7 +1202,7 @@ function kAc(k){
 if(window.taslakEk)taslakEk("dKalem",{ad:"stok kalemi",dugme:"sAdd",olay:true,ozet:v=>v.f.sad&&v.f.sad[1],al:()=>kFotos.slice(),koy:v=>{kFotos=(v||[]).slice(0,FMAX);kFotoCiz()}});
 $("sAdd").onclick=()=>kAc(null);
 /* kategori yazılınca liste ve bölüm kendiliğinden gelir */
-$("skat").addEventListener("input",()=>{const a=katAnh($("skat").value);if(SKAT[a]||sKalem.some(x=>katAnh(x.kategori)===a)){const b=katBilgi($("skat").value);$("sgrp").value=b[0];$("sblm").value=b[1]}});
+$("skat").addEventListener("input",()=>{const a=katAnh($("skat").value);if(!kEdit&&a===katAnh("Masterbatch")&&!kSel.has("kg")){kRead();kSel=new Set(["kg"]);kDraw()} /* v274: ekstruder boyası KG sayılır */if(SKAT[a]||sKalem.some(x=>katAnh(x.kategori)===a)){const b=katBilgi($("skat").value);$("sgrp").value=b[0];$("sblm").value=b[1]}});
 $("kNo").onclick=()=>$("dKalem").close();
 function kFotoCiz(){
   $("kGrid").innerHTML=kFotos.map((x,i)=>`<div class="fth"><img src="${x}" alt="Foto ${i+1}" data-z="${i}"><button type="button" class="fx" data-x="${i}" aria-label="Kaldır">✖</button></div>`).join("");
@@ -2289,7 +2289,7 @@ function isListele(){
   if(window.irGoster)irGoster();
   {const eb=$("etNew");if(eb)eb.classList.toggle("hide",!(asamaYap("etiket")||isAdmin()))}
   if(Object.keys(iSon).length>=iLimit&&(st.aktif||T==="bitti")){const bt=document.createElement("button");bt.className="btn b6";bt.id="iEski";bt.textContent="⬇️ Daha eski iş emirlerini yükle (şu an son "+iLimit+")";bt.onclick=()=>{iLimit+=300;toast("Daha eski kayıtlar yükleniyor…");isYukle()};$(u?"uList":"iList").appendChild(bt)}
-if(u&&window.VG)VG.ciz();if(u&&window.PLN)PLN.benimCiz();if(u&&window.SADE)SADE.ciz();isfSigdir()}
+if(u&&window.VG)VG.ciz();if(u&&window.PLN)PLN.benimCiz();isfSigdir()}
 /* Karttaki form kutusunu genişliğe sığdır (telefonda yana kaydırma gerekmesin) */
 var isfRO=window.ResizeObserver?new ResizeObserver(es=>{if(es.some(en=>String(Math.round(en.contentRect.width))!==en.target.dataset.w))isfSigdir()}):null;
 function isfSigdir(){

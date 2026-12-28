@@ -117,7 +117,7 @@
     var dolu=function(){return Object.keys(TV).length>0};ciz();
     $("syK").onchange=ciz;
     $("syX").onclick=function(){if(dolu()){if(!window.taslakYaz&&!confirm("Kaydedilmemiş sayım var. Kapatılsın mı?"))return;if(window.taslakYaz)toast("📝 Yazdıklarınız duruyor (kaydedilmedi). Sayımı yeniden açınca devam edersiniz.")}d.close()};
-    $("syO").onclick=async function(){var bt=this,G={},h=0;[].forEach.call(d.querySelectorAll("[data-sk]"),function(x){if(x.value!=="")TV[tk(x)]=x.value});Object.keys(TV).forEach(function(k){var s=k.split("|"),v=parseFloat(TV[k]);if(!(v>=0)){h=1;return}var g=G[s[0]]=G[s[0]]||{m:{},n:{}};g[s[2]][s[1]]=r3(v)});
+    $("syO").onclick=async function(){var bt=this,G={},h=0;[].forEach.call(d.querySelectorAll("[data-sk]"),function(x){if(x.value!=="")TV[tk(x)]=x.value});Object.keys(TV).forEach(function(k){var s=k.split("|"),v=parseFloat(TV[k]);if(!(v>=0)){h=1;return}var kl=sKalem.find(function(x){return x.id===s[0]});if(kl&&!(s[1] in norm(kl).mik))return; /* v274: birimi değişmiş kalemin eski taslağı yazılmaz */var g=G[s[0]]=G[s[0]]||{m:{},n:{}};g[s[2]][s[1]]=r3(v)});
       if(h)return void($("syE").textContent="Miktarlar 0 veya daha büyük olmalı.");var ids=Object.keys(G);if(!ids.length)return void($("syE").textContent="Önce miktar yazın.");
       bt.disabled=true;$("syE").textContent="";var n=0,hata=[],azl=[],sb={};
       for(var i=0;i<ids.length;i++){var id=ids[i],k=sKalem.find(function(x){return x.id===id}),g=G[id];if(!k)continue;

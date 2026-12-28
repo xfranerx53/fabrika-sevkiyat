@@ -126,17 +126,20 @@
     h+='<div style="font-weight:800;margin-bottom:6px">1) Hangi makine?</div>';
     gor.forEach(function(a){h+=(gor.length>1?'<div style="font-weight:700;color:#475569;margin:8px 0 4px">'+ASAD[a]+'</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
       MAK.filter(function(x){return x.as===a}).map(function(x){var s=x.id===secMak;return'<button type="button" data-mk="'+x.id+'" style="padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;border:'+(s?'4px solid #dc2626':'2px solid #e2e8f0')+';text-align:center"><img src="makine/'+x.id+'.jpg" alt="" loading="lazy" style="width:100%;height:110px;object-fit:contain;background:#f8fafc;display:block"><div style="padding:6px 4px;font-weight:800;font-size:14px;color:'+(s?'#b91c1c':'#0f172a')+'">'+(s?'✓ ':'')+e(x.ad)+'</div></button>'}).join("")+'</div>'});
-    h+='<div style="font-weight:800;margin:12px 0 6px">2) Makine durumu</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="btn '+(durdu?'b5':'b6')+'" data-dr="1" style="margin:0">🛑 Makine DURDU</button><button type="button" class="btn '+(!durdu?'b1':'b6')+'" data-dr="0" style="margin:0">⚠️ Çalışıyor, sorunlu</button></div>'+
+    h+='<div style="font-weight:800;margin:12px 0 6px">2) Makine durumu</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="btn '+(durdu?'b5':'b6')+'" data-dr="1" style="margin:0">🛑 Makine DURDU</button><button type="button" class="btn '+(durdu===false?'b1':'b6')+'" data-dr="0" style="margin:0">⚠️ Çalışıyor, sorunlu</button></div>'+
       '<div style="font-weight:800;margin:12px 0 6px">3) Ne oldu? <span style="font-weight:400;color:#667085">(dokunun ya da yazın)</span></div><div id="arCh" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">'+NEDEN.map(function(n,q){return'<button type="button" class="btn b6 sm arN" data-n="'+e(n)+'"><i>'+NIK[q]+'</i>'+e(n)+'</button>'}).join("")+'</div>'+
       '<textarea id="arM" maxlength="400" rows="2" placeholder="Kısaca açıklayın (klavyedeki 🎤 ile söyleyebilirsiniz)"></textarea><div class="err" id="arE" style="margin-top:6px"></div>'+
       '<button type="button" class="btn b5" id="arOk" style="width:100%;margin-top:8px;font-size:17px;padding:14px">🔧 Arızayı bildir</button>';
     B.innerHTML=h;el("arM").value=tx;bagla();
-    B.querySelectorAll("[data-mk]").forEach(function(b){b.onclick=function(){secMak=b.dataset.mk;arizaCiz()}});
-    B.querySelectorAll("[data-dr]").forEach(function(b){b.onclick=function(){durdu=b.dataset.dr==="1";arizaCiz()}});
+    B.querySelectorAll("[data-mk]").forEach(function(b){b.onclick=function(){secMak=secMak===b.dataset.mk?null:b.dataset.mk;arizaCiz()}});
+    B.querySelectorAll("[data-dr]").forEach(function(b){b.onclick=function(){var v=b.dataset.dr==="1";durdu=durdu===v?null:v;arizaCiz()}});
     B.querySelectorAll("[data-kon]").forEach(function(b){b.onclick=function(){konusma(b.dataset.kon)}});
-    el("arCh").onclick=function(ev){var b=ev.target.closest("[data-n]");if(!b)return;var t=el("arM");var L=t.value.split(",").map(function(x){return x.trim()}).filter(Boolean),q=L.indexOf(b.dataset.n);if(q>=0)L.splice(q,1);else L.push(b.dataset.n);t.value=L.join(", ");b.classList.toggle("on",q<0)};
+    el("arCh").onclick=function(ev){var b=ev.target.closest("[data-n]");if(!b)return;var t=el("arM");var L=t.value.split(",").map(function(x){return x.trim()}).filter(Boolean),q=L.indexOf(b.dataset.n);if(q>=0)L.splice(q,1);else L.push(b.dataset.n);t.value=L.join(", ");nedIs()};
+    /* v274: seçili nedenin işareti her zaman yazıdan hesaplanır (makine seçince ekran yeniden çizilir, işaret kayboluyordu; elle silinince de kalıyordu) */
+    function nedIs(){var L=el("arM").value.split(",").map(function(x){return x.trim()});el("arCh").querySelectorAll("[data-n]").forEach(function(b){b.classList.toggle("on",L.indexOf(b.dataset.n)>=0)})}
+    el("arM").addEventListener("input",nedIs);nedIs();
     el("arOk").onclick=async function(){var E=el("arE"),mk=MAK.find(function(x){return x.id===secMak}),m=el("arM").value.trim(),Y=yonUidler();
-      if(!mk){E.textContent="Önce arızalı makineye dokunun.";return}if(!m){E.textContent="Ne olduğunu kısaca yazın ya da bir nedene dokunun.";return}
+      if(!mk){E.textContent="Önce arızalı makineye dokunun.";return}if(!m){E.textContent="Ne olduğunu kısaca yazın ya da bir nedene dokunun.";return}if(durdu===null){E.textContent="Makine durdu mu, çalışıyor mu? Birine dokunun.";return}
       if(!Y.length&&!adm()){E.textContent="Yönetici listesi henüz yok; birazdan tekrar deneyin.";return}
       var b=el("arOk");b.disabled=true;
       try{await yolla(Y,{tur:"ariza",b:(durdu?"DURDU: ":"Sorunlu: ")+mk.ad,m:m.slice(0,400),al:{yon:true},mk:mk.id,mad:mk.ad,as:mk.as,durdu:durdu,durum:"acik"},["yon"]);
@@ -218,7 +221,7 @@
   window.mesajYolla=function(o,kn){var Y=yonUidler();if(!Y.length&&!adm())throw new Error("Yönetici listesi henüz yok");return yolla(Y,o,kn)};
   window.mesajBul=function(sk){var x=liste().find(function(y){return y.sk===sk});return x&&(x.ust||x.key)};
   window.mesajKapat=async function(sk){var i=liste().find(function(y){return y.sk===sk});if(!i)return;var up={},now=Date.now();katilimcilar(i).concat([me()]).forEach(function(u){if(adm()||YON[u]||u===me()){var p="mesajKutu/"+u+"/"+i.key+"/";up[p+"durum"]="giderildi";up[p+"gz"]=now;up[p+"gk"]=benAd()}});await yazG(db.ref().update(up))};
-  window.mesajAc=ac;window.arizaAc=function(n){neDe=n==="urun"?"urun":"mak";ac("ariza")};
+  window.mesajAc=ac;window.arizaAc=function(n){if(durdu===null)durdu=true;neDe=n==="urun"?"urun":"mak";ac("ariza")};
   /* v207: yardım asistanından «Yönetime sor» */
   window.yonetimeYaz=async function(m){basla();var Y=yonUidler();if(!Y.length){await new Promise(function(r){setTimeout(r,1500)});Y=yonUidler()}
     if(!Y.length&&!adm())throw new Error("Yönetici listesi henüz yok; birazdan tekrar deneyin.");

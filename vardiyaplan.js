@@ -67,7 +67,7 @@
   const hEk=()=>{const n=Math.round((W-buHafta())/(7*GMS));return n===0?"Bu hafta":n===1?"Gelecek hafta":n+" hafta sonra"};
   window.vardiyaTahta=async function(K){if(!isAdmin()||!K)return;kap=K;W=ekle(buHafta(),window.vpHafta?7:0);window.vpHafta=0;acik=true;K.innerHTML='<div class="mut" style="padding:6px">Yükleniyor…</div>';
     try{KUL=(await db.ref("kullanicilar").once("value")).val()||{};if(!P.tum)P.tum=(await db.ref("vardiya/plan").once("value")).val()||{};
-      if(!P.ay||!sab().length){const S={gunduz:{ad:"Gündüz",bas:"08:00",bit:"19:15"},gece:{ad:"Gece",bas:"19:15",bit:"08:00"}};await db.ref("vardiya/ayar/sablon").set(S);P.ay=Object.assign({},P.ay,{sablon:S})}}
+      if(!P.ay||!sab().length){const S={gunduz:{ad:"Gündüz",bas:"08:15",bit:"19:15"},gece:{ad:"Gece",bas:"19:15",bit:"08:00"}};await db.ref("vardiya/ayar/sablon").set(S);P.ay=Object.assign({},P.ay,{sablon:S})}}
     catch(e){K.innerHTML='<div class="err">Yüklenemedi: '+E(errText(e))+'</div>';return}
     K.innerHTML='<div class="vpH"><button type="button" class="ynB" data-vp="hg" aria-label="Önceki hafta">◀</button><div id="vpW"></div><button type="button" class="ynB" data-vp="hi" aria-label="Sonraki hafta">▶</button></div><div id="vpA"></div><div id="vpD"></div><div id="vpL"></div>'
       +'<details class="ynKu" id="vpSaat"><summary>⏰ Vardiya saatleri <small id="vpSaO"></small></summary><div id="vpSaI"></div></details>'

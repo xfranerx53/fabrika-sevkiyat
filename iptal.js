@@ -25,7 +25,7 @@
       +(el?'<label class="s">Üretilmiş, elde kalan mal varsa kg</label><input id="ipK" type="number" inputmode="decimal" min="0" step="any" placeholder="Yoksa boş bırakın">':"")+'<label class="s">Not (isteğe bağlı)</label><input id="ipT" maxlength="120" value="'+E(not||"")+'"><div class="err" id="ipE"></div>'
       +'<p class="mut" style="font-size:14px;margin:6px 0">Yöneticiye haber gider. Onaylayana kadar iş listede kalır.</p><div style="display:flex;gap:8px"><button type="button" class="btn b6" data-ipx>Vazgeç</button><button type="button" class="btn b5" data-ipok>❌ Yöneticiye bildir</button></div>';
     if(!d.open)d.showModal()}
-  async function tik(ev){const d=$("dIpt"),n=ev.target.closest("[data-ipn]");if(n){F.n=+n.dataset.ipn;d.querySelectorAll("[data-ipn]").forEach(b=>b.classList.toggle("on",b===n));$("ipE").textContent="";return}
+  async function tik(ev){const d=$("dIpt"),n=ev.target.closest("[data-ipn]");if(n){F.n=F.n===+n.dataset.ipn?-1:+n.dataset.ipn;d.querySelectorAll("[data-ipn]").forEach(b=>b.classList.toggle("on",+b.dataset.ipn===F.n));$("ipE").textContent="";return}
     if(ev.target.closest("[data-ipx]"))return d.close();const b=ev.target.closest("[data-ipok]");if(!b)return;
     if(F.n<0)return void($("ipE").textContent="Önce nedenini seçin.");const e=F.e,el=$("ipK")?parseFloat(String($("ipK").value).replace(",","."))||0:0;if(el<0)return void($("ipE").textContent="Kg eksi olamaz.");
     b.disabled=true;try{const c=await taze("isEmirleri/"+e.id);if(c===null)throw new Error("Bu iş emri silinmiş.");if(c&&(c.aktarildi||c.iptal))throw new Error("Bu iş zaten kapanmış.");if(c&&c.iptalIst)throw new Error("Az önce başka biri bildirmiş, yönetici cevabı bekleniyor.");

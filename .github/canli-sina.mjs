@@ -226,8 +226,8 @@ try {
   if (basBt) await C.evaluate(() => { const m = document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
   const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
-  /* v271: sade ekran + ↩ geri al (başla → geri al → yeniden başla → bitti → geri al) */
-  ok("Operatörde sade ekran açık, ayrıntılı liste kapalı", await C.evaluate(() => { const s = document.getElementById("sade"), l = document.getElementById("uList"); return !!s && s.offsetHeight > 0 && (!l || !l.offsetHeight) && document.querySelectorAll("#sade .sdG").length <= 2; }));
+  /* v271: ↩ geri al (başla → geri al → yeniden başla → bitti → geri al) */
+  ok("Operatörde iş listesi açık (sade ekran yok)", await C.evaluate(() => { const l = document.getElementById("uList"); return !document.getElementById("sade") && !!l && l.offsetHeight > 0; }));
   const ga = () => C.evaluate(() => { const b = document.querySelector("#gaB.on [data-ga]"); if (!b) return false; b.click(); return true; });
   const g1 = await ga(), g1s = await poll(async () => (await get("isEmirleri/" + J.j3 + "/bas/ekstruder")) === null, 8);
   ok("↩ Geri al: başlatma geri alındı (canlı kural)", g1 && g1s === true, JSON.stringify([g1, g1s]));

@@ -79,7 +79,7 @@
     else if(d.gec!=null){const g=Object.assign({},GEC[+d.gec]);F.u.push(g);ciz();git(F.u.length-1)}
     else if(d.sil!=null){const u=F.u[+d.sil];if((u.q||u.e||u.n)&&!confirm(TUR[u.k][0]+" fişten çıkarılsın mı?"))return;F.u.splice(+d.sil,1);ciz()}
     else if(t.closest("#tes")){F.tes=+d.v;ciz()}
-    else if(k.s){const u=F.u[+k.i],v=d.v;if(k.s==="bs")u.bs=+v;else if(k.s==="c"){u._dc=v==="Diğer";u.c=u._dc?"":v}else u[k.s]=u[k.s]===v&&k.s!=="m"?"":v;ciz()}});
+    else if(k.s){const u=F.u[+k.i],v=d.v;if(k.s==="bs"){if(u.bs===+v)delete u.bs;else u.bs=+v}else if(k.s==="c"){const on=t.getAttribute("aria-pressed")==="true";u._dc=!on&&v==="Diğer";u.c=on||u._dc?"":v}else u[k.s]=u[k.s]===v?"":v;ciz()}});
   $("form").addEventListener("input",e=>{const t=e.target,d=t.dataset;t.classList.remove("hatali");if(ust.includes(t.id))F[t.id]=t.value;
     else if(d.k){const u=F.u[+d.i];u[d.k]=["e","g","b","mk","q"].includes(d.k)?say(t.value):d.k==="br"?+t.value||undefined:t.value;const w=document.querySelector('[data-uy="'+d.i+'"]');if(w)w.classList.toggle("gz",!uyar(u))}kaydet()});
   function eksik(){const H=[],w=(el,m)=>{if(el)el.classList.add("hatali");H.push([el,m])};
