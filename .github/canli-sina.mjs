@@ -36,7 +36,7 @@ async function temizle() {
     const v = (await D.ref(kok).orderByKey().limitToLast(400).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) if (r && zz(r.musteri)) { await sil(kok + "/" + k, kok === "urunler" ? "urun" : "dosya"); for (const f of ["dosyaFoto", "fotoTam", "fotolar"]) await D.ref(f + "/" + k).remove().catch(() => { }); }
   }
-  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay", "yardimSoru"]) {
+  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay", "yardimSoru", "yonKarar", "yonBak"]) {
     const v = (await D.ref(kok).orderByKey().limitToLast(500).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) {
       const s = JSON.stringify(r || {});
@@ -48,7 +48,7 @@ async function temizle() {
   const b = (await D.ref("bildirim").once("value")).val() || {};
   for (const [kn, ic] of Object.entries(b)) for (const [k, r] of Object.entries(ic || {})) if (r && TUM_UID.includes(r.ku)) await sil(`bildirim/${kn}/${k}`, "diger");
   for (const u of TUM_UID) {
-    for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/", "vardiya/geldi/", "vardiya/plan/", "sevkSorumlulari/", "yoneticiListe/", "mesajKutu/", "mailImza/"]) await D.ref(y + u).remove().catch(() => { });
+    for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/", "vardiya/geldi/", "vardiya/plan/", "sevkSorumlulari/", "yoneticiListe/", "mesajKutu/", "mailImza/", "bildirim/u_"]) await D.ref(y + u).remove().catch(() => { });
     await admin.auth().deleteUser(u).then(() => n.kul++, () => { });
   }
   log(`🧹 Temizlik: iş emri ${n.is}, hazır ürün ${n.urun}, dosya ${n.dosya}, diğer kayıt ${n.diger}, test hesabı ${n.kul}`);
@@ -182,6 +182,17 @@ try {
   ok("Ödeme bekliyor işareti yazıldı", !!(await poll(async () => { const o = await get("isEmirleri/" + J.j5 + "/odeme"); return o && o.bekle === true; })));
   await A.evaluate(n => { tAks("odemealindi", window.isE.find(e => e.no === n)); return 1; }, NO.j5);
   ok("Ödeme alındı", !!(await poll(async () => { const o = await get("isEmirleri/" + J.j5 + "/odeme"); return o && o.bekle === false; })));
+  /* v281: 📋 Sizden beklenenler — teslim onayı tek dokunuş + ↩ geri al + karar kaydı; 🌅 sabah özeti sunucuda hazırlanıyor mu (metin herkese açık günlüğe YAZILMAZ) */
+  { const T1 = "zz-t1-" + RUN; await D.ref("urunler/" + T1).set({ musteri: `${ISARET} ${RUN}`, urun: "SINAMA", kg: 7, paket: 1, durum: "sevk_edildi", teslimEden: KUL.sof.ad, irsaliyeTarihi: Date.now(), ekleyen: KUL.adm.ad, ekleyenUid: UID.adm, eklenmeTarihi: Date.now() });
+    await A.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); BKL.ac(); return 1; });
+    const bas = () => A.evaluate(k => { const b = document.querySelector('#dBek [data-bk="tes"][data-k="tes_' + k + '"]'); if (!b) return false; b.click(); return true; }, T1);
+    const b1 = await poll(bas, 10), b2 = await poll(async () => (await get("urunler/" + T1)) === null && !!(await get("dosyalar/" + T1)), 10);
+    ok("📋 Sizden beklenenler: teslim tek dokunuşla onaylandı", b1 === true && b2 === true, JSON.stringify([b1, b2]));
+    const kr = await poll(async () => Object.values((await get("yonKarar")) || {}).some(x => x.uid === UID.adm && x.t === "tes"), 8); ok("Karar kaydı yazıldı (öteki yöneticiler görür)", kr === true, String(kr));
+    const g1 = await A.evaluate(() => { const b = document.querySelector("#gaB.on [data-ga]"); if (!b) return false; b.click(); return true; }), g2 = await poll(async () => { const v = await get("urunler/" + T1); return !!v && v.durum === "sevk_edildi" && (await get("dosyalar/" + T1)) === null; }, 10);
+    ok("↩ Teslim onayı geri alındı", g1 && g2 === true, JSON.stringify([g1, g2])); await D.ref("urunler/" + T1).remove();
+    const sb = await A.evaluate(async () => { try { const r = await window.bilIstek("/sabah", {}); return { ok: !!r.ok, s: ["beri:", "Bugün:", "Sizden beklenen:"].every(x => String(r.m || "").includes(x)), n: String(r.m || "").split("\n").length }; } catch (e) { return { ok: false, h: String(e.message).slice(0, 80) }; } });
+    ok("🌅 Sabah özeti sunucuda hazırlanıyor", sb.ok && sb.s, JSON.stringify(sb)); await A.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); return 1; }); }
   ok("Yönetici sayfasında JS hatası yok", A.hatalar.length === 0, A.hatalar.join(" | "));
 
   /* ===== B) YÖNETİCİ OLMAYAN DEPO GÖREVLİSİ ===== */
