@@ -15,8 +15,8 @@
   window.yazGeri=async function(up,m,id){const T={},iz=p=>{const v=oku(p);return/\/bas\/[a-z]+$/.test(p)?(v&&v.uid)||"":""},asm=x=>(isBulId(x)||{}).asama;Object.keys(up).forEach(p=>{const v=oku(p);if(v!==undefined)T[p]=v});await yazG(db.ref().update(up));
     const S={},A=asm(id);Object.keys(T).forEach(p=>{S[p]=/\/bas\/[a-z]+$/.test(p)?(up[p]&&up[p].uid)||"":""}); /* arada başkası değiştirdiyse üstüne yazılmaz */
     geriCubuk(m,async()=>{if(asm(id)!==A||Object.keys(T).some(p=>iz(p)!==S[p]))return toast("Bu iş az önce değişti, geri alınamadı.");const r=Object.assign({},T);hrkEk(r,id,{tur:"vazgec"});await yazG(db.ref().update(r));toast("↩ Geri alındı")})};
-  /* «Bitti»den dönüş: aşama ve aşama kaydı eski haline gelir, iş kaldığı yerden çalışır görünür; iki bölüme de haber gider */
-  window.ileriGeri=async function(id,kimden,kime){const e=isBulId(id);if(!e||e.asama!==kime||e.aktarildi)return toast("Bu iş az önce değişti, geri alınamadı. Yöneticinize söyleyin.");const up={};up["isEmirleri/"+id+"/asama"]=kimden;up["isEmirleri/"+id+"/log/"+kimden]=null;hrkEk(up,id,{tur:"geri",kimden:kime,kime:kimden});await yazG(db.ref().update(up));toast("↩ "+e.no+" geri alındı, iş yine sizde")};
+  /* «Bitti»den dönüş: aşama eski haline gelir, iş kaldığı yerden çalışır görünür; iki bölüme de haber gider. log/{aşama} SİLİNMEZ: kural, iş aşamadan çıkınca operatöre o kaydı yazdırmaz (v271 canlı sınamasında yakalandı); yeniden «Bitti» denince üstüne yazılır */
+  window.ileriGeri=async function(id,kimden,kime){const e=isBulId(id);if(!e||e.asama!==kime||e.aktarildi)return toast("Bu iş az önce değişti, geri alınamadı. Yöneticinize söyleyin.");const up={};up["isEmirleri/"+id+"/asama"]=kimden;hrkEk(up,id,{tur:"geri",kimden:kime,kime:kimden});await yazG(db.ref().update(up));toast("↩ "+e.no+" geri alındı, iş yine sizde")};
 
   /* ====================== OPERATÖR: SADE EKRAN ====================== */
   let tam=false,hepsi=false;

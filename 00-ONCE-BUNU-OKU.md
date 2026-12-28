@@ -28,7 +28,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (28.12.2026, v271)
+## Şu anki durum (28.12.2026, v272)
 - **SADELİK KURALI (sahip, 28.12.2026):** operatör ekranı (`sade.js`) tek iş + tek büyük düğmedir. Yeni özellik eklerken bu ekrana yeni düğme/kart KOYMA; ya fişin içine ya «🔍 Bütün işler ve arama»nın arkasına. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` ile geri alınabilir olmalı.
 - **MİKRO VERİSİ YOK (sahip, 28.12.2026):** program yalnız kendi içindekileri baz alır. Mikro'dan gelen alacak / ödeme / bakiye / çek / satış özeti gösterilmez (mikroozet.js silindi; geri istenirse git geçmişi v270). Cari listesi (ad, adres, telefon) duruyor. `mikroOzet` ve `cariBakiye` verisi silinmedi ama hiçbir ekran okumaz.
 Son eklenenler (ayrıntı PROJE-NOTLARI sonunda):
