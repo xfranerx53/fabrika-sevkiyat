@@ -1,6 +1,5 @@
-/* rehber.js — 👋 İLK GİRİŞTE KISA ANLATIM (v231)
-   Kişi programa bu telefonda ilk kez girince, YALNIZ kendi rolünün işini anlatan tek pencere çıkar («✓ Anladım»). Bir daha çıkmaz;
-   sonradan üst çubuktaki 📖 düğmesi, ⚙️ Ayarlar › «📖 Program nasıl kullanılır?» ya da ❓ Yardım ile açılır (v237). Yönetici istediği görevin anlatımını seçip görür. Yöneticiye kendiliğinden çıkmaz.
+/* rehber.js — 📖 PROGRAM NASIL KULLANILIR (v231, v275'ten beri kendiliğinden AÇILMAZ)
+   YALNIZ kişinin kendi rolünün işini anlatan tek pencere («✓ Anladım»). Üst çubuktaki 📖 «Nasıl?» düğmesi, ⚙️ Ayarlar › «📖 Program nasıl kullanılır?» ya da ❓ Yardım ile açılır (v237). Yönetici istediği görevin anlatımını seçip görür.
    + ⚙️ Ayarlar › «🌙 Gün özeti» (yönetici): ayarlar/gunOzet {acik, saat}; özeti bildirim sunucusu her akşam gönderir. */
 (function(){
   const S={
@@ -23,10 +22,7 @@
     $("rhOk").onclick=()=>d.close();if(!d.open)d.showModal()};
   /* v237: üst çubukta (✉️ 🔔 ⚙️ yanında) sabit 📖 düğmesi */
   {const c=$("bBell");if(c&&!$("bReh")){const b=document.createElement("button");b.type="button";b.id="bReh";b.className="btn b6 sm";b.textContent="📖";b.title="Program nasıl kullanılır?";b.setAttribute("aria-label",b.title);b.onclick=()=>rehberAc();c.parentNode.insertBefore(b,$("bMsj")||c)}}
-  let bak="";
-  setInterval(()=>{try{const u=user&&rec&&rec.onay===true?user.uid:"";if(!u||u===bak||window.KISI)return;
-    if($("vApp").classList.contains("hide")&&$("vMenu").classList.contains("hide"))return;bak=u;
-    if(isAdmin()||rec.kullanici==="magajan"||/^zz-/.test(u))return;const k=(window.IS_KONU&&IS_KONU(rec.rol)?"rehber2_":"rehber_")+u;if(localStorage.getItem(k))return; /* v249: operatör ve şoföre resimli anlatım bir kez daha çıkar */ localStorage.setItem(k,String(Date.now()));rehberAc(1)}catch(e){}},1200);
+  /* v275 (sahip, 28.12.2026): anlatım KİMSEYE kendiliğinden açılmaz; yalnız yukarıdaki «Nasıl?» düğmesi, ⚙️ Ayarlar ya da ❓ Yardım açar */
 
   /* ---------- ⚙️ Ayarlar › 🌙 Gün özeti ---------- */
   window.gunOzetAyar=async function(K){if(!K||!isAdmin())return;K.innerHTML='<p class="mut">Yükleniyor…</p>';

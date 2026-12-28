@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v274**
+**GÜNCEL SÜRÜM: v275**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -663,3 +663,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **28.12.2026 · v272 — düzeltme:** «Bitti» sonrası alttaki «↩ Geri al» operatörde canlı kurala takılıyordu (log/{aşama} silme izni yok); log artık silinmiyor, yalnız aşama geri döner (eski «Yanlış bastım» ile aynı yol).
 - **28.12.2026 · v273 — düzeltme:** «Bitti» geri alınınca iş yeniden «çalışıyor» görünür (`MK.surdur`: başlama bitişten sonraya taşınır, `ilk` ve geçen süre `calis` diliminde korunur); alttaki «↩ Geri al» ve 10 dakikalık «↩ Yanlış bastım» ikisi de kullanır.
 - **28.12.2026 · v274 — sahibin istekleri:** (1) v271'deki operatör «sade ekranı» TAMAMEN kaldırıldı («bu olmadı»), Üretim v270'teki hâline döndü; `sade.js` → `geri.js` (yalnız ↩ Geri al çubuğu). (2) Seçilene ikinci dokunuş seçimi kaldırır: arıza (makine, durum; neden işareti artık yazıdan hesaplanır, makine seçince kaybolmuyor), ürün sorunu (iş, sorun, durum), iptal nedeni, iş emrindeki hızlı teslim tarihi, müşteri sipariş fişi (renk, malzeme, baskı); durum boşsa göndermeden sorar. (3) Masterbatch KG sayılır: canlıda 13 kalem adet×25 → kg, adKg kalktı, 7 sayım hareketi de kg'ye çevrildi; yeni Masterbatch kalemi kg açılır; birimi değişmiş kalemin eski sayım taslağı yazılmaz. (4) İş planı «＋ İş ekle»: arama (`#plAra`; seri no, müşteri, iş adı, ürün, formül; başka makinedeki iş de çıkar, seçilirse taşınır), seçilenler altta. (5) Gündüz vardiyası 08:15–19:15 (gece 19:15–08:00 aynı).
+- **28.12.2026 · v275 — sahibin isteği:** 📖 «Nasıl?» anlatımı kimseye kendiliğinden açılmaz; yalnız üst çubuktaki düğme (ayrıca ⚙️ Ayarlar ve ❓ Yardım) açar (rehber.js'teki ilk giriş zamanlayıcısı kaldırıldı).
