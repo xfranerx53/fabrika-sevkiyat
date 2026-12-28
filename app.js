@@ -1847,26 +1847,28 @@ function kDetay(d){
   if(d.fotoTemiz)h+=ek("🧹 Fotoğraflar temizlendi · "+esc(dTam(d.fotoTemiz)));
   const n=+d.fotoSayi||0;
   if(n)h+=`<div class="acts s">${Array.from({length:n},(_,i)=>`<button class="btn b4" data-a="dfoto" data-p="fotolar/${i}" data-id="${id}">🖼️ Fotoğraf ${i+1}</button>`).join("")}</div>`;
+  {const y=+d.yapFotoSayi||0;if(y)h+=`<div class="acts s">${Array.from({length:y},(_,i)=>`<button class="btn b3" data-a="dfoto" data-p="yapFoto/${i}" data-id="${id}">📷 Yapınca ${i+1}</button>`).join("")}</div>`} /* v282 */
   if(isAdmin())h+=`<div class="acts"><button class="btn bgeri" data-a="dgeri" data-id="${id}">↩️ Dosyalardan çıkar</button><button class="btn b5" data-a="dsil" data-id="${id}">🗑️ Sil</button></div>`;
   return h+"</div>";
 }
 /* Yönetici: tamamlanan talimat / alınan tahsilatı Dosyalar bölümüne taşır (kaynak kayıt silinir, fotoğraflar dosyaFoto'ya gider) */
 async function kayitDosyala(yol,x,kaynak){
-  const L=Object.assign({},x);delete L.id;delete L.fotolar;
+  const L=Object.assign({},x);delete L.id;delete L.fotolar;delete L.yapFoto;
+  const Y=Object.values(x.yapFoto||{}).filter(f=>safeImg(f));if(Y.length)L.yapFotoSayi=Y.length; /* v282: «Yaptım» derken çekilenler */
   const F=(Array.isArray(x.fotolar)?x.fotolar:Object.values(x.fotolar||{})).filter(f=>safeImg(f));
   L.kaynak=kaynak;L.fotoSayi=F.length;
   L.onayTarihi=firebase.database.ServerValue.TIMESTAMP;L.onaylayan=ad();
   const up={["dosyalar/"+x.id]:L,[yol+"/"+x.id]:null};
-  if(F.length)up["dosyaFoto/"+x.id+"/fotolar"]=F;
+  if(F.length)up["dosyaFoto/"+x.id+"/fotolar"]=F;if(Y.length)up["dosyaFoto/"+x.id+"/yapFoto"]=Y;
   await db.ref().update(up);
   toast("✓ Dosyalar bölümüne eklendi");
 }
 async function kayitDosyadanCik(d){
   const yol=d.kaynak==="talimat"?"sevkTalimat":"tahsilatlar";
-  const s=await db.ref("dosyaFoto/"+d.id+"/fotolar").once("value"),v=s.val(),
+  const s=await db.ref("dosyaFoto/"+d.id).once("value"),P=s.val()||{},v=P.fotolar,Y=Object.values(P.yapFoto||{}).filter(f=>safeImg(f)),
     F=(Array.isArray(v)?v:Object.values(v||{})).filter(f=>safeImg(f)),R=Object.assign({},d);
-  ["id","kaynak","fotoSayi","onayTarihi","onaylayan"].forEach(k=>delete R[k]);
-  if(F.length)R.fotolar=F;
+  ["id","kaynak","fotoSayi","yapFotoSayi","onayTarihi","onaylayan"].forEach(k=>delete R[k]);
+  if(F.length)R.fotolar=F;if(Y.length)R.yapFoto=Y;
   await db.ref().update({[yol+"/"+d.id]:R,["dosyalar/"+d.id]:null,["dosyaFoto/"+d.id]:null});
   dAcik.delete(d.id);
   toast("Dosyalardan çıkarıldı, "+(d.kaynak==="talimat"?"Tamamlanan talimatlara":"Alınanlara")+" geri alındı");
@@ -1931,7 +1933,7 @@ async function dosFotoTemizle(){
   try{
     toast("Taranıyor…");
     const s=await db.ref("dosyalar").orderByChild("onayTarihi").endAt(kes).limitToLast(1000).once("value"),v=s.val()||{};
-    const ids=Object.keys(v).filter(k=>{const d=v[k];return !d.fotoTemiz&&(d.fotoVar||d.irsVar||+d.fotoSayi>0||(d.irsEk&&Object.keys(d.irsEk).length))});
+    const ids=Object.keys(v).filter(k=>{const d=v[k];return !d.fotoTemiz&&(d.fotoVar||d.irsVar||+d.fotoSayi>0||+d.yapFotoSayi>0||(d.irsEk&&Object.keys(d.irsEk).length))});
     if(!ids.length){toast("Temizlenecek fotoğraf yok.");return}
     /* v126: PDF'i indirilmemiş dosya varsa uyar ve seçenek sun */
     let P={};try{P=(await db.ref("dosyaPdf").once("value")).val()||{}}catch(e){}
@@ -1949,7 +1951,7 @@ async function dosFotoTemizle(){
       grp.forEach((id,j)=>{
         fotoAnahtarlar(FS[j]).forEach(k=>{up["fotoTam/"+k]=null;fk++});
         up["dosyaFoto/"+id]=null;
-        ["fotoVar","irsVar","fotoSayi","irsEk"].forEach(a=>{up["dosyalar/"+id+"/"+a]=null});
+        ["fotoVar","irsVar","fotoSayi","yapFotoSayi","irsEk"].forEach(a=>{up["dosyalar/"+id+"/"+a]=null});
         up["dosyalar/"+id+"/fotoTemiz"]=TSV();n++});
       await db.ref().update(up);
       toast("Temizleniyor… "+n+"/"+ids.length)}
@@ -2065,7 +2067,7 @@ async function pdfKayit(d,kutu){
     const ph=await tam([[v.fotolar,"Fotoğraf"],[v.foto,"Fotoğraf"]]);
     D.push({ph:ph.map(x=>({u:x.full,ad:x.ad})),bas:"Tahsilat — "+(d.cari||"-"),html:`<div class="pdfp"><div class="pdtag">${esc(TUR_AD.tahsilat)}</div><div class="pdh">TAHSİLAT — ${esc(d.cari||"-")}</div><table class="pdt">${sat("Tarih",trDate(dTarih(d)))}${sat("Firma / Kişi",d.cari)}${+d.nakit?sat("Nakit",fmt(d.nakit)+" ₺"):""}${+d.cek?sat("Çek",fmt(d.cek)+" ₺"):""}${sat("Toplam",fmt(kTut(d))+" ₺")}${sat("Makbuz no",d.makbuzNo)}${sat("Talep notu",d.not)}${sat("Not",d.alanNot)}${sat("Adres",(d.adresAd?d.adresAd+" · ":"")+(d.adres||""))}${sat("Talep eden",d.talepEden)}${sat("Tahsil eden",d.alan)}${sat("Tahsil zamanı",dTam(d.alinmaZaman))}${sat("Onaylayan",(d.onaylayan||"")+(d.onayTarihi?" · "+dTam(d.onayTarihi):""))}</table>${pNot(ph.length)}</div>`})}
   else if(t==="talimat"){
-    const ph=await tam([[v.fotolar,"Fotoğraf"],[v.foto,"Fotoğraf"]]);
+    const ph=await tam([[v.fotolar,"Fotoğraf"],[v.foto,"Fotoğraf"],[v.yapFoto,"Yapınca çekilen"]]);
     D.push({ph:ph.map(x=>({u:x.full,ad:x.ad})),bas:"Talimat — "+trDate(dTarih(d)),html:`<div class="pdfp"><div class="pdtag">${esc(TUR_AD.talimat)}</div><div class="pdh">TALİMAT — ${esc(trDate(dTarih(d)))}</div><table class="pdt"><tr><th>Talimat</th><td style="white-space:pre-wrap">${esc(d.metin||"")}</td></tr>${sat("Adres",(d.adresAd?d.adresAd+" · ":"")+(d.adres||""))}${sat("Yazan",(d.atayan||"")+(d.zaman?" · "+dTam(d.zaman):""))}${sat("Yapan",(d.yapan||"")+(d.yapilmaZaman?" · "+dTam(d.yapilmaZaman):""))}${sat("Onaylayan",(d.onaylayan||"")+(d.onayTarihi?" · "+dTam(d.onayTarihi):""))}</table>${pNot(ph.length)}</div>`})}
   else{
     const ph=await tam([[v.foto,"Etiket"],[v.fotolar,"Etiket"],[v.irsaliye,"İrsaliye"],[v.irsEkler,"İrsaliye"]]);

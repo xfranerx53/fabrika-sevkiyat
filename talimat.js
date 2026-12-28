@@ -1,6 +1,7 @@
 /* ===================== SEVKİYAT TALİMATLARI =====================
    Yönetici / Depo Görevlisi / Muhasebe sevkiyat sorumlularına iş (talimat) verir: "A fabrikasından masura alınacak".
    Sevkiyat sorumlusu kendine verilenleri (veya "herkese" verilenleri) görür ve "Yaptım" der.
+   v282 (sahibin isteği 28.12.2026): «Yaptım» derken fotoğraf eklenebilir (isteğe bağlı, en çok 6) → sevkTalimat/{id}/yapFoto; talimatla birlikte Dosyalar'a (dosyaFoto/{id}/yapFoto) ve PDF'e geçer.
    Veri yolu: sevkTalimat/{id}  (app.js'teki db, user, rec, isAdmin, $, esc, toast, errText ortak kullanılır) */
 (function(){
   var ref=null,yuk=false,L=[],FM=6,TF=[],sek="bek";
@@ -13,8 +14,8 @@
   var zm=function(t){return t?new Date(+t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Istanbul"}):""};
   var hedefTxt=function(x){return x.hedefUid==="*"?"Tüm sevkiyat sorumluları":(x.hedefAd||"?")};
 
-  var fl=function(x){var v=x.fotolar;return(Array.isArray(v)?v:Object.values(v||{})).filter(function(s){return typeof s==="string"&&s.indexOf("data:image/jpeg;base64,")===0})};
-  function fotoHtml(x){var f=fl(x);return f.length?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">'+f.map(function(s,i){return '<div class="fth"><img src="'+s+'" alt="Foto '+(i+1)+'" data-z="'+i+'" data-id="'+esc(x.id)+'" style="height:80px"></div>'}).join("")+'</div>':""}
+  var fl=function(x,y){var v=y?x.yapFoto:x.fotolar;return(Array.isArray(v)?v:Object.values(v||{})).filter(function(s){return typeof s==="string"&&s.indexOf("data:image/jpeg;base64,")===0})};
+  function fotoHtml(x,y){var f=fl(x,y);return f.length?(y?'<div class="sub" style="margin-top:6px;font-weight:700;color:#16a34a">📷 Yapınca çekilen</div>':"")+'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">'+f.map(function(s,i){return '<div class="fth"><img src="'+s+'" alt="Foto '+(i+1)+'" data-z="'+i+'"'+(y?' data-yf="1"':"")+' data-id="'+esc(x.id)+'" style="height:80px"></div>'}).join("")+'</div>':""}
   function adrHtml(x){if(!x.adres&&!x.haritaUrl)return"";
     return '<div class="sub" style="font-size:15px;color:#334155;margin-top:4px">📍 '+(x.adresAd?'<b>'+esc(x.adresAd)+'</b> · ':"")+esc(x.adres||"")+'</div><button class="btn b7 sm" style="width:auto;margin:4px 0 0" data-a="harita" data-id="'+esc(x.id)+'">🗺️ Harita / Yol tarifi</button>'}
   function kart(x,bitti){
@@ -27,7 +28,7 @@
     return '<div class="item c" style="border-left-color:'+(bitti?"#16a34a":"#f59e0b")+'">'+
       '<b style="font-size:17px;white-space:pre-wrap">'+(bitti?"✓ ":"")+esc(x.metin)+'</b>'+
       '<div class="sub">yazan: '+esc(x.atayan||"-")+' · '+esc(zm(x.zaman))+'</div>'+adrHtml(x)+fotoHtml(x)+
-      (bitti?'<div class="sub" style="color:#16a34a;font-weight:700">Yapan: '+esc(x.yapan||"-")+' · '+esc(zm(x.yapilmaZaman))+'</div>':'')+
+      (bitti?'<div class="sub" style="color:#16a34a;font-weight:700">Yapan: '+esc(x.yapan||"-")+' · '+esc(zm(x.yapilmaZaman))+'</div>'+fotoHtml(x,1):'')+
       (b?'<div>'+b+'</div>':'')+'</div>';
   }
   function ciz(){
@@ -44,6 +45,7 @@
       ?(acik.length?acik.map(function(x){return kart(x,false)}).join(""):'<div class="sub" style="padding:10px 0;text-align:center">Bekleyen talimat yok.</div>')
       :(bit.length?bit.map(function(x){return kart(x,true)}).join(""):'<div class="sub" style="padding:10px 0;text-align:center">Tamamlanan talimat yok.</div>');
   }
+  window.talSek=function(s){sek=s==="bit"?"bit":"bek";ciz()}; /* bildirimden: «talimat yapıldı» → Tamamlananlar */
   $("talTB").onclick=function(){sek="bek";ciz()};
   $("talTA").onclick=function(){sek="bit";ciz()};
   window.talBaslat=function(){
@@ -59,7 +61,7 @@
 
   $("talList").onclick=async function(e){
     var im=e.target.closest("img[data-z]");
-    if(im){var t=L.find(function(y){return y.id===im.dataset.id});if(t&&window.fvAc)window.fvAc(fl(t)[+im.dataset.z]);return}
+    if(im){var t=L.find(function(y){return y.id===im.dataset.id});if(t&&window.fvAc)window.fvAc(fl(t,im.dataset.yf)[+im.dataset.z]);return}
     var b=e.target.closest("button[data-a]");if(!b)return;
     var id=b.dataset.id,x=L.find(function(y){return y.id===id});if(!x)return;
     try{
@@ -67,7 +69,7 @@
       else if(b.dataset.a==="duzenle"){ac(x)}
       else if(b.dataset.a==="yap"){
         if(!yapabilir(x))return;
-        yapId=id;$("talOnMetin").textContent=x.metin||"";$("dTalOn").showModal(); /* onay ekranı: «Evet, yaptım» denmeden kayıt yazılmaz */
+        yapId=id;$("talOnMetin").textContent=x.metin||"";YF=fl(x,1).slice(0,FM);yfCiz();$("talOnE").textContent="";$("dTalOn").showModal(); /* onay ekranı: «Evet, yaptım» denmeden kayıt yazılmaz */
       }else if(b.dataset.a==="dosya"){
         if(!isAdmin())return;
         if(confirm("Bu talimat Dosyalar bölümüne taşınsın mı?\n(Tamamlananlar listesinden kalkar, Dosyalar'da görünür; yönetici geri çıkarabilir)"))await kayitDosyala("sevkTalimat",x,"talimat");
@@ -85,19 +87,28 @@
   };
 
   /* «Yaptım» onay penceresi (dTalOn) */
-  var yapId=null;
+  var yapId=null,YF=[],yfOku=0; /* YF: yapınca çekilen fotoğraflar; «geri al»dan sonra yeniden «Yaptım» denirse öncekiler hazır gelir */
+  function yfCiz(){$("talOnFG").innerHTML=YF.map(function(s,i){return '<div class="fth"><img src="'+s+'" alt="Foto '+(i+1)+'" data-z="'+i+'"><button type="button" class="fx" data-x="'+i+'" aria-label="Kaldır">✖</button></div>'}).join("");
+    $("talOnFS").textContent=yfOku>0?"Fotoğraf hazırlanıyor…":YF.length?YF.length+"/"+FM+" fotoğraf":"";$("talOnOk").disabled=yfOku>0;$("talOnOk").textContent=YF.length?"✓ Evet, yaptım (📷 "+YF.length+")":"✓ Evet, yaptım"}
+  async function kucSig(u,B){for(var i=0;i<B.length;i++){var d=await kucult(u,B[i]);if(!d||d.length<290000)return d}return""} /* kural: bir fotoğraf en çok 300.000 karakter */
+  function yfEkle(ev){var id=yapId,F=[].slice.call(ev.target.files);ev.target.value="";
+    F.forEach(function(f){yfOku++;var bit=function(d){yfOku--;if(id===yapId){if(d){if(YF.length<FM)YF.push(d);else toast("En fazla "+FM+" fotoğraf eklenebilir.")}else toast("Bu fotoğraf okunamadı, yeniden deneyin.")}yfCiz()};
+      var u=URL.createObjectURL(f);kucSig(u,[1100,900,720,560]).then(function(d){URL.revokeObjectURL(u);bit(d)},function(){URL.revokeObjectURL(u);bit("")})});yfCiz()}
+  ["talOnCam","talOnGal"].forEach(function(i){$(i).onchange=yfEkle});
+  $("talOnFG").onclick=function(e){var x=e.target.closest("[data-x]");if(x){YF.splice(+x.dataset.x,1);return yfCiz()}var z=e.target.closest("[data-z]");if(z&&window.fvAc)window.fvAc(YF[+z.dataset.z])};
   $("talOnX").onclick=function(){yapId=null;$("dTalOn").close()};
   $("talOnOk").onclick=async function(){
     var id=yapId,x=L.find(function(y){return y.id===id}),bt=$("talOnOk");
     if(!x||x.durum==="yapildi"||!yapabilir(x)){yapId=null;$("dTalOn").close();return}
-    bt.disabled=true;
+    bt.disabled=true;$("talOnX").disabled=true;$("talOnE").textContent="";
     try{
-      var u={};u["sevkTalimat/"+id+"/durum"]="yapildi";u["sevkTalimat/"+id+"/yapan"]=String((rec&&rec.ad)||"?").slice(0,100);u["sevkTalimat/"+id+"/yapanUid"]=user.uid;u["sevkTalimat/"+id+"/yapilmaZaman"]=firebase.database.ServerValue.TIMESTAMP; /* sunucu saati */
+      var F=YF.slice(0,FM);if(F.length)bt.textContent="Kaydediliyor…";await durBak("sevkTalimat/"+id,"bekliyor","yapan");F=F.length?await fotoHazirla(F):null;
+      var u={};u["sevkTalimat/"+id+"/durum"]="yapildi";u["sevkTalimat/"+id+"/yapFoto"]=F;u["sevkTalimat/"+id+"/yapan"]=String((rec&&rec.ad)||"?").slice(0,100);u["sevkTalimat/"+id+"/yapanUid"]=user.uid;u["sevkTalimat/"+id+"/yapilmaZaman"]=firebase.database.ServerValue.TIMESTAMP; /* sunucu saati */
       await durBak("sevkTalimat/"+id,"bekliyor","yapan");await db.ref().update(u);
       yapId=null;$("dTalOn").close();toast("✓ Talimat yapıldı olarak işaretlendi");
-      if(window.bil)bil(["u_"+(x.atayanUid||""),"yon"],{t:"talimat",ik:"✅",b:"✅ Talimat yapıldı — "+String((rec&&rec.ad)||""),m:String(x.metin||"").slice(0,200),git:"tal"});
-    }catch(err){toast(errText(err))}
-    bt.disabled=false;
+      if(window.bil)bil(["u_"+(x.atayanUid||""),"yon"],{t:"talimat",ik:"✅",b:"✅ Talimat yapıldı — "+String((rec&&rec.ad)||""),m:String(x.metin||"").slice(0,200)+(F?" · 📷 "+F.length+" fotoğraf":""),git:"tal",r:"bit"});
+    }catch(err){$("talOnE").textContent=errText(err)}
+    $("talOnX").disabled=false;yfCiz();
   };
 
   function fCiz(){
