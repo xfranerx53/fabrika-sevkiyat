@@ -24,13 +24,15 @@
   {const c=$("bBell");if(c&&!$("bReh")){const b=document.createElement("button");b.type="button";b.id="bReh";b.className="btn b6 sm";b.textContent="📖";b.title="Program nasıl kullanılır?";b.setAttribute("aria-label",b.title);b.onclick=()=>rehberAc();c.parentNode.insertBefore(b,$("bMsj")||c)}}
   /* v275 (sahip, 28.12.2026): anlatım KİMSEYE kendiliğinden açılmaz; yalnız yukarıdaki «Nasıl?» düğmesi, ⚙️ Ayarlar ya da ❓ Yardım açar */
 
-  /* ---------- ⚙️ Ayarlar › 🌙 Gün özeti ---------- */
-  window.gunOzetAyar=async function(K){if(!K||!isAdmin())return;K.innerHTML='<p class="mut">Yükleniyor…</p>';
-    let a=null;try{a=(await db.ref("ayarlar/gunOzet").once("value")).val()}catch(e){}a=a||{};const acik=a.acik!==false,saat=/^\d\d:\d\d$/.test(a.saat||"")?a.saat:"18:30";
-    K.innerHTML='<p class="mut" style="font-size:14px;margin:0 0 8px">Her akşam yöneticilere tek bildirim gelir: açılan iş emri, biten aşamalar, depoya giren, teslim edilen, tahsilat, geciken işler, arıza ve programı kaç kişinin açtığı. Hiç hareket olmayan günde gönderilmez.</p>'+
-      '<label class="chip" style="display:flex;padding:8px 10px;margin:0 0 10px"><input type="checkbox" id="goA"'+(acik?" checked":"")+' style="width:auto;margin:0 8px 0 0"> Her akşam gönder</label>'+
-      '<label style="font-size:14px">Saat<input type="time" id="goS" value="'+esc(saat)+'"></label><div class="err" id="goE"></div><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn b3" id="goK" style="margin:0">💾 Kaydet</button><button type="button" class="btn b6" id="goD" style="margin:0">📨 Şimdi bana gönder</button></div>';
-    $("goK").onclick=async function(){const s=$("goS").value;if(!s){$("goE").textContent="Saat yazın.";return}this.disabled=true;$("goE").textContent="";
-      try{await db.ref("ayarlar/gunOzet").update({acik:$("goA").checked,saat:s.slice(0,5),kim:ad().slice(0,100),z:Date.now()});toast($("goA").checked?"✓ Gün özeti her akşam "+s.slice(0,5)+"'da gelecek":"✓ Gün özeti kapatıldı")}catch(e){$("goE").textContent=errText(e)}this.disabled=false};
-    $("goD").onclick=async function(){this.disabled=true;$("goE").textContent="";try{const r=await window.bilIstek("/ozet",{});toast(r&&r.tel?"✓ Gönderildi: 🔔 ve telefonunuza":"✓ Gönderildi: 🔔 listenize düştü")}catch(e){$("goE").textContent="Gönderilemedi: "+errText(e)}this.disabled=false}};
+  /* ---------- ⚙️ Ayarlar › 🌅 Sabah özeti (v281) · 🌙 Gün özeti ---------- */
+  const OZ={sabah:{y:"sabahOzet",s:"08:45",u:"/sabah",l:"Hafta içi her sabah gönder",on:"hafta içi her sabah",ad:"Sabah özeti",a:"Hafta içi her sabah yöneticilere tek bildirim gelir: dünden beri biten işler ve teslimler, bugün çıkacaklar, takılan işler, vardiyaya gelmeyenler, sizden beklenenler, azalan malzeme ve programın sağlık kontrolü. Dokununca «📋 Sizden beklenenler» listesi açılır."},
+    gun:{y:"gunOzet",s:"18:30",u:"/ozet",l:"Her akşam gönder",on:"her akşam",ad:"Gün özeti",a:"Her akşam yöneticilere tek bildirim gelir: açılan iş emri, biten aşamalar, depoya giren, teslim edilen, tahsilat, geciken işler, arıza ve programı kaç kişinin açtığı. Hiç hareket olmayan günde gönderilmez."}};
+  window.gunOzetAyar=async function(K,tur){if(!K||!isAdmin())return;const o=OZ[tur==="sabah"?"sabah":"gun"],q=n=>K.querySelector("[data-go="+n+"]");K.innerHTML='<p class="mut">Yükleniyor…</p>';
+    let a=null;try{a=(await db.ref("ayarlar/"+o.y).once("value")).val()}catch(e){}a=a||{};const acik=a.acik!==false,saat=/^\d\d:\d\d$/.test(a.saat||"")?a.saat:o.s;
+    K.innerHTML='<p class="mut" style="font-size:14px;margin:0 0 8px">'+o.a+'</p>'+
+      '<label class="chip" style="display:flex;padding:8px 10px;margin:0 0 10px"><input type="checkbox" data-go="A"'+(acik?" checked":"")+' style="width:auto;margin:0 8px 0 0"> '+o.l+'</label>'+
+      '<label style="font-size:14px">Saat<input type="time" data-go="S" value="'+esc(saat)+'"></label><div class="err" data-go="E"></div><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn b3" data-go="K" style="margin:0">💾 Kaydet</button><button type="button" class="btn b6" data-go="D" style="margin:0">📨 Şimdi bana gönder</button></div>';
+    q("K").onclick=async function(){const s=q("S").value;if(!s){q("E").textContent="Saat yazın.";return}this.disabled=true;q("E").textContent="";
+      try{await db.ref("ayarlar/"+o.y).update({acik:q("A").checked,saat:s.slice(0,5),kim:ad().slice(0,100),z:Date.now()});toast(q("A").checked?"✓ "+o.ad+" "+o.on+" "+s.slice(0,5)+"'da gelecek":"✓ "+o.ad+" kapatıldı")}catch(e){q("E").textContent=errText(e)}this.disabled=false};
+    q("D").onclick=async function(){this.disabled=true;q("E").textContent="";try{const r=await window.bilIstek(o.u,{});toast(r&&r.tel?"✓ Gönderildi: 🔔 ve telefonunuza":"✓ Gönderildi: 🔔 listenize düştü")}catch(e){q("E").textContent="Gönderilemedi: "+errText(e)}this.disabled=false}};
 })();

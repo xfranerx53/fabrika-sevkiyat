@@ -266,6 +266,7 @@
       if(g==="kul"){if(isAdmin()&&window.ayarAc)ayarAc("kul");return}
       if(g==="plan"){if(isAdmin()&&window.PLN)PLN.ac();return}
       if(g==="vrd"){if(isAdmin()&&window.yonAc){window.vpHafta=1;yonAc("ayar","vrd")}return}
+      if(g==="bek"){if(isAdmin()&&window.BKL)BKL.ac();else if(x.r&&isVeriGor())qrIsle(x.r,1);return} /* v281 */
       if(g==="pano"){if(isAdmin()&&window.panoAc)panoAc();return}
       if(g==="yz"){if(window.yzAc)yzAc();return}
       if(g==="mak"){if(window.makPanelAc)makPanelAc();return}
@@ -423,7 +424,7 @@
   /* günde bir kez, açılışta: «bugün sizi bekleyenler» özeti */
   async function gunlukHatirlat(){
     try{
-      if(!user||!rec||rec.onay!==true)return;
+      if(!user||!rec||rec.onay!==true||isAdmin())return; /* v281: yöneticide «📋 Sizden beklenenler» şeridi var */
       var gun=new Date().toISOString().slice(0,10),ak="bilHat_"+me();
       if(localStorage.getItem(ak)===gun)return;
       var H=(await hatirlatmalar()).filter(function(x){return x.ik!=="💾"});

@@ -337,6 +337,19 @@ if (islem === "komut") {
   }
 }
 
+/* ---------------- 🩺 SABAH KONTROLÜNÜN SONUCU (v281) ----------------
+   Her sabah Claude'un «MAG sabah kontrolü» görevi sonucu ÖZEL depoya yazar: mag-yonetim/fabrika-sevkiyat/sabah-kontrol.json {gun:"YYYY-AA-GG", durum:"tamam"|"sorun", metin}.
+   Bu işlem YALNIZ ayarlar/sabahKontrol'ü yazar (başka hiçbir yola dokunamaz); sabah özeti (bildirim sunucusu saYaz) ve «Sizden beklenenler» listesi gösterir. Herkese açık log'a metin yazılmaz. */
+if (islem === "sabah-yaz") {
+  const T = env("YONETIM_TOKEN"); if (!T || !env("SA")) { log("❌ YONETIM_TOKEN / Firebase anahtarı yok"); process.exit(1); }
+  const r = await fetch("https://api.github.com/repos/xfranerx53/mag-yonetim/contents/fabrika-sevkiyat/sabah-kontrol.json", { headers: { Authorization: "Bearer " + T, "User-Agent": "mag-yonetim", Accept: "application/vnd.github+json" } });
+  if (!r.ok) { log("❌ sabah-kontrol.json okunamadı:", r.status); process.exit(1); }
+  const v = JSON.parse(Buffer.from((await r.json()).content, "base64").toString("utf8")), bugun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  if (v.gun !== bugun || !["tamam", "sorun"].includes(v.durum)) { log("❌ sabah-kontrol.json bugüne ait değil ya da durum yanlış (tamam | sorun)"); process.exit(1); }
+  await admin.database().ref("ayarlar/sabahKontrol").set({ z: admin.database.ServerValue.TIMESTAMP, durum: v.durum, metin: String(v.metin || "").replace(/\s+/g, " ").slice(0, 200) });
+  log("✅ Sabah kontrolü sonucu programa yazıldı");
+}
+
 /* ---------------- 📍 Harita linkinden konum (v137/v138) — fabrika-konum ve adres-konum ortak ---------------- */
 const koordBul = s => { s = String(s || ""); try { s = decodeURIComponent(s); } catch (e) { }
   const ok = (a, b) => (isFinite(+a) && isFinite(+b) && Math.abs(+a) <= 90 && Math.abs(+b) <= 180 && (+a || +b)) ? { lat: +a, lon: +b } : null; let m;

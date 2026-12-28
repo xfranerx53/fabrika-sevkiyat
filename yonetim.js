@@ -104,9 +104,9 @@
   $("ynAyL").addEventListener("toggle",e=>{const c=e.target;if(c.open&&c.classList.contains("ynC")&&window.ayarYukle)ayarYukle(c)},true);
   function ayarSuz(){const q=kc($("ynAQ").value);$("ynAyL").querySelectorAll(".ynC").forEach(c=>c.classList.toggle("hide",!!q&&!q.split(/\s+/).every(w=>c.dataset.ara.includes(w))))}
   $("ynAQ").oninput=ayarSuz;
-  async function durumlar(){const g=p=>db.ref(p).once("value").then(s=>s.val()).catch(()=>null),[s,o,v,y]=await Promise.all([g("ayarlar/stokSayim"),g("ayarlar/gunOzet"),g("vardiya/plan"),g("ayarlar/yedek")]);
+  async function durumlar(){const g=p=>db.ref(p).once("value").then(s=>s.val()).catch(()=>null),[s,o,v,y,sb]=await Promise.all([g("ayarlar/stokSayim"),g("ayarlar/gunOzet"),g("vardiya/plan"),g("ayarlar/yedek"),g("ayarlar/sabahOzet")]);
     const yaz=(k,t,c)=>{const e=q$('[data-ay="'+k+'"] [data-dur]');if(e){e.textContent=t;e.className=c||""}};
-    yaz("say",window.sayimOzet?sayimOzet(s):"",s&&s.acik===false?"":"ye");yaz("ozt",o&&o.acik===false?"Kapalı":"Her akşam "+((o&&o.saat)||"18:30"),o&&o.acik===false?"":"ye");
+    yaz("say",window.sayimOzet?sayimOzet(s):"",s&&s.acik===false?"":"ye");yaz("ozs",sb&&sb.acik===false?"Kapalı":"Hafta içi "+((sb&&sb.saat)||"08:45"),sb&&sb.acik===false?"":"ye");yaz("ozt",o&&o.acik===false?"Kapalı":"Her akşam "+((o&&o.saat)||"18:30"),o&&o.acik===false?"":"ye");
     {const n=Object.keys(v||{}).length;yaz("vrd",n?n+" kişi tanımlı":"Henüz tanımlanmadı",n?"ye":"kr")}yaz("yed",y&&y.zaman?"Son: "+otrYon.zm(+y.zaman):"Yedek yok",y&&y.zaman?"ye":"kr");if(BL)yaz("sun",BL.size+" kişinin telefonunda çalışıyor","ye")}
 
   /* ---------- 🔍 HER ŞEYİ ARA ---------- */
