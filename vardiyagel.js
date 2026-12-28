@@ -23,7 +23,7 @@
   function kalan(){const as=vr();if(!as)return[];return isE.filter(j=>{const b=calisiyorMu(j,as);return!!b&&b.uid!==kim&&!ayni(b)}).sort((a,b)=>+MK.basl(a,as).z-+MK.basl(b,as).z)}
   /* iş planında makinesi varsa yalnız o makineler (v269) */
   function aday(){const as=vr(),M=window.PLN?PLN.makinem():[];return kalan().filter(j=>!M.length||M.includes(MK.isMak(j,as)))}
-  const sorMu=()=>{const K=kalan();return K.length>0&&(vr()==="kesim"||K.length>1||aday().length!==K.length)};
+  const sorMu=()=>{const K=kalan();return K.length>0&&(vr()==="kesim"||new Set(K.map(j=>MK.isMak(j,vr())||j.id)).size>1||aday().length!==K.length)};
   /* bu yazımla birlikte «geldi» de işlenir (▶ Başladım diyen zaten gelmiştir) */
   function isaretle(up){if(vr()&&!geldiMi())up["vardiya/geldi/"+user.uid]={z:TS(),k:String(rec.ad||"?").slice(0,100)}}
   async function al(L,as,KP,mks){as=as||vr();KP=KP||[];if(mesgul)return;mesgul=true;

@@ -8,8 +8,9 @@
     if(!d.showModal)return res(confirm([o.b,o.a].concat(o.u||[]).filter(Boolean).join("\n")));
     d.innerHTML=(o.v?'<div class="soV">'+o.v+'</div>':'')+(o.b?'<div class="soB">'+esc(o.b)+'</div>':'')+(o.a?'<div class="soA">'+esc(o.a)+'</div>':'')
       +(o.u&&o.u.length?'<div class="soU"><b>⚠️ '+esc(o.ub||"Dikkat")+'</b>'+o.u.map(function(x){return'<span>☐ '+esc(x)+'</span>'}).join("")+'</div>':'')
+      +(o.y?'<button type="button" class="btn b2 soY" data-sor="yan">'+esc(o.y)+'</button>':'') /* v284: üçüncü seçenek → "yan" döner */
       +'<div class="soD"><button type="button" class="btn b6" data-sor="hayir"><i>✕</i>'+esc(o.h||"Hayır")+'</button><button type="button" class="btn '+(o.kr?"b5":"soE")+'" data-sor="evet"><i>✓</i>'+esc(o.e||"Evet")+'</button></div>';
-    d.onclick=function(ev){var b=ev.target.closest&&ev.target.closest("[data-sor]");if(!b)return;c=b.dataset.sor==="evet";d.close()};
+    d.onclick=function(ev){var b=ev.target.closest&&ev.target.closest("[data-sor]");if(!b)return;c=b.dataset.sor==="yan"?"yan":b.dataset.sor==="evet";d.close()};
     d.addEventListener("close",function(){d.remove();res(c)});document.body.appendChild(d);d.showModal()})};
   var par=function(k){var t=String((typeof ASL!=="undefined"&&ASL[k])||k),i=t.indexOf(" ");return i>0?[t.slice(0,i),t.slice(i+1)]:["📋",t]};
   var kutu=function(k,s){var p=par(k);return'<div class="soK'+(s?" "+s:"")+'"><i>'+p[0]+'</i><b>'+esc(p[1])+'</b></div>'};
