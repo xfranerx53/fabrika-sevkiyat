@@ -240,6 +240,7 @@ try {
   const as1 = await poll(async () => { const a = await get("isEmirleri/" + J.j3 + "/asama"); return a !== as0 && a; }, 8); await bekle(600);
   const g2 = as1 ? await ga() : false, as2 = await poll(async () => (await get("isEmirleri/" + J.j3 + "/asama")) === as0, 8);
   ok("↩ Geri al: «Bitti» geri alındı, iş yine operatörde (canlı kural)", !!as1 && g2 && as2 === true, JSON.stringify([as0, as1, g2, as2]));
+  ok("Geri alınan iş «çalışıyor» görünüyor", await C.evaluate(id => !!calisiyorMu(isE.find(e => e.id === id)), J.j3));
   /* v238: ❓ yardım asistanı yöneticiye «yetkiniz yok» demez, operatöre fiyat/silme yetkisi varmış gibi anlatmaz */
   const yrd = pg => pg.evaluate(async () => { try { const t = await firebase.auth().currentUser.getIdToken(), r = await sunucuIste("/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "yanlış girilen ürünü geri alma", dil: "tr", bolum: "", ekran: "", gecmis: [] }) }); return await r.json(); } catch (e) { return { hata: String(e.message || e) }; } });
   const y1 = await yrd(A); if (y1 && y1.hata) console.log("⚠ yardım asistanı cevap vermedi: " + y1.hata);

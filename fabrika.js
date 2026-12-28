@@ -50,6 +50,8 @@
   window.calisanOzet=function(L){return(L||[]).reduce(function(t,j){return t.concat(calAs(j).map(function(a){return[j,a]}))},[]).map(function(q){var j=q[0],a=q[1],b=basl(j,a),m=mBul(isMak(j,a));return{j:j,m:m,as:a,er:a!==j.asama,ad:m?m.ad:"Makine seçilmemiş",sure:gecen(b.ilk||b.z),k:b.k||"",z:+b.z,uid:b.uid}}).sort(function(a,b){return a.z-b.z})};
   function basYeni(ek){var o={z:TS(),uid:me(),k:benAd()},v=window.VP&&VP.benimId&&VP.benimId();if(v)o.v=v;return Object.assign(o,ek||{})}
   function dilim(up,j,T,n){var b=basl(j,T);if(!b||!b.uid)return null;var o={z0:+b.z,z1:TS(),uid:b.uid,k:String(b.k||"?").slice(0,100),n:n},y="isEmirleri/"+j.id+"/calis/"+T+"/"+db.ref("isEmirleri/"+j.id+"/calis/"+T).push().key;if(b.v)o.v=b.v;up[y]=o;return y}
+  /* v273: «Bitti» geri alınınca iş kaldığı yerden çalışır görünsün: bitiş kaydı (log) silinemediği için başlama ondan sonraya taşınır, ilk başlama saati ve geçen süre korunur */
+  function surdur(up,j,T){var b=j.bas&&j.bas[T];if(!b||!b.uid||!(+b.z>0))return;var o={z0:+b.z,z1:TS(),uid:b.uid,k:String(b.k||"?").slice(0,100),n:"b"};if(b.v)o.v=b.v;var y="isEmirleri/"+j.id+"/";up[y+"calis/"+T+"/"+db.ref(y+"calis/"+T).push().key]=o;up[y+"bas/"+T]=Object.assign({},b,{z:TS(),ilk:+b.ilk||+b.z})}
   async function basla(j,m,T0){var T=T0||j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&isMak(o,T)===m&&window.calisiyorMu(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
     if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
     if(x){up["isEmirleri/"+x.id+"/bas/"+T]=null;dilim(up,x,T,"b")}if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]=basYeni(T!==j.asama?{er:true}:null);if(T!==j.asama)hrkEk(up,j.id,{tur:"erken",kime:T});if(window.VG)VG.isaretle(up);
@@ -278,5 +280,5 @@
   setInterval(tik,2500);
   setTimeout(function(){try{if(typeof isListele==="function")isListele()}catch(x){}},1500); /* liste bu dosyadan önce çizildiyse makine çubuğu için yeniden çiz */
   window.vardiyaTeslimAc=teslimAc;
-  window.MK={erkenOlur:function(j,T){return erkenOlur(j,T)},calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
+  window.MK={surdur:surdur,erkenOlur:function(j,T){return erkenOlur(j,T)},calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
 })();
