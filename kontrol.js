@@ -57,6 +57,17 @@ for (const f of jsler) {
 }
 if (!hatalar.length) iyi("Tüm .js dosyalarında yazım hatası yok (" + jsler.length + " dosya)");
 
+// ---------- v285: açılış kurtarma + yedek ----------
+{
+  const ix = oku("index.html"), ilk = (ix.match(/<script[^>]*src="([^"?]+)/) || [])[1];
+  if (ilk !== "acilis.js") hata("index.html'de İLK betik acilis.js olmalı (şu an: " + ilk + ")");
+  if (!/window\.__acildi=1;[^\n]*$/.test(oku("app.js").trimEnd())) hata("app.js'in son satırı «window.__acildi=1» olmalı (yoksa program açılmamış sayılır)");
+  const fb = [...ix.matchAll(/src="(lib\/firebase-[^"]+)"/g)].map((m) => m[1]), pd = oku(".github/pdf-yedek.mjs"), re = /lib\\\/firebase-\(app\|auth\|database\)/;
+  if (fb.length !== 3 || !fb.every((f) => var_mi(f) && /^lib\/firebase-(app|auth|database)-[\d.]+\.js$/.test(f))) hata("Firebase dosyalarının adı/yeri değişmiş: .github/pdf-yedek.mjs ve sw.js de güncellenmeli");
+  else if (!re.test(pd)) hata("pdf-yedek.mjs sahte Firebase'i lib/ klasöründen vermiyor (PDF yedeği durur)");
+  else iyi("Açılış kurtarma ve PDF yedeği bağlantısı yerinde");
+}
+
 // ---------- 2-3-4. index.html / sw.js ----------
 const html = oku("index.html");
 const sw = oku("sw.js");

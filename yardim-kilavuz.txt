@@ -154,7 +154,8 @@ Sürüm v284 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - «Kaydedilemedi», «PERMISSION_DENIED», «yetkiniz yok»: o işlem için yetkiniz yok ya da iş başka aşamaya geçmiş. Sayfayı yenileyin; tekrar olursa yöneticiye ✉️ ile yazın.
 - «İnternet yok» şeridi: kayıtlarınız telefonda saklanır, internet gelince gider.
 - Bildirim gelmiyor: 🔔 › Telefon bildirimlerini aç; telefon ayarlarından bildirim izni verin.
-- Program eski görünüyor / açılmıyor: «⟳ Sayfayı yenile» ya da uygulamayı kapatıp açın. Yeni sürüm gelince kendiliğinden yenilenir.
+- Program eski görünüyor / açılmıyor: «⟳ Sayfayı yenile» ya da uygulamayı kapatıp açın. Ekranda «Program açılıyor… yeniden deneniyor» yazıyorsa bekleyin, internet gelince kendiliğinden açılır; beklemek istemezseniz «↻ Yeniden dene». Altta «⚠️ Program eksik açıldı» çıkarsa «↻ Yeniden aç»a basın.
+- Yeni sürüm: altta «🆕 Uygulamanın yeni sürümü hazır» çıkınca «⟳ Şimdi yenile»ye basın. Program 10 dakikadan uzun arkada kaldıysa ve yarım işiniz yoksa açınca kendiliğinden yenilenir.
 - Yanlış işi ilerlettim: yöneticiye ✉️ ile yazın, o geri alır.
 - YÖNETİCİ yanlış girilen / yanlış ilerletilen kaydı kendisi geri alır: (1) iş kartı › «⋯ Diğer işlemler» › «↩️ Geri al» (bir önceki aşama). (2) 🛡️ YÖNETİCİ PANELİ › «🕘 Geçmiş»: herkesin yaptığı işlemler; yanında «↩ Geri al» (toplu yapılan işlem de tek seferde geri döner). (3) Sevkiyat › HAZIR ÜRÜN kartı › «↩️ İş emrine geri al». (4) Silinen kayıt: 🛡️ YÖNETİCİ PANELİ › 🕘 Geçmiş › «🗑️ Çöp kutusu» › «♻️ Geri yükle».
 - İş emrindeki fiyatı yalnız yönetici ve muhasebe görür; operatörün telefonuna fiyat gönderilmez.
