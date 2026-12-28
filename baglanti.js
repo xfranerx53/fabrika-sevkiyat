@@ -103,7 +103,7 @@
       http("Veritabanı (https)",u+"/.json?shallow=true&limitToFirst=1"),
       sok("Veritabanı (WebSocket)"),
       http("Giriş sunucusu","https://identitytoolkit.googleapis.com/"),
-      http("Firebase dosyaları","https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js")
+      http("Firebase dosyaları","lib/firebase-app-8.10.1.js")
     ]).then(function(r){alert("BAĞLANTI TANISI\n\n"+L.concat(r).join("\n"))});
   }
 
