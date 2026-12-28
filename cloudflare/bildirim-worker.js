@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v269
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v276
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -606,7 +606,7 @@ async function ekZaman(env) {
    Kişinin programındaki 🔔 listesine (bildirim/u_<uid>) yazılır; kayıtlı telefonu varsa telefona da gider. Anahtar güne bağlı: iki kez çalışsa da tek bildirim. */
 const SAY_ROL = { "Ekstruder Operatörü": "ekstruder", "Matbaa Operatörü": "baski", "Kesim Operatörü": "kesim", "Sevkiyat Sorumlusu": "sevk" };
 const SAY_AD = { ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim", sevk: "Sevkiyat", yon: "Yönetici (hammadde)" }; /* v243: hammaddeyi (granül) YALNIZ yönetici sayar */
-const SAY_NE = { sevk: "Streç kolisi ve streç masuralarını" };
+const SAY_NE = { sevk: "Streç filmleri, boş streç kolilerini ve masuraları" }; /* v276: satış ürünlerindeki STREÇ FİLM de sevkiyatın sayımında (sahibin isteği 28.12.2026) */
 const SAY_GECE = ["ekstruder", "baski", "kesim"]; /* vardiya planı girilmemişse gece sayması beklenen bölümler */
 const SAY_GEC = 3 * 60; /* saat kaçarsa en çok bu kadar dakika sonra yine gönderilir */
 function sayAyar(v) {

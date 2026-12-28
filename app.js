@@ -191,7 +191,7 @@ const modGor0=m=>yAcik()||(iz(m)!==undefined?iz(m):!!(yRol()&&yRol().mod.include
    stokSay = yalnız miktar (sayım, giriş, çıkış): operatör ve Sevkiyat Sorumlusu yalnız KENDİ bölümünün kalemlerinde. Sipariş/tedarikçi/düzenleme yok. rules.json stokKalem/$id/mik ile aynı. */
 const OP_BOLUM={"Ekstruder Operatörü":"ekstruder","Matbaa Operatörü":"baski","Kesim Operatörü":"kesim","Sevkiyat Sorumlusu":"sevk"};
 const stokTam=()=>modGor0("stok"),stokBolum=()=>(rec&&OP_BOLUM[rec.rol])||null;
-/* v241: SEVKİYAT da artık yalnız kendi kalemlerini görür ve sayar (bolum «sevk»: palet streç kolileri, streç masuraları — sahibin isteği 24.12.2026; 30'luk kraft 25.12'de kesime geçti; hammadde/granül v243'te yöneticiye geçti) */
+/* v241: SEVKİYAT da artık yalnız kendi kalemlerini görür ve sayar (bolum «sevk»: palet streç kolileri, streç masuraları — sahibin isteği 24.12.2026; v276: satış ürünlerindeki STREÇ FİLM de, 28.12.2026; 30'luk kraft 25.12'de kesime geçti; hammadde/granül v243'te yöneticiye geçti) */
 const stokSay=()=>!stokTam()&&!!rec&&rec.onay===true&&iz("stok")!==false&&!!stokBolum();
 const sofor=()=>!isAdmin()&&!!rec&&rec.rol==="Sevkiyat Sorumlusu";
 const modGor=m=>m==="stok"?(stokTam()||stokSay()):m==="mal"?isAdmin():m==="dos"?((modGor0("sevk")&&!sofor())||modGor0("rap")):modGor0(m);
@@ -1010,7 +1010,7 @@ const UN=[["adet","Adet"],["koli","Koli"],["paket","Paket"],["rulo","Rulo"],["ma
 /* v220: STOK LİSTELERİ — grup: "sarf" (kullandığımız) | "satis" (alıp ya da üretip sattığımız); bolum: sayımını yapan (ekstruder|baski|kesim|sevk|yon). Kalemde yazılı değilse kategoriden bulunur. */
 const SGRUP={sarf:"🏭 SARF MALZEME",satis:"🛒 SATIŞ ÜRÜNLERİ"},SBOLUM={ekstruder:"Ekstruder",baski:"Matbaa",kesim:"Kesim",sevk:"Sevkiyat",yon:"Yönetici"};
 /* v243: hammadde (granül) sayımını YALNIZ yöneticiler yapar (bolum «yon»); muhasebe/depo bu kalemleri görür, sipariş gelince girişini yapar ama sayamaz */
-const SKAT={"hammadde (granül)":["sarf","yon"],"masterbatch":["sarf","ekstruder"],"mürekkep":["sarf","baski"],"vernik":["sarf","baski"],"alkol":["sarf","baski"],"koli":["sarf","kesim"],"masura":["sarf","kesim"],"palet":["sarf","kesim"]};
+const SKAT={"hammadde (granül)":["sarf","yon"],"masterbatch":["sarf","ekstruder"],"mürekkep":["sarf","baski"],"vernik":["sarf","baski"],"alkol":["sarf","baski"],"koli":["sarf","kesim"],"masura":["sarf","kesim"],"palet":["sarf","kesim"],"streç film":["satis","sevk"]};
 const katAnh=c=>String(c||"").trim().toLocaleLowerCase("tr");
 /* v241: bir kategorinin kalemlerini farklı bölümler sayabilir (KOLİ: kesim + sevkiyat) → yeni kalem için önce tablo, yoksa kategorideki çoğunluk */
 const katBilgi=c=>{const a=katAnh(c);if(SKAT[a])return SKAT[a];const n={};if(a)sKalem.forEach(x=>{if(x.grup&&katAnh(x.kategori)===a){const k=x.grup+"|"+(x.bolum||"");n[k]=(n[k]||0)+1}});const e=Object.keys(n).sort((x,y)=>n[y]-n[x])[0];return e?e.split("|"):["satis",""]};
