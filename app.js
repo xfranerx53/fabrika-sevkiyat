@@ -255,10 +255,12 @@ $("lu").onclick=async()=>{const k=kadDuz($("lk").value),E=$("eG"),B=$("lu");E.st
   try{ok=(await sunucuIste("/sifre-unuttum",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({k})})).ok}catch(_){}
   E.style.color=ok?"#15803d":"";E.textContent=ok?"✓ Yöneticinize haber verildi. Size yeni bir şifre söyleyecek; o şifreyle buradan girin.":"Haber gönderilemedi. İnternetinizi kontrol edin ya da yöneticinizi arayın.";
   setTimeout(()=>{B.disabled=false},ok?60000:3000)};
-$("bG").onclick=async()=>{$("eG").style.color="";
+/* v279: Enter ile giriş (düğme formun «gönder» düğmesi). Kullanıcı adında Enter, şifre boşsa şifreye geçer; giriş sürerken ikinci kez gönderilmez */
+let girS=0;
+async function girisYap(){if(girS)return;$("eG").style.color="";
   const k=kadDuz($("lk").value),p=$("lp").value;$("eG").textContent="";
-  if(!k||!p){$("eG").textContent="Kullanıcı adı ve şifre girin.";return}
-  const rem=$("lb").checked;
+  if(!k||!p){if(k&&document.activeElement===$("lk")){$("lp").focus();return}$("eG").textContent="Kullanıcı adı ve şifre girin.";$(k?"lp":"lk").focus();return}
+  const rem=$("lb").checked;girS=1;$("bG").disabled=true;
   try{
     try{localStorage.setItem("otrYeni","1")}catch(_){} /* v174: gerçek giriş → oturum kaydı sunucu zamanıyla açılır */
     await auth.setPersistence(rem?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
@@ -267,8 +269,8 @@ $("bG").onclick=async()=>{$("eG").style.color="";
     if(sifreZayif(p.trim(),k))setTimeout(sifreOner,6000);
     try{if(rem){localStorage.setItem("hatirla_k",k);localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","1")}else{localStorage.removeItem("hatirla_k");localStorage.removeItem("hatirla_p");localStorage.setItem("hatirla_on","0")}}catch(_){}
     if(!rem)$("lp").value=""
-  }catch(e){$("eG").textContent=errText(e)}
-};
+  }catch(e){$("eG").textContent=errText(e)}finally{girS=0;$("bG").disabled=false}
+}
 async function sifreOner(){if(!user||!rec||rec.onay!==true)return;if(document.querySelector("dialog[open]"))return setTimeout(sifreOner,8000);
   if(await sor({v:'<span style="font-size:56px">🔑</span>',b:"Şifreniz kolay tahmin edilir",a:"Başkası sizin adınıza girebilir. Şimdi değiştirmek ister misiniz?",e:"Değiştir",h:"Sonra"}))sifreAc(null,"")}
 /* v257: etiketteki karekodu fabrika dışından (müşteri) okutan, giriş ekranı yerine bilgi görür. Çalışan «Fabrika çalışanıyım» ile girer; açık oturumu olan bunu hiç görmez */
@@ -277,7 +279,7 @@ window.qrMusteri=()=>!$("lMus").classList.contains("hide")&&!$("vLogin").classLi
 $("lCal").onclick=()=>{window.__cal=1;musEkran();$("lk").focus()};
 ["lk","lp"].forEach(i=>$(i).addEventListener("input",()=>{$("eG").style.color=""}));
 $("lpG").onclick=()=>{const i=$("lp"),g=i.type==="password";i.type=g?"text":"password";$("lpG").classList.toggle("on",g);$("lpG").setAttribute("aria-label",g?"Şifreyi gizle":"Şifreyi göster")};
-$("fG").addEventListener("submit",e=>{e.preventDefault();$("bG").click()});
+$("fG").addEventListener("submit",e=>{e.preventDefault();girisYap()});
 try{
   const on=localStorage.getItem("hatirla_on"),k0=localStorage.getItem("hatirla_k");
   if(on==="0")$("lb").checked=false;
@@ -867,6 +869,8 @@ function sfHata(er){const m=(er&&er.message)||"",c=(er&&er.code)||"";
   return errText(er)}
 $("bSf").onclick=()=>sifreAc(null,"");
 $("sfIptal").onclick=()=>$("dSf").close();
+/* v279: Enter → sıradaki şifre kutusu, sonuncuda Kaydet */
+["sfEski","sfYeni","sfYeni2"].forEach((i,n,L)=>$(i).addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();n<2?$(L[n+1]).focus():$("sfOk").disabled||$("sfOk").click()}));
 $("sfOk").onclick=async()=>{
   const y=$("sfYeni").value,y2=$("sfYeni2").value,e=$("sfE");e.textContent="";
   if(!y){e.textContent="Yeni şifre yazın.";return}
