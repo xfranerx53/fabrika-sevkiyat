@@ -54,8 +54,8 @@
   function surdur(up,j,T){var b=j.bas&&j.bas[T];if(!b||!b.uid||!(+b.z>0))return;var o={z0:+b.z,z1:TS(),uid:b.uid,k:String(b.k||"?").slice(0,100),n:"b"};if(b.v)o.v=b.v;var y="isEmirleri/"+j.id+"/";up[y+"calis/"+T+"/"+db.ref(y+"calis/"+T).push().key]=o;up[y+"bas/"+T]=Object.assign({},b,{z:TS(),ilk:+b.ilk||+b.z})}
   async function basla(j,m,T0){var T=T0||j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&isMak(o,T)===m&&window.calisiyorMu(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
     if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
-    if(x){up["isEmirleri/"+x.id+"/bas/"+T]=null;dilim(up,x,T,"b")}if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]=basYeni(T!==j.asama?{er:true}:null);if(T!==j.asama)hrkEk(up,j.id,{tur:"erken",kime:T});if(window.VG)VG.isaretle(up);
-    try{await yazGeri(up,"▶ "+j.no+" başladı"+(ma?" · "+ma:""),j.id);ustGoster(j.id)}catch(er){toast(hata(er))}}
+    if(x){up["isEmirleri/"+x.id+"/bas/"+T]=null;dilim(up,x,T,"b")}if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]=basYeni(T!==j.asama?{er:true}:null);if(T!==j.asama)hrkEk(up,j.id,{tur:"erken",kime:T});var ilkMi=window.VG&&VG.geldiMi&&!VG.geldiMi();if(window.VG)VG.isaretle(up);
+    try{await yazGeri(up,"▶ "+j.no+" başladı"+(ma?" · "+ma:""),j.id);ustGoster(j.id);if(ilkMi)setTimeout(VG.basladi,900)}catch(er){toast(hata(er))}}
   async function durdur(j,T0){var T=T0||j.asama;if(!await sor({v:sorResim(isMak(j,T)?"makine/"+isMak(j,T)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;var up={};up["isEmirleri/"+j.id+"/bas/"+T]=null;dilim(up,j,T,"b");try{await yazGeri(up,"⏸ "+j.no+" beklemeye alındı",j.id)}catch(er){toast(hata(er))}}
   function secili(as){try{return localStorage.getItem("makinem_"+as)||""}catch(x){return""}}
   function seciliYaz(as,v){try{localStorage.setItem("makinem_"+as,v)}catch(x){}}
@@ -280,5 +280,5 @@
   setInterval(tik,2500);
   setTimeout(function(){try{if(typeof isListele==="function")isListele()}catch(x){}},1500); /* liste bu dosyadan önce çizildiyse makine çubuğu için yeniden çiz */
   window.vardiyaTeslimAc=teslimAc;
-  window.MK={surdur:surdur,calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
+  window.MK={makinemYaz:seciliYaz,surdur:surdur,calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
 })();

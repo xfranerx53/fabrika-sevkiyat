@@ -343,7 +343,7 @@
   }
   function izinIste(){
     if(!("Notification" in window))return toast("Bu tarayıcı bildirim desteklemiyor.");
-    Notification.requestPermission().then(function(p){telDurum();if(p==="granted"){toast("✓ Telefon bildirimleri açıldı");telBildir({b:"🔔 Bildirimler açık",m:"Size gelen işler burada görünecek.",key:""});pushKur(true)}else toast("Bildirim izni verilmedi.")})}
+    return Notification.requestPermission().then(function(p){telDurum();if(p==="granted"){toast("✓ Telefon bildirimleri açıldı");telBildir({b:"🔔 Bildirimler açık",m:"Size gelen işler burada görünecek.",key:""});pushKur(true)}else toast("Bildirim izni verilmedi.");return p})}
   $("bdTelAc").onclick=izinIste;window.bilIzinIste=izinIste;
   /* yönetici: sunucu adresi */
   $("bdPushK").onclick=function(){

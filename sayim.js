@@ -44,19 +44,16 @@
         const t="<b>"+gBas(g)+(g.bugun?"":"eksik")+"</b><br>"+(ben?"<b>Hammadde (granül) sayımı sizde.</b> ":"")+(ek.some(b=>!ben||b!=="yon")?"Bekleyen: "+esc(ek.filter(b=>!ben||b!=="yon").map(b=>b==="yon"?"Yönetici (hammadde)":SBOLUM[b]).join(", ")):"");
         if(g.bugun||ben)m=kutu(g.bugun?"mavi":"sari",t,say||'<button type="button" class="btn b2 sm" data-say="git">Stoğu aç</button>');
         s=kutu(g.bugun?"mavi":"sari",t,say+(isAdmin()&&ek.length>(ben?1:0)?'<button type="button" class="btn b2 sm" data-say="hatirlat">🔔 Hatırlat</button>':""))}}
-    const iz=kurGerek()||(izinGerek()?kutu("sari","<b>🔔 Telefonunuza bildirim gelsin mi?</b><br>Size iş gelince haber verir. Uygulama kapalıyken de gelir.",'<button type="button" class="btn b3 sm" data-say="izin">Aç</button><button type="button" class="srtX" data-say="sus" aria-label="Şimdi değil">✕</button>'):"");
+    const iz=kurGerek(); /* v277: «bildirim gelsin mi» şeridi yerine açılışta pencere (bilizin.js) */
     koy(yer("srtUr","pUr"),(anaBolum()?iz:"")+(so?"":u));if(so)m=s=u;
     {const pv=$("pSevk");if(pv&&(so||$("srtSev")))koy(yer("srtSev",pv),so?u:"")} /* v239: sayım şeridi şoförün Sevkiyat ekranında da */
     const mw=document.querySelector("#vMenu .menuWrap");koy(mw&&yer("srtMenu",mw,mw.querySelector(".menuBtn")),iz+m);
     const sb=$("sSayB");koy(sb&&yer("srtStok",sb.parentNode,sb),s)}
-  function izinGerek(){try{return!window.KISI&&"Notification"in window&&Notification.permission==="default"&&!!window.PushManager&&!!window.bilIzinIste&&Date.now()-(+localStorage.getItem("bilSus")||0)>3*864e5}catch(e){return false}}
   /* v247: telefonda tarayıcıdan girmiş ama kurmamış → «Kur» (kur.js; Android'de tek düğme, iPhone'da resimli adımlar) */
   function kurGerek(){try{if(window.KISI||!window.kurGerekli||!kurGerekli()||Date.now()-(+localStorage.getItem("kurSus")||0)<3*864e5)return"";
     return kutu("mavi","<b>📲 Programı telefonunuza kurun</b><br>Ana ekrandan tek dokunuşla açılır, iş gelince telefon haber verir.",'<button type="button" class="btn b3 sm" data-say="kur">Kur</button><button type="button" class="srtX" data-say="kursus" aria-label="Şimdi değil">✕</button>')}catch(e){return""}}
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-say]");if(!b)return;const k=b.dataset.say;
     if(k==="ac"||k==="git")return sayimGit();if(k==="yon")return sayimGit(1);
-    if(k==="izin"){bilIzinIste();setTimeout(ciz,4000);return}
-    if(k==="sus"){try{localStorage.setItem("bilSus",Date.now())}catch(x){}ciz();return}
     if(k==="kur"){if(window.kurAc)kurAc();return}
     if(k==="kursus"){try{localStorage.setItem("kurSus",Date.now())}catch(x){}ciz();return}
     if(k==="hatirlat")hatirlat(b)});

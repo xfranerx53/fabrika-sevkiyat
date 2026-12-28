@@ -2,7 +2,11 @@
    Vardiya değişince iş makinede kalır, başındaki kişi değişir. Eskiden giden «Beklet», gelen «Başladım» demek zorundaydı.
    Operatör Üretim'e girince en üstte tek düğme görür; dokununca bölümünde ÖNCEKİ vardiyadan çalışan iş onun üzerine geçer (fabrika.js bas/calis).
    · Saate bakılmaz (mesai esnek, vardiyalar düzensiz değişir): düğme, kişi en son 16 saatten eski bir zamanda bastıysa görünür.
-   · Bir makine çalışıyorsa tek dokunuş yeter. Birden çoksa hangisinin başında olduğunu fotoğraftan seçer.
+   · v277 (sahip, 28.12.2026: «kesimde aynı kişi farklı makinelere bakıyor; gündüz Esmak çalıştı, gece kapatılacak, Rulo çalışacak»): çalışan iş körlemesine devredilmez.
+     KESİM'de her zaman, öteki bölümlerde birden çok makine çalışıyorsa iki kısa soru sorulur:
+       1) Bu vardiyada hangi makinedesiniz? (bölümün bütün makineleri; iş planındaki makinesi, ekstruder/matbaada çalışanlar hazır seçili)
+       2) Seçmediği ama önceki vardiyadan çalışır görünen makine: ⏸ Kapalı (iş beklemeye alınır, giden kişinin süresi yazılır) / ⚙️ Çalışıyor (dokunulmaz, başkası devralır). Boş bırakılabilir.
+     Ekstruder ve matbaada tek makine çalışıyorsa eskisi gibi tek dokunuş yeter.
    · Aynı vardiyadaki arkadaşının işi önerilmez (bas.v = vardiya). Karttaki «🙋 Bu işi devral» ile yine alınabilir.
    · Basmayı unutursa sorun olmaz: işi kim bitirdiyse, kg onun vardiyasının başından itibaren ona yazılır (fabrika.js pay).
    · Giden kişi hiçbir şey yapmaz. Altta 15 sn «↩ Geri al».
@@ -14,43 +18,60 @@
   const yuklu=()=>typeof iAkt!=="undefined"&&iAkt[MK.benimAs()]!==undefined;
   const geldiMi=()=>!!(G&&+G.z>0&&Date.now()-G.z<TAZE);
   const mk=j=>MK.mBul(MK.isMak(j,vr()));
-  /* önceki vardiyadan çalışan işler */
-  function aday(){const as=vr(),v=window.VP&&VP.benimId?VP.benimId():null;if(!as)return[];
-    const M=window.PLN?PLN.makinem():[]; /* v269: iş planında makinesi varsa yalnız o makineler */
-    return isE.filter(j=>{const b=calisiyorMu(j,as);if(b&&M.length&&!M.includes(MK.isMak(j,as)))return false;return!!b&&b.uid!==kim&&!(b.v&&v&&b.v===v&&calisMs(+b.z)<14*SA)}).sort((a,b)=>+MK.basl(a,as).z-+MK.basl(b,as).z)}
+  /* bölümde çalışan işler: ben değil, bu vardiyadaki arkadaşım da değil → önceki vardiyadan kalan */
+  const ayni=b=>{const v=window.VP&&VP.benimId?VP.benimId():null;return!!(b.v&&v&&b.v===v&&calisMs(+b.z)<14*SA)};
+  function kalan(){const as=vr();if(!as)return[];return isE.filter(j=>{const b=calisiyorMu(j,as);return!!b&&b.uid!==kim&&!ayni(b)}).sort((a,b)=>+MK.basl(a,as).z-+MK.basl(b,as).z)}
+  /* iş planında makinesi varsa yalnız o makineler (v269) */
+  function aday(){const as=vr(),M=window.PLN?PLN.makinem():[];return kalan().filter(j=>!M.length||M.includes(MK.isMak(j,as)))}
+  const sorMu=()=>{const K=kalan();return K.length>0&&(vr()==="kesim"||K.length>1||aday().length!==K.length)};
   /* bu yazımla birlikte «geldi» de işlenir (▶ Başladım diyen zaten gelmiştir) */
   function isaretle(up){if(vr()&&!geldiMi())up["vardiya/geldi/"+user.uid]={z:TS(),k:String(rec.ad||"?").slice(0,100)}}
-  async function al(L,as){as=as||vr();if(mesgul)return;mesgul=true;
+  async function al(L,as,KP,mks){as=as||vr();KP=KP||[];if(mesgul)return;mesgul=true;
     try{const up={},Y=[],eskiG=G||null,once=!geldiMi();
       for(const j of L){const b=calisiyorMu(j,as);if(!b)continue;const t=await taze("isEmirleri/"+j.id+"/bas/"+as);if(t===null||t&&t.uid===user.uid||t&&+t.z!==+b.z)continue;
         const seg=MK.dilim(up,j,as,"d");up["isEmirleri/"+j.id+"/bas/"+as]=MK.basYeni(Object.assign({ilk:+b.ilk||+b.z,o:b.uid},b.er&&j.asama!==as?{er:true}:{}));hrkEk(up,j.id,{tur:"devral"});
         const e={z:+b.z,uid:b.uid,k:b.k};["v","ilk","o","er"].forEach(x=>{if(b[x])e[x]=b[x]});Y.push({id:j.id,no:j.no,mu:j.musteri||"",as,eski:e,seg})}
+      /* ⏸ makine kapatıldı: iş beklemeye alınır, giden kişinin çalışması dilim olarak kalır */
+      const Z=[];for(const j of KP){const b=calisiyorMu(j,as);if(!b)continue;const t=await taze("isEmirleri/"+j.id+"/bas/"+as);if(t===null||t&&+t.z!==+b.z)continue;const seg=MK.dilim(up,j,as,"b");up["isEmirleri/"+j.id+"/bas/"+as]=null;hrkEk(up,j.id,{tur:"kapali"});const e={z:+b.z,uid:b.uid,k:b.k};["v","ilk","o","er"].forEach(x=>{if(b[x])e[x]=b[x]});Z.push({id:j.id,no:j.no,as,eski:e,seg,kapali:1})}
       isaretle(up);if(!Object.keys(up).length){toast(L.length?"Bu işi az önce başkası aldı ya da iş bitti.":"✓ Hoş geldiniz");return}
-      await yazG(db.ref().update(up));SON=Y.length?{t:Date.now(),L:Y,g:once?eskiG:undefined}:null;if(Y.length&&window.geriCubuk)geriCubuk("✓ "+Y.map(x=>x.no).join(", ")+" artık sizde",geri);
-      if(Y.length)MK.ustGoster(Y[0].id);else toast(L.length?"Seçtiğiniz işi az önce başkası aldı ya da iş bitti.":(()=>{const s=window.PLN&&PLN.sonraki();return s?"✓ Hoş geldiniz. Sıradaki işiniz: "+s.no+" · "+(s.musteri||"-"):"✓ Hoş geldiniz. İşinizi seçip «▶ Başladım» deyin."})())}
+      await yazG(db.ref().update(up));SON=Y.length||Z.length?{t:Date.now(),L:Y.concat(Z),g:once?eskiG:undefined}:null;if(SON&&window.geriCubuk)geriCubuk([Y.length?"✓ "+Y.map(x=>x.no).join(", ")+" artık sizde":"",Z.length?"⏸ "+Z.map(x=>x.no).join(", ")+" beklemede":""].filter(Boolean).join(" · "),geri);
+      if(mks&&mks.length&&MK.makinemYaz){MK.makinemYaz(as,mks.length===1?mks[0]:"");isListele()}
+      if(Y.length)MK.ustGoster(Y[0].id);else if(mks&&mks.length===1&&bekleyen(mks[0]))MK.ustGoster(bekleyen(mks[0]).id);else if(!Z.length)toast(L.length?"Seçtiğiniz işi az önce başkası aldı ya da iş bitti.":(()=>{const s=window.PLN&&PLN.sonraki();return s?"✓ Hoş geldiniz. Sıradaki işiniz: "+s.no+" · "+(s.musteri||"-"):"✓ Hoş geldiniz. İşinizi seçip «▶ Başladım» deyin."})())}
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ciz()}}
   async function geri(){if(!SON||mesgul)return;mesgul=true;
-    try{const up={};for(const x of SON.L){const t=await taze("isEmirleri/"+x.id+"/bas/"+x.as);if(!t||t.uid!==user.uid)continue;up["isEmirleri/"+x.id+"/bas/"+x.as]=x.eski;if(x.seg)up[x.seg]=null;hrkEk(up,x.id,{tur:"devralx"})}
+    try{const up={};for(const x of SON.L){const t=await taze("isEmirleri/"+x.id+"/bas/"+x.as);if(x.kapali?t!==null&&t!==undefined:!t||t.uid!==user.uid)continue;up["isEmirleri/"+x.id+"/bas/"+x.as]=x.eski;if(x.seg)up[x.seg]=null;hrkEk(up,x.id,{tur:x.kapali?"vazgec":"devralx"})}
       if(SON.g!==undefined)up["vardiya/geldi/"+user.uid]=SON.g;if(Object.keys(up).length)await yazG(db.ref().update(up));SON=null;toast("↩ Geri alındı")}
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ciz()}}
 
-  /* ---------- birden çok makine: hangisinin başında? ---------- */
-  function secAc(C){let d=$("dVg");if(!d){d=document.createElement("dialog");d.id="dVg";document.body.appendChild(d)}const S=new Set();
-    const c=()=>{d.innerHTML='<h3>Hangi makinenin başındasınız?</h3><div class="vgG">'+C.map(j=>{const b=MK.basl(j,vr()),m=mk(j);return'<button type="button" data-vgs="'+E(j.id)+'" class="'+(S.has(j.id)?"on":"")+'" aria-pressed="'+S.has(j.id)+'">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🏭</i>')+'<b>'+(S.has(j.id)?"✓ ":"")+E(m?m.ad:"Makine seçilmemiş")+'</b><small>'+E(j.no+" · "+(j.musteri||"-"))+'</small><small>'+E(kisa(b.k)+" · "+MK.gecen(b.ilk||b.z))+'</small></button>'}).join("")+'</div>'
-      +'<button type="button" class="btn b3" data-vgt="1">'+(S.size?"✓ Seçtiğimi devral"+(S.size>1?" ("+S.size+")":""):"✓ Hepsi bende ("+C.length+")")+'</button><button type="button" class="btn b6" data-vgt="0">Hiçbiri, başka işe başlayacağım</button>'};
-    d.onclick=ev=>{const s=ev.target.closest("[data-vgs]"),t=ev.target.closest("[data-vgt]");if(s){S.has(s.dataset.vgs)?S.delete(s.dataset.vgs):S.add(s.dataset.vgs);c()}else if(t){d.close();al(t.dataset.vgt==="0"?[]:C.filter(j=>!S.size||S.has(j.id)))}};
-    c();if(!d.open)d.showModal();d.scrollTop=0}
+  /* ---------- 1) hangi makinedesiniz? → 2) kalan makineler ne durumda? ---------- */
+  /* makinede sırada bekleyen iş (yarım kalan önce) */
+  function bekleyen(m){const as=vr(),L=isE.filter(j=>j.asama===as&&!j.aktarildi&&!j.iptal&&!(j.fason&&j.fason.aktif)&&MK.isMak(j,as)===m&&!calisiyorMu(j,as)),s=j=>(j.calis&&j.calis[as]?0:1e6)+(+((j.plan||{})[as]||{}).s||1e3);return L.sort((a,b)=>s(a)-s(b))[0]}
+  const dlg=()=>{let d=$("dVg");if(!d){d=document.createElement("dialog");d.id="dVg";document.body.appendChild(d)}return d},ac=d=>{if(!d.open)d.showModal();d.scrollTop=0},kn=j=>kisa((MK.basl(j,vr())||{}).k);
+  function secAc(){const as=vr(),d=dlg(),M=(window.MAKINELER||[]).filter(x=>x.as===as),K0=kalan(),P=window.PLN?PLN.makinem():[],S=new Set(P.length?P:as==="kesim"?[]:K0.map(j=>MK.isMak(j,as)||"?"+j.id));
+    const c=()=>{const K=kalan(),bos=K.filter(j=>!MK.isMak(j,as)),kt=(id,img,ad,L,kp)=>'<button type="button" data-vgs="'+E(id)+'" class="'+(S.has(id)?"on":"")+(kp?" kp":"")+'" aria-pressed="'+S.has(id)+'"'+(kp?" disabled":"")+'>'+img+'<b>'+(S.has(id)?"✓ ":"")+E(ad)+'</b>'+L.map(x=>'<small>'+x+'</small>').join("")+'</button>';
+      d.innerHTML='<h3>Bu vardiyada hangi makinedesiniz?</h3><p class="mut" style="margin:2px 0 0">Çalışacağınız makineye dokunun. Birden çok seçebilirsiniz.</p><div class="vgG">'+M.map(x=>{const J=isE.filter(j=>MK.isMak(j,as)===x.id&&calisiyorMu(j,as)),o=J.find(j=>!K.includes(j)&&MK.basl(j,as).uid!==kim),b=bekleyen(x.id);if(o)S.delete(x.id);
+        return kt(x.id,'<img src="makine/'+x.id+'.jpg" alt="">',x.ad,o?["👤 "+E(kn(o))+" bu makinede"]:J.length?J.map(j=>"⚙️ "+E(j.no+" · "+kn(j))+" çalıştırıyordu"):[b?"⏸ Bekleyen: "+E(b.no):"Şu an çalışmıyor"],!!o)}).join("")
+        +bos.map(j=>kt("?"+j.id,'<i>🏭</i>',"Makine seçilmemiş",["⚙️ "+E(j.no+" · "+kn(j))+" çalıştırıyordu"])).join("")+'</div>'
+        +'<button type="button" class="btn b3" data-vgt="1"'+(S.size?"":" disabled")+'>✓ Devam'+(S.size>1?" ("+S.size+" makine)":"")+'</button><button type="button" class="btn b6" data-vgt="0">Henüz belli değil</button>'};
+    d.onclick=ev=>{const s=ev.target.closest("[data-vgs]"),t=ev.target.closest("[data-vgt]");if(s&&!s.disabled){S.has(s.dataset.vgs)?S.delete(s.dataset.vgs):S.add(s.dataset.vgs);const y=d.scrollTop;c();d.scrollTop=y}
+      else if(t&&!t.disabled){if(t.dataset.vgt==="0")S.clear();const K=kalan(),B=K.filter(j=>S.has(MK.isMak(j,as)||"?"+j.id));durumAc(K.filter(j=>!B.includes(j)),Z=>al(B,as,Z,[...S].filter(x=>x[0]!=="?")))}};c();ac(d)}
+  /* 2) kimsenin seçmediği, çalışır görünen makineler */
+  function durumAc(K,son){const d=dlg();if(!K.length){if(d.open)d.close();return son([])}const D={};
+    const c=()=>{d.innerHTML='<h3>'+(K.length>1?"Şu makineler":"Şu makine")+' ne durumda?</h3><p class="mut" style="margin:2px 0 0">Kapalıysa iş beklemeye alınır, önceki arkadaşınızın çalışması kaydedilir. Bilmiyorsanız boş bırakın.</p>'+K.map(j=>{const m=mk(j);return'<div class="vgD">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🏭</i>')+'<div><b>'+E(m?m.ad:"Makine seçilmemiş")+'</b><small>'+E(j.no+" · "+(j.musteri||"-"))+'</small><small>'+E(kn(j))+' çalıştırıyordu</small></div><div class="vgE"><button type="button" data-vgd="k" data-id="'+E(j.id)+'" class="'+(D[j.id]==="k"?"on kr":"")+'">⏸ Kapalı</button><button type="button" data-vgd="c" data-id="'+E(j.id)+'" class="'+(D[j.id]==="c"?"on":"")+'">⚙️ Çalışıyor</button></div></div>'}).join("")+'<button type="button" class="btn b3" data-vgt="2">✓ Tamam</button>'};
+    d.onclick=ev=>{const b=ev.target.closest("[data-vgd]"),t=ev.target.closest('[data-vgt="2"]');if(b){const i=b.dataset.id,v=b.dataset.vgd;D[i]===v?delete D[i]:D[i]=v;const y=d.scrollTop;c();d.scrollTop=y}else if(t){d.close();son(K.filter(j=>D[j.id]==="k"))}};c();ac(d)}
+  /* «Vardiyaya geldim» demeden ▶ Başladım diyen kesimciye yalnız 2. soru sorulur (fabrika.js basla) */
+  function basladi(){if(vr()!=="kesim")return;const K=kalan();if(K.length)durumAc(K,Z=>{if(Z.length)al([],"kesim",Z)})}
 
   function html(){if(!kim||!vr())return"";let h="";
     if(G===undefined||geldiMi()||!yuklu())return h;
-    const C=aday(),m=C.length===1&&mk(C[0]);
-    return h+'<button type="button" class="vgB" data-vg="gel">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🙋</i>')+'<span><b>'+(m?"🙋 ":"")+'Vardiyaya geldim</b><small>'+(C.length===1?"<em>"+E(C[0].no)+"</em> çalışıyor ("+E(kisa(MK.basl(C[0],vr()).k))+"). Dokunun, iş sizin üzerinize geçsin.":C.length?"<em>"+C.length+" iş</em> çalışıyor. Dokunun, "+(window.PLN&&PLN.makinem().length?"makinelerinizdeki işler üzerinize geçsin.":"başında olduğunuz makineyi seçin."):"Vardiyaya gelince bir kez dokunun.")+'</small></span></button>'}
+    const C=aday(),q=sorMu(),m=!q&&C.length===1&&mk(C[0]);
+    return h+'<button type="button" class="vgB" data-vg="gel">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🙋</i>')+'<span><b>'+(m?"🙋 ":"")+'Vardiyaya geldim</b><small>'+(q?"<em>"+kalan().length+" makine</em> çalışıyor. Dokunun, bu vardiyada hangi makinede olduğunuzu seçin.":C.length===1?"<em>"+E(C[0].no)+"</em> çalışıyor ("+E(kisa(MK.basl(C[0],vr()).k))+"). Dokunun, iş sizin üzerinize geçsin.":"Vardiyaya gelince bir kez dokunun.")+'</small></span></button>'}
   function ciz(){const u=$("pUr"),h=html();let e=$("vgK");if(!h){if(e)e.remove();return}if(!u)return;if(!e){e=document.createElement("div");e.id="vgK"}if(u.firstChild!==e&&!(e.parentNode===u&&$("vpBen")))u.insertBefore(e,u.firstChild);if(e._h!==h){e._h=h;e.innerHTML=h}}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-vg]");if(!b||b.disabled)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.vg;
     if(k==="geri")return void geri();if(k==="kart"){const j=isBulId(b.dataset.id);if(j)al([j],b.dataset.t||(calisiyorMu(j)?j.asama:vr()));return}
-    const C=aday();C.length>1&&!(window.PLN&&PLN.makinem().length)?secAc(C):al(C)},true);
+    sorMu()?secAc():al(aday())},true);
   function dinle(){const u=typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&window.MK&&vr()?user.uid:null;
     if(u!==kim){if(ref){ref.off();ref=null}kim=u;G=undefined;SON=null;if(u){ref=db.ref("vardiya/geldi/"+u);ref.on("value",s=>{G=s.val()||null;ciz()},()=>{G=undefined})}}ciz()}
-  window.VG={isaretle,ciz,aday};
+  window.VG={isaretle,ciz,aday,geldiMi,basladi};
   (window.menuIs=window.menuIs||[]).push(dinle);setInterval(dinle,3000);
 })();

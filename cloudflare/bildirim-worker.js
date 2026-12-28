@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v276
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v277
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -22,6 +22,7 @@
      POST /sina      -> kendi telefonlarıma deneme bildirimi; yönetici {herkes:true} ile TÜM telefonlara
      POST /alindi    -> (giriş gerekmez) telefon bildirimi aldığında haber verir {endpoint, test}; «ulaştı» zamanı tutulur
      POST /liste     -> (yalnız yönetici) kimin kaç telefonu kayıtlı, son bildirim ne zaman ulaştı
+     POST /benim     -> (v277) girişi yapan kişinin bildirimi açık cihaz sayısı {n}
      POST /sayim     -> (v222, yalnız yönetici) stok sayımı hatırlatmasını hemen gönderir. Otomatiği «scheduled» (15 dk'da bir) yapar.
      POST /ozet      -> (v231, yalnız yönetici) gün özetini yalnız isteyene hemen gönderir. Otomatiği «scheduled» yapar (ayarlar/gunOzet).
      POST /sifre-unuttum -> (v231, giriş gerekmez) {k}: yöneticilere «şifresini unuttu» bildirimi; hep {ok:true} döner.
@@ -804,6 +805,9 @@ export default {
         const j = await kisiJeton(env, hedef, uid), ad = String(H.ad || "?").slice(0, 80);
         await dbIste(env, "denetim", "POST", { tur: "kullanici", baslik: ad, detay: "👁 Ana yönetici bu kişinin hesabını açtı", kim: String(kayit.ad || "").slice(0, 100), uid, yol: "kullanicilar", id: hedef, zaman: { ".sv": "timestamp" } });
         return cevap({ ok: true, jeton: j, ad, rol: String(H.rol || "") }, 200, origin);
+      }
+      if (yol === "/benim") { /* v277: kendi hesabımda bildirimi açık kaç cihaz var (bilizin.js: bilgisayarda gereksiz sormamak için). Yalnız sayı döner */
+        const A = await aboneOku(env); return cevap({ n: Object.values(A).filter(a => a && a.uid === uid).length }, 200, origin);
       }
       if (yol === "/konum") return cevap(await konumlar(env, g.u, g.iz === 1), 200, origin);
       if (yol === "/yardim") { if (!env.FB_SA) return cevap({ ok: false, hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA).", yonetim: true }, 200, origin); try { return cevap(await yardim(env, uid, kayit, g), 200, origin); } catch (e) { return cevap({ ok: false, hata: String(e.message || e).slice(0, 160), yonetim: true }, 200, origin); } }
