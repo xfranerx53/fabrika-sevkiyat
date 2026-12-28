@@ -26,12 +26,12 @@
         const seg=MK.dilim(up,j,as,"d");up["isEmirleri/"+j.id+"/bas/"+as]=MK.basYeni(Object.assign({ilk:+b.ilk||+b.z,o:b.uid},b.er&&j.asama!==as?{er:true}:{}));hrkEk(up,j.id,{tur:"devral"});
         const e={z:+b.z,uid:b.uid,k:b.k};["v","ilk","o","er"].forEach(x=>{if(b[x])e[x]=b[x]});Y.push({id:j.id,no:j.no,mu:j.musteri||"",as,eski:e,seg})}
       isaretle(up);if(!Object.keys(up).length){toast(L.length?"Bu işi az önce başkası aldı ya da iş bitti.":"✓ Hoş geldiniz");return}
-      await db.ref().update(up);SON=Y.length?{t:Date.now(),L:Y,g:once?eskiG:undefined}:null;setTimeout(ciz,SURE+400);
+      await yazG(db.ref().update(up));SON=Y.length?{t:Date.now(),L:Y,g:once?eskiG:undefined}:null;setTimeout(ciz,SURE+400);
       if(Y.length){toast("✓ "+Y.map(x=>x.no).join(", ")+" artık sizde");MK.ustGoster(Y[0].id)}else toast(L.length?"Seçtiğiniz işi az önce başkası aldı ya da iş bitti.":(()=>{const s=window.PLN&&PLN.sonraki();return s?"✓ Hoş geldiniz. Sıradaki işiniz: "+s.no+" · "+(s.musteri||"-"):"✓ Hoş geldiniz. İşinizi seçip «▶ Başladım» deyin."})())}
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ciz()}}
   async function geri(){if(!SON||mesgul)return;mesgul=true;
     try{const up={};for(const x of SON.L){const t=await taze("isEmirleri/"+x.id+"/bas/"+x.as);if(!t||t.uid!==user.uid)continue;up["isEmirleri/"+x.id+"/bas/"+x.as]=x.eski;if(x.seg)up[x.seg]=null;hrkEk(up,x.id,{tur:"devralx"})}
-      if(SON.g!==undefined)up["vardiya/geldi/"+user.uid]=SON.g;if(Object.keys(up).length)await db.ref().update(up);SON=null;toast("↩ Geri alındı")}
+      if(SON.g!==undefined)up["vardiya/geldi/"+user.uid]=SON.g;if(Object.keys(up).length)await yazG(db.ref().update(up));SON=null;toast("↩ Geri alındı")}
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ciz()}}
 
   /* ---------- birden çok makine: hangisinin başında? ---------- */

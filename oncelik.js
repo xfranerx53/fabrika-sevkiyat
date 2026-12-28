@@ -19,7 +19,7 @@
     const e=F.e,up={},p="isEmirleri/"+e.id+"/",da=F.a!==var_(e),dt=F.t!==(e.termin||"");if(!da&&!dt)return $("dOnc").close();b.disabled=true;
     try{const c=await taze("isEmirleri/"+e.id);if(c===null)throw new Error("Bu iş emri silinmiş.");if(c&&(c.aktarildi||c.iptal))throw new Error("Bu iş kapanmış.");
       if(da){up[p+"acil"]=F.a?{z:TS(),uid:user.uid,k:ad().slice(0,100)}:null;hrkEk(up,e.id,{tur:F.a?"acil":"acilx"})}if(dt){up[p+"termin"]=F.t||null;if(!da)hrkEk(up,e.id,{tur:"termin"})}
-      await db.ref().update(up);$("dOnc").close();toast(da?(F.a?"🔴 "+e.no+" listenin üstüne alındı":"✓ "+e.no+" normal sıraya döndü"):"📅 "+e.no+(F.t?" teslim: "+yaz(F.t):" teslim tarihi kaldırıldı"));
+      await yazG(db.ref().update(up));$("dOnc").close();toast(da?(F.a?"🔴 "+e.no+" listenin üstüne alındı":"✓ "+e.no+" normal sıraya döndü"):"📅 "+e.no+(F.t?" teslim: "+yaz(F.t):" teslim tarihi kaldırıldı"));
       const as=(c&&c.asama)||e.asama;if(da&&F.a&&window.bil)bil(["as_"+as],{t:"is",ik:"🔴",b:"🔴 ÖNCE BU: "+e.no+" · "+(e.musteri||"-"),m:[e.isAdi&&e.isAdi!=="-"?e.isAdi:"",F.t?"Teslim: "+yaz(F.t):"","Sıradaki iş bu olsun."].filter(Boolean).join(" · "),git:"is",r:e.no})}
     catch(x){b.disabled=false;$("onE").textContent=errText(x)}}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-onac]");if(!b)return;ev.preventDefault();ev.stopPropagation();const e=isBulId(b.dataset.onac);if(!e)return;["izDlg","qrDlg"].forEach(x=>{const d=$(x);if(d&&d.open)d.close()});ac(e)},true);

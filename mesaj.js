@@ -53,7 +53,7 @@
   async function yolla(uidler,o,kanallar){var key=db.ref("mesajKutu").push().key,up={},S={};(uidler||[]).concat([me()]).forEach(function(u){if(u)S[u]=1});
     var v=Object.assign({ku:me(),k:benAd(),z:TS()},o);Object.keys(v).forEach(function(k){if(v[k]===""||v[k]==null)delete v[k]});
     Object.keys(S).forEach(function(u){up["mesajKutu/"+u+"/"+key]=v});
-    await db.ref().update(up);
+    await yazG(db.ref().update(up));
     var gov=o.tur==="mesaj"?String(o.m||"").slice(String(o.b).length).trim():String(o.m||"");
     if(window.bil)bil(kanallar,{t:"mesaj",ik:o.tur==="ariza"?"🔧":o.tur==="urun"?"⚠️":o.tur==="cevap"?"↩️":"✉️",b:(o.tur==="ariza"?"🔧 ":o.tur==="urun"?"⚠️ Üründe sorun: ":o.tur==="cevap"?"↩️ ":"✉️ ")+o.b,m:gov||(o.git?"➡️ dokunun":""),git:"msj",r:key});
     return key}
@@ -199,7 +199,7 @@
   async function gider(i,b){if(!await sor({v:sorResim(i.mk?"makine/"+i.mk+".jpg":"",[["🔧",i.mad||"Makine",i.m||"","du"],["✅","Çalışıyor","","ok"]]),a:"Arıza giderildi mi?"}))return;b.disabled=true;
     try{var A=katilimcilar(i).concat([me()]),up={},now=Date.now(),dk=Math.max(1,Math.min(4320,Math.round((now-(+i.z||now))/6e4)));
       A.forEach(function(u){if(adm()||YON[u]||u===me()){up["mesajKutu/"+u+"/"+i.key+"/durum"]="giderildi";up["mesajKutu/"+u+"/"+i.key+"/gz"]=now;up["mesajKutu/"+u+"/"+i.key+"/gk"]=benAd()}});
-      await db.ref().update(up);
+      await yazG(db.ref().update(up));
       try{await db.ref("uretimOlay").push().set({tur:"ariza",asama:i.as||"diger",makine:String(i.mad||"").slice(0,40),dk:dk,sebep:String(i.m||"").slice(0,300),kim:String(i.k||"").slice(0,100),uid:me(),zaman:TS()})}catch(er){}
       if(window.bil)bil(A.filter(function(u){return u!==me()}).map(function(u){return"u_"+u}),{t:"mesaj",ik:"✅",b:"✅ Arıza giderildi: "+(i.mad||""),m:"Duruş "+sure(dk)+" · "+benAd(),git:"msj",r:i.key});
       toast("✓ Arıza kapatıldı ("+sure(dk)+")");konusma(i.ust||i.key)}
@@ -217,7 +217,7 @@
   /* v268: ürün sorunu (urunsorun.js) bu kutuyu kullanır */
   window.mesajYolla=function(o,kn){var Y=yonUidler();if(!Y.length&&!adm())throw new Error("Yönetici listesi henüz yok");return yolla(Y,o,kn)};
   window.mesajBul=function(sk){var x=liste().find(function(y){return y.sk===sk});return x&&(x.ust||x.key)};
-  window.mesajKapat=async function(sk){var i=liste().find(function(y){return y.sk===sk});if(!i)return;var up={},now=Date.now();katilimcilar(i).concat([me()]).forEach(function(u){if(adm()||YON[u]||u===me()){var p="mesajKutu/"+u+"/"+i.key+"/";up[p+"durum"]="giderildi";up[p+"gz"]=now;up[p+"gk"]=benAd()}});await db.ref().update(up)};
+  window.mesajKapat=async function(sk){var i=liste().find(function(y){return y.sk===sk});if(!i)return;var up={},now=Date.now();katilimcilar(i).concat([me()]).forEach(function(u){if(adm()||YON[u]||u===me()){var p="mesajKutu/"+u+"/"+i.key+"/";up[p+"durum"]="giderildi";up[p+"gz"]=now;up[p+"gk"]=benAd()}});await yazG(db.ref().update(up))};
   window.mesajAc=ac;window.arizaAc=function(n){neDe=n==="urun"?"urun":"mak";ac("ariza")};
   /* v207: yardım asistanından «Yönetime sor» */
   window.yonetimeYaz=async function(m){basla();var Y=yonUidler();if(!Y.length){await new Promise(function(r){setTimeout(r,1500)});Y=yonUidler()}

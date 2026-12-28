@@ -36,7 +36,7 @@
     b.disabled=true;try{const key=db.ref("urunSorun").push().key,up={},as=asOf(e),k=String(rec.ad||"?").slice(0,100),o={uid:user.uid,k,z:TS(),as,isId:e.id,no:String(e.no||"").slice(0,20),mu:String(e.musteri||"-").slice(0,120),tip:t[1],durdu:F.durdu,durum:"acik"};if(not)o.not=not.slice(0,300);if(F.foto.length)o.foto=F.foto.reduce((a,x,i)=>(a[i]=x,a),{});
       up["urunSorun/"+key]=o;up["isEmirleri/"+e.id+"/sorun"]={s:key,tip:t[1],k,uid:user.uid,z:TS(),durdu:F.durdu};hrkEk(up,e.id,{tur:"sorun"});
       const c=calisiyorMu(e,as);if(F.durdu&&c&&c.uid===user.uid&&window.MK){MK.dilim(up,e,as,"b");up["isEmirleri/"+e.id+"/bas/"+as]=null}
-      await db.ref().update(up);
+      await yazG(db.ref().update(up));
       const kn=["yon"];if(t[2]&&t[2]!==as)kn.push("as_"+t[2]);
       try{await mesajYolla({tur:"urun",b:(e.no+" · "+t[1]).slice(0,110),m:[iz(e),not,F.durdu?"🛑 İş durduruldu":"Üretim devam ediyor",F.foto.length?"📷 "+F.foto.length+" fotoğraf":""].filter(Boolean).join("\n").slice(0,600),al:{yon:true},sk:key,as,durum:"acik",git:"is",r:o.no},kn)}catch(x){}
       F={is:"",tip:-1,durdu:false,foto:[],not:""};toast("✓ Yöneticiye bildirildi: "+e.no);const d=$("dMsjK");if(d&&d.open)d.close()}
@@ -51,7 +51,7 @@
     d.onclick=async ev=>{const b=ev.target.closest("[data-usk]");if(!b)return;const k=b.dataset.usk;if(k==="x")return d.close();
       if(k==="msj"){d.close();const m=mesajBul&&mesajBul(key);if(m)mesajGoster({git:"msj",r:m});else toast("Bu kaydın yazışması sizde yok.");return}
       b.disabled=true;try{await coz(key,v);d.close()}catch(x){b.disabled=false;toast("⚠️ "+errText(x))}}}
-  async function coz(key,v){const up={},j=await taze("isEmirleri/"+v.isId+"/sorun"),a="urunSorun/"+key+"/",k=String(rec.ad||"?").slice(0,100);up[a+"durum"]="giderildi";up[a+"gz"]=TS();up[a+"gk"]=k;if(j&&j.s===key)up["isEmirleri/"+v.isId+"/sorun"]=null;hrkEk(up,v.isId,{tur:"sorunok"});await db.ref().update(up);
+  async function coz(key,v){const up={},j=await taze("isEmirleri/"+v.isId+"/sorun"),a="urunSorun/"+key+"/",k=String(rec.ad||"?").slice(0,100);up[a+"durum"]="giderildi";up[a+"gz"]=TS();up[a+"gk"]=k;if(j&&j.s===key)up["isEmirleri/"+v.isId+"/sorun"]=null;hrkEk(up,v.isId,{tur:"sorunok"});await yazG(db.ref().update(up));
     if(window.mesajKapat)await mesajKapat(key).catch(()=>{});if(window.bil)bil([...new Set(["yon","u_"+v.uid,"as_"+v.as])],{t:"is",ik:"✅",b:"✅ "+v.no+": sorun çözüldü",m:v.tip+" · "+v.mu+(v.durdu?"\nİşe devam edilebilir.":""),git:"is",r:v.no});toast("✓ Çözüldü: "+v.no)}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-usg],[data-usb]");if(!b)return;ev.preventDefault();ev.stopPropagation();["izDlg","qrDlg"].forEach(x=>{const d=$(x);if(d&&d.open)d.close()});if(b.dataset.usg)return void goster(b.dataset.usg);F={is:b.dataset.usb,tip:-1,durdu:false,foto:[],not:""};if(window.arizaAc)arizaAc("urun")},true);
   const var_=e=>!!(e&&e.sorun&&e.sorun.s&&!e.aktarildi&&!e.iptal);

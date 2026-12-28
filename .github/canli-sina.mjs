@@ -48,7 +48,7 @@ async function temizle() {
   const b = (await D.ref("bildirim").once("value")).val() || {};
   for (const [kn, ic] of Object.entries(b)) for (const [k, r] of Object.entries(ic || {})) if (r && TUM_UID.includes(r.ku)) await sil(`bildirim/${kn}/${k}`, "diger");
   for (const u of TUM_UID) {
-    for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/", "sevkSorumlulari/", "yoneticiListe/", "mesajKutu/", "mailImza/"]) await D.ref(y + u).remove().catch(() => { });
+    for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/", "vardiya/geldi/", "vardiya/plan/", "sevkSorumlulari/", "yoneticiListe/", "mesajKutu/", "mailImza/"]) await D.ref(y + u).remove().catch(() => { });
     await admin.auth().deleteUser(u).then(() => n.kul++, () => { });
   }
   log(`🧹 Temizlik: iş emri ${n.is}, hazır ürün ${n.urun}, dosya ${n.dosya}, diğer kayıt ${n.diger}, test hesabı ${n.kul}`);

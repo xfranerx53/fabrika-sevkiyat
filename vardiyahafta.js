@@ -22,7 +22,7 @@
       +'<div class="ipB"><button type="button" class="btn b3" data-vh="onay">✓ Böyle kalsın</button>'+(hep?"":'<button type="button" class="btn b6" data-vh="deg">✏️ Değiştir</button>')+'</div></div>'}
   function ciz(){const h=html(),mw=document.querySelector("#vMenu .menuWrap");let e=$("vhM");if(!h){if(e)e.remove()}else if(mw){if(!e){e=document.createElement("div");e.id="vhM";mw.insertBefore(e,mw.querySelector(".menuBtn")||mw.firstChild)}if(e._h!==h){e._h=h;e.innerHTML=h}}
     if(window.panoCiz)try{panoCiz()}catch(x){}}
-  async function onayla(b){b.disabled=true;try{await db.ref("vardiya/onay").set({h:key(bas()),z:firebase.database.ServerValue.TIMESTAMP,uid:user.uid,k:ad().slice(0,100)});try{denetimYaz("vardiya","Gelecek hafta onaylandı",key(bas())+" haftası","vardiya")}catch(x){}
+  async function onayla(b){b.disabled=true;try{await yazG(db.ref("vardiya/onay").set({h:key(bas()),z:firebase.database.ServerValue.TIMESTAMP,uid:user.uid,k:ad().slice(0,100)}));try{denetimYaz("vardiya","Gelecek hafta onaylandı",key(bas())+" haftası","vardiya")}catch(x){}
       toast("✓ Onaylandı. Cumartesi 16:00’da herkese kendi vardiyası gidecek")}catch(x){b.disabled=false;toast("⚠️ "+errText(x))}}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-vh]");if(!b||b.disabled)return;ev.preventDefault();ev.stopPropagation();if(b.dataset.vh==="onay")return void onayla(b);window.vpHafta=1;if(window.yonAc)yonAc("ayar","vrd")},true);
   function dinle(){const u=typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&isAdmin()&&window.VP?user.uid:null;

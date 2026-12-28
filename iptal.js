@@ -30,7 +30,7 @@
     if(F.n<0)return void($("ipE").textContent="Önce nedenini seçin.");const e=F.e,el=$("ipK")?parseFloat(String($("ipK").value).replace(",","."))||0:0;if(el<0)return void($("ipE").textContent="Kg eksi olamaz.");
     b.disabled=true;try{const c=await taze("isEmirleri/"+e.id);if(c===null)throw new Error("Bu iş emri silinmiş.");if(c&&(c.aktarildi||c.iptal))throw new Error("Bu iş zaten kapanmış.");if(c&&c.iptalIst)throw new Error("Az önce başka biri bildirmiş, yönetici cevabı bekleniyor.");
       const o={neden:NED[F.n][1],kim:ad().slice(0,100),uid:user.uid,z:TS()},t=$("ipT").value.trim();if(t)o.not=t.slice(0,120);if(el>0)o.elde=Math.round(el*10)/10;
-      const up={};up["isEmirleri/"+e.id+"/iptalIst"]=o;hrkEk(up,e.id,{tur:"iptalist"});await db.ref().update(up);d.close();toast("✓ Yöneticiye bildirildi: "+e.no);
+      const up={};up["isEmirleri/"+e.id+"/iptalIst"]=o;hrkEk(up,e.id,{tur:"iptalist"});await yazG(db.ref().update(up));d.close();toast("✓ Yöneticiye bildirildi: "+e.no);
       if(window.bil)bil(["yon"],{t:"is",ik:"❌",b:"❌ "+e.no+" iptal edilsin mi?",m:ozet(e)+"\nNeden: "+nedenYaz(o)+" · "+kisi(o.kim)+"\nOnaylamak için dokunun.",git:"is",r:e.no})}
     catch(x){$("ipE").textContent=errText(x)}b.disabled=false}
 
@@ -40,12 +40,12 @@
     try{
       if(k==="geri"){const s=SONK[id];if(!s||!isAdmin())return;const e=Object.assign({id},(await db.ref("isEmirleri/"+id).once("value")).val());if(!e.no)throw new Error("Bu iş emri silinmiş.");
         if(s.k==="onay"){if(!e.iptal)throw new Error("İptal zaten kaldırılmış.");if(!await iptalGeriYap(e))return}
-        const up={};up["isEmirleri/"+id+"/iptalIst"]=s.ist;await db.ref().update(up);delete SONK[id];toast("↩ Geri alındı: "+e.no+" yeniden onayınızı bekliyor");if(window.bil)bil(kim2(Object.assign({},e,{iptalIst:s.ist})),{t:"is",ik:"↩️",b:"↩️ "+e.no+": karar geri alındı, iş sürüyor",m:ozet(e),git:"is",r:e.no});return}
+        const up={};up["isEmirleri/"+id+"/iptalIst"]=s.ist;await yazG(db.ref().update(up));delete SONK[id];toast("↩ Geri alındı: "+e.no+" yeniden onayınızı bekliyor");if(window.bil)bil(kim2(Object.assign({},e,{iptalIst:s.ist})),{t:"is",ik:"↩️",b:"↩️ "+e.no+": karar geri alındı, iş sürüyor",m:ozet(e),git:"is",r:e.no});return}
       const e=Object.assign({id},(await db.ref("isEmirleri/"+id).once("value")).val());if(!e.no)throw new Error("Bu iş emri silinmiş.");if(!bekler(e))throw new Error("Bu iptal bildirimine az önce karar verilmiş.");const i=e.iptalIst;
-      if(k==="cek"){if(i.uid!==user.uid)throw new Error("Bildirimi yalnız bildiren kişi geri alabilir.");const up={};up["isEmirleri/"+id+"/iptalIst"]=null;await db.ref().update(up);toast("↩ İptal bildirimi geri alındı");if(window.bil)bil(["yon"],{t:"is",ik:"↩️",b:"↩️ "+e.no+": iptal bildirimi geri çekildi",m:ozet(e)+" · "+kisi(ad()),git:"is",r:e.no});return}
+      if(k==="cek"){if(i.uid!==user.uid)throw new Error("Bildirimi yalnız bildiren kişi geri alabilir.");const up={};up["isEmirleri/"+id+"/iptalIst"]=null;await yazG(db.ref().update(up));toast("↩ İptal bildirimi geri alındı");if(window.bil)bil(["yon"],{t:"is",ik:"↩️",b:"↩️ "+e.no+": iptal bildirimi geri çekildi",m:ozet(e)+" · "+kisi(ad()),git:"is",r:e.no});return}
       if(!isAdmin())throw new Error("İptali yalnız yönetici onaylar.");
       if(k==="onay"){await iptalYap(e,{neden:i.neden,not:i.not||"",elde:+i.elde||0,stok:true});toast("❌ "+e.no+" iptal edildi")}
-      else{const up={};up["isEmirleri/"+id+"/iptalIst"]=null;hrkEk(up,id,{tur:"iptalred"});await db.ref().update(up);toast("✓ "+e.no+" iptal edilmedi, iş sürüyor");
+      else{const up={};up["isEmirleri/"+id+"/iptalIst"]=null;hrkEk(up,id,{tur:"iptalred"});await yazG(db.ref().update(up));toast("✓ "+e.no+" iptal edilmedi, iş sürüyor");
         if(window.bil)bil(kim2(e),{t:"is",ik:"✅",b:"✅ "+e.no+" iptal EDİLMEDİ, işe devam",m:ozet(e),git:"is",r:e.no})}
       delete IS[id];SONK[id]={k,no:e.no,oz:ozet(e),ist:i,t:Date.now()};setTimeout(ser,SURE+300)}
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ser()}}

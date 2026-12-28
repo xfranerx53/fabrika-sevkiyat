@@ -29,6 +29,6 @@
     d.onclick=async ev=>{const b=ev.target.closest("[data-kr]");if(!b)return;const I=[...d.querySelectorAll("input[data-id]")];if(b.dataset.kr==="x")return d.close();
       if(b.dataset.kr==="oner"){let n=0;I.forEach(i=>{if(!i.value&&+i.dataset.m>0){i.value=Math.max(1,Math.round(+i.dataset.m/2));i.classList.add("on");n++}});return toast(n?"✨ "+n+" kalem için öneri yazıldı. Bakın, sonra kaydedin.":"Öneri yazılacak boş kalem yok.")}
       const up={};let n=0;for(const i of I){if(i.value===i.dataset.e)continue;const v=i.value===""?null:parseFloat(i.value);if(v!==null&&!(v>=0))return void($("krE").textContent="Sayılar 0 ya da daha büyük olmalı.");up["stokKalem/"+i.dataset.id+"/min/"+i.dataset.u]=v||null;n++}
-      if(!n)return d.close();b.disabled=true;try{await db.ref().update(up);d.close();toast("✓ "+n+" kalemin kritik seviyesi kaydedildi");z=0;yukle()}catch(x){b.disabled=false;$("krE").textContent=errText(x)}}}
+      if(!n)return d.close();b.disabled=true;try{await yazG(db.ref().update(up));d.close();toast("✓ "+n+" kalemin kritik seviyesi kaydedildi");z=0;yukle()}catch(x){b.disabled=false;$("krE").textContent=errText(x)}}}
   window.EKS={html,say:()=>liste().length,yukle,kritikAc};
 })();

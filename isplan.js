@@ -24,7 +24,7 @@
 
   /* ====================== PERSONEL ====================== */
   function benim(as){if(!kim||!opRol()||!PM)return"";const G=isleri(kim,as);if(!G.length)return Object.keys(PM).length&&makL(as).some(x=>PM[x.id])?'<div class="plBos">📋 İş planında size makine verilmemiş. Yöneticinize sorun ya da listeden işinizi seçin.</div>':"";
-    return G.map(g=>{let ver=true;const SN=hepsi?99:4,sira=g.L.slice(0,SN).map((j,i)=>{const c=cal(j,as),p=pl(j,as),bas=p.u&&p.u!==kim;let d="",cls="";
+    return G.map(g=>{let ver=!g.L.some(j=>cal(j,as)); /* makinede iş çalışırken sıradakine «Başladım» çıkmaz */const SN=hepsi?99:4,sira=g.L.slice(0,SN).map((j,i)=>{const c=cal(j,as),p=pl(j,as),bas=p.u&&p.u!==kim;let d="",cls="";
         if(c)d=c.uid===kim?"":'<button type="button" class="btn b2 sm" data-vg="kart" data-id="'+E(j.id)+'" data-t="'+as+'">🙋 Devral</button>';
         else if(bas)cls=" sol";else if(ver&&j.asama===as){ver=false;d='<button type="button" class="btn b7 sm" data-bas="'+E(j.id)+'">▶ Başladım</button>'}
         else if(ver&&window.erkenDugme&&(d=erkenDugme(j,as)))ver=false;
@@ -65,7 +65,7 @@
   const yaz=(j,o)=>Object.assign({s:+pl(j,T).s||1,z:TS(),kim:ad().slice(0,100)},pl(j,T).u?{u:pl(j,T).u,k:pl(j,T).k||"?"}:{},o||{});
   /* makinenin sırasını baştan numaralar; yalnız değişen yazılır */
   function sirayaz(up,m,L){L.forEach((j,i)=>{if(+pl(j,T).s!==i+1||MK.isMak(j,T)!==m){up["isEmirleri/"+j.id+"/plan/"+T]=yaz(j,{s:i+1});if(MK.isMak(j,T)!==m)up["isEmirleri/"+j.id+"/mak/"+T]=m}})}
-  async function kay(up,M){if(!Object.keys(up).length)return ciz();await db.ref().update(up);degEk(M.filter(Boolean).flatMap(makKisi));ciz()}
+  async function kay(up,M){if(!Object.keys(up).length)return ciz();await yazG(db.ref().update(up));degEk(M.filter(Boolean).flatMap(makKisi));ciz()}
   async function tik(ev){const b=ev.target.closest("[data-pl]");if(!b||b.disabled)return;const k=b.dataset.pl,id=b.dataset.id,j=id&&isBulId(id);
     try{if(k==="kapat")return void await kapat();if(k==="grup"){T=b.dataset.g;acikSat="";return ciz()}if(k==="bil")return void await bildir();if(k==="sat"){acikSat=acikSat===id?"":id;return ciz()}
       if(k==="ekle"){EK={m:b.dataset.m,L:[]};ekCiz();$("dPl").scrollTop=0;return}if(k==="ekx"){EK=null;return ciz()}if(k==="ekt"){const i=EK.L.indexOf(id);i<0?EK.L.push(id):EK.L.splice(i,1);return ekCiz()}
@@ -77,8 +77,8 @@
       const Y=L.slice();Y.splice(i,1);let h=k==="yuk"?i-1:k==="as"?i+1:0;while(h<Y.length&&k==="ust"&&cal(Y[h],T))h++;Y.splice(Math.max(0,Math.min(h,Y.length)),0,j);const up={};sirayaz(up,m,Y);await kay(up,[m])}
     catch(x){toast("⚠️ "+errText(x));EK=VER=null;ciz()}}
   async function degis(ev){const t=ev.target;try{
-      if(t.dataset.plk){const[m,v]=t.dataset.plk.split("|"),es=(PM[m]||{})[v];await db.ref("isPlan/mak/"+m+"/"+v).set(t.value||null);degEk([t.value,es]);try{denetimYaz("vardiya","İş planı: "+mk(m).ad,(t.value?ilk((KU[t.value]||{}).ad):"kimse"),"isPlan")}catch(x){}ciz()}
-      else if(t.dataset.pls){const j=isBulId(t.dataset.pls),u=t.value,o=yaz(j);delete o.u;delete o.k;if(u){o.u=u;o.k=String(KU[u].ad||"?").slice(0,100)}const es=pl(j,T).u;await db.ref("isEmirleri/"+j.id+"/plan/"+T).set(o);degEk([u,es].concat(makKisi(MK.isMak(j,T))));ciz()}}
+      if(t.dataset.plk){const[m,v]=t.dataset.plk.split("|"),es=(PM[m]||{})[v];await yazG(db.ref("isPlan/mak/"+m+"/"+v).set(t.value||null));degEk([t.value,es]);try{denetimYaz("vardiya","İş planı: "+mk(m).ad,(t.value?ilk((KU[t.value]||{}).ad):"kimse"),"isPlan")}catch(x){}ciz()}
+      else if(t.dataset.pls){const j=isBulId(t.dataset.pls),u=t.value,o=yaz(j);delete o.u;delete o.k;if(u){o.u=u;o.k=String(KU[u].ad||"?").slice(0,100)}const es=pl(j,T).u;await yazG(db.ref("isEmirleri/"+j.id+"/plan/"+T).set(o));degEk([u,es].concat(makKisi(MK.isMak(j,T))));ciz()}}
     catch(x){toast("⚠️ "+errText(x));ciz()}}
   /* kişinin planı düz yazı (bildirim) */
   function metin(u){const as=(GR.find(g=>g[2]===(KU[u]||{}).rol)||[])[0];if(!as)return"";return isleri(u,as).map(g=>{const L=g.L.filter(j=>!(pl(j,as).u&&pl(j,as).u!==u));return"🏭 "+(g.m?mk(g.m).ad:"Size verilen işler")+(L.length?"\n"+L.slice(0,5).map((j,i)=>(i+1)+") "+j.no+" · "+(j.musteri||"-")+(kg(j)?" · "+fmt(kg(j))+" kg":"")).join("\n")+(L.length>5?"\n… ve "+(L.length-5)+" iş daha":""):": sırada iş yok")}).join("\n")}

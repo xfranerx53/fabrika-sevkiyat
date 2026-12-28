@@ -53,8 +53,8 @@
   async function basla(j,m,T0){var T=T0||j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&isMak(o,T)===m&&window.calisiyorMu(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
     if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
     if(x){up["isEmirleri/"+x.id+"/bas/"+T]=null;dilim(up,x,T,"b")}if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]=basYeni(T!==j.asama?{er:true}:null);if(T!==j.asama)hrkEk(up,j.id,{tur:"erken",kime:T});if(window.VG)VG.isaretle(up);
-    try{await db.ref().update(up);toast("▶ "+j.no+" başladı"+(ma?" · "+ma:""));ustGoster(j.id)}catch(er){toast(hata(er))}}
-  async function durdur(j,T0){var T=T0||j.asama;if(!await sor({v:sorResim(isMak(j,T)?"makine/"+isMak(j,T)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;var up={};up["isEmirleri/"+j.id+"/bas/"+T]=null;dilim(up,j,T,"b");try{await db.ref().update(up);toast("⏸ "+j.no+" beklemeye alındı")}catch(er){toast(hata(er))}}
+    try{await yazG(db.ref().update(up));toast("▶ "+j.no+" başladı"+(ma?" · "+ma:""));ustGoster(j.id)}catch(er){toast(hata(er))}}
+  async function durdur(j,T0){var T=T0||j.asama;if(!await sor({v:sorResim(isMak(j,T)?"makine/"+isMak(j,T)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;var up={};up["isEmirleri/"+j.id+"/bas/"+T]=null;dilim(up,j,T,"b");try{await yazG(db.ref().update(up));toast("⏸ "+j.no+" beklemeye alındı")}catch(er){toast(hata(er))}}
   function secili(as){try{return localStorage.getItem("makinem_"+as)||""}catch(x){return""}}
   function seciliYaz(as,v){try{localStorage.setItem("makinem_"+as,v)}catch(x){}}
   /* v231/v253: ÇALIŞAN İŞ EN ÜSTTE, kalanların sırası hiç değişmez. Çalışanlar arasında: önce benim başlattığım, sonra benim aşamam, benim makinem; eşitse en son başlatılan üstte.
@@ -90,7 +90,7 @@
   window.makFormOku=function(j){var k=el("iMak"),o={};if(!k)return o;k.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks,v=s.parentNode.style.display==="none"?"":s.value;if(v!==isMak(j,a))o[a]=v||null});return o};
   function planSec(id){var j=(window.isE||[]).find(function(x){return x.id===id});if(!j)return;var d=dlg("dMakSec","min(460px,95vw)");
     d.innerHTML=baslik("🏭 "+e(j.no)+" — makine seç","dMakSec")+'<div style="padding:12px 16px;display:grid;gap:10px">'+planAs(j.baskiVar,j.kesimYok).map(function(a){return secimHtml(a,isMak(j,a))}).join("")+'<button type="button" class="btn b2" id="mpOk" style="width:100%;margin:0">Kaydet</button></div>';
-    el("mpOk").onclick=async function(){var up={};d.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks;if(s.value!==isMak(j,a))up["isEmirleri/"+id+"/mak/"+a]=s.value||null});d.close();if(!Object.keys(up).length)return;try{await db.ref().update(up);toast("✓ Makine seçimi kaydedildi")}catch(er){toast(hata(er))}};d.showModal()}
+    el("mpOk").onclick=async function(){var up={};d.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks;if(s.value!==isMak(j,a))up["isEmirleri/"+id+"/mak/"+a]=s.value||null});d.close();if(!Object.keys(up).length)return;try{await yazG(db.ref().update(up));toast("✓ Makine seçimi kaydedildi")}catch(er){toast(hata(er))}};d.showModal()}
   function planRozet(j){var A=planAs(j.baskiVar,j.kesimYok).map(function(a){var x=mBul(isMak(j,a));return x?e(x.ad):""}).filter(Boolean);
     return'<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-weight:800;color:'+(A.length?'#0f766e':'#667085')+'">🏭 '+(A.length?A.join(" · "):'Makinesiz')+'</span>'+(planYetki()?'<button type="button" class="btn b6 sm" data-makplan="'+e(j.id)+'" style="width:auto;margin:0;padding:5px 10px">'+(A.length?'Değiştir':'Makine seç')+'</button>':'')+'</div>'}
   window.makRozet=function(j){var T=j.asama;if(T==="etiket"&&!j.aktarildi)return planRozet(j);if(URAS.indexOf(T)<0)return"";var m=isMak(j,T),x=m&&mBul(m),s=secili(T),sx=s&&mBul(s),can=atayabilir(T);
@@ -149,7 +149,7 @@
       el("vtOk").onclick=async function(){var E=el("vtE"),m=mBul(secM),not=el("vtNot").value.trim(),kal=parseFloat(String(el("vtKal").value).replace(",","."))||0;
         if(!m){E.textContent="Makineyi seçin.";return}if(durum==="dikkat"&&!not){E.textContent="Dikkat edilecek şeyi nota yazın.";return}
         var o={uid:me(),k:benAd(),as:as,mk:m.id,mad:m.ad,durum:durum,z:TS()};if(el("vtIs").value)o.isNo=el("vtIs").value.slice(0,20);if(kal>0)o.kalan=Math.min(kal,100000);if(not)o.not=not.slice(0,400);
-        this.disabled=true;try{await db.ref("vardiyaTeslim").push().set(o);d.close();if(window.vpNot)vpNot();toast("✓ Vardiya teslim notu kaydedildi")}catch(er){this.disabled=false;E.textContent=hata(er)}}};
+        this.disabled=true;try{await yazG(db.ref("vardiyaTeslim").push().set(o));d.close();if(window.vpNot)vpNot();toast("✓ Vardiya teslim notu kaydedildi")}catch(er){this.disabled=false;E.textContent=hata(er)}}};
     d.innerHTML=""; /* v243: kaydedilmiş eski not bir sonraki açılışta geri gelmesin */
     d._tskEk={ad:"vardiya notu",al:function(){return[secM,durum]},koy:function(v){secM=v[0];durum=v[1];ciz()}};d.dataset.tsk="yeni-"+as;
     ciz();d.showModal()}
@@ -161,7 +161,7 @@
       d.innerHTML='<div style="padding:12px 16px;background:#0f766e;color:#fff;border-radius:14px 14px 0 0"><b style="font-size:18px">🔁 Önceki vardiyadan teslim</b><div style="font-size:13px;opacity:.9">İşe başlamadan önce okuyun</div></div><div style="padding:12px 16px;max-height:70vh;overflow:auto">'+L.map(tsKart).join("")+
         '<button type="button" class="btn b3" id="vtOkudum" style="width:100%;margin-top:8px;font-size:17px;padding:14px">✓ Okudum, işe başlıyorum</button></div>';
       d.addEventListener("cancel",function(ev){ev.preventDefault()});
-      el("vtOkudum").onclick=async function(){var up={};L.forEach(function(x){up["vardiyaTeslim/"+x.id+"/oku/"+me()]=true});if(!window.KISI)try{await db.ref().update(up)}catch(er){}d.close()};
+      el("vtOkudum").onclick=async function(){var up={};L.forEach(function(x){up["vardiyaTeslim/"+x.id+"/oku/"+me()]=true});if(!window.KISI)try{await yazG(db.ref().update(up))}catch(er){}d.close()};
       d.showModal()}catch(er){teslimBakildi[me()]=0}}
   function tsKart(x){var m=mBul(x.mk);return'<div style="display:flex;gap:10px;padding:8px;border:1.5px solid '+(x.durum==="dikkat"?'#fecaca':'#e2e8f0')+';border-radius:10px;margin-bottom:8px;background:'+(x.durum==="dikkat"?'#fef2f2':'#fff')+'">'+(m?'<img src="makine/'+m.id+'.jpg" alt="" style="width:70px;height:56px;object-fit:contain;background:#f8fafc;border-radius:6px;flex:none">':'')+
     '<div style="flex:1"><b>'+e(x.mad||"")+'</b> '+(x.durum==="dikkat"?'<b style="color:#b91c1c">⚠️ Dikkat</b>':'<span style="color:#16a34a">✅ Sorunsuz</span>')+'<div style="font-size:14px">'+(x.isNo?'İş: <b>'+e(x.isNo)+'</b>':'Makine boş')+(x.kalan?' · kalan ≈ <b>'+nf(x.kalan)+' kg</b>':'')+'</div>'+(x.not?'<div style="white-space:pre-wrap;margin-top:2px">📝 '+e(x.not)+'</div>':'')+'<div style="font-size:12px;color:#667085">'+e(x.k||"")+' · '+e(new Date(+x.z||0).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))+'</div></div></div>'}
@@ -244,7 +244,7 @@
           return'<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px dashed #e2e8f0;font-size:14px"><div style="flex:1">'+e(b.ad)+' <span style="color:#667085">· '+(+b.gun||0)+' günde bir</span><br>'+dur+(b.son?' <span style="color:#667085">· son: '+e(new Date(+b.son).toLocaleDateString("tr-TR"))+(b.kim?' ('+e(b.kim)+')':'')+'</span>':'')+'</div><button type="button" class="btn b3 sm" data-bky="'+m.id+'|'+id+'" style="width:auto;margin:0;padding:6px 9px">✓ Yapıldı</button>'+(adm()?'<button type="button" class="btn b6 sm" data-bksil="'+m.id+'|'+id+'" style="width:auto;margin:0;padding:6px 9px">🗑</button>':'')+'</div>'}).join("")+'</div>'});
     B.innerHTML=h;
     var vb=el("bkVars");if(vb)vb.onclick=async function(){if(!adm())return;vb.disabled=true;var up={},now=Date.now();MAK().forEach(function(m){(DEF[m.as]||[]).forEach(function(x){up["makineBakim/"+m.id+"/"+db.ref("makineBakim").push().key]={ad:x[0],gun:x[1],son:now,kim:benAd()}})});
-      try{await db.ref().update(up);toast("✓ Bakım listesi eklendi")}catch(er){vb.disabled=false;toast(hata(er))}};
+      try{await yazG(db.ref().update(up));toast("✓ Bakım listesi eklendi")}catch(er){vb.disabled=false;toast(hata(er))}};
     B.querySelectorAll("[data-bky]").forEach(function(b){b.onclick=function(){var p=b.dataset.bky.split("|");bkYapildi(p[0],p[1],b).then(function(){setTimeout(pCiz,400)})}});
     B.querySelectorAll("[data-bksil]").forEach(function(b){b.onclick=async function(){if(!confirm("Bu bakım maddesi silinsin mi?"))return;var p=b.dataset.bksil.split("|");try{await db.ref("makineBakim/"+p[0]+"/"+p[1]).remove();setTimeout(pCiz,300)}catch(er){toast(hata(er))}}});
     B.querySelectorAll("[data-bkek]").forEach(function(b){b.onclick=async function(){var ad=prompt("Bakım maddesi (örn. Bıçak değişimi):");if(!ad)return;var g=parseInt(prompt("Kaç günde bir?","14"),10);if(!(g>0))return;

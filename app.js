@@ -619,6 +619,8 @@ $("liste").onclick=async e=>{
 /* v233: pencere açıkken aynı işi başka biri yapmış olabilir → kaydetmeden önce sunucudaki son hâline bakılır.
    null = silinmiş, undefined = okunamadı (internet yok: ekrandaki bilgiyle devam edilir) */
 async function taze(yol){try{const s=await Promise.race([db.ref(yol).once("value"),new Promise((_,no)=>setTimeout(()=>no(0),window.bagDurum&&!bagDurum().bagli?50:4000))]);return s.val()}catch(e){return undefined}}
+/* v269: internet yokken / çok yavaşken pencere kilitlenmesin: kayıt telefonda sıraya alınır (kalici.js), ekran beklemez. Sonradan reddedilirse söylenir. */
+async function yazG(p){let bitti=0;p.then(()=>{bitti=1},()=>{bitti=1});await Promise.race([p,new Promise(r=>setTimeout(r,window.bagDurum&&!bagDurum().bagli?250:8000))]);if(!bitti)p.catch(e=>toast("⚠️ Kaydedilemedi: "+errText(e)))}window.yazG=yazG;
 /* kayıt silinmiş / taşınmış ya da durumu değişmişse anlaşılır hata (bek: beklenen durum) */
 async function durBak(yol,bek,kim){const c=await taze(yol);if(c===undefined)return null;if(c===null)throw new Error("Bu kayıt az önce başka biri tarafından silinmiş ya da Dosyalar'a taşınmış. Değişiklik yapılmadı.");
   if(bek&&c.durum!==bek)throw new Error("Bu kaydı az önce başka biri işledi"+(kim&&c[kim]?" ("+c[kim]+")":"")+". İkinci kez kaydedilmedi.");return c}
