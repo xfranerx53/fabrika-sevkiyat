@@ -202,7 +202,7 @@ window.parcaGeri=async function(up,isId,key,kk){
 function bekleGun(e){var z=+((e.log||{}).depo||{}).zaman||0;return z?Math.floor(calisMs(z)/864e5):null}
 window.tRozet=function(e){
   var h="",ST=function(c){return 'margin-top:6px;font-weight:800;'+c};
-  if(window.IPT)h+=IPT.kart(e);
+  if(window.ONC)h+=ONC.rozet(e);if(window.US)h+=US.kart(e);if(window.IPT)h+=IPT.kart(e);
   if(e.iptal)h+='<div class="note" style="'+ST("background:#fef2f2;border-color:#e71d36;color:#991b1b")+'">❌ İPTAL — '+esc(e.iptal.neden||"müşteri vazgeçti")+(e.iptal.not?" · "+esc(e.iptal.not):"")+(e.iptal.kim?' <span style="font-weight:400">('+esc(e.iptal.kim)+')</span>':"")+(e.iptal.stok?"<br><span style='font-weight:400'>📦 Üretilen mal stoğa alındı (Sevkiyat › Hazır ürünler)</span>":"")+'</div>';
   var f=e.fason;
   if(f&&f.aktif){var g=gunFark(f.giden),gec=f.donusTarih&&f.donusTarih<bugun();
@@ -225,7 +225,7 @@ window.tBtn=function(e){
   if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&isAdmin())L.push(B("b6","depoduz","✏️ Depo kg düzelt"));
   if(!e.aktarildi&&e.asama!=="bitti"&&["ekstruder","baski","kesim"].indexOf(e.asama)>-1&&(asamaYap(e.asama)||isAdmin()))L.push(e.fason&&e.fason.aktif?B("b3","fasongeldi","📥 Fasondan geldi"):B("b6","fason","🏭 Fasona gönder"));
   if(!e.aktarildi&&!e.iptal&&odemeYetki())L.push(odemeBekle(e)?B("b3","odemealindi","✅ Ödeme alındı"):B("b6","odeme","💰 Ödeme bekliyor"));
-  if(window.IPT)L.push(IPT.btn(e));
+  if(window.US)L.unshift(US.btn(e));if(window.ONC)L.unshift(ONC.btn(e));if(window.IPT)L.push(IPT.btn(e));
   if(isAdmin()){if(e.iptal)L.push(B("b6","iptalgeri","↩ İptali kaldır"));else if(!e.aktarildi)L.push(B("b5","iptal","❌ Müşteri vazgeçti / iptal"))}
   L=L.filter(Boolean);return L.length?'<div class="acts" style="margin-top:6px">'+L.join("")+'</div>':""};
 /* Üretim listelerinin üstündeki özet çubukları: fasonda, ödeme bekleyen, depoda bekleyen mal */

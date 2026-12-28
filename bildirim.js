@@ -69,7 +69,7 @@
       else if(t==="ileri"||t==="etiketsiz"){
         if(o.kime==="bitti")L.push([["as_depo","yon",eu],{t:"asama",ik:"✅",b:"✅ "+no+" üretimi bitti — depoya girdi",m:[e.musteri,(o.kg!=null?fmt(o.kg)+" kg":""),(o.paket?fmt(o.paket)+" paket":"")].filter(Boolean).join(" · ")+" · Hazır ürünlere aktarılmayı bekliyor"}]);
         else if(ASAMALAR.indexOf(o.kime)>=0){
-          L.push([["as_"+o.kime],{t:"asama",ik:"📥",b:"📥 "+no+" → "+asAd(o.kime)+" aşamasına geldi",m:oz+(o.kimden?" · "+asAd(o.kimden)+" tamamlandı":"")+(t==="etiketsiz"?" · ⚠️ etiketsiz geçti":"")}]);
+          L.push([["as_"+o.kime],{t:"asama",ik:"📥",b:(window.ONC&&ONC.var(e)?"🔴 ÖNCE BU: ":"📥 ")+no+" → "+asAd(o.kime)+" aşamasına geldi",m:oz+(o.kimden?" · "+asAd(o.kimden)+" tamamlandı":"")+(t==="etiketsiz"?" · ⚠️ etiketsiz geçti":"")}]);
           if(t==="etiketsiz")L.push([["yon"],{t:"asama",ik:"⚠️",b:"⚠️ "+no+" etiket yapılmadan "+asAd(o.kime)+"'e geçti",m:oz}]);
         }}
       else if(t==="geri")L.push([["as_"+o.kime,"as_"+o.kimden,"yon"],{t:"asama",ik:"↩️",b:"↩️ "+no+" geri alındı: "+asAd(o.kimden)+" → "+asAd(o.kime),m:oz}]);
@@ -264,6 +264,7 @@
       if(g==="url"){if(/^https?:\/\//i.test(x.r||""))window.open(x.r,"_blank","noopener");return}
       if(g.indexOf("rota:")===0){if(!modGor("sevk"))return toast("Sevkiyat bölümüne erişim yetkiniz yok.");ac("sevk");vTabSet("sev");var sb=document.querySelector('#tabs button[data-t="sevk_edilecek"]');if(sb)sb.click();if(window.aracRotaAc)setTimeout(function(){aracRotaAc(g.slice(5))},300);return}
       if(g==="kul"){if(isAdmin()&&window.ayarAc)ayarAc("kul");return}
+      if(g==="vrd"){if(isAdmin()&&window.yonAc){window.vpHafta=1;yonAc("ayar","vrd")}return}
       if(g==="pano"){if(isAdmin()&&window.panoAc)panoAc();return}
       if(g==="yz"){if(window.yzAc)yzAc();return}
       if(g==="mak"){if(window.makPanelAc)makPanelAc();return}

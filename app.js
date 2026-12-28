@@ -30,7 +30,7 @@ function fbKur(q,o){o=o||{};const inp=$(q);if(!inp||FB[q])return;
   x.innerHTML=`<span id="${q}N"></span><button type="button" class="btn b6 sm hide" id="${q}X" style="width:auto;margin:0">✕ Filtreleri temizle</button>`;
   if(box)box.appendChild(x);else r.insertAdjacentElement("afterend",x);
   if(!r)r=$(d1).parentElement.parentElement;
-  if(r){r.classList.add("hide");const t=document.createElement("button"),w=document.createElement("div");t.type="button";t.className="btn b6 fbTar";t.textContent="📅";t.title="Tarihe göre süz";t.setAttribute("aria-label","Tarihe göre süz");t.onclick=()=>r.classList.toggle("hide");w.className="fbAra";inp.before(w);w.append(inp,t)} /* v215: sade */
+  if(r){r.classList.add("hide");const t=document.createElement("button"),w=document.createElement("div");t.type="button";t.className="btn b6 fbTar";t.innerHTML="📅<small>Tarih</small>";t.title="Tarihe göre süz";t.setAttribute("aria-label","Tarihe göre süz");t.onclick=()=>r.classList.toggle("hide");w.className="fbAra";inp.before(w);w.append(inp,t)} /* v215: sade */
   FB[q]={d1,d2,sel:o.sel||[],say:!o.nocount};
   const fn=()=>o.fn();
   /* v266: aramadan sonra listeye İLK dokunuş boşa gidiyordu: parmak basınca kutu «change» verip listeyi yeniden çiziyor, dokunulan kart yok oluyordu → değer değişmediyse yeniden çizilmez */
@@ -1157,7 +1157,7 @@ function kkart(k){
     ${sGrup(k)==="satis"&&window.SU&&SU.yetki()&&sevForm()?`<button class="btn b4" style="width:100%;margin:8px 0 0" data-a="ver" data-id="${id}">🚚 Müşteriye ver (stoktan düşer)</button>`:""}
     <div class="acts s"><button class="btn b3" data-a="in" data-id="${id}">＋ Giriş</button><button class="btn b2" data-a="out" data-id="${id}">− Çıkış</button>
     <button class="btn b6" data-a="gec" data-id="${id}">📜 Geçmiş</button>${stokTam()?`<button class="btn b6" data-a="yaz" data-id="${id}">🖨️ Yazdır</button><button class="btn b6" data-a="edit" data-id="${id}">✏️ Düzenle</button>`:""}
-    ${canDel&&stokTam()?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️</button>`:""}</div>
+    ${canDel&&stokTam()?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️<small>Sil</small></button>`:""}</div>
   </div></div>`;
 }
 $("sList").onclick=async e=>{
@@ -1321,7 +1321,7 @@ function tkart(t){
   ${t.adres?`<div class="sub">📍 ${esc(t.adres)}</div>`:""}
   ${t.not?`<div class="sub">📌 ${esc(t.not)}</div>`:""}
   <div class="acts s"><button class="btn b1" data-a="ord" data-id="${id}">🧾 Sipariş ver</button>
-  <button class="btn b6 i" data-a="edit" data-id="${id}">✏️</button>${canDel?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️</button>`:""}</div></div>`;
+  <button class="btn b6 i" data-a="edit" data-id="${id}">✏️<small>Düzenle</small></button>${canDel?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️<small>Sil</small></button>`:""}</div></div>`;
 }
 $("tList").onclick=async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;const t=sTed.find(x=>x.id===b.dataset.id);if(!t)return;const a=b.dataset.a;
@@ -1399,7 +1399,7 @@ function oSatirHtml(r){
   return `<div style="padding:6px 0;border-top:1px solid #f1f5f9;font-size:15px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${esc(tarih(o.eklenmeTarihi))}</b> · ${qt}</span><span class="badge ${ok?"badge-hazir":"badge-sevk"}" style="font-size:11px;padding:3px 6px">${ok?"STOKTA":"SİPARİŞTE"}</span></div>
     <div class="sub">🏢 ${esc(o.firma||"-")}${ok&&o.teslimTarihi?" · teslim "+esc(tarih(o.teslimTarihi)):""}${o.not?" · 📌 "+esc(o.not):""}</div>${fy}
-    ${ok?"":`<div class="acts s" style="margin-top:5px"><button class="btn b3 sm" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 sm i" data-a="edit" data-id="${id}">✏️</button></div>`}${ok||g>0?(sipIrs(o).length?`<button type="button" class="btn b6 sm" style="margin-top:5px" data-a="sirs" data-id="${id}">📄 İrsaliyeyi gör${sipIrs(o).length>1?" ("+sipIrs(o).length+")":""}</button>`:`<button type="button" class="btn b4 sm" style="margin-top:5px" data-a="sirsadd" data-id="${id}">📷 İrsaliye fotoğrafı ekle</button>`):""}</div>`}
+    ${ok?"":`<div class="acts s" style="margin-top:5px"><button class="btn b3 sm" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 sm i" data-a="edit" data-id="${id}">✏️<small>Düzenle</small></button></div>`}${ok||g>0?(sipIrs(o).length?`<button type="button" class="btn b6 sm" style="margin-top:5px" data-a="sirs" data-id="${id}">📄 İrsaliyeyi gör${sipIrs(o).length>1?" ("+sipIrs(o).length+")":""}</button>`:`<button type="button" class="btn b4 sm" style="margin-top:5px" data-a="sirsadd" data-id="${id}">📷 İrsaliye fotoğrafı ekle</button>`):""}</div>`}
 function okart(o){
   const id=esc(o.id),ok=o.durum==="geldi",canDel=isAdmin()||(o.ekleyenUid&&o.ekleyenUid===user.uid),t=sTed.find(x=>x.id===o.tedId),L=satirlar(o),
         kismi=!ok&&L.some(x=>+x.gelen>0),pf=isAdmin()?(fyat.siparis||{})[o.id]:null,top=isAdmin()?sipTop(o):null;
@@ -1413,9 +1413,9 @@ function okart(o){
   ${ok?`<div class="who" style="margin-top:2px">Stoğa eklendi: ${esc(tarih(o.teslimTarihi))} · ${esc(o.teslimAlan||"")}</div>`:""}
   ${sipIrsHtml(o)}
   <div class="acts s">
-  ${ok?"":`<button class="btn b3" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 i" data-a="edit" data-id="${id}" title="Düzenle">✏️</button>`}
+  ${ok?"":`<button class="btn b3" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 i" data-a="edit" data-id="${id}">✏️<small>Düzenle</small></button>`}
   <button class="btn b1" style="flex:2" data-a="form" data-id="${id}">🧾 Form</button><button class="btn b7" style="flex:2" data-a="tek" data-id="${id}">🔁 Tekrarla</button>
-  ${canDel?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️</button>`:""}</div></div>`;
+  ${canDel?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️<small>Sil</small></button>`:""}</div></div>`;
 }
 $("oList").onclick=async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;const o=sSip.find(x=>x.id===b.dataset.id);if(!o)return;const a=b.dataset.a;
@@ -1676,8 +1676,8 @@ function akart(a){
   ${a.yetkili||tels?`<div class="sub" style="font-size:16px">${a.yetkili?"👤 "+esc(a.yetkili)+" ":""}${tels}</div>`:""}
   ${a.adres?`<div class="sub" style="font-size:15px;color:#334155">📍 ${esc(a.adres)}</div>`:""}
   ${a.not?`<div class="sub">📌 ${esc(a.not)}</div>`:""}
-  <div class="acts s">${sevForm()?`<button class="btn b1" data-a="sevk" data-id="${id}">🚚 Sevkiyat oluştur</button>`:""}<button class="btn b7" data-a="map" data-id="${id}">🗺️ Harita</button><button class="btn b4 i" data-a="konum" data-id="${id}" title="Konumu haritadan seç/düzelt">📍</button>
-  <button class="btn b6 i" data-a="edit" data-id="${id}">✏️</button>${canDel?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️</button>`:""}</div></div>`;
+  <div class="acts s">${sevForm()?`<button class="btn b1" data-a="sevk" data-id="${id}">🚚 Sevkiyat oluştur</button>`:""}<button class="btn b7" data-a="map" data-id="${id}">🗺️ Harita</button><button class="btn b4 i" data-a="konum" data-id="${id}" title="Konumu haritadan seç/düzelt">📍<small>Konum</small></button>
+  <button class="btn b6 i" data-a="edit" data-id="${id}">✏️<small>Düzenle</small></button>${canDel?`<button class="btn b5 i" data-a="del" data-id="${id}">🗑️<small>Sil</small></button>`:""}</div></div>`;
 }
 $("aList").onclick=async e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;const a=sAdr.find(x=>x.id===b.dataset.id);if(!a)return;const k=b.dataset.a;
@@ -2214,7 +2214,7 @@ const bugun=()=>trIso(Date.now());
 const icols=e=>Object.values(e.siparis||{}).filter(c=>c&&!c._bos); /* v164: _bos = kg/en'i olmayan, yalnız not vb. yazılmış sütun (yalnız formda görünür) */
 const icolsTum=e=>Object.values(e.siparis||{}).filter(Boolean);
 /* ---- Hareket geçmişi: isHareket/<isEmriId>/<pushId> (sadece eklenir, değiştirilemez) ---- */
-const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",kismi:"📦 Kısmi sevk: çıkan kısmı sevkiyata verdi (iş açık)",elden:"🤝 Elden teslim: sevkiyatsız Dosyalar'a aldı",tasi:"⤴ Aşamaya taşıdı (toplu)",gonder:"⤴ Başka aşamaya gönderdi",iptal:"❌ İptal etti (müşteri vazgeçti)",iptalgeri:"↩ İptali kaldırdı",depoduz:"✏️ Depo girişini düzeltti",fason:"🏭 Fasona gönderdi",fasondan:"📥 Fasondan geldi",odeme:"💰 Ödeme bekleniyor işaretledi",odemealdi:"✅ Ödeme alındı dedi",stok:"📥 Stoğa ekledi (müşterisi STOK)",stokgeri:"↩️ Stok girişini geri aldı",iptalist:"❌ İptal bildirdi (onay bekliyor)",iptalred:"✅ İptali reddetti, iş sürüyor"};
+const HT={olustur:"🆕 Oluşturdu",ileri:"✅ İlerletti",geri:"↩️ Geri aldı",etiketsiz:"⚠️ Etiketsiz ilerletti",etiket:"🏷️ Etiket bastı",duzenle:"✏️ Düzenledi",aktar:"📦 Hazır ürünlere aktardı",kismi:"📦 Kısmi sevk: çıkan kısmı sevkiyata verdi (iş açık)",elden:"🤝 Elden teslim: sevkiyatsız Dosyalar'a aldı",tasi:"⤴ Aşamaya taşıdı (toplu)",gonder:"⤴ Başka aşamaya gönderdi",iptal:"❌ İptal etti (müşteri vazgeçti)",iptalgeri:"↩ İptali kaldırdı",depoduz:"✏️ Depo girişini düzeltti",fason:"🏭 Fasona gönderdi",fasondan:"📥 Fasondan geldi",odeme:"💰 Ödeme bekleniyor işaretledi",odemealdi:"✅ Ödeme alındı dedi",stok:"📥 Stoğa ekledi (müşterisi STOK)",stokgeri:"↩️ Stok girişini geri aldı",iptalist:"❌ İptal bildirdi (onay bekliyor)",iptalred:"✅ İptali reddetti, iş sürüyor",devral:"🙋 Vardiyada devraldı",devralx:"↩️ Devralmayı geri aldı",acil:"🔴 «Önce bu» dedi",acilx:"⚪ «Önce bu» kaldırıldı",termin:"📅 Teslim tarihini değiştirdi",sorun:"⚠️ Üründe sorun bildirdi",sorunok:"✅ Sorun çözüldü"};
 /* v179: «Başka aşamaya gönder» hedefleri. İş düzenleme yetkisi olan (yönetici/depo/muhasebe): bitti hariç her aşama.
    Operatör: kendi aşamasından ileriye (depoya kadar) — kurallar da yalnız bunlara izin verir. */
 function gonderHedef(e){if(!e||e.asama==="bitti"||e.aktarildi)return[];
@@ -2276,14 +2276,14 @@ function isListele(){
   const EA=st.aktif&&!u?isE.filter(e=>asamaGor(e.asama)):EG;
   const L=st.aktif?EA.filter(e=>fbEsles(st,[e.no,e.spNo,e.musteri,e.stok,e.isAdi,e.fx,e.formul,e.urunAdi,e.renk,e.notU,e.notB,...icols(e).flatMap(c=>[c.notU,c.notB,c.urunAdi]),e.ekleyen,ASL[e.asama]],e.spTarih||e.eklenmeTarihi)):EG.filter(e=>e.asama===T&&!e.aktarildi);
   fbSay(q,L.length,EA.length,"iş emri");
-  const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort(isYeniSira);if(u&&window.makSirala&&!st.aktif){const s=makSirala(L,T).slice();L.length=0;s.forEach(x=>L.push(x))}else if(u&&window.calUst){const s=calUst(L.slice());L.length=0;s.forEach(x=>L.push(x))} /* v205: seçili makinenin işleri üstte */ /* v180: en son açılan en üstte (gecikenler ayrıca üstteki kırmızı kutuda) */
+  const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort(isYeniSira);if(u&&window.makSirala&&!st.aktif){const s=makSirala(L,T).slice();L.length=0;s.forEach(x=>L.push(x))}else if(u&&window.calUst){const s=calUst(L.slice());L.length=0;s.forEach(x=>L.push(x))}else if(!st.aktif&&window.ONC){const s=ONC.sirala(L.slice());L.length=0;s.forEach(x=>L.push(x))} /* v205: seçili makinenin işleri üstte */ /* v180: en son açılan en üstte (gecikenler ayrıca üstteki kırmızı kutuda) */
   const GE=isE.filter(x=>ST.includes(x.asama)&&asamaGor(x.asama)&&rk(x)>0&&(!opRol()||asamaYap(x.asama))).sort((x,y)=>rk(y)-rk(x));
   const gb=GE.length?'<div class="note" style="background:#fee2e2;border-color:#e71d36;color:#991b1b;margin:0 0 8px"><b>⏰ '+GE.length+' geciken iş</b>'+GE.slice(0,6).map(x=>'<div style="font-size:14px">'+esc(x.no)+' · '+esc(x.musteri||"-")+' · <b>'+rk(x)+' gün</b> · '+esc(ASL[x.asama]||x.asama)+'</div>').join("")+(GE.length>6?'<div style="font-size:13px">… ve '+(GE.length-6)+' tane daha</div>':"")+'</div>':"";
   $(u?"uList":"iList").innerHTML=gb+(u&&window.makBar&&!st.aktif?makBar(T):"")+(window.tBar&&u&&!st.aktif?tBar(T):"")+(st.aktif?'<div class="mut" style="font-size:13px;margin:0 0 6px">🔎 Arama/filtre açık: '+(u?"tüm üretim aşamalarında":"tüm aşamalarda")+' gösteriliyor</div>':"")+kisaBar(kisaMi()&&T!=="bitti"&&!st.aktif?L.filter(x=>asamaYap(x.asama)).length:0)+(izgaraMi()?izgaraHtml(st.aktif?L.filter(e=>e.asama!=="bitti"):isE.filter(e=>e.asama!=="bitti"&&!e.aktarildi&&asamaGor(e.asama))):(kisaMi()&&L.length?L.map(isKisa).join(""):izgaraHtml(L,st.aktif?"Aramaya uygun iş emri yok.":"Bu aşamada iş emri yok.")))+(u&&window.yoldaHtml&&!st.aktif&&!izgaraMi()?yoldaHtml(T):""); /* v181: «Form» görünümü yerine «Fişler»: bu aşamanın fişleri Tüm fişler ızgarasıyla aynı görünümde */
   if(window.irGoster)irGoster();
   {const eb=$("etNew");if(eb)eb.classList.toggle("hide",!(asamaYap("etiket")||isAdmin()))}
   if(Object.keys(iSon).length>=iLimit&&(st.aktif||T==="bitti")){const bt=document.createElement("button");bt.className="btn b6";bt.id="iEski";bt.textContent="⬇️ Daha eski iş emirlerini yükle (şu an son "+iLimit+")";bt.onclick=()=>{iLimit+=300;toast("Daha eski kayıtlar yükleniyor…");isYukle()};$(u?"uList":"iList").appendChild(bt)}
-isfSigdir()}
+if(u&&window.VG)VG.ciz();isfSigdir()}
 /* Karttaki form kutusunu genişliğe sığdır (telefonda yana kaydırma gerekmesin) */
 var isfRO=window.ResizeObserver?new ResizeObserver(es=>{if(es.some(en=>String(Math.round(en.contentRect.width))!==en.target.dataset.w))isfSigdir()}):null;
 function isfSigdir(){
@@ -2330,10 +2330,13 @@ const isKisaAcik=new Set();
 const kisaMi=()=>{if(izSecMod&&topluYap())return false;let v=null;try{v=localStorage.getItem("isKisa")}catch(er){}return v===null?!isAdmin():v==="1"};
 /* v169: Üretim › «🗂 Tüm fişler» ızgarası (deneme): bütün açık fişler küçük, yan yana (geniş ekranda 8'li), seçenekler gizli; fişe dokununca büyür ve seçenekler görünür */
 const izgaraMi=()=>{try{return(panel==="uretim"||panel==="is")&&localStorage.getItem("isIzgara_"+panel)==="1"}catch(er){return false}}; /* v171: İş emirleri bölümünde de (ayrı ayar) */
-const kisaBar=n=>{const iz=izgaraMi(),k=!iz&&kisaMi(),u=panel==="uretim"||panel==="is",fs=!iz&&!k,B=(on,at,t)=>`<button type="button" class="btn ${on?"b3":"b6"} sm" ${at} style="width:auto;margin:0">${t}</button>`;
-  /* v224: tek satır — telefonda düğmelerin yalnız simgesi görünür */
-  const E=(i,t)=>`<span class="gi">${i}</span><span class="gt"> ${t}</span>`;
-  return `<div class="gorB"><b>${iz?"Tüm fişler <small>· büyütmek için dokunun</small>":fs?"Fişler <small>· büyütmek için dokunun</small>":n?`Sizi bekleyen <span style="color:#b42318">${n}</span> iş`:"İşler"}</b><div>${B(k,'data-gor="kisa" title="Kısa liste" aria-label="Kısa liste"',E("📋","Kısa liste"))}${B(fs,'data-gor="form" title="Fişler" aria-label="Fişler"',E("🧾","Fişler"))}${u?B(iz,'data-gor="izgara" title="Tüm fişler" aria-label="Tüm fişler"',E("🗂","Tüm fişler")):""}${u&&topluYap()?B(izSecMod,'data-izsec="1"',izSecMod?"✖ Seçimi kapat":"☑ Toplu seçim"):""}</div></div>`};
+/* v268: görünüm düğmeleri resim + yazı (sahibi: «Fişler tek sayfa, Tüm fişler arka arkaya 5 sayfa gibi olsun»): satırlar = Liste · tek kâğıt = Fişler · üst üste 5 kâğıt = Tüm fişler */
+const GORIK=(()=>{const k=(x,y,ic)=>`<g transform="translate(${x} ${y})"><rect x=".9" y=".9" width="22.2" height="29.2" rx="2.4" fill="#fff" stroke="#0f172a" stroke-width="1.7"/>${ic?'<rect x="4" y="4.4" width="9" height="4.4" rx="1" fill="#0f766e"/><rect x="16" y="4.4" width="4" height="4.4" fill="#0f172a"/><path d="M4 13h16M4 17.2h16M4 21.4h16M4 25.6h10" stroke="#64748b" stroke-width="1.7"/>':""}</g>`,
+  s=(w,x)=>`<svg viewBox="0 0 ${w} 40" height="40" aria-hidden="true">${x}</svg>`,r=y=>`<rect x=".9" y="${y}" width="42.2" height="10" rx="2.4" fill="#fff" stroke="#0f172a" stroke-width="1.7"/><rect x="3.6" y="${y+2.6}" width="4.8" height="4.8" rx="1" fill="#ff9f1c"/><path d="M12 ${y+3.6}h19M12 ${y+6.6}h12" stroke="#64748b" stroke-width="1.5"/>`;
+  return{kisa:s(44,r(1.5)+r(14.8)+r(28.1)),form:s(24,k(0,4.5,1)),izgara:s(56,[4,3,2,1,0].map(n=>k(n*7.8,8.4-n*2,n===0)).join(""))}})();
+const kisaBar=n=>{const iz=izgaraMi(),k=!iz&&kisaMi(),u=panel==="uretim"||panel==="is",fs=!iz&&!k,
+  G=(on,d,t)=>`<button type="button" class="gorS${on?" on":""}" data-gor="${d}" aria-pressed="${on}">${GORIK[d]}<span>${t}</span></button>`;
+  return `<div class="gorW${u?"":" iki"}">${G(k,"kisa","Liste")}${G(fs,"form","Fişler")}${u?G(iz,"izgara","Tüm fişler"):""}</div><div class="gorB"><b>${iz?"Bütün bölümlerin açık fişleri <small>· büyütmek için dokunun</small>":fs?"Bu bölümün fişleri <small>· büyütmek için dokunun</small>":n?`Sizi bekleyen <span style="color:#b42318">${n}</span> iş`:"İşler"}</b>${u&&topluYap()?`<button type="button" class="btn ${izSecMod?"b3":"b6"} sm" data-izsec="1" style="width:auto;margin:0">${izSecMod?"✖ Seçimi kapat":"☑ Toplu seçim"}</button>`:""}</div>`};
 /* v172: toplu seçim · v236: Muhasebe de (yetkisi olan işlemlerde) */
 const topluYap=()=>isAdmin()||!!(rec&&rec.onay===true&&rec.rol==="Muhasebe");window.topluYap=topluYap;
 let izSecMod=false;const izSec=new Set();
@@ -2375,9 +2378,9 @@ function isYeniSira(x,y){const t=e=>+e.eklenmeTarihi||(e.spTarih?Date.parse(e.sp
   return t(y)-t(x)||String(y.no||"").localeCompare(String(x.no||""),"tr",{numeric:true})}
 function izgaraHtml(L,bos){if(!L.length)return'<div class="empty">'+(bos||"Açık fiş yok.")+'</div>';
   izAs=new Set(L.map(e=>e.asama));L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
-  if(panel==="uretim"&&window.calUst)L=calUst(L); /* v253: başlatılan iş en üstte · v255: «Tüm fişler»de herkeste (sahibin isteği) */
+  if(panel==="uretim"&&window.calUst)L=calUst(L);else if(window.ONC)L=ONC.sirala(L); /* v253: başlatılan iş en üstte · v255: «Tüm fişler»de herkeste (sahibin isteği) */
   if(!izSecMod||!topluYap())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
-  return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}${window.IPT?IPT.etiket(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
+  return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}${window.IPT?IPT.etiket(e):""}${window.ONC?ONC.etiket(e):""}${window.US?US.etiket(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
 function izgaraAc(id){const e=isE.find(x=>x.id===id);if(!e)return;let d=$("izDlg");if(!d){d=document.createElement("dialog");d.id="izDlg";d.style.cssText="width:96vw;max-width:760px;max-height:94vh;overflow:auto;margin:auto;inset:0;border:0;border-radius:14px;padding:8px";document.body.appendChild(d);
     d.addEventListener("click",ev=>{if(ev.target===d){d.close();return}if(ev.target.closest("[data-izk]")){d.close();return}const a=ev.target.closest("[data-a]");if(a){isAksiyon(ev);if(a.dataset.a!=="tik")setTimeout(()=>{try{d.close()}catch(er){}},50)}})}
   d.innerHTML='<div style="display:flex;justify-content:flex-end"><button type="button" data-izk="1" style="font-size:22px;background:none;border:0;width:auto">✕</button></div><div class="list"></div>';izId=id;izSon="";if(!d.open)d.showModal();izTaze();d.scrollTop=0}

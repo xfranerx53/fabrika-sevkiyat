@@ -1,7 +1,8 @@
 /* vardiyaplan.js — (v261) 🕘 VARDİYALAR: kim gündüz, kim gece (sahibin isteği 25.12.2026)
    Veri: vardiya/ayar {sablon/{id}:{ad,bas,bit}, sessiz, haftalik} · vardiya/plan/{uid} (biçim: vardiya.js başı). Hesap vardiya.js'teki vrdT ile yapılır; bildirim sunucusu aynı hesabı kullanır.
    1) Yönetici: tahta (Yönetici Paneli › Ayarlar › Vardiyalar): hafta hafta, bölüm bölüm; tek dokunuşla gündüz/gece, haftalık değişim, izin, saatler, «kendilerine bildir».
-      Bu haftada seçim KALICI düzendir; ileri bir haftada seçim yalnız o haftayı değiştirir (plan.o'ya gün gün yazılır).
+      Bu haftada seçim KALICI düzendir. v268: GELECEK haftada seçim Pazartesi'den itibaren kalıcıdır (bu haftanın kalan günleri eski vardiyayla plan.o'ya yazılır); daha ileri haftalarda yalnız o haftayı değiştirir.
+      Her hafta onay ve hatırlatmalar: vardiyahafta.js.
    2) Çalışan: Üretim / Sevkiyat ekranında «Vardiyanız» satırı; vardiya bitmeden 1 saat önce «not bırakın» şeridi.
    3) window.VP: sayım hatırlatması (sayim.js), Makineler (fabrika.js) ve Kişiler (yonetim.js) buradan sorar.
    Vardiyası tanımlanmamış kişi hiçbir şeyden etkilenmez. Oturum açık/kapalı takibi (vardiya/ayar/acik) ayrı bir konudur: vardiya.js. */
@@ -30,11 +31,14 @@
       const d=(y,f)=>{const r=db.ref(y);refs.push(r);r.on("value",s=>{f(s.val());serit();if(window.sayimCiz)sayimCiz();tahtaCiz()},()=>{})};
       d("vardiya/ayar",v=>P.ay=v||{});d("vardiya/plan/"+u,v=>P.ben=v);if(isAdmin()){d("vardiya/plan",v=>P.tum=v||{});db.ref("kullanicilar").once("value").then(s=>{const v=s.val()||{},A={};Object.keys(v).forEach(k=>{if(v[k]&&v[k].ad)A[v[k].ad]=k});P.adlar=A}).catch(()=>{})}}}
     if(u)serit()}
-  window.VP={benim:()=>P.ay&&P.ben?P.ben:null,hazir:()=>!!P.ay&&P.ben!==undefined,onda:(p,t,pay)=>!!simdiki(p,t,pay),simdiki,gun,tum:()=>P.tum,saatli,kisa,sab,haftaYaz,kisi:u=>kisiAc(u,pzt(gunB(Date.now()))),
+  const adPlan=kim=>{const u=kim&&P.adlar&&P.tum&&P.adlar[String(kim).replace(/\s*\([^)]*\)$/,"")];return u&&P.tum[u]};
+  window.VP={/* v268: giriş yapanın vardiyası (mesai esnek: 3 saat pay) */ benimId:()=>{const p=P.ben;if(!p||!P.ay)return null;const t=Date.now(),s=simdiki(p,t,180)||simdiki(p,t-180*DK)||gun(p,gunB(t)),x=sab().find(z=>s?z.v.ad===s.ad:z.id===p.d1);return x?x.id:null},
+    /* kişinin t anındaki vardiyasının başladığı an */ basi:(t,kim)=>{const p=adPlan(kim),w=p&&(simdiki(p,t,60)||simdiki(p,t-60*DK));return w?w.pb:null},
+    benim:()=>P.ay&&P.ben?P.ben:null,hazir:()=>!!P.ay&&P.ben!==undefined,onda:(p,t,pay)=>!!simdiki(p,t,pay),simdiki,gun,tum:()=>P.tum,saatli,kisa,sab,haftaYaz,kisi:u=>kisiAc(u,pzt(gunB(Date.now()))),
     /* Kişiler sayfası satırı */ kisiYaz:u=>{const p=P.tum&&P.tum[u];if(!p||!P.ay)return"Vardiyasız";return haftaYaz(p,pzt(gunB(Date.now())))||"Bu hafta çalışmıyor"},
     /* bir kayıt saatinin vardiyası (verim ayrımı) */ saatin:(t,kim)=>{const u=kim&&P.adlar&&P.tum&&P.adlar[String(kim).replace(/\s*\([^)]*\)$/,"")],w=u&&P.tum[u]&&(simdiki(P.tum[u],t,60)||simdiki(P.tum[u],t-60*DK)),z=w&&sab().find(s=>s.v.ad===w.ad);if(z)return z.id;const d=new Date(t),m=d.getHours()*60+d.getMinutes(),x=sab().find(s=>s.v.t>s.v.b?m>=s.v.b&&m<s.v.t:m>=s.v.b||m<s.v.t);return x?x.id:null},
-    /* şu an vardiyada olanlar */ simdi:async()=>{if(!isAdmin()||!P.tum||!P.ay)return"";const K=(await db.ref("kullanicilar").once("value")).val()||{},t=Date.now(),G={};let ad="";
-      Object.keys(P.tum).forEach(u=>{const k=K[u],v=k&&k.onay===true&&simdiki(P.tum[u],t);if(!v)return;ad=saatli(v);const b=(BL.find(x=>x[2]===k.rol)||BL[4])[1];(G[b]=G[b]||[]).push(k.ad||"?")});
+    /* şu an vardiyada olanlar */ simdi:async()=>{if(!isAdmin()||!P.tum||!P.ay)return"";const[K,GL]=(await Promise.all([db.ref("kullanicilar").once("value"),db.ref("vardiya/geldi").once("value").catch(()=>null)])).map(y=>(y&&y.val())||{}),t=Date.now(),G={},gl=u=>{const z=GL[u]&&+GL[u].z;return z&&t-z<16*36e5?" ("+new Date(z).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+" geldi)":""};let ad="";
+      Object.keys(P.tum).forEach(u=>{const k=K[u],v=k&&k.onay===true&&simdiki(P.tum[u],t);if(!v)return;ad=saatli(v);const b=(BL.find(x=>x[2]===k.rol)||BL[4])[1];(G[b]=G[b]||[]).push((k.ad||"?")+gl(u))});
       return Object.keys(G).length?"<b>🕘 Şu an vardiyada"+(ad?" · "+E(ad):"")+"</b><br>"+BL.filter(b=>G[b[1]]).map(b=>E(b[1])+": <b>"+E(G[b[1]].join(", "))+"</b>").join(" · "):Object.keys(P.tum).length?"🕘 Şu an vardiyada kimse görünmüyor.":""}};
 
   /* ====================== ÇALIŞANIN EKRANI ====================== */
@@ -52,21 +56,22 @@
     const koy=(id,cls,ic)=>{let e=$(id);if(!ic){if(e)e.remove();return}if(!e){e=document.createElement("div");e.id=id;if(cls)e.className=cls;yer.insertBefore(e,yer.firstChild)}else if(e.parentNode!==yer)yer.insertBefore(e,yer.firstChild);if(e._h!==ic){e._h=ic;e.innerHTML=ic}};
     koy("vpSon","",sonYaz());koy("vpBen","vpBen",h)}
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-vpnot]")){const b=$("uTeslim");if(b)b.click()}});
+  window.vpTahtaCiz=()=>tahtaCiz();
   window.vrdOzet=()=>benYaz().replace(/<[^>]+>/g,"");
 
   /* ====================== YÖNETİCİ: TAHTA ====================== */
   let KUL={},W=null,kap=null,acik=false;
   const LD="vpDeg",deg=()=>{try{return JSON.parse(localStorage.getItem(LD)||"[]")}catch(e){return[]}},degYaz=L=>{try{L.length?localStorage.setItem(LD,JSON.stringify(L)):localStorage.removeItem(LD)}catch(e){}},degEkle=u=>{const L=deg();if(!L.includes(u)){L.push(u);degYaz(L)}};
-  const adi=u=>(KUL[u]&&(KUL[u].ad||KUL[u].kullanici))||"?",buHafta=()=>pzt(gunB(Date.now())),ileri=()=>+W>+buHafta();
+  const adi=u=>(KUL[u]&&(KUL[u].ad||KUL[u].kullanici))||"?",buHafta=()=>pzt(gunB(Date.now())),ileri=()=>+W>+buHafta(),gelecek=()=>+W===+ekle(buHafta(),7);
   const hAd=d=>{const s=ekle(d,6);return d.getDate()+(d.getMonth()!==s.getMonth()?" "+AY[d.getMonth()]:"")+"–"+s.getDate()+" "+AY[s.getMonth()]};
   const hEk=()=>{const n=Math.round((W-buHafta())/(7*GMS));return n===0?"Bu hafta":n===1?"Gelecek hafta":n+" hafta sonra"};
-  window.vardiyaTahta=async function(K){if(!isAdmin()||!K)return;kap=K;W=buHafta();acik=true;K.innerHTML='<div class="mut" style="padding:6px">Yükleniyor…</div>';
+  window.vardiyaTahta=async function(K){if(!isAdmin()||!K)return;kap=K;W=ekle(buHafta(),window.vpHafta?7:0);window.vpHafta=0;acik=true;K.innerHTML='<div class="mut" style="padding:6px">Yükleniyor…</div>';
     try{KUL=(await db.ref("kullanicilar").once("value")).val()||{};if(!P.tum)P.tum=(await db.ref("vardiya/plan").once("value")).val()||{};
       if(!P.ay||!sab().length){const S={gunduz:{ad:"Gündüz",bas:"08:00",bit:"19:15"},gece:{ad:"Gece",bas:"19:15",bit:"08:00"}};await db.ref("vardiya/ayar/sablon").set(S);P.ay=Object.assign({},P.ay,{sablon:S})}}
     catch(e){K.innerHTML='<div class="err">Yüklenemedi: '+E(errText(e))+'</div>';return}
     K.innerHTML='<div class="vpH"><button type="button" class="ynB" data-vp="hg" aria-label="Önceki hafta">◀</button><div id="vpW"></div><button type="button" class="ynB" data-vp="hi" aria-label="Sonraki hafta">▶</button></div><div id="vpA"></div><div id="vpD"></div><div id="vpL"></div>'
       +'<details class="ynKu" id="vpSaat"><summary>⏰ Vardiya saatleri <small id="vpSaO"></small></summary><div id="vpSaI"></div></details>'
-      +'<details class="ynKu"><summary>🔔 Vardiyaya göre bildirim</summary><label class="vpC"><input type="checkbox" data-vpa="sessiz"><span><b>Vardiyada olmayanın telefonu iş bildirimiyle çalmasın</b><small>Bildirim silinmez, programdaki 🔔 listesinde durur. Mesaj, arıza ve duyuru her zaman gider.</small></span></label><label class="vpC"><input type="checkbox" data-vpa="haftalik"><span><b>Pazar 18:00’de yeni haftanın vardiyasını hatırlat</b><small>Yalnız vardiyası değişen kişiye gider.</small></span></label></details>';
+      +'<details class="ynKu"><summary>🔔 Vardiyaya göre bildirim</summary><label class="vpC"><input type="checkbox" data-vpa="sessiz"><span><b>Vardiyada olmayanın telefonu iş bildirimiyle çalmasın</b><small>Bildirim silinmez, programdaki 🔔 listesinde durur. Mesaj, arıza ve duyuru her zaman gider.</small></span></label><label class="vpC"><input type="checkbox" data-vpa="haftalik"><span><b>Haftalık vardiya bildirimleri</b><small>Size: Cuma 10:00, 14:00, 18:00 ve Cumartesi 10:00, 13:00, 15:30’da «gelecek haftayı ayarlayın» (onaylayınca susar). Çalışanlara: Cumartesi 16:00’da kendi vardiyası.</small></span></label></details>';
     saatCiz();tahtaCiz()};
   function ozet(u){const p=P.tum[u];if(!p)return'<i>Vardiyasız</i>';const L=hafta(p,W),s=[];
     if(!L.length)s.push("Bu hafta çalışmıyor");else if(L.length===1)s.push(gunYaz(L[0].g));else s.push(L.map(x=>ikon(x.v)+" "+gunYaz(x.g)).join(" · "));
@@ -74,12 +79,13 @@
     const D=duzen(p);if(D.length>1){const n=T().girdi(P.ay,D[sira(p,ekle(W,7))]);if(n)s.push("🔁 sonraki hafta "+E(kisa(n)))}else{const n=hafta(p,ekle(W,7));if(n.length&&L.length&&n.map(x=>x.v.ad).join()!==L.map(x=>x.v.ad).join())s.push("⇄ gelecek hafta "+E(n.map(x=>kisa(x.v)).join(" / ")))}return s.join(" · ")}
   function tahtaCiz(){const K=kap;if(!K||!K.isConnected||!$("vpL")||!P.tum||!P.ay)return;const S=sab();
     $("vpW").innerHTML="<b>"+hAd(W)+"</b><small>"+hEk()+"</small>";K.querySelector('[data-vp="hg"]').disabled=!ileri();
-    $("vpA").innerHTML='<p class="ynAc">'+(ileri()?"⚠️ Burada yaptığınız seçim <b>yalnız bu haftayı</b> değiştirir. Seçili olana yeniden dokunursanız kişi o hafta çalışmaz.":"Kişinin vardiyasına dokunun, hemen kaydedilir ve kalıcı olur. <b>Seçili olana yeniden dokunursanız vardiyası kalkar</b> (vardiyasız kişi her bildirimi alır). İzin, çalışma günü ve haftalık değişim için adına dokunun.")+"</p>";
+    $("vpA").innerHTML='<p class="ynAc">'+(gelecek()?"Kişinin vardiyasına dokunun: <b>Pazartesi’den itibaren</b> geçerli olur, siz yeniden değiştirene kadar öyle kalır. Seçili olana yeniden dokunursanız kişi o hafta çalışmaz.":ileri()?"⚠️ Burada yaptığınız seçim <b>yalnız bu haftayı</b> değiştirir. Seçili olana yeniden dokunursanız kişi o hafta çalışmaz.":"Kişinin vardiyasına dokunun, hemen kaydedilir ve kalıcı olur. <b>Seçili olana yeniden dokunursanız vardiyası kalkar</b> (vardiyasız kişi her bildirimi alır). İzin, çalışma günü ve haftalık değişim için adına dokunun.")+"</p>";
+    if(window.VH&&(gelecek()||[5,6,0].includes(new Date().getDay())))$("vpA").innerHTML+=VH.html(1);
     const dg=deg().filter(u=>KUL[u]);$("vpD").innerHTML=dg.length?'<div class="srt sari"><div><b>'+dg.length+" kişinin vardiyası değişti</b><br>"+E(dg.slice(0,4).map(adi).join(", "))+(dg.length>4?"…":"")+'</div><button type="button" class="btn b2 sm" data-vp="bil">📣 Kendilerine bildir</button><button type="button" class="srtX" data-vp="bilx" aria-label="Bildirme">✕</button></div>':"";
     const say=L=>S.map(s=>[s,L.filter(u=>P.tum[u]&&hafta(P.tum[u],W).some(x=>x.v.ad===s.v.ad)).length]).filter(x=>x[1]).map(x=>ikon(x[0].v)+" "+x[1]).join(" · ");
     const HU=Object.keys(KUL).filter(u=>KUL[u]&&KUL[u].onay===true&&KUL[u].kullanici!=="magajan");
     $("vpL").innerHTML=BL.map(b=>{const L=HU.filter(u=>(BL.find(x=>x[2]===KUL[u].rol&&!KUL[u].yonetici)||BL[4])===b).sort((a,c)=>adi(a).localeCompare(adi(c),"tr"));if(!L.length)return"";
-      const don=!ileri()&&S.length>1&&b[2]&&L.some(yerOlur);
+      const don=(!ileri()||gelecek())&&S.length>1&&b[2]&&L.some(yerOlur);
       const ic=L.map(u=>{const h=P.tum[u]?hafta(P.tum[u],W).map(x=>x.v.ad):[];return'<div class="vpK"><button type="button" class="vpN" data-vp="ac" data-u="'+E(u)+'"><b>'+E(adi(u))+' <span>›</span></b><small>'+ozet(u)+'</small></button><div class="vpS">'+S.map(s=>'<button type="button" data-vp="sec" data-u="'+E(u)+'" data-s="'+E(s.id)+'" aria-pressed="'+h.includes(s.v.ad)+'" class="'+(h.includes(s.v.ad)?"on "+(ikon(s.v)==="🌙"?"ge":"gu"):"")+'">'+E(kisa(s.v))+'</button>').join("")+'</div></div>'}).join("");
       const bas='<b>'+E(b[1])+'</b> <small>'+(say(L)||"kimse seçilmedi")+'</small>';
       return b[2]?'<section class="vpB"><header><div>'+bas+'</div>'+(don?'<button type="button" class="ynB" data-vp="yer" data-b="'+b[0]+'">⇄ Yer değiştir</button>':"")+'</header>'+ic+'</section>':'<details class="vpB" id="vpOf"'+($("vpOf")&&$("vpOf").open?" open":"")+'><summary>'+bas+' <small>(isteğe bağlı)</small></summary>'+ic+'</details>'}).join("");
@@ -101,12 +107,14 @@
   const SON={};
   async function kaldir(u){const p=P.tum[u];await db.ref("vardiya/plan/"+u).remove();SON[u]=p;delete P.tum[u];degYaz(deg().filter(x=>x!==u));iz(adi(u),"vardiyası kaldırıldı",u);tahtaCiz()}
   async function sec(u,s,bosa){let p=P.tum[u];
-    if(!p){if(ileri())return toast("Önce «Bu hafta» sayfasından vardiyasını seçin.");p=SON[u];delete SON[u];if(!p||!duzen(p).every(x=>T().girdi(P.ay,x)))return yaz(u,{g:"12345",d1:s,r:key(W)})}
+    if(!p){if(ileri()&&!gelecek())return toast("Önce «Bu hafta» ya da «Gelecek hafta» sayfasından vardiyasını seçin.");p=SON[u];delete SON[u];if(!p||!duzen(p).every(x=>T().girdi(P.ay,x)))return yaz(u,{g:"12345",d1:s,r:key(buHafta())})}
     if(bosa&&!ileri())return kaldir(u);
     const o=Object.assign({},p.o),gunler=[0,1,2,3,4,5,6].map(i=>key(ekle(W,i)));
     /* haftanın bütün çalışma günleri izinliyse (boşa alınmış hafta) yeni seçim izinleri de kaldırır */
     const cg=gunler.filter((d,i)=>String(p.g).includes(String(i+1)));if(!bosa&&cg.length&&cg.every(d=>o[d]==="izin"))cg.forEach(d=>delete o[d]);
     if(bosa){gunler.forEach(d=>delete o[d]);cg.forEach(d=>o[d]="izin");return yaz(u,Object.assign({},p,{o}))}
+    /* v268: gelecek hafta → Pazartesi'den itibaren kalıcı */
+    if(gelecek()&&duzen(p).length===1&&p.d1!==s){const es=p.d1;[0,1,2,3,4,5,6].map(i=>key(ekle(buHafta(),i))).forEach((d,i)=>{const cal=String(p.g).includes(String(i+1));if(o[d]==="izin")return;if(!o[d]&&cal)o[d]=es;if(o[d]===s&&cal)delete o[d]});gunler.forEach(d=>{if(o[d]&&o[d]!=="izin")delete o[d]});return yaz(u,{g:p.g,d1:s,r:key(W),o})}
     if(ileri()){const L=duzen(p),as=L[sira(p,W)];gunler.forEach((d,i)=>{const cal=String(p.g).includes(String(i+1));if(o[d]==="izin"||!cal&&!o[d])return;if(as===s&&cal)delete o[d];else o[d]=s});return yaz(u,Object.assign({},p,{o}))}
     gunler.forEach(d=>{if(o[d]&&o[d]!=="izin")delete o[d]});
     let L=duzen(p);const i=sira(p,W);L=L.slice(i).concat(L.slice(0,i));if(L.length>1&&L.includes(s)){const j=L.indexOf(s);L=L.slice(j).concat(L.slice(0,j))}else L[0]=s;
