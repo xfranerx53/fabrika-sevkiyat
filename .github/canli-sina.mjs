@@ -45,6 +45,8 @@ async function temizle() {
       if (r && (ic || TUM_UID.includes(r.uid) || TUM_UID.includes(r.u) || TUM_UID.includes(r.ku) || s.includes(ISARET))) await sil(kok + "/" + k, "diger");
     }
   }
+  /* v285: sınama hesaplarının (bilerek denenen yasak işlemler) hata kayıtları gerçek hataları gölgelemesin */
+  { const v = (await D.ref("hata").orderByKey().limitToLast(1000).once("value")).val() || {}, up = {}; for (const [k, r] of Object.entries(v)) if (r && TUM_UID.includes(r.u)) { up[k] = null; n.diger++; } if (Object.keys(up).length) await D.ref("hata").update(up); }
   const b = (await D.ref("bildirim").once("value")).val() || {};
   for (const [kn, ic] of Object.entries(b)) for (const [k, r] of Object.entries(ic || {})) if (r && TUM_UID.includes(r.ku)) await sil(`bildirim/${kn}/${k}`, "diger");
   for (const u of TUM_UID) {

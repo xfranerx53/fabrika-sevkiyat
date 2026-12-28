@@ -5,8 +5,9 @@
   var K="fab_hata",V=((document.currentScript&&document.currentScript.src||"").match(/v=(\d+)/)||[])[1]||"";
   function oku(){try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}}
   function cihaz(){var u=navigator.userAgent||"";return(/Android/.test(u)?"Android":/iPhone|iPad/.test(u)?"iOS":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":"diger")+" "+(/Edg\//.test(u)?"Edge":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":/Firefox\//.test(u)?"Firefox":"")+(matchMedia&&matchMedia("(display-mode: standalone)").matches?" (uygulama)":"")}
-  function ekle(tur,m,s){try{m=String(m==null?"":m).replace(/\s+/g," ").trim().slice(0,400);if(!m)return;var l=oku(),son=l[l.length-1];
-    if(son&&son.m===m&&Date.now()-son.t<120000){son.n=(son.n||1)+1}else l.push({t:Date.now(),tur:tur,m:m,s:String(s||"").slice(0,800),v:V,ekran:(document.querySelector(".view:not([hidden]),[id^=v].show")||{}).id||"",cihaz:cihaz()});
+  function ekle(tur,m,s){try{m=String(m==null?"":m).replace(/\s+/g," ").trim().slice(0,400);if(!m)return;if(tur==="hata"&&window.ACILIS&&!window.__acildi&&/before initialization/.test(m))return; /* v285: yarım açılmış sayfada her saniye çıkan aynı hatalar asıl nedeni gölgeliyordu; asıl neden (inmeyen dosya) ayrıca yazılır */
+    var l=oku(),son=l.filter(function(x){return x.m===m}).pop();
+    if(son&&Date.now()-son.t<600000){son.n=(son.n||1)+1}else l.push({t:Date.now(),tur:tur,m:m,s:String(s||"").slice(0,800),v:V,ekran:(document.querySelector(".view:not([hidden]),[id^=v].show")||{}).id||"",cihaz:cihaz()});
     localStorage.setItem(K,JSON.stringify(l.slice(-40)))}catch(e){}}
   window.hataKaydet=ekle;
   /* v201: zararsız tarayıcı uyarıları kaydedilmez (gerçek hataları gölgeliyordu) */

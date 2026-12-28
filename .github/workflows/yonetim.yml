@@ -16,6 +16,7 @@ on:
     - cron: "*/10 * * * *"
 permissions:
   contents: read
+  actions: write # v285: yalnız kendi zamanlamasını açık tutmak için
 concurrency:
   group: yonetim
 jobs:
@@ -113,6 +114,12 @@ jobs:
           gh release upload pdf-durum teshis-pdf/pdf-durum.json -R $R --clobber
           touch pdf-yuklendi
           echo "✅ PDF yedeği yüklendi"
+      - name: Zamanlanmış yedek kapanmasın (v285)
+        # GitHub, herkese açık depoda 60 gün kod değişmezse zamanlanmış işleri kendiliğinden kapatır; program aylarca değişmese de yedek sürsün
+        if: ${{ !cancelled() && env.ISLEM == 'teshis' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/yonetim.yml/enable" && echo "✅ Zamanlama açık" || echo "⚠ Zamanlama yenilenemedi"
       - name: Google Drive için program yedeği (v256, yalnız değiştiyse)
         if: ${{ !cancelled() && env.ISLEM == 'teshis' }}
         env:

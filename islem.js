@@ -32,7 +32,8 @@
   /* v264: artırma (increment) yazılınca geçmişe sonuçtaki sayı yazılır */
   function art(x){if(!/^\{"\.sv":\{"increment"/.test(x.s||""))return;try{var n=JSON.parse(x.s)[".sv"].increment,o=JSON.parse(x.o);if(o===null||typeof o==="number")x.s=js(Math.round(((o||0)+n)*1e6)/1e6)}catch(e){}}
   function gunlukYaz(D,g,ek){
-    try{if(!D.length||typeof user==="undefined"||!user)return;
+    try{D=D.filter(function(x){return x.o===undefined||x.o!==x.s||/^§/.test(x.s)}); /* v285: değeri değişmeyen yollar geçmişe yazılmaz */
+      if(!D.length||typeof user==="undefined"||!user)return;
       /* tek kayıt çok büyümesin (toplam ~1,5 MB): en büyük değerler «büyük» diye işaretlenir (o kısım geri alınamaz) */
       var top=0;D.forEach(function(x){top+=(x.o||"").length+(x.s||"").length});
       if(top>1500000){var L=[];D.forEach(function(x,i){L.push([i,"o",(x.o||"").length],[i,"s",(x.s||"").length])});L.sort(function(a,b){return b[2]-a[2]});

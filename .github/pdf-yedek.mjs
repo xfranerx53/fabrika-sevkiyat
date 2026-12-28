@@ -36,6 +36,9 @@ const TIP = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html;
 const sunucu = http.createServer((q, r) => {
   const f = path.join(KOK, path.normalize(decodeURIComponent(q.url.split("?")[0])).replace(/^\/$/, "/index.html"));
   if (!f.startsWith(KOK) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); }
+  /* v285: Firebase v268'den beri sitenin kendi lib/ klasöründen gelir; burada da GERÇEĞİ yerine sahtesi verilir (yoksa PDF yapılamıyor, canlı veritabanına bağlanmaya çalışıyordu) */
+  const fb = /\/lib\/firebase-(app|auth|database)-[\d.]+\.js$/.exec("/" + path.relative(KOK, f).split(path.sep).join("/"));
+  if (fb) { r.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" }); return r.end(fb[1] === "app" ? fs.readFileSync(path.join(KOK, "test-fakefb.js")) : ""); }
   r.writeHead(200, { "Content-Type": TIP[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f));
 });
 await new Promise(ok => sunucu.listen(0, "127.0.0.1", ok));
@@ -46,14 +49,13 @@ const baglam = await tarayici.newContext({ viewport: { width: 1400, height: 900 
 /* dış dünyaya yalnız PDF kütüphaneleri (cdnjs) açık; Firebase yerine sahtesi */
 await baglam.route(u => !u.href.startsWith(ADRES) && u.protocol !== "data:" && u.protocol !== "blob:", route => {
   const u = route.request().url();
-  if (/firebase-app\.js/.test(u)) return route.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(KOK, "test-fakefb.js"), "utf8") });
-  if (/firebase-(auth|database)\.js/.test(u)) return route.fulfill({ contentType: "text/javascript", body: "" });
   if (u.startsWith("https://cdnjs.cloudflare.com/")) {
     const yerel = process.env.KUTUPHANE && path.join(process.env.KUTUPHANE, path.basename(u));
     return yerel && fs.existsSync(yerel) ? route.fulfill({ contentType: "text/javascript", body: fs.readFileSync(yerel) }) : route.continue();
   }
   return route.abort();
 });
+if (baglam.routeWebSocket) await baglam.routeWebSocket(/firebaseio\.com/, w => w.close()); /* canlı veritabanına asla bağlanma */
 const sayfa = await baglam.newPage();
 await sayfa.goto(ADRES, { waitUntil: "load" });
 if (degisen.length) await sayfa.evaluate(() => pdfHazir());
@@ -91,7 +93,7 @@ for (const id of degisen) {
     fs.writeFileSync(path.join(CIKTI, "pdf", ad), pdf);
     liste.push({ id, ad, boyut: pdf.length, ...(eski && eski !== ad ? { eski } : {}) });
     durum[id] = { o: ozet(id), ad }; n++;
-  } catch (e) { hata++; console.log("⚠ Bir kaydın PDF'i yapılamadı:", e.name, /^(bozuk PDF|fotoğraf sayfası yok)$/.test(e.message) ? e.message : ""); }
+  } catch (e) { hata++; console.log("⚠ Bir kaydın PDF'i yapılamadı:", e.name, /^(bozuk PDF|fotoğraf sayfası yok)$/.test(e.message) ? e.message : (/permission_denied|timeout|is not defined|not a function|undefined/i.exec(e.message) || [""])[0]); }
 }
 for (const x of granul) {
   try {

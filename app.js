@@ -1,4 +1,4 @@
-window.addEventListener("error",function(e){var b=document.getElementById("boot");if(b&&!b.classList.contains("hide"))b.textContent="Hata: "+e.message+" (satır "+e.lineno+")"});
+window.addEventListener("error",function(e){if(window.ACILIS&&!window.__acildi)return; /* v285: açılış yarım kaldıysa ekranı acilis.js yönetir */var b=document.getElementById("boot");if(b&&!b.classList.contains("hide"))b.textContent="Hata: "+e.message+" (satır "+e.lineno+")"});
 /* ============ AYAR: Firebase Console > Proje ayarları > Web uygulaması'ndan kopyalayın ============ */
 const CFG={
   apiKey:"AIzaSyA_ZyOtWAvaYQvU8KaJnAJZK1s4Qd80FtU",
@@ -78,12 +78,9 @@ function bootMsg(m,tani){const b=$("boot");b.classList.remove("hide","yuk");
   if(o)o.onclick=async()=>{try{await Promise.race([auth.signOut(),new Promise(r=>setTimeout(r,4000))])}catch(e){}location.href=location.pathname+"?t="+Date.now()};
   const f=document.getElementById("bootFix");
   if(f)f.onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()));const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.href=location.pathname+"?t="+Date.now()}}
-window.addEventListener("error",e=>{if(["vLogin","vWait","vMenu","vApp"].every(x=>$(x).classList.contains("hide")))bootMsg(e.message||"Bilinmeyen hata")});
-/* v268: Firebase dosyaları sitenin kendi lib/ klasöründen gelir ve telefonda saklanır (sw.js). 26.12 gecesi iki iPhone'da Google'dan inmediği için program hiç açılmamıştı.
-   Yine de eksik gelirse program kendiliğinden yeniden dener: 2, 4, 8, 16 sn arayla. */
-if(typeof firebase==="undefined"||!firebase.auth||!firebase.database){let n=0;try{n=+sessionStorage.getItem("fbDene")||0;sessionStorage.setItem("fbDene",n+1)}catch(_){n=9}
-  bootMsg(n<4?"İnternet zayıf, program yeniden deneniyor…":"Program yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.");if(n<4)setTimeout(()=>location.reload(),2000*Math.pow(2,n));throw new Error("firebase yok")}
-try{sessionStorage.removeItem("fbDene")}catch(_){}
+window.addEventListener("error",e=>{if(window.ACILIS&&!window.__acildi)return;if(["vLogin","vWait","vMenu","vApp"].every(x=>$(x).classList.contains("hide")))bootMsg(e.message||"Bilinmeyen hata")});
+/* v268: Firebase dosyaları sitenin kendi lib/ klasöründen gelir ve telefonda saklanır (sw.js). Eksik gelirse yeniden denemeyi acilis.js yapar (v285). */
+if(typeof firebase==="undefined"||!firebase.auth||!firebase.database)throw new Error("firebase yok");
 if(!/^https?:$/.test(location.protocol))bootMsg("Uygulama dosyadan açılmış ("+location.protocol+"). Giriş sistemi sadece internet adresi (https) üzerinden çalışır.");
 setTimeout(async()=>{
   if(!ekBek&&!($("boot").classList.contains("hide"))&&$("boot").textContent==="Yükleniyor..."){
@@ -679,13 +676,14 @@ const sorDone={};
 function sevkSorYaz(v){
   if(!isAdmin())return;const o={};
   Object.keys(v||{}).forEach(k=>{const x=v[k];if(x&&x.onay===true&&x.rol==="Sevkiyat Sorumlusu")o[k]={ad:String(x.ad||x.kullanici||"?").slice(0,100)}});
-  return db.ref("sevkSorumlulari").set(o).catch(()=>{});
+  /* v285: liste değişmediyse yazılmaz (her girişte aynı değer yazılıp «Geçmiş»i dolduruyordu) */
+  return db.ref("sevkSorumlulari").once("value").then(sn=>{const e=sn.val()||{},k=Object.keys(o);if(k.length===Object.keys(e).length&&k.every(x=>e[x]&&e[x].ad===o[x].ad))return;return db.ref("sevkSorumlulari").set(o)}).catch(()=>{});
 }
 async function sevkSorKaydet(){
   if(!user||!rec||!rec.onay||sorDone[user.uid])return;sorDone[user.uid]=1;
   try{
     if(isAdmin()){const sn=await db.ref("kullanicilar").once("value");await sevkSorYaz(sn.val()||{})}
-    else if(rec.rol==="Sevkiyat Sorumlusu")await db.ref("sevkSorumlulari/"+user.uid).set({ad:String(rec.ad||"?").slice(0,100)});
+    else if(rec.rol==="Sevkiyat Sorumlusu"){const r=db.ref("sevkSorumlulari/"+user.uid),y=String(rec.ad||"?").slice(0,100),e=(await r.once("value")).val();if(!e||e.ad!==y)await r.set({ad:y})}
   }catch(e){sorDone[user.uid]=0}
 }
 $("bCsv").onclick=()=>{
@@ -2735,6 +2733,9 @@ function isVarMesaj(no,haric){
   no=String(no||"").trim().toUpperCase();if(!no)return "";
   const L=isE.filter(x=>String(x.no||"").trim().toUpperCase()===no&&x.id!==haric);if(!L.length)return "";
   return "Bu seri no ("+no+") zaten kayıtlı: "+L.map(e=>(e.musteri||"-")+" · aşama: "+(ASL[e.asama]||e.asama||"?")+(e.aktarildi?" · HAZIR ÜRÜNLERE AKTARILMIŞ (listelerde gizli)":"")+(e.spTarih?" · "+e.spTarih:"")+(e.ekleyen?" · ekleyen: "+e.ekleyen:"")).join(" || ")+". Bulmak için İş emirleri / Üretim sayfasındaki arama kutusuna «"+no+"» yazın (aktarılmış kayıtlar yalnız aramada görünür); silmek için kartındaki 🗑️ Sil'e basın."}
+/* v285: telefonda yalnız son 300 iş durur; daha eski bir işin numarası ya da aynı anda başkasının açtığı iş sunucudan da aranır (internet yoksa 3 sn beklenir, geçilir) */
+async function isVarSunucu(no,haric){try{const v=await Promise.race([db.ref("isEmirleri").orderByChild("no").equalTo(no).limitToFirst(3).once("value").then(s=>s.val()),new Promise(r=>setTimeout(()=>r(null),3000))]);
+  const k=Object.keys(v||{}).find(x=>x!==haric);if(!k)return"";const e=v[k];return"Bu seri no ("+no+") zaten kayıtlı: "+(e.musteri||"-")+" · aşama: "+(ASL[e.asama]||e.asama||"?")+(e.spTarih?" · "+e.spTarih:"")+(e.ekleyen?" · ekleyen: "+e.ekleyen:"")+". Başka bir numara yazın."}catch(e){return""}}
 /* Geçmiş girişlerden öneri listeleri (yazdıkça filtrelenir) */
 function iDL(){
   const uniq=a=>{const s=new Set(),o=[];a.forEach(v=>{v=String(v==null?"":v).trim();const k=v.toLowerCase();if(v&&!s.has(k)){s.add(k);o.push(v)}});return o};
@@ -2890,7 +2891,7 @@ $("iOk").onclick=async()=>{
   const SK=SL.map(c=>c||{_bos:1}); /* v176: boş bırakılan ara sütun YERİNDE kalır (1. ve 3. doluysa 3. sütun 2.'ye kaymaz) */
   if(!S.length)return err("En az bir ebat için kg veya en girin.");
   if(iEdit&&iEdit.teslimK){const b=Object.keys(iEdit.teslimK).find(i=>+(iEdit.teslimK[i]||{}).kg>0&&(!SK[i]||SK[i]._bos));if(b!=null)return err((+b+1)+". ölçüden sevkiyata mal verilmiş; bu sütun silinemez.")}
-  {const vm=(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id):"";if(vm)return err(vm)}
+  {const vm=(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id)||await isVarSunucu(no,iEdit&&iEdit.id):"";if(vm)return err(vm)}
   /* v224: ürün adı «BASKILI» ama baskı kutusu boşsa iş matbaaya uğramadan kesime geçiyordu */
   {const w=baskiSup({stok:g("iSt"),siparis:S,baskiVar:$("iBv").checked});if(w){const c=await baskiSor(w,no,g("iMu"));if(!c)return;if(c==="var")$("iBv").checked=true}}
   const d={no,musteri:g("iMu"),isAdi:g("iAdi"),stok:g("iSt"),fx:g("iFx"),spTarih:g("iTr"),formul:g("iFo"),spNo:g("iSpNo"),klise:g("iKl").slice(0,60),notU:"",baskiVar:$("iBv").checked,kesimYok:$("iKy").checked,urunAdi:(S.find(c=>c.urunAdi)||{}).urunAdi||"",renk:(S.find(c=>c.renk)||{}).renk||"",notB:"",siparis:SK};
@@ -2972,3 +2973,4 @@ formTemizle();modUyg();
 
 /* v176: «＋ Ölçüye ayrı fiyat» aç/kapa (gizlemek değerleri silmez) */
 $("iFySB").onclick=()=>{const w=$("iFySW"),ac=w.classList.toggle("hide");$("iFySB").textContent=ac?"＋ Ölçüye ayrı fiyat":"− Gizle";if(!ac)$("iFyS0").focus()};
+window.__acildi=1; /* v285: acilis.js bakar; bu satır app.js'in SON satırı kalmalı */
