@@ -34,7 +34,7 @@
 
   /* ================= 1) MAKİNE PLANI ================= */
   /* v231: ▶ BAŞLADIM — isEmirleri/{id}/bas/{aşama} = {z, uid, k}. İsteğe bağlı: operatör işe başlayınca basar (makine de aynı anda seçilir);
-     herkes hangi işin hangi makinede ne zamandır çalıştığını görür. Bir makinede tek iş çalışır. «Bitti» denince kayıt durur (başlama saati).
+     herkes hangi işin hangi makinede ne zamandır çalıştığını görür. Bir makinede tek iş çalışır (v284: aynı ölçüdeki işler birlikte de çalışabilir). «Bitti» denince kayıt durur (başlama saati).
      Aşama geri alınırsa: o aşama başlamadan SONRA bitirilmişse artık «çalışıyor» sayılmaz.
      v268: vardiya değişince iş makinede kalır, başındaki kişi değişir (vardiyagel.js). bas = {z: bu kişinin başladığı an, uid, k, v: vardiyası, ilk: işin ilk başladığı an, o: kimden devraldı}.
      Kapanan her çalışma dilimi isEmirleri/{id}/calis/{aşama}/{anahtar} = {z0, z1, uid, k, v, n: "d" devredildi | "b" bekletildi} olarak durur (Verim kg'yi süreye göre paylaştırır). */
@@ -52,10 +52,11 @@
   function dilim(up,j,T,n){var b=basl(j,T);if(!b||!b.uid)return null;var o={z0:+b.z,z1:TS(),uid:b.uid,k:String(b.k||"?").slice(0,100),n:n},y="isEmirleri/"+j.id+"/calis/"+T+"/"+db.ref("isEmirleri/"+j.id+"/calis/"+T).push().key;if(b.v)o.v=b.v;up[y]=o;return y}
   /* v273: «Bitti» geri alınınca iş kaldığı yerden çalışır görünsün: bitiş kaydı (log) silinemediği için başlama ondan sonraya taşınır, ilk başlama saati ve geçen süre korunur */
   function surdur(up,j,T){var b=j.bas&&j.bas[T];if(!b||!b.uid||!(+b.z>0))return;var o={z0:+b.z,z1:TS(),uid:b.uid,k:String(b.k||"?").slice(0,100),n:"b"};if(b.v)o.v=b.v;var y="isEmirleri/"+j.id+"/";up[y+"calis/"+T+"/"+db.ref(y+"calis/"+T).push().key]=o;up[y+"bas/"+T]=Object.assign({},b,{z:TS(),ilk:+b.ilk||+b.z})}
-  async function basla(j,m,T0){var T=T0||j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&isMak(o,T)===m&&window.calisiyorMu(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
-    if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
-    if(x){up["isEmirleri/"+x.id+"/bas/"+T]=null;dilim(up,x,T,"b")}if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]=basYeni(T!==j.asama?{er:true}:null);if(T!==j.asama)hrkEk(up,j.id,{tur:"erken",kime:T});var ilkMi=window.VG&&VG.geldiMi&&!VG.geldiMi();if(window.VG)VG.isaretle(up);
-    try{await yazGeri(up,"▶ "+j.no+" başladı"+(ma?" · "+ma:""),j.id);ustGoster(j.id);if(ilkMi)setTimeout(VG.basladi,900)}catch(er){toast(hata(er))}}
+  /* v284 (sahip, 28.12.2026): makine bir kazana / ene ayarlıyken aynı ölçüdeki işler BİRLİKTE çalışabilir. bir=1 → makinedeki iş bekletilmez. Ölçü aynıysa (PLN.ayni) soruda üçüncü düğme çıkar */
+  async function basla(j,m,T0,bir){var T=T0||j.asama,X=(window.isE||[]).filter(function(o){return o.id!==j.id&&isMak(o,T)===m&&window.calisiyorMu(o,T)}),x=X[0],up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"",adL=X.map(function(o){return o.no}).join(" ve ");
+    if(x&&!bir){var ay=window.PLN&&PLN.ayni?PLN.ayni(x,j,T):"",c=await sor({v:sorResim("makine/"+m+".jpg",X.map(function(o){return[ay?"⚙️":"⏸",o.no,o.musteri,ay?"ok":"du"]}).concat([["▶",j.no,j.musteri,"ok"]])),b:ma,a:ay?"İkisi de "+ay+". Nasıl çalışacak?":adL+" beklesin, "+j.no+" başlasın mı?",y:ay?"⏩ Birlikte çalışıyor":"",e:ay?adL+" beklesin":"",h:ay?"Vazgeç":""});if(!c)return;if(c==="yan")bir=1}
+    if(!bir)X.forEach(function(o){up["isEmirleri/"+o.id+"/bas/"+T]=null;dilim(up,o,T,"b")});if(x&&bir)hrkEk(up,j.id,{tur:"birlikte"});if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]=basYeni(T!==j.asama?{er:true}:null);if(T!==j.asama)hrkEk(up,j.id,{tur:"erken",kime:T});var ilkMi=window.VG&&VG.geldiMi&&!VG.geldiMi();if(window.VG)VG.isaretle(up);
+    try{await yazGeri(up,"▶ "+j.no+(x&&bir?" birlikte":"")+" başladı"+(ma?" · "+ma:""),j.id);ustGoster(j.id);if(ilkMi)setTimeout(VG.basladi,900)}catch(er){toast(hata(er))}}
   async function durdur(j,T0){var T=T0||j.asama;if(!await sor({v:sorResim(isMak(j,T)?"makine/"+isMak(j,T)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;var up={};up["isEmirleri/"+j.id+"/bas/"+T]=null;dilim(up,j,T,"b");try{await yazGeri(up,"⏸ "+j.no+" beklemeye alındı",j.id)}catch(er){toast(hata(er))}}
   function secili(as){try{return localStorage.getItem("makinem_"+as)||""}catch(x){return""}}
   function seciliYaz(as,v){try{localStorage.setItem("makinem_"+as,v)}catch(x){}}
@@ -280,5 +281,5 @@
   setInterval(tik,2500);
   setTimeout(function(){try{if(typeof isListele==="function")isListele()}catch(x){}},1500); /* liste bu dosyadan önce çizildiyse makine çubuğu için yeniden çiz */
   window.vardiyaTeslimAc=teslimAc;
-  window.MK={makinemYaz:seciliYaz,surdur:surdur,calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
+  window.MK={basla:basla,makinemYaz:seciliYaz,surdur:surdur,calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
 })();
