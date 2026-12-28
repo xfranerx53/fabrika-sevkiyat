@@ -52,7 +52,7 @@
       if(k==="msj"){d.close();const m=mesajBul&&mesajBul(key);if(m)mesajGoster({git:"msj",r:m});else toast("Bu kaydın yazışması sizde yok.");return}
       b.disabled=true;try{await coz(key,v);d.close()}catch(x){b.disabled=false;toast("⚠️ "+errText(x))}}}
   async function coz(key,v){const up={},j=await taze("isEmirleri/"+v.isId+"/sorun"),a="urunSorun/"+key+"/",k=String(rec.ad||"?").slice(0,100);up[a+"durum"]="giderildi";up[a+"gz"]=TS();up[a+"gk"]=k;if(j&&j.s===key)up["isEmirleri/"+v.isId+"/sorun"]=null;hrkEk(up,v.isId,{tur:"sorunok"});await yazG(db.ref().update(up));
-    if(window.mesajKapat)await mesajKapat(key).catch(()=>{});if(window.bil)bil([...new Set(["yon","u_"+v.uid,"as_"+v.as])],{t:"is",ik:"✅",b:"✅ "+v.no+": sorun çözüldü",m:v.tip+" · "+v.mu+(v.durdu?"\nİşe devam edilebilir.":""),git:"is",r:v.no});toast("✓ Çözüldü: "+v.no)}
+    if(window.mesajKapat)await mesajKapat(key).catch(()=>{});if(window.bil)bil([...new Set(["yon","u_"+v.uid,"as_"+v.as])],{t:"is",ik:"✅",b:"✅ "+v.no+": sorun çözüldü",m:v.tip+" · "+v.mu+(v.durdu?"\nİşe devam edilebilir.":""),git:"is",r:v.no});if(window.BKL)BKL.yaz("urs","ürün sorununu kapattı",v.no,v.tip+" · "+v.mu);toast("✓ Çözüldü: "+v.no)}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-usg],[data-usb]");if(!b)return;ev.preventDefault();ev.stopPropagation();["izDlg","qrDlg"].forEach(x=>{const d=$(x);if(d&&d.open)d.close()});if(b.dataset.usg)return void goster(b.dataset.usg);F={is:b.dataset.usb,tip:-1,durdu:false,foto:[],not:""};if(window.arizaAc)arizaAc("urun")},true);
   const var_=e=>!!(e&&e.sorun&&e.sorun.s&&!e.aktarildi&&!e.iptal);
   window.US={form,goster,coz,var:var_,sec:id=>{F.is=id},

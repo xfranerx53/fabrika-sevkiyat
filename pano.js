@@ -105,12 +105,12 @@
     (cal||[]).forEach(function(x){var s=calisMs(x.z,null,1)/36e5;if(s>14)sup.push({e:x.j,m:Math.round(s)+" saattir «çalışıyor» görünüyor; durduysa «Beklet» ya da «Bitti» denmeli"})});
     var yedekEski=!(+S.yedek)||(Date.now()-(+S.yedek))>=7*864e5||ydSorun();
 
-    var dikkat=(gec.length?1:0)+(sup.length?1:0)+(bek.length?1:0)+(on.length?1:0)+(tah&&tah.length?1:0)+(tal&&tal.length?1:0)+(kul&&kul.length?1:0)+(stk&&stk.length?1:0)+(yedekEski?1:0)+(window.IPT&&IPT.say()?1:0)+(window.EKS&&EKS.say()?1:0)+(window.US&&isl.some(US.var)?1:0);if(window.EKS)EKS.yukle();
+    var dikkat=(sup.length?1:0)+(bek.length?1:0)+(tah&&tah.length?1:0)+(tal&&tal.length?1:0)+(kul&&kul.length?1:0)+(stk&&stk.length?1:0)+(yedekEski?1:0)+(window.EKS&&EKS.say()?1:0);if(window.EKS)EKS.yukle();
     var ms=$("mPanoS");if(ms)ms.textContent=dikkat?"⚠ "+dikkat+" konu dikkatinizi bekliyor":"Özet, kişiler, geçmiş, ayarlar";
     if(window.ynRozet)ynRozet({kisi:kul?kul.length:0,ozet:dikkat});
     if(!penAcik())return; /* pencere kapalıyken yalnız menüdeki yazı güncellenir */
     var cev=window.otrYon?otrYon.cevrimSay():null,H="",YOL=[];
-    H+=(window.IPT?IPT.html():"")+(window.VH?VH.html():"");
+    H+='<div id="pnBek"></div>'+(window.VH?VH.html():""); /* v281: iptal, teslim onayı, ürün sorunu ve geciken işler tek listede (beklenen.js) */
     H+='<div class="pnSs">'+
       kutu({g:"is",n:S.is?isl.length:null,b:"Üretimdeki iş",a:S.is?topKg(isl,isKg)+" kg":""})+
       kutu({g:"sevk",n:ur?ur.length:null,b:"Sevk edilecek",a:ur&&ur.length?topKg(ur)+" kg":"liste boş"})+
@@ -124,16 +124,11 @@
     var D=window.EKS?EKS.html():"";
     D+=K({ik:"👤",baslik:"Onay bekleyen kullanıcılar",hata:S.hata.kul,n:kul?kul.length:null,renk:"kr",git:"yk",gitTxt:"Rolünü seçip onayla",
       satir:(kul||[]).map(function(k){return{k:k.uid,a:(k.ad||"-")+" · "+(k.rol||"-"),b:"@"+(k.kullanici||"-")}})});
-    var usr=window.US?isl.filter(US.var):[];
-    D+=K({ik:"⚠️",baslik:"Üründe sorun bildirilen işler",kisa:"",hata:S.hata.is,n:S.is?usr.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",satir:usr.map(function(e){return{r:e.no,a:(e.no||"-")+" · "+(e.musteri||"-"),b:e.sorun.tip+" · "+(e.sorun.k||"")+(e.sorun.durdu?" · 🛑 iş durduruldu":"")}})});
     var trm=isl.filter(function(e){return!!e.termin}).length; /* termin hiç yazılmadıysa «gecikme yok» demek yanıltıcı olur */
-    D+=!gec.length&&isl.length&&!trm?"":K({ik:"⏰",baslik:"Geciken iş emirleri",hata:S.hata.is,n:S.is?gec.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",satir:gec.map(isSatir)});
     D+=K({ik:"🔎",baslik:"Kontrol edilecek fişler",hata:S.hata.is,n:S.is?sup.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",
       satir:sup.map(function(x){return{r:x.e.no,a:(x.e.no||"-")+" · "+(x.e.musteri||"-"),b:String(ASL[x.e.asama]||x.e.asama)+" · "+x.m}})});
     D+=K({ik:"⏳",baslik:BEK+" günden uzun aynı aşamada bekleyenler",kisa:"Uzun süre bekleyen iş",hata:S.hata.is,n:S.is?bek.length:null,renk:"tu",git:"is",gitTxt:"İş emirlerine git",
       satir:bek.map(function(x){return{r:x.e.no,a:(x.e.no||"-")+" · "+(x.e.musteri||"-"),b:x.g+" gündür "+String(ASL[x.e.asama]||x.e.asama)+" aşamasında · "+fmt(isKg(x.e))+" kg"}})});
-    D+=K({ik:"✅",baslik:"Onayınızı bekleyen teslimler",hata:"",n:on.length,renk:"tu",git:"onay",gitTxt:"Onaylamaya git",
-      satir:on.map(function(u){return{a:(u.musteri||"-")+" · "+fmt(u.kg)+" kg",b:"Teslim eden: "+(u.teslimEden||"-")+(u.irsaliyeTarihi?" · "+zm(u.irsaliyeTarihi):"")+(u.geri?" · ↩️ geri gelen mal var":"")}})});
     D+=K({ik:"💰",baslik:"Bekleyen tahsilat",n:tah?tah.length:null,renk:"tu",git:"tah",gitTxt:"Tahsilata git",
       satir:(tah||[]).map(function(x){return{a:x.cari||"-",b:(x.not?kes(x.not,50)+" · ":"")+zm(x.zaman)}})});
     D+=K({ik:"📋",baslik:"Bekleyen talimat",n:tal?tal.length:null,renk:"tu",git:"tal",gitTxt:"Talimatlara git",
@@ -152,13 +147,13 @@
     if(S.is&&isl.length&&trm<isl.length/2)H+='<div class="pnYol gri">ℹ️ Üretimdeki '+isl.length+' işin '+(trm?"yalnız "+trm+" tanesinde":"hiçbirinde")+' termin yazılı'+(trm?"":" değil")+'. Gecikme uyarısı yalnız termini yazılan işlerde çalışır.</div>';
     if(G)H+='<div class="pnBas">Şu an</div><div class="pnGr">'+G+'</div>';
     H+='<div class="pnBas">Yedek ve program durumu</div><div class="pnGr">'+(yedekEski?"":yedekKart())+'<div id="pnMus"></div><div id="pnKur"></div></div>';
-    if(box._h!==H){box._h=H;box.innerHTML=H;if(window.musteriPanoCiz)musteriPanoCiz($("pnMus"));if(window.kurulumCiz)kurulumCiz($("pnKur"))}
+    if(box._h!==H){box._h=H;box.innerHTML=H;if(window.BKL)BKL.ciz();if(window.musteriPanoCiz)musteriPanoCiz($("pnMus"));if(window.kurulumCiz)kurulumCiz($("pnKur"))}
   }
 
   /* ---------- gezinme ---------- */
   window.panoAc=function(){if(window.yonAc)yonAc("ozet");else acPano()};
   function acPano(){var d=$("dPano");if(!d||!isAdmin())return;if(!d.open)d.showModal();ciz();yukle(false)}
-  window.panoCiz=ciz;
+  window.panoCiz=ciz;window.panoVeri=function(){return S};window.panoTaze=function(){if(isAdmin())yukle(true)}; /* v281: beklenen.js okur */
   function git(k){
     if(k==="usr"||k==="yk"){if(window.yonAc)yonAc("kisi");return}
     var d=$("dPano");if(d&&d.open)d.close();

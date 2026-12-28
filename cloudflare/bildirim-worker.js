@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v277
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v281
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -587,7 +587,9 @@ function ekListe(v, simdi, pzt) {
 }
 async function ekZaman(env) {
   const simdi = Date.now(), gun = trGun(), D = trBas(gun), g = haftaG(D), dk = Math.floor((simdi - D) / 60e3); if (g > 5 || dk < 630 || dk > 690) return;
-  const im = "eksik:" + gun; if (await env.KV.get(im)) return; await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+  const im = "eksik:" + gun; if (await env.KV.get(im)) return;
+  if (((await dbIste(env, "ayarlar/sabahOzet")) || {}).acik !== false) return; /* v281: aynı liste sabah özetinin içinde; yalnız sabah özeti kapalıysa ayrıca gider */
+  await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
   try {
     const j = encodeURIComponent(await dbJeton(env)), q = async (y, p) => { const r = await fetch(DB_URL + "/" + y + ".json?" + p + "&access_token=" + j); if (!r.ok) throw new Error(y + " okunamadı (" + r.status + ")"); return r.json(); };
     const pzt = g === 1, [kul, V, ipt, ur, A, stk, bak, otr, is] = await Promise.all([dbIste(env, "kullanicilar"), vrdOku(env), q("isEmirleri", "orderBy=" + encodeURIComponent('"iptalIst/z"') + "&startAt=1"), dbIste(env, "urunler"), pzt ? aboneOku(env) : null, pzt ? dbIste(env, "stokKalem") : null, pzt ? q("makineBakim", "shallow=true") : null, pzt ? dbIste(env, "oturum") : null, pzt ? q("isEmirleri", "orderBy=" + encodeURIComponent('"eklenmeTarihi"') + "&limitToLast=300") : null]);
@@ -743,6 +745,52 @@ async function ozZaman(env) {
   try { await ozGonder(env); } catch (e) { await env.KV.delete(im); throw e; }
 }
 
+/* ---------------- v281: 🌅 SABAH ÖZETİ (yalnız yöneticilere, hafta içi) ----------------
+   Ayar: ayarlar/sabahOzet {acik, saat:"08:45"}; yoksa her iş günü 08:45. Dokununca programdaki «📋 Sizden beklenenler» listesi (beklenen.js) açılır; metin o listenin üstünde de durur.
+   10:30'daki «Unutulmasın» listesi buna eklendi (sabah özeti kapatılırsa 10:30'da eskisi gibi tek başına gider).
+   Programın sağlık kontrolünü her sabah Claude yapar, sonucunu ayarlar/sabahKontrol {z, durum:"tamam"|"sorun", metin}'e yazar (yonetim.mjs «sabah-yaz»). */
+/* fabrikanın çalıştığı süre (Cumartesi 08:00 – Pazartesi 08:00 arası sayılmaz; app.js calisMs ile aynı) */
+function isMs(a, b) { let t = Math.max(0, b - a); for (let D = trBas(trIso(a)) - (haftaG(trBas(trIso(a))) % 7 + 1) * GUN_MS; D < b; D += GUN_MS) if (haftaG(D) === 6) { const x = D + 8 * 3600e3, y = x + 48 * 3600e3; t -= Math.max(0, Math.min(b, y) - Math.max(a, x)); } return t; }
+const SA_AS = { etiket: "Etiket", ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim", depo: "Depo" };
+function saYaz(v, simdi) {
+  const gun = trIso(simdi), D = trBas(gun), g = haftaG(D), L = o => Object.values(o || {}).filter(x => x && typeof x === "object"), s = [], ilk = u => String(((v.kul || {})[u] || {}).ad || "?").split(/\s+/)[0];
+  const o = ozSay(v, D - (g === 1 ? 3 : 1) * GUN_MS, gun), A = Object.entries(v.is || {}).filter(([, e]) => e && !e.aktarildi && !e.iptal && SA_AS[e.asama]), bk = v.bak || {}, sus = k => !!(bk[k] && +bk[k].er > simdi);
+  s.push("✅ " + (g === 1 ? "Cumadan" : "Dünden") + " beri: " + (o.as.concat(o.tes ? ["teslim " + o.tes + " sevk (" + para(o.tesKg) + " kg)"] : []).join(" · ") || "biten iş ya da teslim yok"));
+  const bt = A.filter(([, e]) => e.termin === gun).length, bu = []; if (o.yol) bu.push(o.yol + " sevk araca verildi"); if (o.haz) bu.push(o.haz + " hazır ürün sevk bekliyor"); if (bt) bu.push(bt + " işin teslim günü"); s.push("🚚 Bugün: " + (bu.join(" · ") || "sevk listesi boş"));
+  /* takılan: teslim tarihi geçmiş ya da 5 iş günüdür aynı bölümde kıpırdamamış (o an çalışan sayılmaz) */
+  const T = A.map(([id, e]) => { const c = e.bas && e.bas[e.asama], z = Math.max(+e.asamaT || 0, +e.eklenmeTarihi || 0, ...L(e.log).map(l => +l.zaman || 0)); return { id, no: e.no, as: e.asama, gn: Math.floor(isMs(z, simdi) / GUN_MS), gc: /^\d{4}-\d\d-\d\d$/.test(e.termin || "") && e.termin < gun, c: !!(c && c.uid) }; }).filter(x => !x.c && (x.gc || x.gn >= 5)).sort((a, b) => (b.gc ? 1 : 0) - (a.gc ? 1 : 0) || b.gn - a.gn), Y = {}; A.forEach(([, e]) => { Y[e.asama] = (Y[e.asama] || 0) + 1; });
+  const cok = Object.keys(Y).sort((a, b) => Y[b] - Y[a])[0]; if (T.length || cok) s.push("⏳ Takılan: " + (T.length ? T.length + " iş (" + T.slice(0, 3).map(x => x.no + (x.gc ? " teslim günü geçti" : " " + x.gn + " gün")).join(", ") + ")" : "yok") + (cok ? " · en çok iş: " + SA_AS[cok] + " (" + Y[cok] + ")" : ""));
+  /* gündüz vardiyası başladı ama «Vardiyaya geldim» demeyen üretim çalışanı */
+  const yk = Object.keys(v.kul || {}).filter(u => { const k = v.kul[u]; if (!k || k.onay !== true || k.yonetici === true || !URE_ROL.includes(k.rol)) return false; const w = vrdGun((v.plan || {})[u], v.ay, D); if (!w || w.b >= 1020 || w.b < 300) return false; const b0 = D + w.b * 60e3; return simdi > b0 + 20 * 60e3 && !(+((v.geldi || {})[u] || {}).z >= b0 - 2 * 3600e3); });
+  if (yk.length) s.push("🙋 «Vardiyaya geldim» demeyen: " + yk.map(ilk).join(", "));
+  const M = {}; Object.values(v.msj || {}).forEach(k => Object.keys(k || {}).forEach(a => { if (k[a] && k[a].tur === "ariza" && k[a].durum === "acik") M[a] = 1; }));
+  const n = [[A.filter(([id, e]) => e.iptalIst && !sus("ipt_" + id)).length, "iptal isteği"], [Object.keys(v.ur || {}).filter(id => v.ur[id] && v.ur[id].durum === "sevk_edildi" && !sus("tes_" + id)).length, "teslim onayı"], [Object.keys(M).filter(a => !sus("arz_" + a)).length, "arıza"], [A.filter(([, e]) => e.sorun && e.sorun.s && !sus("urs_" + e.sorun.s)).length, "ürün sorunu"], [T.filter(x => !sus("gec_" + x.id)).length, "geciken iş"]].filter(x => x[0]);
+  s.push("📋 Sizden beklenen: " + (n.map(x => x[0] + " " + x[1]).join(" · ") || "yok"));
+  const yd = new Set(); L(v.sip).filter(x => x.durum === "bekliyor").forEach(x => L(x.satirlar).forEach(y => { if ((+y.miktar || 0) > (+y.gelen || 0)) yd.add(y.kalemId); }));
+  const az = Object.keys(v.stk || {}).filter(id => { const k = v.stk[id]; return k && k.min && !yd.has(id) && Object.keys(k.min).some(u => +k.min[u] > 0 && k.mik && u in k.mik && (+k.mik[u] || 0) <= +k.min[u]); }).map(id => String(v.stk[id].tedarikci || "").trim());
+  if (az.length) s.push("🛒 Azalan malzeme: " + az.length + " kalem, " + new Set(az).size + " tedarikçi. Sipariş formu hazır");
+  ekListe(Object.assign({}, v, { bak: v.bakim }), simdi, g === 1).filter(x => !/^(❌|✅|⏳)/.test(x)).forEach(x => s.push(x));
+  const kn = v.kon; if (kn && +kn.z && trIso(+kn.z) === gun) s.push(kn.durum === "tamam" ? "🩺 Program kontrolü: sorun yok" : "🩺 Program kontrolü: " + String(kn.metin || "bakılması gereken bir konu var").slice(0, 160));
+  return s.join("\n");
+}
+async function saGonder(env, yalniz) {
+  const simdi = Date.now(), gun = trGun(), D = trBas(gun), g = haftaG(D), gb = D - (g === 1 ? 3 : 1) * GUN_MS, J = x => encodeURIComponent(JSON.stringify(x));
+  const j = encodeURIComponent(await dbJeton(env)), oku = async (y, q) => { const r = await fetch(DB_URL + "/" + y + ".json?" + (q ? q + "&" : "") + "access_token=" + j); if (!r.ok) throw new Error(y + " okunamadı (" + r.status + ")"); return r.json(); };
+  const [V, is, ur, dos, tah, msj, kul, otr, geldi, bak, sip, stk, kon, mb, A] = await Promise.all([vrdOku(env), oku("isEmirleri", "orderBy=" + J("eklenmeTarihi") + "&limitToLast=800"), oku("urunler"), oku("dosyalar", "orderBy=" + J("onayTarihi") + "&startAt=" + gb), oku("tahsilatlar"), oku("mesajKutu"), oku("kullanicilar"), oku("oturum"), oku("vardiya/geldi"), oku("yonBak"), oku("siparisler"), oku("stokKalem"), oku("ayarlar/sabahKontrol"), oku("makineBakim", "shallow=true"), aboneOku(env)]);
+  const m = saYaz({ is, ur, dos, tah, msj, kul, otr, geldi, sip, stk, kon, ay: V.ay, plan: V.plan, bak: bak || {}, bakim: mb, tel: Object.values(A).map(a => a.uid) }, simdi), p = gun.split("-"), b = "🌅 Sabah özeti · " + p[2] + "." + p[1] + " " + GUN_AD[g - 1], key = "sabah-" + gun.replace(/-/g, "") + (yalniz ? "-" + Math.floor(simdi / 1000) : "");
+  await dbIste(env, "bildirim/" + (yalniz ? "u_" + yalniz : "yon") + "/" + key, "PUT", { t: "ozet", b, m, ik: "🌅", git: "bek", k: "Otomatik özet", ku: "sistem", z: { ".sv": "timestamp" } });
+  const Y = yalniz ? [yalniz] : Object.keys(kul || {}).filter(u => kul[u] && kul[u].onay === true && kul[u].yonetici === true), E = Object.keys(A).filter(e => Y.includes(A[e].uid));
+  return { ok: true, tel: E.length ? await dagit(env, E, { b, m: m.slice(0, 900), ik: "🌅", git: "bek", r: "", key, t: "ozet" }, "https://bildirim.magambalaj.com", A) : 0, m };
+}
+async function saZaman(env) {
+  const v = (await dbIste(env, "ayarlar/sabahOzet")) || {};
+  if (v.dene) { await saGonder(env, String(v.dene)); return dbIste(env, "ayarlar/sabahOzet/dene", "DELETE"); } /* canlı sınama: yalnız bu kişiye, bir kez */
+  if (v.acik === false) return;
+  const gun = trGun(), D = trBas(gun), h = dkS(HMR.test(v.saat || "") ? v.saat : "08:45"), dk = Math.floor((Date.now() - D) / 60e3); if (haftaG(D) > 5 || dk < h || dk > h + 180) return;
+  const im = "sabah:" + gun; if (await env.KV.get(im)) return; await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+  try { await saGonder(env); } catch (e) { await env.KV.delete(im); throw e; }
+}
+
 /* ---------------- v231: 🔑 «Şifremi unuttum» (giriş gerekmez) ----------------
    Yalnız yöneticilere haber verir; şifreyi yönetici değiştirir. Kullanıcı adının var olup olmadığı dışarıya SÖYLENMEZ (hep aynı cevap).
    Sınır: aynı ad 30 dakikada bir, toplam günde 20. */
@@ -760,7 +808,7 @@ async function sifreUnuttu(env, k) {
 }
 
 export default {
-  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); ctx.waitUntil(planZaman(env)); } },
+  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(saZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); ctx.waitUntil(planZaman(env)); } },
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -895,6 +943,11 @@ export default {
         if (kayit.yonetici !== true) return cevap({ hata: "yalnız yönetici" }, 403, origin);
         if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
         return cevap(await ozGonder(env, uid), 200, origin);
+      }
+      if (yol === "/sabah") { /* v281: sabah özetini «Bana şimdi gönder» */
+        if (kayit.yonetici !== true) return cevap({ hata: "yalnız yönetici" }, 403, origin);
+        if (!env.FB_SA) return cevap({ hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA)." }, 501, origin);
+        return cevap(await saGonder(env, uid), 200, origin);
       }
       if (yol === "/gonder") {
         const K = Array.isArray(g.kanallar) ? g.kanallar.map(String).slice(0, 20) : [];

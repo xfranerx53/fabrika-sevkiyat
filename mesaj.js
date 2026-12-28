@@ -37,7 +37,7 @@
   function basla(){var u=me();if(!u||typeof rec==="undefined"||!rec||rec.onay!==true){if(kRef){kRef.off();kRef=null;kUid=null;KUTU={}}if(yRef){yRef.off();yRef=null}return}
     if(kUid===u)return;if(kRef)kRef.off();if(yRef)yRef.off();kUid=u;KUTU={};
     kRef=db.ref("mesajKutu/"+u).orderByChild("z").limitToLast(80);
-    kRef.on("value",function(s){KUTU=s.val()||{};rozet();var d=el("dMsjK");if(d&&d.open&&(sekme==="kutu"||sekme==="ariza"))ciz();var t=el("dMsjOku");if(t&&t.open&&t.dataset.ust)konusma(t.dataset.ust)},function(){KUTU={}});
+    kRef.on("value",function(s){var n0=acikUrun().length;KUTU=s.val()||{};rozet();if(adm()){if(window.panoTaze&&acikUrun().length!==n0)panoTaze();if(window.BKL)BKL.ciz()}var d=el("dMsjK");if(d&&d.open&&(sekme==="kutu"||sekme==="ariza"))ciz();var t=el("dMsjOku");if(t&&t.open&&t.dataset.ust)konusma(t.dataset.ust)},function(){KUTU={}});
     yRef=db.ref("yoneticiListe");yRef.on("value",function(s){YON=s.val()||{}},function(){YON={}});
     if(adm())setTimeout(yonYaz,4000)}
   async function yonYaz(){try{var v=(await db.ref("kullanicilar").once("value")).val()||{},o={};K=v;
@@ -190,22 +190,23 @@
     okunduHtml(i).then(function(x){var o=d.querySelector("#kOkundu");if(o&&d.dataset.ust===ust)o.innerHTML=x}).catch(function(){})}
   function katilimcilar(i){/* konuşmadaki kişiler (ben hariç) */var S={};if(i.ku)S[i.ku]=1;var al=i.al||{};
     if(al.yon)yonUidler().forEach(function(u){S[u]=1});Object.keys(al).forEach(function(u){if(u!=="yon"&&u!=="genel")S[u]=1});delete S[me()];return Object.keys(S)}
+  function cevapYaz(i,m,A){return yolla(A,{tur:"cevap",b:String(i.tur==="ariza"?(i.mad||"Arıza"):i.b).slice(0,110),m:m.slice(0,600),ust:i.ust||i.key,al:A.reduce(function(o,u){o[u]=true;return o},{})},A.map(function(u){return"u_"+u}))}
   async function cevapla(i,b){var t=el("kCv"),m=t.value.trim(),E=el("kMsjE");if(!m){E.textContent="Cevap yazın.";return}
     /* herkese giden duyuruya cevap yalnız gönderene gider; diğerlerinde konuşmadaki herkese */
     var A=i.al&&i.al.genel?(i.ku!==me()?[i.ku]:[]):katilimcilar(i);
     if(!adm())A=A.filter(function(u){return YON[u]});
     if(!A.length){E.textContent=i.al&&i.al.genel?"Herkese giden duyuruya cevaplar size gelir; buradan yeni mesaj yazın.":"Cevap gidecek kimse yok.";return}
     b.disabled=true;
-    try{await yolla(A,{tur:"cevap",b:String(i.tur==="ariza"?(i.mad||"Arıza"):i.b).slice(0,110),m:m.slice(0,600),ust:i.ust||i.key,al:A.reduce(function(o,u){o[u]=true;return o},{})},A.map(function(u){return"u_"+u}));
+    try{await cevapYaz(i,m,A);
       t.value="";toast("✓ Cevap gönderildi")}
     catch(er){E.textContent="Gönderilemedi: "+hata(er)}b.disabled=false}
-  async function gider(i,b){if(!await sor({v:sorResim(i.mk?"makine/"+i.mk+".jpg":"",[["🔧",i.mad||"Makine",i.m||"","du"],["✅","Çalışıyor","","ok"]]),a:"Arıza giderildi mi?"}))return;b.disabled=true;
+  async function gider(i,b,liste_){if(!await sor({v:sorResim(i.mk?"makine/"+i.mk+".jpg":"",[["🔧",i.mad||"Makine",i.m||"","du"],["✅","Çalışıyor","","ok"]]),a:"Arıza giderildi mi?"}))return;b.disabled=true;
     try{var A=katilimcilar(i).concat([me()]),up={},now=Date.now(),dk=Math.max(1,Math.min(4320,Math.round((now-(+i.z||now))/6e4)));
       A.forEach(function(u){if(adm()||YON[u]||u===me()){up["mesajKutu/"+u+"/"+i.key+"/durum"]="giderildi";up["mesajKutu/"+u+"/"+i.key+"/gz"]=now;up["mesajKutu/"+u+"/"+i.key+"/gk"]=benAd()}});
       await yazG(db.ref().update(up));
       try{await db.ref("uretimOlay").push().set({tur:"ariza",asama:i.as||"diger",makine:String(i.mad||"").slice(0,40),dk:dk,sebep:String(i.m||"").slice(0,300),kim:String(i.k||"").slice(0,100),uid:me(),zaman:TS()})}catch(er){}
       if(window.bil)bil(A.filter(function(u){return u!==me()}).map(function(u){return"u_"+u}),{t:"mesaj",ik:"✅",b:"✅ Arıza giderildi: "+(i.mad||""),m:"Duruş "+sure(dk)+" · "+benAd(),git:"msj",r:i.key});
-      toast("✓ Arıza kapatıldı ("+sure(dk)+")");konusma(i.ust||i.key)}
+      if(window.BKL)BKL.yaz("arz","arızayı kapattı","",(i.mad||"")+" · duruş "+sure(dk));toast("✓ Arıza kapatıldı ("+sure(dk)+")");if(!liste_)konusma(i.ust||i.key)}
     catch(er){b.disabled=false;alert("Kaydedilemedi: "+hata(er))}}
 
   /* ---- 🔔'den gelen: bildirim.js git() buraya yönlendirir ---- */
@@ -221,6 +222,12 @@
   window.mesajYolla=function(o,kn){var Y=yonUidler();if(!Y.length&&!adm())throw new Error("Yönetici listesi henüz yok");return yolla(Y,o,kn)};
   window.mesajBul=function(sk){var x=liste().find(function(y){return y.sk===sk});return x&&(x.ust||x.key)};
   window.mesajKapat=async function(sk){var i=liste().find(function(y){return y.sk===sk});if(!i)return;var up={},now=Date.now();katilimcilar(i).concat([me()]).forEach(function(u){if(adm()||YON[u]||u===me()){var p="mesajKutu/"+u+"/"+i.key+"/";up[p+"durum"]="giderildi";up[p+"gz"]=now;up[p+"gk"]=benAd()}});await yazG(db.ref().update(up))};
+  /* v281: «Sizden beklenenler» listesi (beklenen.js) */
+  window.mesajAcik=acikArizalar;window.yonKisiler=function(){return YON};
+  window.mesajHizli=async function(k,m){var i=liste().find(function(x){return x.key===k||x.sk===k});if(!i)throw new Error("Bu kaydın yazışması sizde yok.");var A=katilimcilar(i);if(A.length)await cevapYaz(i,m,A)};
+  window.arizaGider=function(k,b){var i=liste().find(function(x){return x.key===k});if(!i)throw new Error("Bu arıza az önce kapatılmış.");return gider(i,b||{},1)};
+  window.mesajBolum=async function(as,o){var v=(await db.ref("kullanicilar").once("value")).val()||{};K=v;var A=Object.keys(v).filter(function(u){var x=v[u];return x&&x.onay===true&&u!==me()&&x.kullanici!=="magajan"&&(as==="depo"?x.rol==="Depo Görevlisi"&&!x.yonetici:as==="etiket"?x.rol==="Muhasebe"&&!x.yonetici:ROLAS[x.rol]===as)});
+    if(!A.length)throw new Error("Bu bölümde kayıtlı çalışan yok.");await yolla(A,Object.assign({tur:"mesaj",al:A.reduce(function(s,u){s[u]=true;return s},{})},o),A.map(function(u){return"u_"+u}));return A.length};
   window.mesajAc=ac;window.arizaAc=function(n){if(durdu===null)durdu=true;neDe=n==="urun"?"urun":"mak";ac("ariza")};
   /* v207: yardım asistanından «Yönetime sor» */
   window.yonetimeYaz=async function(m){basla();var Y=yonUidler();if(!Y.length){await new Promise(function(r){setTimeout(r,1500)});Y=yonUidler()}

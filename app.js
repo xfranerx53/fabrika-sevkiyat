@@ -1609,7 +1609,7 @@ $("oOk").onclick=async()=>{
   try{
     if(oEdit){id=oEdit.id;await db.ref("siparisler/"+id).update(Object.assign(base,{duzenleyen:ad()}))}
     else{const rf=db.ref("siparisler").push();id=rf.key;await rf.set(Object.assign(base,{durum:"bekliyor",ekleyen:ad(),ekleyenUid:user.uid,eklenmeTarihi:firebase.database.ServerValue.TIMESTAMP}));
-      if(window.bil)bil(["stok","yon"],{t:"stok",ik:"🧾",b:"🧾 Yeni sipariş verildi: "+no+" · "+(base.firma||"-"),m:S.map(x=>(x.ad||"")+" "+fmt(x.miktar)+" "+(UL[x.birim]||x.birim)).join(" · "),git:"sip"})}
+      if(window.bil)bil(["stok","yon"],{t:"stok",ik:"🧾",b:"🧾 Yeni sipariş verildi: "+no+" · "+(base.firma||"-"),m:S.map(x=>(x.ad||"")+" "+fmt(x.miktar)+" "+(UL[x.birim]||x.birim)).join(" · "),git:"sip"});if(window.BKL)BKL.yaz("stk","sipariş formu hazırladı",no,base.firma)}
   }catch(e){err(errText(e));$("oOk").disabled=false;return}
   $("oOk").disabled=false;$("dSip").close();oView="lis";sTabSet("sip");
   /* v210: yazılan özellik ve (boşsa) tedarikçi kaleme işlenir → sonraki siparişte hazır gelir */
@@ -1623,9 +1623,11 @@ $("oOk").onclick=async()=>{
 /* --- Azalanlardan sipariş taslağı --- */
 function lowUnits(k){const n=norm(k),ks=UN.filter(([u])=>u in n.mik).map(x=>x[0]);let L=ks.filter(u=>n.min[u]>0&&n.mik[u]<=n.min[u]);if(!L.length&&dur(k)==="no")L=ks.slice(0,1);return L.map(u=>({u,mik:+n.mik[u]||0,min:+n.min[u]||0}))}
 const gv=g=>g||"__yok";
+/* v281: bu kalem en son ne kadar sipariş edilmişti (öneri ondan az olmaz) */
+const sonSip=(id,u)=>{const o=sSip.filter(o=>satirlar(o).some(x=>x.kalemId===id&&x.birim===u)).sort((a,b)=>(+b.eklenmeTarihi||0)-(+a.eklenmeTarihi||0))[0];return o?+satirlar(o).find(x=>x.kalemId===id&&x.birim===u).miktar||0:0};
 function tasAday(){
   const bekK=new Set();sSip.filter(o=>o.durum==="bekliyor").forEach(o=>satirlar(o).forEach(x=>{if(kalanQ(x)>0)bekK.add(x.kalemId)}));
-  return sKalem.filter(azMi).sort(byTr("ad")).flatMap(k=>lowUnits(k).map(l=>({k,u:l.u,mik:l.mik,min:l.min,sug:l.min>0?Math.max(1,Math.ceil(l.min*2-l.mik)):"",bek:bekK.has(k.id)})));
+  return sKalem.filter(azMi).sort(byTr("ad")).flatMap(k=>lowUnits(k).map(l=>({k,u:l.u,mik:l.mik,min:l.min,sug:l.min>0?Math.max(1,Math.ceil(l.min*2-l.mik),sonSip(k.id,l.u)):sonSip(k.id,l.u)||"",bek:bekK.has(k.id)})));
 }
 function tasDraw(){
   const A=tasAday(),gs=[...new Set(A.map(a=>(a.k.tedarikci||"").trim()))].sort((a,b)=>a.localeCompare(b,"tr")),cur=$("tsf").value;
@@ -1980,6 +1982,7 @@ async function dosyayaTasi(u){
   if(L.fotoSayi)up["dosyaFoto/"+u.id+"/fotolar"]=ekFoto(u);
   if(EK.length)up["dosyaFoto/"+u.id+"/irsEkler"]=EK.map(x=>x.f);
   await db.ref().update(up);
+  if(window.BKL)BKL.yaz("tes","teslimi onayladı",u.isEmriNo,(u.musteri||"-")+" · "+fmt(u.kg)+" kg");
   toast("✓ Onaylandı, Dosyalar bölümüne taşındı");
 }
 async function dosyaGeri(d){
