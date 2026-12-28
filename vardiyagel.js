@@ -16,7 +16,8 @@
   let kim=null,ref=null,G,SON=null,mesgul=false;
   const kisa=s=>String(s||"").replace(/\s*\([^)]*\)$/,"").split(/\s+/)[0]||"?",vr=()=>typeof opRol==="function"&&opRol()&&MK.benimAs();
   const yuklu=()=>typeof iAkt!=="undefined"&&iAkt[MK.benimAs()]!==undefined;
-  const geldiMi=()=>!!(G&&+G.z>0&&Date.now()-G.z<TAZE);
+  /* v285: dün akşamüstü ilk kez «Başladım» diyen, ertesi sabah (16 saat dolmadan) gelmiş sayılıyor, düğmesi çıkmıyordu → vardiyası belliyse o vardiyanın başından (3 saat pay) önceki basış sayılmaz */
+  const geldiMi=()=>{if(!(G&&+G.z>0&&Date.now()-G.z<TAZE))return false;const b=window.VP&&VP.benimBas?VP.benimBas():0;return!b||+G.z>=b-3*SA};
   const mk=j=>MK.mBul(MK.isMak(j,vr()));
   /* bölümde çalışan işler: ben değil, bu vardiyadaki arkadaşım da değil → önceki vardiyadan kalan */
   const ayni=b=>{const v=window.VP&&VP.benimId?VP.benimId():null;return!!(b.v&&v&&b.v===v&&calisMs(+b.z)<14*SA)};

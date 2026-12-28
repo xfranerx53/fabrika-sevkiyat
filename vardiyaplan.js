@@ -32,7 +32,7 @@
       d("vardiya/ayar",v=>P.ay=v||{});d("vardiya/plan/"+u,v=>P.ben=v);if(isAdmin()){d("vardiya/plan",v=>P.tum=v||{});db.ref("kullanicilar").once("value").then(s=>{const v=s.val()||{},A={};Object.keys(v).forEach(k=>{if(v[k]&&v[k].ad)A[v[k].ad]=k});P.adlar=A}).catch(()=>{})}}}
     if(u)serit()}
   const adPlan=kim=>{const u=kim&&P.adlar&&P.tum&&P.adlar[String(kim).replace(/\s*\([^)]*\)$/,"")];return u&&P.tum[u]};
-  window.VP={/* v268: giriş yapanın vardiyası (mesai esnek: 3 saat pay) */ benimId:()=>{const p=P.ben;if(!p||!P.ay)return null;const t=Date.now(),s=simdiki(p,t,180)||simdiki(p,t-180*DK)||gun(p,gunB(t)),x=sab().find(z=>s?z.v.ad===s.ad:z.id===p.d1);return x?x.id:null},
+  window.VP={/* v285: şu anki vardiyamın başladığı an (3 saat önceden sayılır); vardiyam yoksa ya da mesai dışıysa 0 */ benimBas:()=>{const s=P.ben&&P.ay?simdiki(P.ben,Date.now(),180):null;return s?s.pb:0},/* v268: giriş yapanın vardiyası (mesai esnek: 3 saat pay) */ benimId:()=>{const p=P.ben;if(!p||!P.ay)return null;const t=Date.now(),s=simdiki(p,t,180)||simdiki(p,t-180*DK)||gun(p,gunB(t)),x=sab().find(z=>s?z.v.ad===s.ad:z.id===p.d1);return x?x.id:null},
     /* kişinin t anındaki vardiyasının başladığı an */ basi:(t,kim)=>{const p=adPlan(kim),w=p&&(simdiki(p,t,60)||simdiki(p,t-60*DK));return w?w.pb:null},
     benim:()=>P.ay&&P.ben?P.ben:null,hazir:()=>!!P.ay&&P.ben!==undefined,onda:(p,t,pay)=>!!simdiki(p,t,pay),simdiki,gun,tum:()=>P.tum,saatli,kisa,sab,haftaYaz,kisi:u=>kisiAc(u,pzt(gunB(Date.now()))),
     /* Kişiler sayfası satırı */ kisiYaz:u=>{const p=P.tum&&P.tum[u];if(!p||!P.ay)return"Vardiyasız";return haftaYaz(p,pzt(gunB(Date.now())))||"Bu hafta çalışmıyor"},
