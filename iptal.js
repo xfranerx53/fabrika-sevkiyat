@@ -57,7 +57,7 @@
   const kutu=(e,bak)=>{const i=e.iptalIst;return'<div class="ipK"><b>❌ '+E(e.no)+' iptal edilsin mi?</b><div>'+E(ozet(e))+'</div><div>Neden: <b>'+E(nedenYaz(i))+'</b></div><small>'+E(kisi(i.kim)+" bildirdi · "+saat(i.z))+(mal(e)?"<br>"+E(mal(e)):"")+'</small>'
       +(isAdmin()?'<div class="ipB">'+dug("onay",e.id,"✓ Onayla, iptal et","b5")+dug("red",e.id,"✕ Reddet, iş sürsün","b6")+'</div>'+(bak?'<button type="button" class="ipL" data-ip="bak" data-id="'+E(e.id)+'" data-no="'+E(e.no)+'">İş emrini aç ›</button>':"")
         :'<div class="mut" style="margin-top:4px">Yönetici onayı bekleniyor.</div>'+(i.uid===user.uid?'<div class="ipB">'+dug("cek",e.id,"↩ Yanlış bildirdim, geri al","b6")+'</div>':""))+'</div>'};
-  window.IPT={ac,bekler,kart:e=>bekler(e)?kutu(e):"",btn:e=>olur(e)?dug("ac",e.id,"❌ İptal bildir","b5"):"",etiket:e=>bekler(e)?'<span class="ipR">❌ İptal onayı bekliyor</span>':"",say:()=>Object.keys(IS).length,liste:()=>Object.keys(IS).map(k=>IS[k]).sort((a,b)=>(+a.iptalIst.z||0)-(+b.iptalIst.z||0)),
+  window.IPT={ac,bekler,mal,kart:e=>bekler(e)?kutu(e):"",btn:e=>olur(e)?dug("ac",e.id,"❌ İptal bildir","b5"):"",etiket:e=>bekler(e)?'<span class="ipR">❌ İptal onayı bekliyor</span>':"",say:()=>Object.keys(IS).length,liste:()=>Object.keys(IS).map(k=>IS[k]).sort((a,b)=>(+a.iptalIst.z||0)-(+b.iptalIst.z||0)),
     /* az önceki kararlar, «↩ Geri al» ile (v281: beklenen.js listesinde) */ sonHtml:()=>{const t=Date.now();return Object.keys(SONK).filter(id=>t-SONK[id].t<SURE&&!IS[id]).map(son1).join("")},
     /* yönetici şeridi */ html:()=>{if(!isAdmin())return"";const L=IPT.liste();
       return IPT.sonHtml()
