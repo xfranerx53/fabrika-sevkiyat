@@ -23,6 +23,8 @@
       const as=(c&&c.asama)||e.asama;if(da&&F.a&&window.bil)bil(["as_"+as],{t:"is",ik:"🔴",b:"🔴 ÖNCE BU: "+e.no+" · "+(e.musteri||"-"),m:[e.isAdi&&e.isAdi!=="-"?e.isAdi:"",F.t?"Teslim: "+yaz(F.t):"","Sıradaki iş bu olsun."].filter(Boolean).join(" · "),git:"is",r:e.no})}
     catch(x){b.disabled=false;$("onE").textContent=errText(x)}}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-onac]");if(!b)return;ev.preventDefault();ev.stopPropagation();const e=isBulId(b.dataset.onac);if(!e)return;["izDlg","qrDlg"].forEach(x=>{const d=$(x);if(d&&d.open)d.close()});ac(e)},true);
+  /* iş emri formunda teslim tarihi: tek dokunuşla (tarih kutusu açık işlerin hiçbirinde doldurulmamıştı) */
+  (function(){const i=$("iTermin");if(!i)return;const w=document.createElement("div");w.className="onF";w.innerHTML=[["3 gün",3],["1 hafta",7],["2 hafta",14]].map(x=>'<button type="button" data-onf="'+x[1]+'">'+x[0]+'</button>').join("");i.insertAdjacentElement("afterend",w);w.onclick=ev=>{const b=ev.target.closest("[data-onf]");if(b){i.value=is(+b.dataset.onf);i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}))}}})();
   window.ONC={var:var_,ac,btn:e=>olur(e)?'<button type="button" class="btn b6" data-onac="'+E(e.id)+'">🔴 Önce bu / 📅 teslim tarihi</button>':"",rozet:e=>var_(e)?'<div class="onR">🔴 ÖNCE BU YAPILACAK</div>':"",etiket:e=>var_(e)?'<span class="ipR">🔴 ÖNCE BU</span>':"",
     sirala:L=>{const A=L.filter(var_);if(!A.length)return L;return A.sort((a,b)=>+a.acil.z-+b.acil.z).concat(L.filter(e=>!var_(e)))}};
 })();

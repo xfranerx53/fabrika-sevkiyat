@@ -13,17 +13,17 @@
   const kisa=s=>String(s||"").replace(/\s*\([^)]*\)$/,"").split(/\s+/)[0]||"?",vr=()=>typeof opRol==="function"&&opRol()&&MK.benimAs();
   const yuklu=()=>typeof iAkt!=="undefined"&&iAkt[MK.benimAs()]!==undefined;
   const geldiMi=()=>!!(G&&+G.z>0&&Date.now()-G.z<TAZE);
-  const mk=j=>MK.mBul(MK.isMak(j,j.asama));
+  const mk=j=>MK.mBul(MK.isMak(j,vr()));
   /* önceki vardiyadan çalışan işler */
   function aday(){const as=vr(),v=window.VP&&VP.benimId?VP.benimId():null;if(!as)return[];
-    return isE.filter(j=>{if(j.asama!==as||j.aktarildi||j.iptal)return false;const b=MK.basl(j,as);return!!b&&b.uid!==kim&&!(b.v&&v&&b.v===v&&calisMs(+b.z)<14*SA)}).sort((a,b)=>+MK.basl(a,as).z-+MK.basl(b,as).z)}
+    return isE.filter(j=>{const b=calisiyorMu(j,as);return!!b&&b.uid!==kim&&!(b.v&&v&&b.v===v&&calisMs(+b.z)<14*SA)}).sort((a,b)=>+MK.basl(a,as).z-+MK.basl(b,as).z)}
   /* bu yazımla birlikte «geldi» de işlenir (▶ Başladım diyen zaten gelmiştir) */
   function isaretle(up){if(vr()&&!geldiMi())up["vardiya/geldi/"+user.uid]={z:TS(),k:String(rec.ad||"?").slice(0,100)}}
-  async function al(L){if(mesgul)return;mesgul=true;
+  async function al(L,as){as=as||vr();if(mesgul)return;mesgul=true;
     try{const up={},Y=[],eskiG=G||null,once=!geldiMi();
-      for(const j of L){const as=j.asama,b=MK.basl(j,as);if(!b)continue;const t=await taze("isEmirleri/"+j.id+"/bas/"+as);if(t===null||t&&t.uid===user.uid||t&&+t.z!==+b.z)continue;
-        const seg=MK.dilim(up,j,as,"d");up["isEmirleri/"+j.id+"/bas/"+as]=MK.basYeni({ilk:+b.ilk||+b.z,o:b.uid});hrkEk(up,j.id,{tur:"devral"});
-        const e={z:+b.z,uid:b.uid,k:b.k};["v","ilk","o"].forEach(x=>{if(b[x])e[x]=b[x]});Y.push({id:j.id,no:j.no,mu:j.musteri||"",as,eski:e,seg})}
+      for(const j of L){const b=calisiyorMu(j,as);if(!b)continue;const t=await taze("isEmirleri/"+j.id+"/bas/"+as);if(t===null||t&&t.uid===user.uid||t&&+t.z!==+b.z)continue;
+        const seg=MK.dilim(up,j,as,"d");up["isEmirleri/"+j.id+"/bas/"+as]=MK.basYeni(Object.assign({ilk:+b.ilk||+b.z,o:b.uid},b.er&&j.asama!==as?{er:true}:{}));hrkEk(up,j.id,{tur:"devral"});
+        const e={z:+b.z,uid:b.uid,k:b.k};["v","ilk","o","er"].forEach(x=>{if(b[x])e[x]=b[x]});Y.push({id:j.id,no:j.no,mu:j.musteri||"",as,eski:e,seg})}
       isaretle(up);if(!Object.keys(up).length){toast(L.length?"Bu işi az önce başkası aldı ya da iş bitti.":"✓ Hoş geldiniz");return}
       await db.ref().update(up);SON=Y.length?{t:Date.now(),L:Y,g:once?eskiG:undefined}:null;setTimeout(ciz,SURE+400);
       if(Y.length){toast("✓ "+Y.map(x=>x.no).join(", ")+" artık sizde");MK.ustGoster(Y[0].id)}else toast(L.length?"Seçtiğiniz işi az önce başkası aldı ya da iş bitti.":"✓ Hoş geldiniz. İşinizi seçip «▶ Başladım» deyin.")}
@@ -35,7 +35,7 @@
 
   /* ---------- birden çok makine: hangisinin başında? ---------- */
   function secAc(C){let d=$("dVg");if(!d){d=document.createElement("dialog");d.id="dVg";document.body.appendChild(d)}const S=new Set();
-    const c=()=>{d.innerHTML='<h3>Hangi makinenin başındasınız?</h3><div class="vgG">'+C.map(j=>{const b=MK.basl(j,j.asama),m=mk(j);return'<button type="button" data-vgs="'+E(j.id)+'" class="'+(S.has(j.id)?"on":"")+'" aria-pressed="'+S.has(j.id)+'">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🏭</i>')+'<b>'+(S.has(j.id)?"✓ ":"")+E(m?m.ad:"Makine seçilmemiş")+'</b><small>'+E(j.no+" · "+(j.musteri||"-"))+'</small><small>'+E(kisa(b.k)+" · "+MK.gecen(b.ilk||b.z))+'</small></button>'}).join("")+'</div>'
+    const c=()=>{d.innerHTML='<h3>Hangi makinenin başındasınız?</h3><div class="vgG">'+C.map(j=>{const b=MK.basl(j,vr()),m=mk(j);return'<button type="button" data-vgs="'+E(j.id)+'" class="'+(S.has(j.id)?"on":"")+'" aria-pressed="'+S.has(j.id)+'">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🏭</i>')+'<b>'+(S.has(j.id)?"✓ ":"")+E(m?m.ad:"Makine seçilmemiş")+'</b><small>'+E(j.no+" · "+(j.musteri||"-"))+'</small><small>'+E(kisa(b.k)+" · "+MK.gecen(b.ilk||b.z))+'</small></button>'}).join("")+'</div>'
       +'<button type="button" class="btn b3" data-vgt="1">'+(S.size?"✓ Seçtiğimi devral"+(S.size>1?" ("+S.size+")":""):"✓ Hepsi bende ("+C.length+")")+'</button><button type="button" class="btn b6" data-vgt="0">Hiçbiri, başka işe başlayacağım</button>'};
     d.onclick=ev=>{const s=ev.target.closest("[data-vgs]"),t=ev.target.closest("[data-vgt]");if(s){S.has(s.dataset.vgs)?S.delete(s.dataset.vgs):S.add(s.dataset.vgs);c()}else if(t){d.close();al(t.dataset.vgt==="0"?[]:C.filter(j=>!S.size||S.has(j.id)))}};
     c();if(!d.open)d.showModal();d.scrollTop=0}
@@ -44,10 +44,10 @@
     if(SON&&Date.now()-SON.t<SURE)h+='<div class="srt mavi"><div><b>✓ '+E(SON.L.map(x=>x.no).join(", "))+' artık sizde</b><br>'+E(SON.L.map(x=>x.mu).filter(Boolean).join(", "))+'</div><button type="button" class="btn b6 sm" data-vg="geri">↩ Geri al</button></div>';
     if(G===undefined||geldiMi()||!yuklu())return h;
     const C=aday(),m=C.length===1&&mk(C[0]);
-    return h+'<button type="button" class="vgB" data-vg="gel">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🙋</i>')+'<span><b>'+(m?"🙋 ":"")+'Vardiyaya geldim</b><small>'+(C.length===1?"<em>"+E(C[0].no)+"</em> çalışıyor ("+E(kisa(MK.basl(C[0],C[0].asama).k))+"). Dokunun, iş sizin üzerinize geçsin.":C.length?"<em>"+C.length+" iş</em> çalışıyor. Dokunun, başında olduğunuz makineyi seçin.":"Vardiyaya gelince bir kez dokunun.")+'</small></span></button>'}
+    return h+'<button type="button" class="vgB" data-vg="gel">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🙋</i>')+'<span><b>'+(m?"🙋 ":"")+'Vardiyaya geldim</b><small>'+(C.length===1?"<em>"+E(C[0].no)+"</em> çalışıyor ("+E(kisa(MK.basl(C[0],vr()).k))+"). Dokunun, iş sizin üzerinize geçsin.":C.length?"<em>"+C.length+" iş</em> çalışıyor. Dokunun, başında olduğunuz makineyi seçin.":"Vardiyaya gelince bir kez dokunun.")+'</small></span></button>'}
   function ciz(){const u=$("pUr"),h=html();let e=$("vgK");if(!h){if(e)e.remove();return}if(!u)return;if(!e){e=document.createElement("div");e.id="vgK"}if(u.firstChild!==e&&!(e.parentNode===u&&$("vpBen")))u.insertBefore(e,u.firstChild);if(e._h!==h){e._h=h;e.innerHTML=h}}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-vg]");if(!b||b.disabled)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.vg;
-    if(k==="geri")return void geri();if(k==="kart"){const j=isBulId(b.dataset.id);if(j)al([j]);return}
+    if(k==="geri")return void geri();if(k==="kart"){const j=isBulId(b.dataset.id);if(j)al([j],b.dataset.t||(calisiyorMu(j)?j.asama:vr()));return}
     const C=aday();C.length>1?secAc(C):al(C)},true);
   function dinle(){const u=typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&window.MK&&vr()?user.uid:null;
     if(u!==kim){if(ref){ref.off();ref=null}kim=u;G=undefined;SON=null;if(u){ref=db.ref("vardiya/geldi/"+u);ref.on("value",s=>{G=s.val()||null;ciz()},()=>{G=undefined})}}ciz()}

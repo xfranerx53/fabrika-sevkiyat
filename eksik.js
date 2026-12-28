@@ -5,7 +5,7 @@
   const E=s=>esc(s==null?"":s),URE=["Ekstruder Operatörü","Matbaa Operatörü","Kesim Operatörü"],ilk=s=>String(s||"?").split(/\s+/)[0];
   let D=null,z=0,yuk=false;
   async function yukle(){if(yuk||Date.now()-z<3e5||!isAdmin())return;yuk=true;z=Date.now();
-    try{const g=p=>db.ref(p).once("value").then(s=>s.val()),[K,S,B,T]=await Promise.all([g("kullanicilar"),g("stokKalem"),g("makineBakim").catch(()=>undefined),window.bilIstek?bilIstek("/liste",{}).then(j=>j&&j.liste).catch(()=>null):null]);D={K:K||{},S:S||{},B,T:Array.isArray(T)?new Set(T.map(x=>x.uid)):null}}catch(e){z=0}
+    try{const g=p=>db.ref(p).once("value").then(s=>s.val()),[K,S,B,O,T]=await Promise.all([g("kullanicilar"),g("stokKalem"),g("makineBakim").catch(()=>undefined),g("oturum").catch(()=>undefined),window.bilIstek?bilIstek("/liste",{}).then(j=>j&&j.liste).catch(()=>null):null]);D={K:K||{},S:S||{},B,O,T:Array.isArray(T)?new Set(T.map(x=>x.uid)):null}}catch(e){z=0}
     yuk=false;if(window.panoCiz)try{panoCiz()}catch(x){}}
   function liste(){if(!D)return[];const L=[],P=window.VP&&VP.tum(),U=Object.keys(D.K).filter(u=>D.K[u]&&D.K[u].onay===true&&D.K[u].kullanici!=="magajan"),ad=A=>A.slice(0,6).map(u=>ilk(D.K[u].ad)).join(", ")+(A.length>6?"…":"");
     if(P){const v=U.filter(u=>URE.includes(D.K[u].rol)&&!D.K[u].yonetici&&!P[u]);if(v.length)L.push({g:"vrd",ik:"🕘",a:"Vardiyası seçilmemiş "+v.length+" çalışan",b:ad(v)})}
@@ -13,6 +13,7 @@
     if(S.length&&!m)L.push({g:"krt",ik:"📦",a:"Stokta kritik seviye girilmemiş",b:"Girilmezse malzeme azalınca program haber veremez"});
     if(D.B===null)L.push({g:"bak",ik:"🛠",a:"Makinelerin bakım listesi yok",b:"Hazır listeyi tek dokunuşla ekleyin; zamanı gelince operatöre çıkar"});
     if(D.T){const t=U.filter(u=>!D.T.has(u));if(t.length)L.push({g:"tel",ik:"📵",a:t.length+" kişinin telefonunda bildirim kapalı",b:ad(t)+" · kendi telefonunda «🔔 Aç»a basmalı"})}
+    if(D.O){const sn=u=>Math.max(0,...Object.values(D.O[u]||{}).map(x=>x&&+x.son||0)),y=U.filter(u=>Date.now()-sn(u)>5*864e5);if(y.length)L.push({g:"tel",ik:"📱",a:y.length+" kişi 5 gündür programı açmadı",b:ad(y)})}
     return L}
   function html(){const L=liste();return L.length?'<div class="pnK" data-r="tu"><div class="pnT"><span>⚙️ Ayarlanması gerekenler</span><b class="pnN">'+L.length+'</b></div>'+L.map(x=>'<button type="button" class="ekS" data-ek="'+x.g+'"><i>'+x.ik+'</i><span><b>'+E(x.a)+'</b><small>'+E(x.b)+'</small></span><em>›</em></button>').join("")+'</div>':""}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-ek]");if(!b)return;ev.preventDefault();ev.stopPropagation();z=0;const k=b.dataset.ek;

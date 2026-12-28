@@ -143,7 +143,7 @@
     if(yedekEski)D+=yedekKart();else YOL.push("Yedek (son: "+zm(S.yedek)+")");
     var G="";
     G+=K({ik:"⚙️",baslik:"Şu an çalışan işler",kisa:"",hata:S.hata.is,n:cal?cal.length:null,renk:"ye",git:"mak",gitTxt:"Makinelere git",
-      satir:(cal||[]).map(function(x){return{r:x.j.no,a:(x.j.no||"-")+" · "+(x.j.musteri||"-"),b:x.ad+" · "+x.sure+(x.k?" · "+x.k:"")}})});
+      satir:(cal||[]).map(function(x){return{r:x.j.no,a:(x.j.no||"-")+" · "+(x.j.musteri||"-"),b:String(MK.ASAD[x.as]||"")+" · "+x.ad+" · "+x.sure+(x.k?" · "+x.k:"")+(x.er?" · ⏩ önceki bölüm bitmeden başladı":"")}})});
     G+=K({ik:"📅",baslik:"Bugün termini olan işler",kisa:trm?"Bugün termini olan işler":"",hata:S.hata.is,n:S.is?bug.length:null,renk:"ma",git:"is",gitTxt:"İş emirlerine git",satir:bug.map(isSatir)});
     G+=K({ik:"🚚",baslik:"Sevk edilecekler",kisa:"",hata:S.hata.urun,n:ur?ur.length:null,renk:"ma",git:"sevk",gitTxt:"Sevkiyata git",
       satir:(ur||[]).map(function(u){return{a:(u.musteri||"-")+" · "+fmt(u.kg)+" kg",b:(ARACLAR[u.arac]||"araç seçilmedi")+(u.sevkSorumlu?" · "+u.sevkSorumlu:"")}})});

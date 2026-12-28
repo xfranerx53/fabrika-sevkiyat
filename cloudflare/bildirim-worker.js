@@ -561,6 +561,8 @@ function ekListe(v, simdi, pzt) {
     const T = new Set(v.tel || []), ty = U.filter(u => K[u].onay === true && !T.has(u)); if (ty.length) L.push("📵 Telefonunda bildirim açık değil: " + kis(ty));
     const S = Object.values(v.stk || {}).filter(Boolean); if (S.length && !S.some(x => x.min && Object.values(x.min).some(n => +n > 0))) L.push("📦 Stokta kritik seviye girilmemiş; malzeme azalınca uyarı gelmez");
     if (!v.bak) L.push("🛠 Makinelerin bakım listesi eklenmemiş");
+    const O = v.otr || {}, sn = u => Math.max(0, ...Object.values(O[u] || {}).map(x => (x && +x.son) || 0)), gy = U.filter(u => K[u].onay === true && simdi - sn(u) > 5 * GUN_MS); if (gy.length) L.push("📱 5 gündür programı açmayan: " + kis(gy));
+    const bk = Object.values(v.is || {}).filter(e => e && !e.aktarildi && !e.iptal && ["ekstruder", "baski", "kesim", "depo"].includes(e.asama)).map(e => [e.no, Math.floor((simdi - Math.max(+e.asamaT || 0, +e.eklenmeTarihi || 0, ...Object.values(e.log || {}).map(l => (l && +l.zaman) || 0))) / GUN_MS)]).filter(x => x[1] >= 7).sort((a, b) => b[1] - a[1]); if (bk.length) L.push("⏳ " + bk.length + " iş bir haftadan uzundur aynı bölümde (en eski " + bk[0][0] + ", " + bk[0][1] + " gün)");
   }
   return L;
 }
@@ -569,8 +571,8 @@ async function ekZaman(env) {
   const im = "eksik:" + gun; if (await env.KV.get(im)) return; await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
   try {
     const j = encodeURIComponent(await dbJeton(env)), q = async (y, p) => { const r = await fetch(DB_URL + "/" + y + ".json?" + p + "&access_token=" + j); if (!r.ok) throw new Error(y + " okunamadı (" + r.status + ")"); return r.json(); };
-    const pzt = g === 1, [kul, V, ipt, ur, A, stk, bak] = await Promise.all([dbIste(env, "kullanicilar"), vrdOku(env), q("isEmirleri", "orderBy=" + encodeURIComponent('"iptalIst/z"') + "&startAt=1"), dbIste(env, "urunler"), pzt ? aboneOku(env) : null, pzt ? dbIste(env, "stokKalem") : null, pzt ? q("makineBakim", "shallow=true") : null]);
-    const L = ekListe({ kul, plan: V.plan, ipt, ur, tel: A ? Object.values(A).map(a => a.uid) : [], stk, bak }, simdi, pzt); if (!L.length) return;
+    const pzt = g === 1, [kul, V, ipt, ur, A, stk, bak, otr, is] = await Promise.all([dbIste(env, "kullanicilar"), vrdOku(env), q("isEmirleri", "orderBy=" + encodeURIComponent('"iptalIst/z"') + "&startAt=1"), dbIste(env, "urunler"), pzt ? aboneOku(env) : null, pzt ? dbIste(env, "stokKalem") : null, pzt ? q("makineBakim", "shallow=true") : null, pzt ? dbIste(env, "oturum") : null, pzt ? q("isEmirleri", "orderBy=" + encodeURIComponent('"eklenmeTarihi"') + "&limitToLast=300") : null]);
+    const L = ekListe({ kul, plan: V.plan, ipt, ur, tel: A ? Object.values(A).map(a => a.uid) : [], stk, bak, otr, is }, simdi, pzt); if (!L.length) return;
     await yonBildir(env, kul || {}, "eksik-" + gun, { t: "eksik", ik: "⚙️", git: "pano", b: "⚙️ Unutulmasın: " + L.length + " konu sizi bekliyor", m: L.join("\n") });
   } catch (e) { await env.KV.delete(im); throw e; }
 }

@@ -667,6 +667,9 @@
             "o": {
               ".validate": "newData.isString() && newData.val().length <= 128"
             },
+            "er": {
+              ".validate": "newData.val() === true"
+            },
             "$other": {
               ".validate": "false"
             }
@@ -692,6 +695,9 @@
             "o": {
               ".validate": "newData.isString() && newData.val().length <= 128"
             },
+            "er": {
+              ".validate": "newData.val() === true"
+            },
             "$other": {
               ".validate": "false"
             }
@@ -716,6 +722,9 @@
             },
             "o": {
               ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "er": {
+              ".validate": "newData.val() === true"
             },
             "$other": {
               ".validate": "false"
@@ -927,7 +936,7 @@
         ".write": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
         "$h": {
           ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('is').val() === true || root.child('kullanicilar/' + auth.uid).child('izin').child('uretim').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('is').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() != null && root.child('kullanicilar/' + auth.uid).child('rol').val() !== 'Sevkiyat Sorumlusu')) || (root.child('kullanicilar/' + auth.uid).child('izin').child('uretim').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() != null && root.child('kullanicilar/' + auth.uid).child('rol').val() !== 'Sevkiyat Sorumlusu'))))) && !data.exists()",
-          ".validate": "newData.hasChildren(['tur', 'kim', 'uid', 'zaman']) && newData.child('uid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['tur', 'kim', 'uid', 'zaman']) && (newData.child('uid').val() === auth.uid || root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true)",
           "tur": {
             ".validate": "newData.isString() && newData.val().length <= 20"
           },

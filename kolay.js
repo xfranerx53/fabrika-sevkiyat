@@ -42,7 +42,7 @@
   window.yoldaHtml=function(T){if(!opRol()||!asamaYap(T))return"";
     const L=isE.filter(e=>{if(e.aktarildi)return false;const o=asOrd(e),i=o.indexOf(e.asama),j=o.indexOf(T);return i>=0&&j>i});if(!L.length)return"";
     const kg=e=>icols(e).reduce((t,c)=>t+(+c.kg||0),0),o=e=>asOrd(e).indexOf(T)-asOrd(e).indexOf(e.asama);L.sort((x,y)=>o(x)-o(y)||(terminGun(y)||-999)-(terminGun(x)||-999));
-    return'<div class="yolda"><b>⏭ Size gelecek işler ('+L.length+')</b>'+L.slice(0,12).map(e=>'<button type="button" data-yol="'+esc(e.id)+'"><span><b>'+esc(e.no)+'</b> '+esc(e.musteri||"-")+'<small>'+esc([kg(e)?fmt(kg(e))+" kg":"",e.isAdi&&e.isAdi!=="-"?e.isAdi:e.urunAdi,T==="baski"?e.renk:""].filter(Boolean).join(" · "))+'</small></span><em>'+esc(String(ASL[e.asama]||e.asama))+'</em></button>').join("")+(L.length>12?'<small>… ve '+(L.length-12)+' iş daha</small>':"")+'</div>'};
+    return'<div class="yolda"><b>⏭ Size gelecek işler ('+L.length+')</b>'+L.slice(0,12).map(e=>'<div class="yolS"><button type="button" data-yol="'+esc(e.id)+'"><span><b>'+esc(e.no)+'</b> '+esc(e.musteri||"-")+'<small>'+esc([kg(e)?fmt(kg(e))+" kg":"",e.isAdi&&e.isAdi!=="-"?e.isAdi:e.urunAdi,T==="baski"?e.renk:""].filter(Boolean).join(" · "))+'</small></span><em>'+esc(String(ASL[e.asama]||e.asama))+'</em></button>'+(o(e)===1&&window.erkenDugme?erkenDugme(e,T):"")+'</div>').join("")+(L.length>12?'<small>… ve '+(L.length-12)+' iş daha</small>':"")+'</div>'};
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-yol]");if(b&&window.izgaraAcG)izgaraAcG(b.dataset.yol)});
 
   /* ---------- 3) davet ---------- */
