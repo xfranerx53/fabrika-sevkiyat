@@ -1,6 +1,6 @@
 /* musteri.js — 👥 MÜŞTERİLERİM (v142)
    Ana menüde «👥 MÜŞTERİLERİM» (yönetici + ofis/depo = sevForm; şoför ve operatör görmez). Bütün müşteriler tek listede:
-   Mikro carileri (cariler/, tur m) + Mikro'da olmayan elle eklenenler (musteriler/{push}). Her müşteri için:
+   Cari listesi (cariler/, tur m) + programda elle eklenenler (musteriler/{push}). Her müşteri için:
      • KENDİ KONUMU: haritadan seçilir/değiştirilir (açık adres yazısı değil) → bir sevk adresi kaydı (sevkAdresleri, cariKod ile bağlı).
      • TESLİM YERİ: «Kendi adresi» ya da «Ambar / başka adres» (kayıtlı sevk adreslerinden; yeni ambar haritadan eklenir) + teslim notu.
    Veri: musteriler/{120_01_050 | push} {ad, cariKod?, kendiId?, teslimId?, teslimNot?, yetkili?, tel?, not?, z, duzenleyen}.
@@ -25,8 +25,7 @@
   function konum(a){return a&&window.adrKonum?window.adrKonum(a):null}
   /* ---------- veri (girişten sonra canlı) ---------- */
   function bagla(){if(V.ref.length||!izin())return;var db=firebase.database(),on=function(p,f){var r=db.ref(p);V.ref.push(r);r.on("value",function(s){f(s.val()||{});sifirla();V.hazir=true;if($("dMus")&&$("dMus").open){clearTimeout(V.lz);V.lz=setTimeout(liste,300)}},function(){f({})})};
-    on("musteriler",function(v){V.M=v});on("cariler",function(v){V.C=v});on("sevkAdresleri",function(v){V.A=v});
-    if(isAdmin()||(rec&&rec.rol==="Muhasebe"))db.ref("cariBakiye").once("value").then(function(s){V.B=s.val()||{}},function(){V.B=null})}
+    on("musteriler",function(v){V.M=v});on("cariler",function(v){V.C=v});on("sevkAdresleri",function(v){V.A=v});}
   function birak(){V.ref.forEach(function(r){try{r.off()}catch(x){}});V.ref=[];V.hazir=false}
   /* tüm müşteriler: Mikro (tur m) + elle */
   function hepsi(){var o=[],C=V.C,M=V.M;
@@ -66,28 +65,28 @@
   window.musAc=function(){if(!izin()){toast("Bu bölüm yönetici ve ofis içindir.");return}bagla();var d=dlg();d.showModal();$("musL").innerHTML=V.hazir?"":"Yükleniyor…";liste();if(window.musteriIsler)musteriIsler().then(function(L){ISL=L;liste()})};
   var ISL=[];
   function durum(x){var k=kendi(x),t=teslim(x),kk=konum(k);return{k:k,kk:kk,t:t,tk:konum(t),amb:!!(t&&(!k||t.id!==k.id))}}
-  function liste(){if(!$("musL"))return;var bir=Date.now()-400*864e5,L=hepsi().map(function(x){x.d=durum(x);return x}),q=nrm(F.q);
-    var FL=[["ara","📞 Aranacaklar"],["aktif","Son 1 yıl aktif"],["sessiz","⏳ Alım yapmayan"],["eksik","📍 Konumu eksik"],["ambar","🚚 Ambara teslim"],["hepsi","Hepsi"]];
-    L.forEach(function(x){x.ar=window.musteriAranacak?musteriAranacak(x,ISL):"";x.g=window.musteriSessiz?musteriSessiz(x,ISL):null;x.sn=window.musteriSinif?musteriSinif(x):""});
+  function liste(){if(!$("musL"))return;var L=hepsi().map(function(x){x.d=durum(x);return x}),q=nrm(F.q);
+    var FL=[["ara","📞 Aranacaklar"],["aktif","Siparişi olanlar"],["sessiz","⏳ 45 gündür sipariş yok"],["eksik","📍 Konumu eksik"],["ambar","🚚 Ambara teslim"],["hepsi","Hepsi"]];
+    L.forEach(function(x){x.ar=window.musteriAranacak?musteriAranacak(x,ISL):"";x.g=window.musteriSessiz?musteriSessiz(x,ISL):null});
     var say=function(f){return L.filter(function(x){return filt(x,f)}).length};
-    function filt(x,f){if(f==="ara")return!!x.ar;if(f==="sessiz")return x.g!=null&&x.g>=60;if(f==="eksik")return!x.d.tk;if(f==="ambar")return x.d.amb;if(f==="aktif")return!x.c||!x.c.son||Date.parse(x.c.son)>=bir;return true}
+    function filt(x,f){if(f==="ara")return!!x.ar;if(f==="sessiz")return x.g!=null&&x.g>=45;if(f==="eksik")return!x.d.tk;if(f==="ambar")return x.d.amb;if(f==="aktif")return x.g!=null||!x.c;return true}
     $("musF").innerHTML=FL.map(function(f){return'<button type="button" class="btn '+(F.f===f[0]?"b1":"b6")+' sm" data-f="'+f[0]+'">'+f[1]+' ('+say(f[0])+')</button>'}).join("");
     $("musF").querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){F.f=b.dataset.f;liste()}});
-    var G=L.filter(function(x){return filt(x,F.f)&&(!q||nrm(x.ad+" "+(x.c&&x.c.ad||"")+" "+(x.c&&x.c.ilce||"")).indexOf(q)>=0)}).sort(function(a,b){if(F.f==="sessiz")return(b.g||0)-(a.g||0);if(F.f==="ara")return String(a.sn).localeCompare(String(b.sn));return String(a.ad).localeCompare(String(b.ad),"tr")});
+    var G=L.filter(function(x){return(q||filt(x,F.f))&&(!q||nrm(x.ad+" "+(x.c&&x.c.ad||"")+" "+(x.c&&x.c.ilce||"")).indexOf(q)>=0)}).sort(function(a,b){if(F.f==="sessiz")return(b.g||0)-(a.g||0);if(F.f==="ara")return(b.g||0)-(a.g||0);return String(a.ad).localeCompare(String(b.ad),"tr")});
     $("musS").textContent=G.length+" müşteri • yeşil: teslim yerinin konumu var, kırmızı: haritadan seçilmeli";
     $("musL").innerHTML=G.slice(0,400).map(function(x){var d=x.d,c=x.c||{};
-      return'<div data-k="'+e(x.key)+'" style="border:1px solid #e5e7eb;border-left:5px solid '+(d.tk?"#16a34a":"#dc2626")+';border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer"><b>'+e(x.ad)+'</b> '+(x.sn?'<span class="badge" style="background:'+(x.sn==="A"?"#16a34a":x.sn==="B"?"#2563eb":"#64748b")+'">'+x.sn+'</span> ':'')+(x.g!=null?'<span style="font-size:12px;color:'+(x.g>=60?"#dc2626":"#667085")+'">'+x.g+' gün</span> ':'')+'<span style="color:#667085;font-size:13px">'+e([c.ilce,c.il].filter(Boolean).join(" / "))+(x.kod?"":" • Mikro'da yok")+'</span><div style="font-size:13px">'+
+      return'<div data-k="'+e(x.key)+'" style="border:1px solid #e5e7eb;border-left:5px solid '+(d.tk?"#16a34a":"#dc2626")+';border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer"><b>'+e(x.ad)+'</b> '+(x.g!=null?'<span style="font-size:12px;color:'+(x.g>=45?"#dc2626":"#667085")+'">'+x.g+' gün</span> ':'')+'<span style="color:#667085;font-size:13px">'+e([c.ilce,c.il].filter(Boolean).join(" / "))+'</span><div style="font-size:13px">'+
         (d.amb?'🚚 Teslim: <b>'+e(d.t.ad)+'</b>'+(d.tk?"":' <span style="color:#dc2626">(konum yok)</span>'):d.kk?'<span style="color:#16a34a">📍 Kendi adresine teslim</span>':'<span style="color:#dc2626">📍 Konum seçilmemiş</span>')+(x.m.teslimNot?' • '+e(x.m.teslimNot):'')+'</div>'+(x.ar?'<div style="font-size:12px;color:#b45309">📞 '+e(x.ar)+'</div>':'')+'</div>'}).join("")+(G.length>400?'<div class="empty">İlk 400 gösteriliyor; arayın.</div>':'')+(G.length?'':'<div class="empty">Kayıt yok.</div>');
     $("musL").querySelectorAll("[data-k]").forEach(function(r){r.onclick=function(){detay(r.dataset.k)}})}
   /* ---------- müşteri kartı ---------- */
   function bul(key){return hepsi().find(function(x){return x.key===key})}
   function ambarlar(){return Object.keys(V.A).map(function(id){return Object.assign({id:id},V.A[id])}).filter(function(a){return a&&a.ad}).sort(function(a,b){var x=AMB.test(nrm(a.ad))?0:1,y=AMB.test(nrm(b.ad))?0:1;return x-y||String(a.ad).localeCompare(String(b.ad),"tr")})}
   function ddlg(){var d=$("dMusD");if(d)return d;d=document.createElement("dialog");d.id="dMusD";d.style.cssText="width:96vw;max-width:620px;border:0;border-radius:14px;padding:0";document.body.appendChild(d);return d}
-  function detay(key){var x=bul(key);if(!x)return;x.d=durum(x);var c=x.c||{},m=x.m,d=ddlg(),adm=typeof isAdmin==="function"&&isAdmin(),b=V.B&&V.B[key];
+  function detay(key){var x=bul(key);if(!x)return;x.d=durum(x);var c=x.c||{},m=x.m,d=ddlg(),adm=typeof isAdmin==="function"&&isAdmin();
     var gl=function(k){return k?'<a href="https://www.google.com/maps?q='+k.lat+','+k.lon+'" target="_blank" rel="noopener">🗺 Haritada gör</a>':''};
     var amb=ambarlar(),tId=m.teslimId||"";
     d.innerHTML='<div style="padding:12px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+e(x.ad)+'</b><button type="button" id="mdX" style="font-size:20px;background:none;border:0">✕</button></div><div style="padding:10px 14px;max-height:78vh;overflow:auto">'+
-      (x.c?'<div style="background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:14px"><b>🧾 Mikro</b> '+e(c.kod)+'<br>'+e(c.ad)+(c.adres?'<br><span style="color:#667085">'+e(c.adres)+'</span>':'')+(c.ilce||c.il?'<br>'+e([c.ilce,c.il].filter(Boolean).join(" / ")):'')+(c.tel?'<br>☎ '+e(c.tel):'')+(c.son?'<br>Son hareket: '+e(c.son.split("-").reverse().join("."))+(c.sonTur?' ('+e(c.sonTur)+')':''):'')+(window.mikroCariHtml?mikroCariHtml(c,b):(b?'<br>💰 Açık hesap: <b>'+Math.round(+b.acik||0).toLocaleString("tr-TR")+' ₺</b>'+(+b.cek?' • çek '+Math.round(+b.cek).toLocaleString("tr-TR")+' ₺':'')+(+b.limit?' • risk limiti '+Math.round(+b.limit).toLocaleString("tr-TR")+' ₺':'')+(+b.asim>0&&+b.limit?' <b style="color:#dc2626">• limit aşıldı</b>':''):''))+'</div>':'<div style="color:#667085;font-size:13px">Mikro\'da kaydı yok (elle eklenmiş müşteri).</div>')+
+      (x.c?'<div style="background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:14px"><b>🧾 Cari</b> '+e(c.kod)+'<br>'+e(c.ad)+(c.adres?'<br><span style="color:#667085">'+e(c.adres)+'</span>':'')+(c.ilce||c.il?'<br>'+e([c.ilce,c.il].filter(Boolean).join(" / ")):'')+(c.tel?'<br>☎ '+e(c.tel):'')+(c.yetkili?'<br>Yetkili: '+e(c.yetkili):'')+'</div>':'')+
       '<div id="mdKRM"></div><h4 style="margin:12px 0 4px">📍 Müşterinin kendi konumu</h4>'+(x.d.k?'<div>'+e(x.d.k.ad)+' — '+(x.d.kk?(x.d.k.konum&&x.d.k.konum.yaklasik?'<span style="color:#b45309">konum yaklaşık — birkaç dakika içinde kendiliğinden kesinleşir</span> ':'<span style="color:#16a34a">konum ✓</span> ')+gl(x.d.kk):(x.d.k.haritaUrl?'<span style="color:#b45309">link kayıtlı, konum aranıyor (birkaç dakika)</span>':'<span style="color:#dc2626">konum yok</span>'))+(x.d.k.konum&&x.d.k.konum.yer?'<br><small style="color:#667085">'+e(x.d.k.konum.yer)+'</small>':'')+'</div>':'<div style="color:#dc2626">Seçilmemiş</div>')+
       '<div style="display:flex;gap:6px;margin-top:6px"><input id="mdL" placeholder="🔗 Google Maps linkini yapıştırın" style="flex:1;min-width:0;margin:0"><button type="button" class="btn b3 sm" id="mdLk" style="width:auto;margin:0">Linkten kaydet</button></div><div id="mdLs" style="font-size:12px"></div>'+
       '<button type="button" class="btn b6 sm" id="mdKon" style="margin-top:6px">📍 '+(x.d.kk?'Konumu haritadan değiştir':'Haritadan seç')+'</button>'+
@@ -127,7 +126,7 @@
   async function musYaz(x,o){var v=Object.assign({},x.m,o,{ad:String(x.ad).slice(0,100),z:firebase.database.ServerValue.TIMESTAMP,duzenleyen:String((rec&&rec.ad)||"").slice(0,100)});
     if(x.kod)v.cariKod=x.kod;Object.keys(v).forEach(function(k){if(v[k]===undefined||v[k]===""||v[k]===null)delete v[k]});
     try{await firebase.database().ref("musteriler/"+x.key).set(v);x.m=v;return true}catch(er){var E=$("mdE");if(E)E.textContent="Kaydedilemedi: "+(er&&er.message||er);else alert("Kaydedilemedi: "+(er&&er.message||er));return false}}
-  async function yeniMus(){var ad=prompt("Müşteri adı (Mikro'da olmayan müşteri):","");if(!ad||!ad.trim())return;ad=ad.trim();
+  async function yeniMus(){var ad=prompt("Yeni müşterinin adı:","");if(!ad||!ad.trim())return;ad=ad.trim();
     var v=window.musteriBul(ad);if(v&&!confirm("«"+v.ad+"» zaten var. Yine de yeni müşteri açılsın mı?")){detay(v.key);return}
     var r=firebase.database().ref("musteriler").push();try{await r.set({ad:ad.slice(0,100),z:firebase.database.ServerValue.TIMESTAMP,duzenleyen:String((rec&&rec.ad)||"").slice(0,100)});V.M[r.key]={ad:ad};liste();detay(r.key)}catch(er){alert("Kaydedilemedi: "+(er&&er.message||er))}}
   /* ---------- iş emri formu: müşteri listesi + teslim yeri bilgisi ---------- */
@@ -143,7 +142,7 @@
       b=document.createElement("button");b.className="menuBtn";b.id="mMus";b.type="button";b.style.background="#0e7490";b.innerHTML='<span class="ic">👥</span><div>MÜŞTERİLERİM<small>Bütün müşteriler, konum ve teslim yeri (ambar)</small></div>';b.onclick=window.musAc;ref.parentNode.insertBefore(b,ref.nextSibling)}
     b.classList.toggle("hide",!g);if(g){bagla();isEmriKur()}else if(!(typeof user!=="undefined"&&user))birak()}
   window.musteriTest={benz:benz,cek:cek,V:V,hepsi:hepsi};
-  window.musteriListe=hepsi;window.musteriDetay=function(k){detay(k)};window.musteriBakiye=function(k){return V.B&&V.B[k]||null};
+  window.musteriListe=hepsi;window.musteriDetay=function(k){detay(k)};
   document.addEventListener("click",function(){setTimeout(dugme,80)},true);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dugme);else dugme();
   (window.menuIs=window.menuIs||[]).push(dugme);

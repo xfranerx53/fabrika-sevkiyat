@@ -151,8 +151,8 @@
     YOL=YOL.filter(Boolean);if(YOL.length)H+='<div class="pnYol"><b>✓ Yolunda:</b> '+YOL.map(esc).join(" · ")+'</div>';
     if(S.is&&isl.length&&trm<isl.length/2)H+='<div class="pnYol gri">ℹ️ Üretimdeki '+isl.length+' işin '+(trm?"yalnız "+trm+" tanesinde":"hiçbirinde")+' termin yazılı'+(trm?"":" değil")+'. Gecikme uyarısı yalnız termini yazılan işlerde çalışır.</div>';
     if(G)H+='<div class="pnBas">Şu an</div><div class="pnGr">'+G+'</div>';
-    H+='<div class="pnBas">Yedek ve program durumu</div><div class="pnGr">'+(yedekEski?"":yedekKart())+'<div id="pnMz"></div><div id="pnMus"></div><div id="pnKur"></div></div>';
-    if(box._h!==H){box._h=H;box.innerHTML=H;if(window.mikroPanoCiz)mikroPanoCiz($("pnMz"));if(window.musteriPanoCiz)musteriPanoCiz($("pnMus"));if(window.kurulumCiz)kurulumCiz($("pnKur"))}
+    H+='<div class="pnBas">Yedek ve program durumu</div><div class="pnGr">'+(yedekEski?"":yedekKart())+'<div id="pnMus"></div><div id="pnKur"></div></div>';
+    if(box._h!==H){box._h=H;box.innerHTML=H;if(window.musteriPanoCiz)musteriPanoCiz($("pnMus"));if(window.kurulumCiz)kurulumCiz($("pnKur"))}
   }
 
   /* ---------- gezinme ---------- */

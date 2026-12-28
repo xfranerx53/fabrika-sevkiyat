@@ -53,8 +53,8 @@
   async function basla(j,m,T0){var T=T0||j.asama,x=(window.isE||[]).find(function(o){return o.id!==j.id&&isMak(o,T)===m&&window.calisiyorMu(o,T)}),up={},p="isEmirleri/"+j.id+"/",ma=(mBul(m)||{}).ad||"";
     if(x&&!await sor({v:sorResim("makine/"+m+".jpg",[["⏸",x.no,x.musteri,"du"],["▶",j.no,j.musteri,"ok"]]),b:ma,a:x.no+" beklesin, "+j.no+" başlasın mı?"}))return;
     if(x){up["isEmirleri/"+x.id+"/bas/"+T]=null;dilim(up,x,T,"b")}if(isMak(j,T)!==m)up[p+"mak/"+T]=m;up[p+"bas/"+T]=basYeni(T!==j.asama?{er:true}:null);if(T!==j.asama)hrkEk(up,j.id,{tur:"erken",kime:T});if(window.VG)VG.isaretle(up);
-    try{await yazG(db.ref().update(up));toast("▶ "+j.no+" başladı"+(ma?" · "+ma:""));ustGoster(j.id)}catch(er){toast(hata(er))}}
-  async function durdur(j,T0){var T=T0||j.asama;if(!await sor({v:sorResim(isMak(j,T)?"makine/"+isMak(j,T)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;var up={};up["isEmirleri/"+j.id+"/bas/"+T]=null;dilim(up,j,T,"b");try{await yazG(db.ref().update(up));toast("⏸ "+j.no+" beklemeye alındı")}catch(er){toast(hata(er))}}
+    try{await yazGeri(up,"▶ "+j.no+" başladı"+(ma?" · "+ma:""),j.id);ustGoster(j.id)}catch(er){toast(hata(er))}}
+  async function durdur(j,T0){var T=T0||j.asama;if(!await sor({v:sorResim(isMak(j,T)?"makine/"+isMak(j,T)+".jpg":"",[["⏸",j.no,j.musteri,"du"]]),a:"Bu iş beklesin mi?"}))return;var up={};up["isEmirleri/"+j.id+"/bas/"+T]=null;dilim(up,j,T,"b");try{await yazGeri(up,"⏸ "+j.no+" beklemeye alındı",j.id)}catch(er){toast(hata(er))}}
   function secili(as){try{return localStorage.getItem("makinem_"+as)||""}catch(x){return""}}
   function seciliYaz(as,v){try{localStorage.setItem("makinem_"+as,v)}catch(x){}}
   /* v231/v253: ÇALIŞAN İŞ EN ÜSTTE, kalanların sırası hiç değişmez. Çalışanlar arasında: önce benim başlattığım, sonra benim aşamam, benim makinem; eşitse en son başlatılan üstte.
@@ -75,7 +75,7 @@
     var J=(window.isE||[]).filter(function(j){return j.asama===T&&!j.aktarildi}),s=secili(T),say=function(id){return J.filter(function(j){return isMak(j,T)===id}).length},bos=J.filter(function(j){return!isMak(j,T)}).length;
     if(!s&&bos===J.length)return""; /* v224: hiçbir işte makine seçili değilse çubuk gereksiz */
     var op=function(id,t){return'<option value="'+e(id)+'"'+(s===id?' selected':'')+'>'+t+'</option>'};
-    return'<label class="makSec">🏭 <span>'+(benimAs()===T&&!adm()?'Makinem':'Makine')+'</span><select data-makbar="'+T+'">'+op("","Hepsi")+M.map(function(x){return op(x.id,e(x.ad)+' ('+say(x.id)+')')}).join("")+'</select></label>'};
+    return'<label class="makSec'+(s?' ak':'')+'">🏭 <span>'+(benimAs()===T&&!adm()?'Makinem':'Makine')+'</span><select data-makbar="'+T+'">'+op("","Hepsi")+M.map(function(x){return op(x.id,e(x.ad)+' ('+say(x.id)+')')}).join("")+'</select></label>'};
   document.addEventListener("change",function(ev){var t=ev.target;if(!t||!t.dataset||!t.dataset.makbar)return;seciliYaz(t.dataset.makbar,t.value);if(typeof isListele==="function")isListele()});
   /* v209: üretime almadan önce makine planı (iş emri formu + «Etiket» aşamasındaki fiş). Boş = makinesiz. */
   var planAs=function(bv,ky){return URAS.filter(function(a){return(a!=="baski"||bv)&&(a!=="kesim"||!ky)})};
@@ -93,12 +93,14 @@
     el("mpOk").onclick=async function(){var up={};d.querySelectorAll("[data-maks]").forEach(function(s){var a=s.dataset.maks;if(s.value!==isMak(j,a))up["isEmirleri/"+id+"/mak/"+a]=s.value||null});d.close();if(!Object.keys(up).length)return;try{await yazG(db.ref().update(up));toast("✓ Makine seçimi kaydedildi")}catch(er){toast(hata(er))}};d.showModal()}
   function planRozet(j){var A=planAs(j.baskiVar,j.kesimYok).map(function(a){var x=mBul(isMak(j,a));return x?e(x.ad):""}).filter(Boolean);
     return'<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="font-weight:800;color:'+(A.length?'#0f766e':'#667085')+'">🏭 '+(A.length?A.join(" · "):'Makinesiz')+'</span>'+(planYetki()?'<button type="button" class="btn b6 sm" data-makplan="'+e(j.id)+'" style="width:auto;margin:0;padding:5px 10px">'+(A.length?'Değiştir':'Makine seç')+'</button>':'')+'</div>'}
-  window.makRozet=function(j){var T=j.asama;if(T==="etiket"&&!j.aktarildi)return planRozet(j);if(URAS.indexOf(T)<0)return"";var m=isMak(j,T),x=m&&mBul(m),s=secili(T),sx=s&&mBul(s),can=atayabilir(T);
+  /* v271: durum=true → yalnız bilgi (yönetici/ofis listesinde operatör düğmesi yok; düğmeler fişin içinde) */
+  window.makRozet=function(j,durum){var T=j.asama;if(T==="etiket"&&!j.aktarildi)return durum?"":planRozet(j);if(URAS.indexOf(T)<0)return"";var m=isMak(j,T),x=m&&mBul(m),s=secili(T),sx=s&&mBul(s),can=atayabilir(T);
     var b=!j.aktarildi&&basl(j,T),op=typeof opRol==="function"&&opRol(),K=function(cls,d,t){return'<button type="button" class="btn '+cls+' sm" '+d+' style="width:auto;margin:0;padding:7px 11px">'+t+'</button>'};
     var ben=op&&benimAs();
     var h='<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+calAs(j).filter(function(a){return a!==T}).map(function(a){return'<span class="mkCal er">⏩ '+ASAD[a]+' de başladı · '+e(gecen(basl(j,a).ilk||basl(j,a).z))+' · '+e(basl(j,a).k||"")+'</span>'}).join("")+(ben&&ben!==T&&erkenOlur(j,ben)?K("b7",'data-er="'+e(j.id)+'" data-t="'+ben+'"','▶ İlk mal geldi, başladım'):'')+(b?'<span class="mkCal">⚙️ ÇALIŞIYOR · '+e(gecen(b.ilk||b.z))+(b.k?' · '+e(b.k):'')+'</span>':'')+
       (window.PLN?PLN.rozet(j):'')+(x||!op?'<span style="font-weight:800;color:'+(x?'#0f766e':'#b45309')+'">🏭 '+(x?e(x.ad):'Makine seçilmemiş')+'</span>':'');
-    if(can&&!j.aktarildi){
+    if(can&&!j.aktarildi&&!durum){
+      if(!op)h+=calAs(j).filter(function(a){return a!==T}).map(function(a){return K("b6",'data-erd="'+e(j.id)+'" data-t="'+a+'"','⏸ '+ASAD[a].replace(/^\S+ /,"")+' başlamadı, işareti kaldır')}).join("");
       if(b)h+=(op&&b.uid!==me()?K("b2",'data-vg="kart" data-id="'+e(j.id)+'"','🙋 Bu işi devral'):"")+K("b6",'data-bdur="'+e(j.id)+'"','⏸ Beklet');
       else h+=K("b7",'data-bas="'+e(j.id)+'"',op?(x?'▶ Başladım':'▶ Başladım (makineyi seç)'):'▶ Başladı');
       if(sx&&m!==s&&!b)h+=K("b3",'data-makal="'+e(j.id)+'" data-m="'+e(s)+'"','➕ '+e(sx.ad)+"'e al");
@@ -108,11 +110,11 @@
   window.makKisa=function(j){return calAs(j).map(function(a){var b=basl(j,a),x=mBul(isMak(j,a));if(a!==j.asama)return'<span class="izgC er">⏩ '+ASAD[a]+' de başladı · '+e(gecen(b.ilk||b.z))+'</span>';return'<span class="izgC">⚙️ '+(x?e(x.ad)+' · ':'Çalışıyor · ')+e(gecen(b.ilk||b.z))+'</span>'}).join("")};
   /* ⏩ T bölümünün listesinin üstü: önceki bölüm bitmeden başlanan işler + önceki bölümde şu an çalışan (hemen başlanabilecek) işler */
   window.erkenDugme=function(j,T){return erkenOlur(j,T)&&atayabilir(T)?'<button type="button" class="btn b7 sm" data-er="'+e(j.id)+'" data-t="'+T+'">▶ İlk mal geldi</button>':""};
-  window.erkenHtml=function(T){if(URAS.indexOf(T)<0)return"";var can=atayabilir(T),L=(window.isE||[]).filter(function(j){return j.asama!==T&&window.calisiyorMu(j,T)}),N=can?(window.isE||[]).filter(function(j){return erkenOlur(j,T)&&calAs(j).length}):[],
+  window.erkenHtml=function(T){if(URAS.indexOf(T)<0)return"";var op=typeof opRol==="function"&&opRol(),can=op&&atayabilir(T),L=(window.isE||[]).filter(function(j){return j.asama!==T&&window.calisiyorMu(j,T)}), /* v271: başlatma / bekletme düğmeleri yalnız operatörde; yönetici bilgiyi görür, düzeltmesi fişin içinde */N=can?(window.isE||[]).filter(function(j){return erkenOlur(j,T)&&calAs(j).length}):[],
       oz=function(j){return[kgIs(j)?nf(kgIs(j))+" kg":"",j.isAdi&&j.isAdi!=="-"?j.isAdi:j.urunAdi].filter(Boolean).join(" · ")},onc=function(j){var o=asOrd(j);return o[o.indexOf(T)-1]},
       bol=function(j,a){var b=window.calisiyorMu(j,a),x=mBul(isMak(j,a));return'<span class="mkCal'+(b?'':' yok')+'">'+ASAD[a]+': '+(b?'⚙️ '+e(gecen(b.ilk||b.z))+' · '+e(b.k||"")+(x?' · '+e(x.ad):''):'henüz «Bitti» demedi')+'</span>'},
       B=function(c,d,t){return'<button type="button" class="btn '+c+' sm" '+d+' style="width:auto;margin:0;padding:8px 11px">'+t+'</button>'};
-    return L.map(function(j){var b=basl(j,T),op=typeof opRol==="function"&&opRol(),o=onc(j);return'<div class="erK"><div class="erB">⏩ İki bölüm aynı anda</div><b class="erN">'+e(j.no)+' <span>'+e(j.musteri||"-")+'</span></b><small>'+e(oz(j))+'</small><div class="erS">'+bol(j,o)+bol(j,T)+'</div><div class="erS">'
+    return L.map(function(j){var b=basl(j,T),o=onc(j);return'<div class="erK"><div class="erB">⏩ İki bölüm aynı anda</div><b class="erN">'+e(j.no)+' <span>'+e(j.musteri||"-")+'</span></b><small>'+e(oz(j))+'</small><div class="erS">'+bol(j,o)+bol(j,T)+'</div><div class="erS">'
         +(can?(op&&b.uid!==me()?B("b2",'data-vg="kart" data-id="'+e(j.id)+'" data-t="'+T+'"','🙋 Bu işi devral'):'')+B("b6",'data-erd="'+e(j.id)+'" data-t="'+T+'"','⏸ Beklet')+B("b3",'data-erb="'+e(j.id)+'" data-t="'+T+'"','✓ Biz bitirdik'):'')+B("b6",'data-yol="'+e(j.id)+'"','🧾 Formu aç')+'</div></div>'}).join("")
       +(N.length?'<div class="erK yeni"><div class="erB">⏭ Önceki bölümde şu an çalışıyor</div>'+N.slice(0,5).map(function(j){return'<div class="erR"><span><b>'+e(j.no)+'</b> '+e(j.musteri||"-")+'<small>'+e(ASAD[onc(j)]+' · '+oz(j))+'</small></span>'+B("b7",'data-er="'+e(j.id)+'" data-t="'+T+'"','▶ İlk mal geldi, başladım')+'</div>'}).join("")+'</div>':"")};
   async function erkenBitti(j,T){var o=asOrd(j),a=o[o.indexOf(T)-1];if(j.asama===T)return;if(!await sor({v:sorResim("",[["✓",ASAD[T].replace(/^\S+ /,"")+" bitirdi",j.no,"ok"],["🔔",ASAD[a].replace(/^\S+ /,"")+" «Bitti» desin","","du"]]),a:ASAD[a].replace(/^\S+ /,"")+" henüz «Bitti» demedi. Haber verilsin mi?"}))return;
@@ -124,8 +126,8 @@
     d.innerHTML=baslik(bas?"▶ "+e(j.no)+" — hangi makinede?":"🏭 "+e(j.no)+" — makine seç","dMakSec")+'<div style="padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+M.map(function(x){var on=x.id===cur;return'<button type="button" data-ms="'+x.id+'" style="padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;border:'+(on?'4px solid #0f766e':'2px solid #e2e8f0')+'"><img src="makine/'+x.id+'.jpg" alt="" style="width:100%;height:96px;object-fit:contain;background:#f8fafc;display:block"><div style="padding:6px 4px;font-weight:800;font-size:14px">'+(on?'✓ ':'')+e(x.ad)+'</div></button>'}).join("")+'</div>'+
       (cur&&!bas?'<div style="padding:0 16px 14px"><button type="button" class="btn b6" data-ms="" style="width:100%;margin:0">Makineyi kaldır</button></div>':'');
     d.querySelectorAll("[data-ms]").forEach(function(b){b.onclick=function(){d.close();if(bas)basla(j,b.dataset.ms,T);else makYaz(id,T,b.dataset.ms)}});d.showModal()}
-  document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("[data-makal],[data-makata],[data-makplan],[data-bas],[data-bdur]");if(!t)return;ev.preventDefault();ev.stopPropagation();
-    if(t.dataset.bas||t.dataset.bdur){var y=(window.isE||[]).find(function(o){return o.id===(t.dataset.bas||t.dataset.bdur)});if(!y)return;if(t.dataset.bdur)return durdur(y);var my=isMak(y,y.asama);return my?basla(y,my):makSec(y.id,1)}
+  document.addEventListener("click",async function(ev){var t=ev.target.closest&&ev.target.closest("[data-makal],[data-makata],[data-makplan],[data-bas],[data-bdur]");if(!t)return;ev.preventDefault();ev.stopPropagation();
+    if(t.dataset.bas||t.dataset.bdur){var y=(window.isE||[]).find(function(o){return o.id===(t.dataset.bas||t.dataset.bdur)});if(!y)return;if(t.dataset.bdur)return durdur(y);if(!(typeof opRol==="function"&&opRol())&&!await sor({v:sorResim("",[["▶",y.no,y.musteri,"ok"]]),a:String(ASAD[y.asama]||"").replace(/^\S+ /,"")+" bu işe başladı mı? Bunu normalde operatör işaretler."}))return;var my=isMak(y,y.asama);return my?basla(y,my):makSec(y.id,1)}
     if(t.dataset.makal){var j=(window.isE||[]).find(function(x){return x.id===t.dataset.makal});if(j)makYaz(j.id,j.asama,t.dataset.m);return}
     if(t.dataset.makata)makSec(t.dataset.makata);if(t.dataset.makplan)planSec(t.dataset.makplan)},true);
 
@@ -269,12 +271,12 @@
   /* ================= başlat ================= */
   function menuKur(){if(el("mMak"))return;var ref=document.querySelector('.menuBtn[data-go="tah"]');if(!ref)return; /* v229: iş akışı (iş emri→üretim→sevkiyat→dosyalar) bölünmesin */var b=document.createElement("button");b.className="menuBtn";b.id="mMak";b.type="button";b.style.background="#334155";
     b.innerHTML='<span class="ic">🏭</span><div>MAKİNELER<small>Verim, bakım, hammadde, vardiya notları</small></div>';b.onclick=function(){panelAc()};ref.insertAdjacentElement("beforebegin",b)}
-  function tik(){uretimKur();menuKur();var m=el("mMak");if(m)m.style.display=yonDepo()?"":"none";var t=el("uTeslim");if(t)t.style.display=(benimAs()||adm())?"":"none";var st=el("uStok");if(st){var sg=opRol()&&modGor("stok");st.style.display=sg?"":"none";if(sg&&window.sayimBilgi)sayimBilgi()}
+  function tik(){uretimKur();menuKur();var m=el("mMak");if(m)m.style.display=yonDepo()?"":"none";var t=el("uTeslim");if(t)t.style.display=benimAs()&&!adm()?"":"none";var st=el("uStok");if(st){var sg=opRol()&&modGor("stok");st.style.display=sg?"":"none";if(sg&&window.sayimBilgi)sayimBilgi()}
     if(me()&&R().onay===true){bkDinle();var u=el("pUr");if(u&&!u.classList.contains("hide")&&u.offsetParent!==null){banner();teslimKontrol()}}}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",tik);else tik();
   (window.menuIs=window.menuIs||[]).push(tik);
   setInterval(tik,2500);
   setTimeout(function(){try{if(typeof isListele==="function")isListele()}catch(x){}},1500); /* liste bu dosyadan önce çizildiyse makine çubuğu için yeniden çiz */
   window.vardiyaTeslimAc=teslimAc;
-  window.MK={calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
+  window.MK={erkenOlur:function(j,T){return erkenOlur(j,T)},calAs:calAs,ASAD:ASAD,basl:basl,mBul:mBul,isMak:isMak,gecen:gecen,basYeni:basYeni,dilim:dilim,benimAs:benimAs,atayabilir:atayabilir,ustGoster:ustGoster};
 })();

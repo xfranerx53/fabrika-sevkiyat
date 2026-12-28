@@ -1,6 +1,5 @@
 /* kurulum.js — 🧭 PROGRAM SAĞLIĞI / KURULUM DURUMU (v138, yalnız yönetici, Yönetici Paneli'nin en altında)
-   Programın «dört dörtlük» çalışması için eksikleri tek kartta gösterir: adreslerin konumu ve Mikro eşleşmesi, Mikro cari listesinin
-   yaşı, telefon bildirimi açmayanlar, fabrika konumu, yapay zekâ anahtarı, uzun süredir aşamada bekleyen iş emirleri.
+   Programın «dört dörtlük» çalışması için eksikleri tek kartta gösterir: adreslerin konumu, telefon bildirimi açmayanlar, fabrika konumu, yapay zekâ anahtarı, uzun süredir aşamada bekleyen iş emirleri.
    Yalnız okur; düzeltme düğmeleri ilgili ekranı açar. Sonuç 2 dk önbellekte tutulur (pano sık yenilenir). */
 (function(){
   function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -9,10 +8,7 @@
     var x=await Promise.all([g("sevkAdresleri"),g("cariler"),g("adresGizle"),g("ayarlar/cariAktar"),g("ayarlar/fabrika"),g("okumaAyar"),g("kullanicilar"),g("ai/gecGun"),g("ayarlar/depolama")]);
     var A=x[0]||{},C=x[1]||{},G=x[2]||{},CA=x[3],F=x[4],OK=x[5],K=x[6]||{},GG=Array.isArray(x[7])?x[7]:Object.values(x[7]||{}),DP=x[8];
     var AL=Object.keys(A).map(function(k){return A[k]}),kon=AL.filter(function(a){return!(window.adrKonum&&window.adrKonum(a))}).length,bagli={};AL.forEach(function(a){if(a&&a.cariKod)bagli[a.cariKod]=1});
-    var bir=Date.now()-400*864e5,eks=Object.keys(C).filter(function(k){var c=C[k];return c&&c.tur==="m"&&!bagli[c.kod]&&!G[k]&&(!c.son||Date.parse(c.son)>=bir)}).length;
-    o.push({ok:!kon&&!eks,ik:"📍",b:"Sevk adresleri",m:AL.length+" kayıtlı adres"+(kon?" • ⚠ "+kon+" adresin konumu yok":" • hepsinin konumu var")+(eks?" • ⚠ Mikro'da hareketli "+eks+" müşteri adres defterine bağlı değil":""),bt:kon||eks?["🧩 Adres tamamlama","adr"]:null});
-    var cg=CA&&CA.z?Math.floor((Date.now()-CA.z)/864e5):null;
-    o.push({ok:cg!==null&&cg<=35,ik:"🧾",b:"Mikro cari listesi",m:cg===null?"Hiç aktarılmadı":"Son aktarım "+(cg?cg+" gün önce":"bugün")+" ("+(CA.n||0)+" cari)"+(cg>35?" — Mikro'dan güncel cari, adres ve risk listesini gönderin":"")});
+    o.push({ok:!kon,ik:"📍",b:"Sevk adresleri",m:AL.length+" kayıtlı adres"+(kon?" • ⚠ "+kon+" adresin konumu yok":" • hepsinin konumu var"),bt:kon?["🧩 Adres tamamlama","adr"]:null});
     o.push({ok:!!(F&&F.lat),ik:"🏭",b:"Fabrika konumu (rota başlangıcı)",m:F&&F.lat?"Kayıtlı":"Girilmemiş — 🤖 Yapay Zekâ › Sevkiyat rotası › Fabrika konumu"});
     o.push({ok:!!(OK&&OK.anahtar),ik:"🤖",b:"Yapay zekâ anahtarı (Gemini)",m:OK&&OK.anahtar?"Var — mesajdan iş emri/talimat, fotoğraftan okuma, sesli asistan çalışır":"Yok — mesaj/fotoğraf okuma yalnız basit eşlemeyle çalışır"});
     /* v191: ücretsiz Firebase sınırı (1 GB) — gece ölçümü yazar; %60 üstü uyarı */

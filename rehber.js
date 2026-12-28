@@ -4,9 +4,9 @@
    + ⚙️ Ayarlar › «🌙 Gün özeti» (yönetici): ayarlar/gunOzet {acik, saat}; özeti bildirim sunucusu her akşam gönderir. */
 (function(){
   const S={
-    op:[["📋","Sizi bekleyen işler bu ekranda. Kartta müşteri, ölçü, kg ve notlar yazar."],["▶","İşe başlayınca <b>«▶ Başladım»</b>a basıp makinenizi seçin."],
-      ["✓","İş bitince yeşil <b>«✓ Bitti»</b>ye basın; iş sonraki bölüme geçer. Yanlış bastıysanız üstte çıkan <b>«↩ Yanlış bastım»</b> ile 10 dakika içinde geri alın."],
-      ["🔧","Makine arızalanırsa <b>«Arıza bildir»</b>. Vardiya biterken <b>«Vardiya notu»</b> yazın."],["📦","Sayım gününde <b>«Stok ve sayım»</b>dan kendi bölümünüzün malzemesini sayın."]],
+    op:[["🙋","Vardiyaya gelince yeşil <b>«Vardiyaya geldim»</b>e bir kez dokunun."],["▶","Ekranda sıradaki işiniz yazar. Başlarken büyük <b>«▶ BAŞLA»</b>ya basın, makinenizi seçin."],
+      ["✓","Bitince büyük yeşil <b>«✓ BİTTİ»</b>ye basın; iş sonraki bölüme geçer, sıradaki iş gelir."],["↩","Yanlış bastıysanız ekranın altında çıkan sarı <b>«↩ Geri al»</b>a dokunun."],
+      ["⚠️","Makine ya da ürün sorunu: <b>«Sorun bildir»</b>. Vardiya biterken <b>«Vardiya notu»</b> yazın."],["📦","Sayım gününde <b>«Stok ve sayım»</b>dan kendi bölümünüzün malzemesini sayın."],["🔍","Başka işe bakmak ve aramak için en alttaki <b>«Bütün işler ve arama»</b>."]],
     "Sevkiyat Sorumlusu":[["🚚","<b>SEVKİYAT</b>'a girince size verilen teslimatlar açılır."],["🗺","<b>«Bu aracın rotası»</b> durakları sıraya koyar, haritada açar."],
       ["📸","Malı teslim edince <b>«✓ Teslim Edildi»</b> › imzalı irsaliyenin fotoğrafını çekin."],["↩️","Mal geri geldiyse aynı yerden <b>«Eksik teslim / teslim edilemedi»</b>yi seçin."],
       ["💰","Para ya da çek aldıysanız TAHSİLAT › <b>«✓ Tahsil ettim»</b>."],["📋","Sayım gününde (normalde cuma) <b>streç kolilerini ve streç masuralarını</b> siz sayarsınız: üstte çıkan şeritte <b>«Şimdi say»</b>, ya da STOK & SİPARİŞ › <b>«📋 Stok sayımı»</b>."],["📴","İnternet olmasa da işinize devam edin: kayıtlar telefonda saklanır, internet gelince kendiliğinden gider."]],
@@ -26,7 +26,7 @@
   let bak="";
   setInterval(()=>{try{const u=user&&rec&&rec.onay===true?user.uid:"";if(!u||u===bak||window.KISI)return;
     if($("vApp").classList.contains("hide")&&$("vMenu").classList.contains("hide"))return;bak=u;
-    if(isAdmin()||rec.kullanici==="magajan"||/^zz-/.test(u))return;const k=(window.IS_KONU&&IS_KONU(rec.rol)?"rehber2_":"rehber_")+u;if(localStorage.getItem(k))return; /* v249: operatör ve şoföre resimli anlatım bir kez daha çıkar */ localStorage.setItem(k,String(Date.now()));rehberAc(1)}catch(e){}},1200);
+    if(isAdmin()||rec.kullanici==="magajan"||/^zz-/.test(u))return;const k=(typeof opRol==="function"&&opRol()?"rehber3_":window.IS_KONU&&IS_KONU(rec.rol)?"rehber2_":"rehber_")+u;if(localStorage.getItem(k))return; /* v271: ekran sadeleşti, operatöre resimli anlatım bir kez daha çıkar (rehber3_; şoförde rehber2_ kaldı) */ localStorage.setItem(k,String(Date.now()));rehberAc(1)}catch(e){}},1200);
 
   /* ---------- ⚙️ Ayarlar › 🌙 Gün özeti ---------- */
   window.gunOzetAyar=async function(K){if(!K||!isAdmin())return;K.innerHTML='<p class="mut">Yükleniyor…</p>';

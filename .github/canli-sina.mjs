@@ -226,6 +226,20 @@ try {
   if (basBt) await C.evaluate(() => { const m = document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
   const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
+  /* v271: sade ekran + ↩ geri al (başla → geri al → yeniden başla → bitti → geri al) */
+  ok("Operatörde sade ekran açık, ayrıntılı liste kapalı", await C.evaluate(() => { const s = document.getElementById("sade"), l = document.getElementById("uList"); return !!s && s.offsetHeight > 0 && (!l || !l.offsetHeight) && document.querySelectorAll("#sade .sdG").length <= 2; }));
+  const ga = () => C.evaluate(() => { const b = document.querySelector("#gaB.on [data-ga]"); if (!b) return false; b.click(); return true; });
+  const g1 = await ga(), g1s = await poll(async () => (await get("isEmirleri/" + J.j3 + "/bas/ekstruder")) === null, 8);
+  ok("↩ Geri al: başlatma geri alındı (canlı kural)", g1 && g1s === true, JSON.stringify([g1, g1s]));
+  await C.evaluate(id => { const b = document.querySelector('[data-bas="' + id + '"]'); if (b) b.click(); return 1; }, J.j3); await bekle(600);
+  await C.evaluate(() => { const m = document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
+  await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8);
+  const as0 = await get("isEmirleri/" + J.j3 + "/asama");
+  await C.evaluate(id => { const b = document.querySelector('[data-a="ileri"][data-id="' + id + '"]'); if (b) b.click(); return 1; }, J.j3); await bekle(700);
+  await C.evaluate(() => { const b = document.querySelector("#dSor[open] [data-sor=evet]"); if (b) b.click(); return 1; });
+  const as1 = await poll(async () => { const a = await get("isEmirleri/" + J.j3 + "/asama"); return a !== as0 && a; }, 8); await bekle(600);
+  const g2 = as1 ? await ga() : false, as2 = await poll(async () => (await get("isEmirleri/" + J.j3 + "/asama")) === as0, 8);
+  ok("↩ Geri al: «Bitti» geri alındı, iş yine operatörde (canlı kural)", !!as1 && g2 && as2 === true, JSON.stringify([as0, as1, g2, as2]));
   /* v238: ❓ yardım asistanı yöneticiye «yetkiniz yok» demez, operatöre fiyat/silme yetkisi varmış gibi anlatmaz */
   const yrd = pg => pg.evaluate(async () => { try { const t = await firebase.auth().currentUser.getIdToken(), r = await sunucuIste("/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "yanlış girilen ürünü geri alma", dil: "tr", bolum: "", ekran: "", gecmis: [] }) }); return await r.json(); } catch (e) { return { hata: String(e.message || e) }; } });
   const y1 = await yrd(A); if (y1 && y1.hata) console.log("⚠ yardım asistanı cevap vermedi: " + y1.hata);

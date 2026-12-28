@@ -37,7 +37,7 @@
   /* ---------- 2) operatör ---------- */
   function operator(){const p=$("pUr"),w=$("fabBtn");if(!p||!w)return;const op=opRol();p.classList.toggle("op",op);
     const a=$("uAriza"),t=$("uTeslim"),s=$("uStok");if(!a||!t||!s)return;
-    if(op&&a.parentNode!==w){w.insertBefore(a,w.firstChild);a.innerHTML="<i>🔧</i>Arıza / üründe sorun";t.innerHTML="<i>🔁</i>Vardiya notu";s.innerHTML='<i>📦</i>Stok ve sayım<small id="uStokS"></small>';if(window.sayimBilgi)sayimBilgi()}}
+    if(op&&a.parentNode!==w){w.insertBefore(a,w.firstChild);a.innerHTML="<i>⚠️</i>Sorun bildir";t.innerHTML="<i>🔁</i>Vardiya notu";s.innerHTML='<i>📦</i>Stok ve sayım<small id="uStokS"></small>';if(window.sayimBilgi)sayimBilgi()}}
   /* kendi aşamasına henüz gelmemiş işler: hazırlık yapabilsin (klişe, boya, masura…) */
   window.yoldaHtml=function(T){if(!opRol()||!asamaYap(T))return"";
     const L=isE.filter(e=>{if(e.aktarildi)return false;const o=asOrd(e),i=o.indexOf(e.asama),j=o.indexOf(T);return i>=0&&j>i});if(!L.length)return"";

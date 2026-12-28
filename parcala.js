@@ -77,7 +77,7 @@
   /* ---------- ↩ yanlış bastım ---------- */
   var son=null,SURE=6e5;
   window.ileriNot=function(e,kimden,kime){son={id:e.id,no:e.no,kimden:kimden,kime:kime,t:Date.now()};setTimeout(function(){if(typeof isListele==="function")isListele()},SURE+500)};
-  window.yanlisBar=function(){if(!son||Date.now()-son.t>SURE)return"";var e=isBulId(son.id);if(!e||e.asama!==son.kime||e.aktarildi)return"";
+  window.yanlisBar=function(){if(!son||Date.now()-son.t>SURE||document.body.classList.contains("gaV"))return"";var e=isBulId(son.id); /* v271: alttaki «↩ Geri al» çubuğu açıkken ikinci düğme gösterilmez */if(!e||e.asama!==son.kime||e.aktarildi)return"";
     return'<div class="note" style="display:flex;align-items:center;gap:8px;margin:0 0 8px;background:#f0fdf4;border-color:#16a34a;color:#166534"><span style="flex:1"><b>✓ '+esc(son.no)+'</b> → '+esc(ASL[son.kime]||son.kime)+'</span><button type="button" class="btn b6 sm" style="width:auto;margin:0" data-a="yanlis" data-id="'+esc(son.id)+'">↩ Yanlış bastım</button></div>'};
   window.yanlisGeri=async function(e){if(!son||son.id!==e.id)return;if(!await sorAsama(e,e.asama,son.kimden,{geri:1})||!sorSon(e)||!son)return;
     var up={};up["isEmirleri/"+e.id+"/asama"]=son.kimden;hrkEk(up,e.id,{tur:"geri",kimden:e.asama,kime:son.kimden});await db.ref().update(up);toast("↩ "+e.no+" geri alındı");son=null};
