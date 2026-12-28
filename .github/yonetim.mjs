@@ -56,11 +56,24 @@ if (env("SA")) {
     const son = Object.keys((await D.ref("isFiyat").once("value")).val() || {}).length;
     log(`💰 İş emri fiyatı: ${tas} fiyat ayrı bölüme taşındı • ${bos} fiyatsız kayıt temizlendi • ayrı bölümde önce ${eski}, şimdi ${son}`);
   } catch (e) { log("⚠ Fiyat taşıma yapılamadı:", e.message); if (islem === "fiyat-tasi") process.exit(1); }
+  /* v285: 🖼 FOTOĞRAF HAVUZU. Büyük fotoğraflar (fotoTam/{anahtar}) bir kez yazılır, sonra değişmez. Eskiden her yedekte hepsi baştan iniyordu; fotoğraf arttıkça
+     Firebase'in aylık 10 GB ücretsiz indirme hakkı dolar, program ay sonuna kadar dururdu. Artık yalnız YENİ fotoğraf iner, eskisi foto-havuz.json.gz'den (özel depo sürüm eki) gelir.
+     Havuz okunamazsa ya da eksikse hepsi yeniden iner; yedeğin içeriği eskisiyle aynıdır (fotoğraflar dahil). */
+  async function fotoHavuz(on) {
+    const { gzipSync, gunzipSync } = await import("node:zlib"), K = Object.keys(await sig(on + "fotoTam")); let H = {};
+    try { if (fs.existsSync("foto-havuz.json.gz")) H = JSON.parse(gunzipSync(fs.readFileSync("foto-havuz.json.gz")).toString()) || {}; } catch (e) { log("⚠ Fotoğraf havuzu okunamadı, hepsi yeniden indirilecek"); H = {}; }
+    const eksik = K.filter(k => typeof H[k] !== "string" || !H[k]), o = {}; let ind = 0;
+    for (let i = 0; i < eksik.length; i += 20) await Promise.all(eksik.slice(i, i + 20).map(async k => { const v = (await admin.database().ref(on + "fotoTam/" + k).once("value")).val(); if (v !== null) { H[k] = v; ind += Buffer.byteLength(JSON.stringify(v)); } }));
+    for (const k of K) { if (H[k] === undefined) { if ((await admin.database().ref(on + "fotoTam/" + k).once("value")).exists()) throw new Error("fotoğraf okunamadı"); continue; } o[k] = H[k]; }
+    if (eksik.length) { fs.writeFileSync("foto-havuz-yeni.json.gz", gzipSync(JSON.stringify(H))); }
+    log(`🖼 Fotoğraf: ${K.length} • yeni indirilen ${eksik.length} (${(ind / 1048576).toFixed(1)} MB), kalanı havuzdan`);
+    return o;
+  }
   if (islem === "teshis") {
     const kok = env("KOK"), HARIC = new Set(env("HARIC").split(",").map(x => x.trim()).filter(Boolean));
     const temizle = v => { if (typeof v === "string") return /^data:/.test(v) ? "[dosya]" : v.length > 4000 ? v.slice(0, 4000) + "…[kesildi]" : v; if (Array.isArray(v)) return v.map(temizle); if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = HARIC.has(k) ? "[gizli/hariç]" : temizle(v[k]); return o; } return v; };
-    const ust = Object.keys(await sig(kok || "")), cikti = {}, say = {};
-    for (const k of ust) { if (HARIC.has(k)) { cikti[k] = "[hariç]"; continue; } try { const v = (await admin.database().ref((kok ? kok + "/" : "") + k).once("value")).val(); cikti[k] = temizle(v); say[k] = v && typeof v === "object" ? Object.keys(v).length : 1; } catch (e) { cikti[k] = "[okunamadı: " + e.message + "]"; } }
+    const ust = Object.keys(await sig(kok || "")), cikti = {}, say = {}, ham = {}; /* ham: v285, her bölüm BİR kez indirilir; tam yedek de bundan yapılır (eskiden bütün veritabanı iki kez iniyordu) */
+    for (const k of ust) { if (HARIC.has(k)) { cikti[k] = "[hariç]"; continue; } try { const v = (await admin.database().ref((kok ? kok + "/" : "") + k).once("value")).val(); ham[k] = v; cikti[k] = temizle(v); say[k] = v && typeof v === "object" ? Object.keys(v).length : 1; } catch (e) { cikti[k] = "[okunamadı: " + e.message + "]"; } }
     const hy = (kok ? kok + "/" : "") + "hata", H = cikti.hata && typeof cikti.hata === "object" ? cikti.hata : {};
     let silinen = 0; for (const [id, h] of Object.entries(H)) if (h && h.t && Date.now() - h.t > 30 * 864e5) { await admin.database().ref(hy + "/" + id).remove().catch(() => { }); delete H[id]; silinen++; }
     fs.mkdirSync("teshis", { recursive: true });
@@ -68,7 +81,10 @@ if (env("SA")) {
     /* v201: GÜNLÜK TAM YEDEK (geri yüklenebilir: fotoğraflar dahil, kesme yok). Yalnız şifre/anahtar alanları çıkarılır.
        Özel depoda yedek/fabrika/fabrika-YYYY-MM-DD.json.gz olarak durur, son 30 gün tutulur. Geri yükleme: Claude «komut» ile. */
     try {
-      const tam = (await admin.database().ref(kok || "/").once("value")).val() || {};
+      const on = kok ? kok + "/" : "", tam = {};
+      for (const k of ust) if (k in ham) tam[k] = ham[k]; else if (k !== "fotoTam") tam[k] = (await admin.database().ref(on + k).once("value")).val(); /* okunamayan bölüm varsa burada hata verir: eksik yedek yazılmaz */
+      if (ust.includes("fotoTam")) tam.fotoTam = await fotoHavuz(on);
+      for (const k of ust) if (tam[k] === undefined || tam[k] === null) throw new Error("bölüm eksik okundu: " + k);
       const sil = v => { if (Array.isArray(v)) return v.map(sil); if (v && typeof v === "object") { const o = {}; for (const k in v) if (k !== "sifre" && k !== "anahtar") o[k] = sil(v[k]); return o; } return v; };
       const g = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
       fs.mkdirSync("teshis-yedek", { recursive: true });
@@ -108,7 +124,10 @@ if (env("SA")) {
   const KOKY = env("KOK") ? env("KOK") + "/" : "", GB = 1024 * 1024 * 1024, MB = v => Math.round(v / 1048576 * 10) / 10;
   async function depolamaOlc(yaz) {
     const ust = Object.keys(await sig(env("KOK") || "")), boy = {}; let top = 0;
-    for (const k of ust) { try { const v = (await admin.database().ref(KOKY + k).once("value")).val(); const b = Buffer.byteLength(JSON.stringify(v === undefined ? null : v)); boy[k] = b; top += b; } catch (e) { boy[k] = 0; } }
+    for (const k of ust) { try {
+      /* v285: fotoğraflar indirilmez; 25 örneğin ortalamasından hesaplanır */
+      if (k === "fotoTam") { const A = Object.keys(await sig(KOKY + k)), n = Math.min(25, A.length), or = []; for (let i = 0; i < n; i++) or.push(Buffer.byteLength(JSON.stringify((await admin.database().ref(KOKY + k + "/" + A[Math.floor(i * A.length / n)]).once("value")).val() || ""))); boy[k] = n ? Math.round(or.reduce((a, b) => a + b, 0) / n * A.length) : 0; top += boy[k]; continue; }
+      const v = (await admin.database().ref(KOKY + k).once("value")).val(); const b = Buffer.byteLength(JSON.stringify(v === undefined ? null : v)); boy[k] = b; top += b; } catch (e) { boy[k] = 0; } }
     const sirali = Object.entries(boy).sort((a, b) => b[1] - a[1]), oran = Math.round(top / GB * 1000) / 1000;
     log(`💾 Veritabanı: ${MB(top)} MB / 1024 MB ücretsiz sınır (%${Math.round(oran * 1000) / 10}). En büyük bölümler: ${sirali.slice(0, 6).map(([k, b]) => k + " " + MB(b) + " MB").join(" • ")}`);
     if (oran >= 0.85) log("🚨 Depolama %85'i aştı — fotoğraf/eski kayıt temizliği gerekli"); else if (oran >= 0.6) log("⚠ Depolama %60'ı aştı — izlenmeli");

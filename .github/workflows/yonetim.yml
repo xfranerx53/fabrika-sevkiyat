@@ -45,6 +45,11 @@ jobs:
           fi
           if [ -z "$ISLEM" ]; then ISLEM=$(head -1 .github/yonetim-istek.txt | tr -d '\r '); fi
           echo "ISLEM=$ISLEM" >> "$GITHUB_ENV"
+      - name: Fotoğraf havuzunu al (v285)
+        if: env.ISLEM == 'teshis'
+        env:
+          GH_TOKEN: ${{ secrets.YONETIM_TOKEN }}
+        run: gh release download foto-havuz -R xfranerx53/mag-yonetim -p foto-havuz.json.gz --clobber || echo "ℹ Havuz yok, fotoğrafların hepsi bir kez inecek"
       - name: Çalıştır
         run: node .github/yonetim.mjs
         env:
@@ -89,6 +94,16 @@ jobs:
           gh release view "yedek-$AY" -R $R >/dev/null 2>&1 || gh release create "yedek-$AY" -R $R --title "Fabrika yedekleri $AY" --notes "Her gün: fabrika-GÜN.json.gz (tam yedek, geri yüklenebilir) ve pdf-GÜN-SAAT.zip (Dosyalar bölümünün yeni/değişen PDF dosyaları)." >/dev/null
           for i in 1 2 3; do gh release upload "yedek-$AY" teshis-yedek/* -R $R --clobber && { echo "✅ Yedek yüklendi: $(ls teshis-yedek | tr '\n' ' ')"; exit 0; }; sleep $((i*10)); done
           echo "❌ Yedek yüklenemedi"; exit 1
+      - name: Fotoğraf havuzunu sakla (v285)
+        if: env.ISLEM == 'teshis'
+        env:
+          GH_TOKEN: ${{ secrets.YONETIM_TOKEN }}
+        run: |
+          [ -f foto-havuz-yeni.json.gz ] || { echo "ℹ Yeni fotoğraf yok"; exit 0; }
+          R=xfranerx53/mag-yonetim; mv foto-havuz-yeni.json.gz foto-havuz.json.gz
+          gh release view foto-havuz -R $R >/dev/null 2>&1 || gh release create foto-havuz -R $R --title "Fotoğraf havuzu" --notes "Yedek görevi eski fotoğrafları yeniden indirmesin diye. Silinirse bir sonraki yedekte kendiliğinden yeniden oluşur." >/dev/null
+          for i in 1 2 3; do gh release upload foto-havuz foto-havuz.json.gz -R $R --clobber && { echo "✅ Fotoğraf havuzu yüklendi"; exit 0; }; sleep $((i*10)); done
+          echo "⚠ Fotoğraf havuzu yüklenemedi (bir sonraki yedekte yeniden denenir)"
       - name: Yedek zamanını programa yaz (v224)
         if: env.ISLEM == 'teshis'
         env:
