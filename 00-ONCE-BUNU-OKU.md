@@ -28,11 +28,12 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (28.12.2026, v283)
+## Şu anki durum (28.12.2026, v284)
 - **SADE EKRAN DENENDİ, OLMADI (sahip, 28.12.2026):** v271'deki tek işlik operatör ekranını sahip «bu olmadı, tamamen herkesten kaldır» dedi, v274'te kaldırıldı. YENİDEN YAPMA; operatör ekranı v270'teki hâlidir. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` (geri.js) ile geri alınabilir olmalı.
 - **SEÇİM KURALI (sahip, 28.12.2026):** tik / seçim konan her düğmeye ikinci dokunuş seçimi kaldırır (zorunluysa göndermeden önce sorulur).
 - **📋 SİZDEN BEKLENENLER (v281, sahibin isteği 28.12.2026):** yöneticiden cevap bekleyen her yeni şey `beklenen.js` listesine girer (tek dokunuşla cevap + ↩ Geri al); ana menüye ya da panele AYRI şerit/kart ekleme. Yöneticinin verdiği her karar `BKL.yaz(...)` ile kaydedilir (öteki yöneticiler kimin cevapladığını görür).
 - **MAKİNE SEÇİMİ OTOMATİKLEŞTİRİLMEYECEK (sahip, 28.12.2026):** makineyi operatör seçer, iş emrindeki seçim de olduğu gibi kalır; aynı ürün farklı makinede kesilebiliyor (torba kulplu makinede, el geçme Esmak'ta…). İleride genel kayıttan hangi ürünün nereye gittiği doğrulandıktan sonra konuşulacak.
+- **OPERATÖRE İNİSİYATİF (sahip, 28.12.2026):** yöneticinin iş sırası öneridir; operatör kendi makinesinde değiştirebilir (⬆ Öne al) ve makine bir kazana ayarlıyken aynı ölçüdeki işleri birlikte ya da peş peşe yapabilir. Operatörü sıraya kilitleyen bir şey ekleme; mutlaka önce yapılacak iş için «🔴 Önce bu» var.
 - **EKSTRUDER BOYASI (Masterbatch) KG sayılır**, paket değil (sahip, 28.12.2026).
 - **MİKRO VERİSİ YOK (sahip, 28.12.2026):** program yalnız kendi içindekileri baz alır. Mikro'dan gelen alacak / ödeme / bakiye / çek / satış özeti gösterilmez (mikroozet.js silindi; geri istenirse git geçmişi v270). Cari listesi (ad, adres, telefon) duruyor. `mikroOzet` ve `cariBakiye` verisi silinmedi ama hiçbir ekran okumaz.
 Son eklenenler (ayrıntı PROJE-NOTLARI sonunda):
