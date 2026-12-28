@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v277**
+**GÜNCEL SÜRÜM: v278**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -666,3 +666,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **28.12.2026 · v275 — sahibin isteği:** 📖 «Nasıl?» anlatımı kimseye kendiliğinden açılmaz; yalnız üst çubuktaki düğme (ayrıca ⚙️ Ayarlar ve ❓ Yardım) açar (rehber.js'teki ilk giriş zamanlayıcısı kaldırıldı).
 - **28.12.2026 · v276 — sahibin istekleri:** (1) Sevkiyat sorumlusunun sayımına SATIŞ › STREÇ FİLM (9 kalem) eklendi: `stokKalem.bolum=sevk` (canlıda), kategori varsayılanı SKAT «streç film» → satış/sevk, şerit ve bildirim yazıları (sunucu SAY_NE). Sevkiyat sayımı 6 → 15 kalem. (2) Boş streç kolisi ile içi dolu streç ürününün resimleri ayrıldı: dolu = kolinin önünde 6 rulo (`stok/strec-*-dolu.jpg`), boş = koyu «BOŞ KOLİ» bandı (`stok/bos-koli-strec-*.jpg`); üreten: mag-yonetim/araclar/stok-foto/strecdolu.py.
 - **28.12.2026 · v277 — sahibin istekleri:** (1) 🙋 Vardiyaya geldim çalışan işi körlemesine devretmez: KESİM'de her zaman, öteki bölümlerde birden çok makine çalışıyorsa (ya da plan uymuyorsa) 1) «Bu vardiyada hangi makinedesiniz?» 2) seçilmeyen çalışır makineler için ⏸ Kapalı / ⚙️ Çalışıyor. Kapalı → `bas` silinir, `calis` dilimi giden kişiye yazılır, isHareket tur «kapali»; tek ↩ Geri al hepsini döndürür. Geldim demeden Başladım diyen kesimciye yalnız 2. soru (`VG.basladi`). Tek makine seçilirse «Makinem» ona ayarlanır. (2) `bilizin.js`: bildirimi açık olmayana her açılışta «🔔 Bildirimleri açın» penceresi (engelliyse adımlar, iPhone tarayıcısında kurulum); açınca bir daha çıkmaz; bilgisayarda yalnız kişinin hiçbir cihazında açık değilse (sunucu `/benim`). Eski izin şeridi kalktı. (3) `sesyaz.js`: 🎤 Konuşarak yaz — makine arızası, üründe sorun, talimat. (4) Birkaç sevk adresi güncellendi (ayrıntı özel depoda). (5) Bu dosyadaki eski günlük satırlarından müşteri adları ve tutarlar çıkarıldı: bu depo GENEL, buraya müşteri adı YAZMA.
+- **28.12.2026 · v278 — gizlilik:** formlardaki «Örn: …» yazılarında ve eski günlük satırlarında geçen gerçek firma adları uydurma adlarla değiştirildi. Bu depo GENEL: örnek yazarken bile gerçek müşteri adı KULLANMA. Depo geçmişi de aynı gün temizlendi (commit numaraları değişti; eski numaralar geçersiz).
