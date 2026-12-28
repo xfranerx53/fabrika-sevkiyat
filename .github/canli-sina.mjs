@@ -36,7 +36,7 @@ async function temizle() {
     const v = (await D.ref(kok).orderByKey().limitToLast(400).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) if (r && zz(r.musteri)) { await sil(kok + "/" + k, kok === "urunler" ? "urun" : "dosya"); for (const f of ["dosyaFoto", "fotoTam", "fotolar"]) await D.ref(f + "/" + k).remove().catch(() => { }); }
   }
-  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay", "yardimSoru", "yonKarar", "yonBak"]) {
+  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay", "yardimSoru", "yonKarar", "yonBak", "sevkTalimat"]) {
     const v = (await D.ref(kok).orderByKey().limitToLast(500).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) {
       const s = JSON.stringify(r || {});
@@ -291,6 +291,13 @@ try {
   ok("İrsaliyenin tam boy fotoğrafı da ulaştı", !!fk && !!(await poll(async () => await get("fotoTam/" + fk), 10)));
   if (fk) await D.ref("fotoTam/" + fk).remove();
   ok("Telefondaki bekleyenler temizlendi", await poll(() => S2.evaluate(async () => (await kalici.hepsi()).length === 0), 10) === true);
+  /* v282: talimatta «Yaptım» derken fotoğraf (yalnız sınama şoförüne verilmiş talimat) */
+  { const T = "zz-tal-" + RUN; await D.ref("sevkTalimat/" + T).set({ metin: `${ISARET} ${RUN}`, hedefUid: UID.sof, hedefAd: KUL.sof.ad, atayanUid: UID.sof, atayan: KUL.adm.ad, zaman: Date.now(), durum: "bekliyor" });
+    const ac = await poll(() => S2.evaluate(k => { try { modSec("sevk"); vTabSet("tal"); talSek("bek"); } catch (e) { } document.querySelectorAll("dialog[open]").forEach(d => d.close()); const b = document.querySelector('[data-a="yap"][data-id="' + k + '"]'); if (!b) return false; b.click(); return true; }, T), 15);
+    if (ac === true) { await S2.setInputFiles("#talOnGal", jpg); await poll(() => S2.evaluate(() => document.querySelectorAll("#talOnFG .fth").length === 1), 10); await S2.evaluate(() => { document.getElementById("talOnOk").click(); return 1; }); }
+    const v = await poll(async () => { const x = await get("sevkTalimat/" + T); return x && x.durum === "yapildi" ? x : null; }, 20), f = v && String(Object.values(v.yapFoto || {})[0] || "");
+    ok("Talimat «Yaptım» fotoğrafla kaydedildi (canlı kural)", ac === true && !!v && f.startsWith("data:image/jpeg"), JSON.stringify([ac, !!v, (f || "").length]));
+    const k = f && f.split("#")[1]; if (k) await D.ref("fotoTam/" + k).remove(); await D.ref("sevkTalimat/" + T).remove(); }
   ok("Şoför sayfasında JS hatası yok", S1.hatalar.length + S2.hatalar.length === 0, S1.hatalar.concat(S2.hatalar).join(" | "));
   await sctx.close();
 
