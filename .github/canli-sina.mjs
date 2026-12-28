@@ -31,7 +31,7 @@ async function temizle() {
   const sil = async (yol, say) => { await D.ref(yol).remove(); n[say]++; };
   // son kayıtları tara (test kayıtları en yenidir)
   const iss = (await D.ref("isEmirleri").orderByKey().limitToLast(300).once("value")).val() || {};
-  for (const [k, v] of Object.entries(iss)) if (v && zz(v.musteri)) await sil("isEmirleri/" + k, "is");
+  for (const [k, v] of Object.entries(iss)) if (k.startsWith("zz-") || (v && zz(v.musteri))) await sil("isEmirleri/" + k, "is"); /* v280: yarım kalan (müşterisiz) sınama kaydı da silinir */
   for (const kok of ["urunler", "dosyalar"]) {
     const v = (await D.ref(kok).orderByKey().limitToLast(400).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) if (r && zz(r.musteri)) { await sil(kok + "/" + k, kok === "urunler" ? "urun" : "dosya"); for (const f of ["dosyaFoto", "fotoTam", "fotolar"]) await D.ref(f + "/" + k).remove().catch(() => { }); }
@@ -223,7 +223,7 @@ try {
   /* v231: ▶ Başladım (makine seçimiyle birlikte) */
   await C.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); localStorage.setItem("isKisa", "1"); isListele(); return 1; }); await bekle(800);
   const basBt = await C.evaluate(id => { const b = document.querySelector('[data-bas="' + id + '"]'); if (!b) return false; b.click(); return true; }, J.j3); await bekle(500);
-  if (basBt) await C.evaluate(() => { const m = document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
+  if (basBt) await C.evaluate(() => { const m = document.querySelector('#dMakSec[open] [data-ms="eks-kunghsing-eski"]') || document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
   const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
   /* v271: ↩ geri al (başla → geri al → yeniden başla → bitti → geri al) */
@@ -232,7 +232,7 @@ try {
   const g1 = await ga(), g1s = await poll(async () => (await get("isEmirleri/" + J.j3 + "/bas/ekstruder")) === null, 8);
   ok("↩ Geri al: başlatma geri alındı (canlı kural)", g1 && g1s === true, JSON.stringify([g1, g1s]));
   await C.evaluate(id => { const b = document.querySelector('[data-bas="' + id + '"]'); if (b) b.click(); return 1; }, J.j3); await bekle(600);
-  await C.evaluate(() => { const m = document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
+  await C.evaluate(() => { const m = document.querySelector('#dMakSec[open] [data-ms="eks-kunghsing-eski"]') || document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
   await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8);
   const as0 = await get("isEmirleri/" + J.j3 + "/asama");
   await C.evaluate(id => { const b = document.querySelector('[data-a="ileri"][data-id="' + id + '"]'); if (b) b.click(); return 1; }, J.j3); await bekle(700);
@@ -303,7 +303,7 @@ try {
   bad++; log("❌ Sınama durdu: " + String(e.message).split("\n")[0].slice(0, 200));
 } finally {
   try { if (tarayici) await tarayici.close(); } catch (e) { }
-  try { await temizle(); } catch (e) { bad++; log("❌ TEMİZLİK HATASI (elle bak): " + String(e.message).slice(0, 160)); }
+  try { await temizle(); await bekle(6000); await temizle(); /* v280: son anda bir çalışanın telefonu sınama işine yazdıysa */ } catch (e) { bad++; log("❌ TEMİZLİK HATASI (elle bak): " + String(e.message).slice(0, 160)); }
 }
 { const S = (await D.ref("sevkSorumlulari").once("value")).val() || {}, kal = Object.keys(S).filter(k => TUM_UID.includes(k)).length; if (kal) { bad++; log("❌ Deneme şoförü sorumlu listesinde kaldı"); } else log("🧹 Sorumlu listesinde deneme kaydı yok (" + Object.keys(S).length + " gerçek sorumlu)"); }
 log(`\nSONUÇ: ${say} kontrol, ${bad} sorun`);
