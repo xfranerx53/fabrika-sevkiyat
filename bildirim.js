@@ -264,6 +264,7 @@
       if(g==="url"){if(/^https?:\/\//i.test(x.r||""))window.open(x.r,"_blank","noopener");return}
       if(g.indexOf("rota:")===0){if(!modGor("sevk"))return toast("Sevkiyat bölümüne erişim yetkiniz yok.");ac("sevk");vTabSet("sev");var sb=document.querySelector('#tabs button[data-t="sevk_edilecek"]');if(sb)sb.click();if(window.aracRotaAc)setTimeout(function(){aracRotaAc(g.slice(5))},300);return}
       if(g==="kul"){if(isAdmin()&&window.ayarAc)ayarAc("kul");return}
+      if(g==="plan"){if(isAdmin()&&window.PLN)PLN.ac();return}
       if(g==="vrd"){if(isAdmin()&&window.yonAc){window.vpHafta=1;yonAc("ayar","vrd")}return}
       if(g==="pano"){if(isAdmin()&&window.panoAc)panoAc();return}
       if(g==="yz"){if(window.yzAc)yzAc();return}

@@ -903,6 +903,30 @@
           "$other": {
             ".validate": "false"
           }
+        },
+        "plan": {
+          "$a": {
+            ".write": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
+            ".validate": "$a.matches(/^(ekstruder|baski|kesim)$/) && newData.hasChildren(['s', 'z', 'kim'])",
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000"
+            },
+            "u": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "kim": {
+              ".validate": "newData.isString() && newData.val().length <= 100"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
         }
       }
     },
@@ -2161,6 +2185,21 @@
         "$other": {
           ".validate": "false"
         }
+      }
+    },
+    "isPlan": {
+      ".read": "auth != null && root.child('kullanicilar').child(auth.uid).child('onay').val() === true",
+      "mak": {
+        "$m": {
+          ".validate": "$m.matches(/^[a-z0-9-]{1,40}$/)",
+          "$v": {
+            ".write": "(root.child('kullanicilar').child(auth.uid).child('yonetici').val() === true && root.child('kullanicilar').child(auth.uid).child('onay').val() === true)",
+            ".validate": "$v.matches(/^[a-z0-9_]{1,20}$/) && newData.isString() && root.child('kullanicilar').child(newData.val()).child('onay').val() === true"
+          }
+        }
+      },
+      "$other": {
+        ".validate": "false"
       }
     }
   }

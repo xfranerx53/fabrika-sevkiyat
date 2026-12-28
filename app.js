@@ -2259,7 +2259,7 @@ const isEkler=id=>(isAdmin()?["isHareket/"+id,"etiketGecmis/"+id]:[]).concat(isl
 function isKapat(){fiyKapat();if(iRef){iRef.off();iRef=null}iAktRef.forEach(r=>r.off());iAktRef=[];iAkt={}}
 /* Son iLimit kayıt + üretimdeki (bitmemiş) TÜM iş emirleri birleştirilir: eski ama hâlâ üretimde olan iş listeden kaybolmaz */
 function isBirles(){const m={};Object.keys(iAkt).forEach(s=>Object.assign(m,iAkt[s]));Object.assign(m,iSon);
-  isE=Object.keys(m).map(k=>Object.assign({id:k},fiyEk(k,m[k]))).sort((a,b)=>(b.eklenmeTarihi||0)-(a.eklenmeTarihi||0));isListele();izTaze()}
+  isE=Object.keys(m).map(k=>Object.assign({id:k},fiyEk(k,m[k]))).sort((a,b)=>(b.eklenmeTarihi||0)-(a.eklenmeTarihi||0));isListele();izTaze();if(window.PLN)PLN.tazele()}
 function isYukle(){isKapat();fiyYukle();iRef=db.ref("isEmirleri").orderByChild("eklenmeTarihi").limitToLast(iLimit);
   iRef.on("value",s=>{iSon=s.val()||{};isBirles()},
   e=>toast("İş emirleri okunamadı: "+errText(e)+" (Firebase kurallarını güncellediniz mi?)"));
@@ -2287,7 +2287,7 @@ function isListele(){
   if(window.irGoster)irGoster();
   {const eb=$("etNew");if(eb)eb.classList.toggle("hide",!(asamaYap("etiket")||isAdmin()))}
   if(Object.keys(iSon).length>=iLimit&&(st.aktif||T==="bitti")){const bt=document.createElement("button");bt.className="btn b6";bt.id="iEski";bt.textContent="⬇️ Daha eski iş emirlerini yükle (şu an son "+iLimit+")";bt.onclick=()=>{iLimit+=300;toast("Daha eski kayıtlar yükleniyor…");isYukle()};$(u?"uList":"iList").appendChild(bt)}
-if(u&&window.VG)VG.ciz();isfSigdir()}
+if(u&&window.VG)VG.ciz();if(u&&window.PLN)PLN.benimCiz();isfSigdir()}
 /* Karttaki form kutusunu genişliğe sığdır (telefonda yana kaydırma gerekmesin) */
 var isfRO=window.ResizeObserver?new ResizeObserver(es=>{if(es.some(en=>String(Math.round(en.contentRect.width))!==en.target.dataset.w))isfSigdir()}):null;
 function isfSigdir(){
@@ -2384,7 +2384,7 @@ function izgaraHtml(L,bos){if(!L.length)return'<div class="empty">'+(bos||"Açı
   izAs=new Set(L.map(e=>e.asama));L=L.slice().sort(isYeniSira); /* v180: en son açılan fiş en üstte/solda */
   if(panel==="uretim"&&window.calUst)L=calUst(L);else if(window.ONC)L=ONC.sirala(L); /* v253: başlatılan iş en üstte · v255: «Tüm fişler»de herkeste (sahibin isteği) */
   if(!izSecMod||!topluYap())izSec.clear();else{const V=new Set(L.map(e=>e.id));[...izSec].forEach(id=>{if(!V.has(id))izSec.delete(id)})}
-  return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}${window.IPT?IPT.etiket(e):""}${window.ONC?ONC.etiket(e):""}${window.US?US.etiket(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
+  return (izSecMod&&topluYap()?izBar():"")+'<div class="izg'+(izSecMod&&topluYap()?' secm':'')+'">'+L.map(e=>`<div class="izgK${izSec.has(e.id)?" sec":""}" data-iz="${esc(e.id)}" title="${esc(e.no+" · "+(e.musteri||""))}"><div class="izgA">${esc(ASL[e.asama]||e.asama)}${window.makKisa?makKisa(e):""}${window.IPT?IPT.etiket(e):""}${window.ONC?ONC.etiket(e):""}${window.US?US.etiket(e):""}${window.PLN?PLN.rozet(e):""}</div><div class="isf">${isForm(e,islemYap("fiyat"))}</div></div>`).join("")+'</div>'}
 function izgaraAc(id){const e=isE.find(x=>x.id===id);if(!e)return;let d=$("izDlg");if(!d){d=document.createElement("dialog");d.id="izDlg";d.style.cssText="width:96vw;max-width:760px;max-height:94vh;overflow:auto;margin:auto;inset:0;border:0;border-radius:14px;padding:8px";document.body.appendChild(d);
     d.addEventListener("click",ev=>{if(ev.target===d){d.close();return}if(ev.target.closest("[data-izk]")){d.close();return}const a=ev.target.closest("[data-a]");if(a){isAksiyon(ev);if(a.dataset.a!=="tik")setTimeout(()=>{try{d.close()}catch(er){}},50)}})}
   d.innerHTML='<div style="display:flex;justify-content:flex-end"><button type="button" data-izk="1" style="font-size:22px;background:none;border:0;width:auto">✕</button></div><div class="list"></div>';izId=id;izSon="";if(!d.open)d.showModal();izTaze();d.scrollTop=0}

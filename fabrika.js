@@ -60,7 +60,7 @@
   /* v231/v253: ÇALIŞAN İŞ EN ÜSTTE, kalanların sırası hiç değişmez. Çalışanlar arasında: önce benim başlattığım, sonra benim aşamam, benim makinem; eşitse en son başlatılan üstte.
      Kısa liste, Fişler ve Tüm fişler aynı kuralı kullanır (app.js isListele, izgaraHtml). */
   /* v268: 🔴 «Önce bu» denen işler çalışanların hemen altında; önce işaretlenen önce */
-  var acilUst=function(L){return window.ONC?ONC.sirala(L):L};
+  var acilUst=function(L){L=window.ONC?ONC.sirala(L):L;return window.PLN?PLN.sirala(L):L};
   window.calUst=function(L){var C=[],S=[];L.forEach(function(j){(window.calisiyorMu(j)?C:S).push(j)});if(!C.length)return acilUst(L);
     var p=function(j){var s=secili(j.asama);return(basl(j,j.asama).uid===me()?4:0)+(benimAs()===j.asama?2:0)+(s&&isMak(j,j.asama)===s?1:0)};
     return C.sort(function(a,b){return p(b)-p(a)||(+basl(b,b.asama).z-+basl(a,a.asama).z)}).concat(acilUst(S))};
@@ -97,7 +97,7 @@
     var b=!j.aktarildi&&basl(j,T),op=typeof opRol==="function"&&opRol(),K=function(cls,d,t){return'<button type="button" class="btn '+cls+' sm" '+d+' style="width:auto;margin:0;padding:7px 11px">'+t+'</button>'};
     var ben=op&&benimAs();
     var h='<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+calAs(j).filter(function(a){return a!==T}).map(function(a){return'<span class="mkCal er">⏩ '+ASAD[a]+' de başladı · '+e(gecen(basl(j,a).ilk||basl(j,a).z))+' · '+e(basl(j,a).k||"")+'</span>'}).join("")+(ben&&ben!==T&&erkenOlur(j,ben)?K("b7",'data-er="'+e(j.id)+'" data-t="'+ben+'"','▶ İlk mal geldi, başladım'):'')+(b?'<span class="mkCal">⚙️ ÇALIŞIYOR · '+e(gecen(b.ilk||b.z))+(b.k?' · '+e(b.k):'')+'</span>':'')+
-      (x||!op?'<span style="font-weight:800;color:'+(x?'#0f766e':'#b45309')+'">🏭 '+(x?e(x.ad):'Makine seçilmemiş')+'</span>':'');
+      (window.PLN?PLN.rozet(j):'')+(x||!op?'<span style="font-weight:800;color:'+(x?'#0f766e':'#b45309')+'">🏭 '+(x?e(x.ad):'Makine seçilmemiş')+'</span>':'');
     if(can&&!j.aktarildi){
       if(b)h+=(op&&b.uid!==me()?K("b2",'data-vg="kart" data-id="'+e(j.id)+'"','🙋 Bu işi devral'):"")+K("b6",'data-bdur="'+e(j.id)+'"','⏸ Beklet');
       else h+=K("b7",'data-bas="'+e(j.id)+'"',op?(x?'▶ Başladım':'▶ Başladım (makineyi seç)'):'▶ Başladı');
@@ -215,8 +215,8 @@
   async function hamStok(){var v=(await db.ref("stokKalem").once("value")).val()||{},o={};Object.keys(v).forEach(function(k){var x=v[k];if(!x||!/Hammadde|Granül/i.test(x.kategori||""))return;Object.keys(stokEsle).forEach(function(t){if(stokEsle[t].test(x.ad||""))o[t]=(o[t]||0)+(+(x.mik&&x.mik.kg)||0)})});return o}
 
   async function panelAc(s){if(!yonDepo()){toast("Bu bölüm yönetici ve depo içindir.");return}psek=s||psek;var d=dlg("dMakP","min(760px,97vw)");
-    d.innerHTML=baslik("🏭 Makineler","dMakP")+'<div style="display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap" id="mpT">'+[["verim","📊 Verim"],["bakim","🛠 Bakım"],["ham","🧪 Hammadde"],["teslim","🔁 Vardiya notları"]].map(function(x){return'<button type="button" class="btn sm" data-mp="'+x[0]+'" style="width:auto;margin:0;padding:7px 10px">'+x[1]+'</button>'}).join("")+'</div><div id="mpB" style="padding:12px 16px 16px;max-height:76vh;overflow:auto">Yükleniyor…</div>';
-    d.querySelectorAll("[data-mp]").forEach(function(b){b.onclick=function(){psek=b.dataset.mp;pCiz()}});if(!d.open)d.showModal();bkDinle();pCiz()}
+    d.innerHTML=baslik("🏭 Makineler","dMakP")+'<div style="display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap" id="mpT">'+[["verim","📊 Verim"],["bakim","🛠 Bakım"],["ham","🧪 Hammadde"],["teslim","🔁 Vardiya notları"]].concat(adm()?[["plan","📋 İş planı"]]:[]).map(function(x){return'<button type="button" class="btn sm" data-mp="'+x[0]+'" style="width:auto;margin:0;padding:7px 10px">'+x[1]+'</button>'}).join("")+'</div><div id="mpB" style="padding:12px 16px 16px;max-height:76vh;overflow:auto">Yükleniyor…</div>';
+    d.querySelectorAll("[data-mp]").forEach(function(b){b.onclick=function(){if(b.dataset.mp==="plan"){d.close();if(window.PLN)PLN.ac();return}psek=b.dataset.mp;pCiz()}});if(!d.open)d.showModal();bkDinle();pCiz()}
   window.makPanelAc=panelAc;
   async function pCiz(){document.querySelectorAll("#mpT [data-mp]").forEach(function(b){b.className="btn sm "+(b.dataset.mp===psek?"b2":"b6")});var B=el("mpB");B.textContent="Yükleniyor…";
     try{if(!VERI||Date.now()-VERI.t>120000)await veriOku();

@@ -16,7 +16,8 @@
   const mk=j=>MK.mBul(MK.isMak(j,vr()));
   /* önceki vardiyadan çalışan işler */
   function aday(){const as=vr(),v=window.VP&&VP.benimId?VP.benimId():null;if(!as)return[];
-    return isE.filter(j=>{const b=calisiyorMu(j,as);return!!b&&b.uid!==kim&&!(b.v&&v&&b.v===v&&calisMs(+b.z)<14*SA)}).sort((a,b)=>+MK.basl(a,as).z-+MK.basl(b,as).z)}
+    const M=window.PLN?PLN.makinem():[]; /* v269: iş planında makinesi varsa yalnız o makineler */
+    return isE.filter(j=>{const b=calisiyorMu(j,as);if(b&&M.length&&!M.includes(MK.isMak(j,as)))return false;return!!b&&b.uid!==kim&&!(b.v&&v&&b.v===v&&calisMs(+b.z)<14*SA)}).sort((a,b)=>+MK.basl(a,as).z-+MK.basl(b,as).z)}
   /* bu yazımla birlikte «geldi» de işlenir (▶ Başladım diyen zaten gelmiştir) */
   function isaretle(up){if(vr()&&!geldiMi())up["vardiya/geldi/"+user.uid]={z:TS(),k:String(rec.ad||"?").slice(0,100)}}
   async function al(L,as){as=as||vr();if(mesgul)return;mesgul=true;
@@ -26,7 +27,7 @@
         const e={z:+b.z,uid:b.uid,k:b.k};["v","ilk","o","er"].forEach(x=>{if(b[x])e[x]=b[x]});Y.push({id:j.id,no:j.no,mu:j.musteri||"",as,eski:e,seg})}
       isaretle(up);if(!Object.keys(up).length){toast(L.length?"Bu işi az önce başkası aldı ya da iş bitti.":"✓ Hoş geldiniz");return}
       await db.ref().update(up);SON=Y.length?{t:Date.now(),L:Y,g:once?eskiG:undefined}:null;setTimeout(ciz,SURE+400);
-      if(Y.length){toast("✓ "+Y.map(x=>x.no).join(", ")+" artık sizde");MK.ustGoster(Y[0].id)}else toast(L.length?"Seçtiğiniz işi az önce başkası aldı ya da iş bitti.":"✓ Hoş geldiniz. İşinizi seçip «▶ Başladım» deyin.")}
+      if(Y.length){toast("✓ "+Y.map(x=>x.no).join(", ")+" artık sizde");MK.ustGoster(Y[0].id)}else toast(L.length?"Seçtiğiniz işi az önce başkası aldı ya da iş bitti.":(()=>{const s=window.PLN&&PLN.sonraki();return s?"✓ Hoş geldiniz. Sıradaki işiniz: "+s.no+" · "+(s.musteri||"-"):"✓ Hoş geldiniz. İşinizi seçip «▶ Başladım» deyin."})())}
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ciz()}}
   async function geri(){if(!SON||mesgul)return;mesgul=true;
     try{const up={};for(const x of SON.L){const t=await taze("isEmirleri/"+x.id+"/bas/"+x.as);if(!t||t.uid!==user.uid)continue;up["isEmirleri/"+x.id+"/bas/"+x.as]=x.eski;if(x.seg)up[x.seg]=null;hrkEk(up,x.id,{tur:"devralx"})}
@@ -44,11 +45,11 @@
     if(SON&&Date.now()-SON.t<SURE)h+='<div class="srt mavi"><div><b>✓ '+E(SON.L.map(x=>x.no).join(", "))+' artık sizde</b><br>'+E(SON.L.map(x=>x.mu).filter(Boolean).join(", "))+'</div><button type="button" class="btn b6 sm" data-vg="geri">↩ Geri al</button></div>';
     if(G===undefined||geldiMi()||!yuklu())return h;
     const C=aday(),m=C.length===1&&mk(C[0]);
-    return h+'<button type="button" class="vgB" data-vg="gel">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🙋</i>')+'<span><b>'+(m?"🙋 ":"")+'Vardiyaya geldim</b><small>'+(C.length===1?"<em>"+E(C[0].no)+"</em> çalışıyor ("+E(kisa(MK.basl(C[0],vr()).k))+"). Dokunun, iş sizin üzerinize geçsin.":C.length?"<em>"+C.length+" iş</em> çalışıyor. Dokunun, başında olduğunuz makineyi seçin.":"Vardiyaya gelince bir kez dokunun.")+'</small></span></button>'}
+    return h+'<button type="button" class="vgB" data-vg="gel">'+(m?'<img src="makine/'+m.id+'.jpg" alt="">':'<i>🙋</i>')+'<span><b>'+(m?"🙋 ":"")+'Vardiyaya geldim</b><small>'+(C.length===1?"<em>"+E(C[0].no)+"</em> çalışıyor ("+E(kisa(MK.basl(C[0],vr()).k))+"). Dokunun, iş sizin üzerinize geçsin.":C.length?"<em>"+C.length+" iş</em> çalışıyor. Dokunun, "+(window.PLN&&PLN.makinem().length?"makinelerinizdeki işler üzerinize geçsin.":"başında olduğunuz makineyi seçin."):"Vardiyaya gelince bir kez dokunun.")+'</small></span></button>'}
   function ciz(){const u=$("pUr"),h=html();let e=$("vgK");if(!h){if(e)e.remove();return}if(!u)return;if(!e){e=document.createElement("div");e.id="vgK"}if(u.firstChild!==e&&!(e.parentNode===u&&$("vpBen")))u.insertBefore(e,u.firstChild);if(e._h!==h){e._h=h;e.innerHTML=h}}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-vg]");if(!b||b.disabled)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.vg;
     if(k==="geri")return void geri();if(k==="kart"){const j=isBulId(b.dataset.id);if(j)al([j],b.dataset.t||(calisiyorMu(j)?j.asama:vr()));return}
-    const C=aday();C.length>1?secAc(C):al(C)},true);
+    const C=aday();C.length>1&&!(window.PLN&&PLN.makinem().length)?secAc(C):al(C)},true);
   function dinle(){const u=typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&window.MK&&vr()?user.uid:null;
     if(u!==kim){if(ref){ref.off();ref=null}kim=u;G=undefined;SON=null;if(u){ref=db.ref("vardiya/geldi/"+u);ref.on("value",s=>{G=s.val()||null;ciz()},()=>{G=undefined})}}ciz()}
   window.VG={isaretle,ciz,aday};

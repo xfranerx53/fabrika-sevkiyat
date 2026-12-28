@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v268
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v269
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -549,6 +549,24 @@ async function yonBildir(env, K, key, v) {
   if (E.length) await dagit(env, E, { b: v.b, m: v.m.slice(0, 900), ik: v.ik, git: v.git, r: "", key, t: v.t }, "https://bildirim.magambalaj.com", A);
 }
 
+/* ---------------- v269: 📋 İŞ PLANI BOŞ (isplan.js) — hafta içi 17:00, yalnız yöneticilere ----------------
+   isPlan/mak/{makine}/{vardiya}=uid. Kişi verilmiş ama sırasında hiç açık iş olmayan makineler sayılır. Plan hiç kullanılmıyorsa gönderilmez. */
+const MAK_AD = { "eks-kunghsing-yeni": ["ekstruder", "Yeni Kung Hsing"], "eks-kunghsing-eski": ["ekstruder", "Eski Kung Hsing"], "eks-f2-ldpe": ["ekstruder", "F2 LDPE"], "eks-adaplasmak-aba": ["ekstruder", "Adaplasmak ABA"], "matbaa-buyuk": ["baski", "Büyük Matbaa"], "matbaa-kucuk": ["baski", "Küçük Matbaa"], "kesim-rollomatic-atlet": ["kesim", "Roll-o-matic"], "kesim-eminis-atlet": ["kesim", "Eminiş"], "kesim-esmak-torba": ["kesim", "Esmak"], "kesim-hemingstone-kulplu": ["kesim", "Hemingstone"] };
+function planBos(PM, IS, K) {
+  const SR = ["etiket", "ekstruder", "baski", "kesim"], ilk = u => String((K[u] || {}).ad || "?").split(/\s+/)[0];
+  return Object.keys(PM || {}).filter(m => MAK_AD[m]).map(m => { const as = MAK_AD[m][0], U = [...new Set(Object.values(PM[m] || {}))].filter(u => K[u] && K[u].onay === true);
+    const var_ = Object.values(IS || {}).some(e => e && !e.aktarildi && !e.iptal && e.mak && e.mak[as] === m && SR.indexOf(e.asama) >= 0 && SR.indexOf(e.asama) <= SR.indexOf(as)); return U.length && !var_ ? MAK_AD[m][1] + " (" + U.map(ilk).join(", ") + ")" : ""; }).filter(Boolean);
+}
+async function planZaman(env) {
+  const gun = trGun(), D = trBas(gun), dk = Math.floor((Date.now() - D) / 60e3); if (haftaG(D) > 5 || dk < 1020 || dk > 1080) return;
+  const im = "planbos:" + gun; if (await env.KV.get(im)) return; await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+  try {
+    const PM = await dbIste(env, "isPlan/mak"); if (!PM) return; const j = encodeURIComponent(await dbJeton(env)), r = await fetch(DB_URL + "/isEmirleri.json?orderBy=" + encodeURIComponent('"eklenmeTarihi"') + "&limitToLast=300&access_token=" + j); if (!r.ok) throw new Error("isEmirleri okunamadı (" + r.status + ")");
+    const K = (await dbIste(env, "kullanicilar")) || {}, L = planBos(PM, await r.json(), K); if (!L.length) return;
+    await yonBildir(env, K, "planbos-" + gun, { t: "is", ik: "📋", git: "plan", b: "📋 " + L.length + " makinenin iş planı boş", m: "Sırada iş yok: " + L.join(", ") + ".\nGece vardiyası gelmeden iş sırasını yazmak için dokunun." });
+  } catch (e) { await env.KV.delete(im); throw e; }
+}
+
 /* ---------------- v268: ⚙️ UNUTULMASIN — ayarlanması / karar verilmesi gerekenler (yalnız yöneticilere) ----------------
    Hafta içi 10:30'da, yalnız eksik varsa. Pazartesi haftalık olanlar da eklenir. Program tarafındaki karşılığı: eksik.js (Yönetici Paneli › Özet). Hepsi tamamsa bildirim gitmez. */
 function ekListe(v, simdi, pzt) {
@@ -741,7 +759,7 @@ async function sifreUnuttu(env, k) {
 }
 
 export default {
-  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); } },
+  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); ctx.waitUntil(planZaman(env)); } },
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
