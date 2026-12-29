@@ -85,8 +85,8 @@
   var isKg=function(e){return icols(e).reduce(function(t,c){return t+(+c.kg||0)},0)};
   var topKg=function(L,f){return fmt(Math.round(L.reduce(function(t,x){return t+(f?f(x):+x.kg||0)},0)))};
   function kutu(o){return '<button type="button" class="pnS'+(o.n&&o.dik?" dik":"")+'" data-g="'+o.g+'"><b>'+(o.n===null?"…":o.n)+(o.u?'<i>'+o.u+'</i>':"")+'</b><span>'+esc(o.b)+'</span><small>'+esc(o.a||"")+'</small></button>'}
-  function akis(isl){var A=ASM.map(function(a){var L=isl.filter(function(e){return e.asama===a});return{a:a,L:L,kg:L.reduce(function(t,e){return t+isKg(e)},0),g:L.reduce(function(m,e){return Math.max(m,bekGun(e)||0)},0)}}),mx=Math.max.apply(null,A.map(function(x){return x.kg}).concat(1));
-    return '<div class="pnB"><div class="pnBt0">Üretim akışı <small>en çok yük nerede</small></div><div class="pnAk">'+A.map(function(x){return '<button type="button" data-g="as:'+x.a+'"><span>'+esc(String(ASL[x.a]||x.a))+'</span><b>'+x.L.length+' <i>iş</i></b><small>'+fmt(Math.round(x.kg))+' kg'+(x.L.length&&x.g>=BEK?' · <em>en eski '+x.g+' gün</em>':"")+'</small><u style="width:'+Math.max(3,Math.round(x.kg/mx*100))+'%"></u></button>'}).join("")+'</div></div>'}
+  function akis(isl){var A=ASM.map(function(a){var L=isl.filter(function(e){return a==="etiket"?window.ETB&&ETB.bekler(e):e.asama===a});return{a:a,L:L,kg:L.reduce(function(t,e){return t+isKg(e)},0),g:a==="etiket"?0:L.reduce(function(m,e){return Math.max(m,bekGun(e)||0)},0)}}),mx=Math.max.apply(null,A.map(function(x){return x.a==="etiket"?0:x.kg}).concat(1));
+    return '<div class="pnB"><div class="pnBt0">Üretim akışı <small>en çok yük nerede</small></div><div class="pnAk">'+A.map(function(x){return '<button type="button" data-g="as:'+x.a+'"><span>'+esc(String(ASL[x.a]||x.a))+'</span><b>'+x.L.length+' <i>iş</i></b><small>'+fmt(Math.round(x.kg))+' kg'+(x.L.length&&x.g>=BEK?' · <em>en eski '+x.g+' gün</em>':"")+'</small><u style="width:'+(x.a==="etiket"?3:Math.max(3,Math.round(x.kg/mx*100)))+'%"></u></button>'}).join("")+'</div></div>'}
   function ciz(){
     var box=$("pnBody");if(!box||!isAdmin())return;
     var isl=S.is||[],gec=[],bug=[];
@@ -159,7 +159,7 @@
     var d=$("dPano");if(d&&d.open)d.close();
     menuOk=true;
     if(k==="mak"){if(window.makPanelAc)makPanelAc();return}
-    if(k.indexOf("as:")===0){k=k.slice(3);if(k==="etiket")modSec("is");else{modSec("uretim");uTab=k;isListele()}}
+    if(k.indexOf("as:")===0){k=k.slice(3);if(k==="etiket")modSec("etiket");else{modSec("uretim");uTab=k;isListele()}}
     else if(k==="is")modSec("is");
     else if(k==="onay"){modSec("sevk");vTabSet("sev");var o=document.querySelector('#tabs button[data-t="sevk_edildi"]');if(o)o.click()}
     else if(k==="sevk"){modSec("sevk");vTabSet("sev")}

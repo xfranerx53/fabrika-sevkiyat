@@ -1,5 +1,5 @@
 MAG AMBALAJ — FABRİKA STOK & SEVKİYAT PROGRAMI — KULLANIM KILAVUZU (yardım asistanı bu metne göre cevap verir)
-Sürüm v293 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
+Sürüm v294 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiyat-fc22b.web.app). Ana ekrana «uygulama» olarak eklenebilir.
 - PROGRAMI TELEFONA KURMAK: karekodlu kâğıdı telefonun kamerasıyla okutun ya da size gelen bağlantıya dokunun; telefonda tarayıcıdan giriş ekranına gelince de kendiliğinden açılır. Android (Chrome): ekrana bir kez dokunup yarım dakika bekleyin, düğme yeşil olunca «📲 Telefona yükle» › «Yükle». Başka tarayıcıdaysanız «Chrome'da aç ve kur». iPhone (Safari; Apple tek düğmeyle kurmaya izin vermiyor): önce Paylaş açılır: iOS 27'de altta adres satırının solundaki ≡ › «Paylaş»; iOS 26'da adres satırının sağındaki ••• › «Paylaş»; daha eskisinde alt çubuğun ortasındaki ⬆ simgesi. Sonra (varsa) aşağı ok ⌄ › «Ana Ekrana Ekle» › sağ üstte «Ekle». Ekran telefonun sürümünü tanır ve basılacak yeri hareketli resimle, parmakla gösterir; numaralara dokununca o adım durur. Sonra ana ekrandaki «Fabrika» simgesinden açıp kullanıcı adı ve şifreyi ORADA girin, «🔔 Aç» deyip bildirime izin verin. Girişliyken üstte «📲 Programı telefonunuza kurun» şeridi varsa «Kur». Arkadaşınıza kurdurmak için: ⚙️ Ayarlar › «📲 Programı başka telefona kur» → karekodu telefonuyla okutsun.
 - Yönetici: 🛡️ YÖNETİCİ PANELİ › 👥 Kişiler › «📲 Telefona kurdur»: karekodlu resimli kâğıt yazdır (Android ve iPhone ayrı sayfa), karekodu göster, bağlantıyı WhatsApp'tan gönder, resimli anlatımı (iki resim) gönder. «Telefonuna kurmamış» süzgeci kimin kurmadığını gösterir.
 - Yönetici, günlük iş için resimli DUVAR KÂĞIDI yazdırabilir (ekstruder, matbaa, kesim, şoför ayrı): 📖 → görevi seçin → «🖨️ Bu görevin resimli duvar kâğıdını yazdır».
@@ -10,8 +10,8 @@ Sürüm v293 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Herkes yalnız kendi rolünün ekranlarını görür. Ekstruder operatörü EKSTRUDER, Matbaa operatörü BASKI, Kesim operatörü KESİM işlerini görür ve ilerletir. Sevkiyat sorumlusu (şoför) SEVKİYAT'ı ve STOK'u görür; programa girince Sevkiyat'ta doğrudan kendi teslimatları (SEVK EDİLECEK) açılır. Depo görevlisi etiket, depo, stok ve sevkiyatı görür. Muhasebe etiket ve depo girişini yapar; stok, sevkiyat, tahsilat, granül ve raporları görür. Yönetici her şeyi görür.
 - Üst çubuktaki düğmeler: ✉️ (Mesajlar ve arıza bildirimi), 🔔 (bildirimler), 🏠 Menü, ⚙️ (Ayarlar). Sağ altta ❓ (bu yardım asistanı) vardır.
 - Kırmızı «📴 İnternet yok» şeridi çıkarsa işinize devam edin: yaptığınız kayıtlar ve çektiğiniz fotoğraflar telefonda saklanır, internet gelince kendiliğinden gönderilir. Uygulama kapansa da kaybolmaz; programı internet varken yeniden açmanız yeterli. (Şeritte «Uygulamayı KAPATMAYIN» yazıyorsa o kayıt için bekleyin.) O arada başkası aynı kaydı değiştirdiyse program size söyler. «↻ Yeniden dene» ya da «⟳ Sayfayı yenile» düğmeleri vardır.
-- Ana menü fabrikanın iş sırasıyla dizilidir: İŞ EMİRLERİ & ETİKET → ÜRETİM → SEVKİYAT → DOSYALAR, sonra diğer bölümler (yöneticide en üstte Yönetici Paneli, onun altında Yapay Zekâ). Herkes yalnız kendisine açık bölümleri görür.
-- Ana menüde düğmelerin üstündeki beyaz yuvarlak sayı ve altındaki yazı, o bölümde sizi bekleyen işi gösterir (örn. «14 iş etiket bekliyor»).
+- Ana menü fabrikanın iş sırasıyla dizilidir: İŞ EMİRLERİ → ETİKET → ÜRETİM → SEVKİYAT → DOSYALAR, sonra diğer bölümler (yöneticide en üstte Yönetici Paneli, onun altında Yapay Zekâ). Herkes yalnız kendisine açık bölümleri görür.
+- Ana menüde düğmelerin üstündeki beyaz yuvarlak sayı ve altındaki yazı, o bölümde sizi bekleyen işi gösterir (örn. «14 işin etiketi yapılmadı»).
 - Sol altta «● Çevrimiçi» bağlanınca birkaç saniye görünüp kaybolur; «● Bağlantı yok» kırmızı ise internet yoktur.
 
 === GİRİŞ, ŞİFRE, YAZI BOYUTU ===
@@ -61,7 +61,8 @@ Sürüm v293 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Kartlarda az kullanılan düğmeler (geri al, etiket, geçmiş, QR, sil, iptal, başka aşamaya gönder, fason…) «⋯ Diğer işlemler» altındadır. Tarihe göre arama, arama kutusunun yanındaki 📅 düğmesiyle açılır.
 - Üretimdeki iş iptal edilirken elde kalan üretilmiş mal varsa kg'ı yazılır; o mal Hazır ürünler'e «İPTAL» notuyla düşer.
 - Depo girişi yanlış yazıldıysa yönetici «⋯ Diğer işlemler»den düzeltir; bir kısmı sevkiyata verilmişse toplam, verilenden az yazılamaz.
-- Etiket: «🏷️ Etiket hazırla» etiket aşamasındaki işler için (depo/muhasebe). Ekstruder'den önce etiket hazırlanmalıdır.
+- 🏷️ ETİKET BÖLÜMÜ (muhasebe, depo, yönetici; ana menüde ayrı düğme, 29.12.2026): iş emri «Oluştur / Kaydet» denince hemen EKSTRUDER'e düşer, etiketi beklemez. Etiketi ETİKET bölümünden, iş üretimdeyken hazırlanır. «⏳ YAPILMAYANLAR»: etiketi bekleyen açık işler; kesime ya da depoya etiketsiz gelenler en üstte kırmızı. «🏷️ Etiket hazırla» → bas; bütün ölçüler basılınca iş «✅ YAPILANLAR»a geçer (saat ve kim yazar). Etiket başka yerde yapıldıysa «✓ Etiketi yapıldı» (15 sn «↩ Geri al»). YAPILANLAR'da «🖨️ Yeniden bas», «↩ Yapılmadı olarak işaretle». İş BİTEN'e düşünce listeden kendiliğinden kalkar. Biten işin etiketi: iş kartı › «⋯ Diğer işlemler» › «🏷️ Etiket». İş emri olmadan etiket: bölümün en altındaki «🏷️ İş emri olmadan etiket bas». Etiketsiz iş kesime gelince etiketi yapana bildirim gider.
+- 📋 İŞ EMİRLERİ bölümü: «＋ Yeni iş emri aç» ve bütün açık işler (en yeni üstte, hangi bölümde olduğu kartta yazar).
 
 === YÖNETİCİ / OFİS: ÜRETİM ===
 - Yönetici ve ofis Üretim'e bakar; işi başlatma, bekletme ve bitirme operatörün işidir. Bu yüzden listede yalnız durum yazar («⚙️ ÇALIŞIYOR · ne zamandır · kim»), başlatma düğmesi yoktur. Gerekirse iş fişini açıp oradan «▶ Başladı», «⏸ Beklet» ya da yanlış konmuş «başladı» işaretini kaldırma yapılır; program önce sorar.
@@ -126,7 +127,7 @@ Sürüm v293 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 
 === ☑ TOPLU SEÇİM (yönetici ve muhasebe) ===
 - Listelerin üstündeki «☑ Toplu seçim»e basın → kayıtlara dokunarak işaretleyin (ya da «Tümünü seç») → üstte çıkan işlem düğmesine basın. Bitince «✖ Seçimi kapat».
-- İş emirleri & Üretim: sonraki aşamaya geçir (etiketi hazır olanlar), 📦 Depoya gir (hepsinin kg ve paketi tek pencerede), aşamaya taşı, 🚚 Sevkiyata hazır yap, 🤝 Elden teslim, yazdır, sil.
+- İş emirleri & Üretim: sonraki aşamaya geçir, 📦 Depoya gir (hepsinin kg ve paketi tek pencerede), aşamaya taşı, 🚚 Sevkiyata hazır yap, 🤝 Elden teslim, yazdır, sil.
 - Sevkiyat: sevk listesine al (tek şoför ve araç), araç / sorumlu değiştir, hazır ürünlere geri al, teslimi geri al, sil. Onaylama yalnız yöneticide.
 - Stok: seçilen kalemlerden sipariş oluştur, sil. Siparişler: «✅ Geldi — Stokta» (kalan miktarın tamamı stoğa eklenir), sil. Tahsilat, granül, adres, tedarikçi: sil.
 - Tek tek yapamadığınız işlemi toplu da yapamazsınız. Başkasının eklediği kaydı yalnız yönetici siler.
@@ -182,7 +183,7 @@ Sürüm v293 · Program telefonda ve bilgisayarda tarayıcıda açılır (sevkiy
 - Yazılar küçük: ⚙️ Ayarlar › Hesabım › Yazı boyutu.
 - Kişisel konular (maaş, izin, mesai): program dışıdır, yöneticiye sorulur.
 
-- 📤 MÜŞTERİYE SİPARİŞ FİŞİ (yönetici, muhasebe, depo): İŞ EMİRLERİ & ETİKET › «📤 Müşteriye sipariş fişi gönder» → müşteriyi yazın (önceki işleri kendisi gelir, istemediğinizin tikini kaldırın) → «📤 WhatsApp’tan gönder» → kişiyi seçip yollayın. Müşteri bağlantıyı telefonunda açar, ürün, ölçü, baskı ve miktarı doldurur, «WhatsApp ile MAG AMBALAJ’a gönder»e basar; sipariş 0530 695 97 67 numaralı WhatsApp’a yazılı olarak gelir. Mesajın sonundaki bağlantı fişin A4 hâlini açar (yazdırılır, PDF alınır). Müşteriye formül, mikron, fiyat ve iç notlar gitmez. Kâğıda elle doldurmak için aynı pencerede «🖨️ Boş fiş». Gelen fişten iş emri kendiliğinden AÇILMAZ; iş emrini şimdilik siz açarsınız.
+- 📤 MÜŞTERİYE SİPARİŞ FİŞİ (yönetici, muhasebe, depo): İŞ EMİRLERİ › «📤 Müşteriye sipariş fişi gönder» → müşteriyi yazın (önceki işleri kendisi gelir, istemediğinizin tikini kaldırın) → «📤 WhatsApp’tan gönder» → kişiyi seçip yollayın. Müşteri bağlantıyı telefonunda açar, ürün, ölçü, baskı ve miktarı doldurur, «WhatsApp ile MAG AMBALAJ’a gönder»e basar; sipariş 0530 695 97 67 numaralı WhatsApp’a yazılı olarak gelir. Mesajın sonundaki bağlantı fişin A4 hâlini açar (yazdırılır, PDF alınır). Müşteriye formül, mikron, fiyat ve iç notlar gitmez. Kâğıda elle doldurmak için aynı pencerede «🖨️ Boş fiş». Gelen fişten iş emri kendiliğinden AÇILMAZ; iş emrini şimdilik siz açarsınız.
 === 📦 STOK & SİPARİŞ (depo, muhasebe, yönetici) ===
 - Üç sekme: 📦 KALEMLER (stoktaki ürünler), 🧾 SİPARİŞLER, 🏢 TEDARİKÇİLER. Üstteki kutulara (AZALAN, TÜKENEN, SİPARİŞTE) dokununca o liste açılır.
 - KALEMLER iki listeye ayrılır: «🏭 SARF MALZEME» (kullandıklarımız: hammadde, masterbatch, mürekkep ve vernik, alkol, koli, masura, palet) ve «🛒 SATIŞ ÜRÜNLERİ» (alıp ya da üretip sattıklarımız). Yeni kalem eklerken «Hangi listede?» ve «Sayımı hangi bölüm yapar?» seçilir; bilinen kategorilerde kendisi gelir.

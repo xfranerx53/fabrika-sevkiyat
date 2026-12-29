@@ -1016,3 +1016,15 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 .kvY{padding:0;font:11pt/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff}.kvY h1{font-size:19pt;margin:0 0 4mm}.kvY .kvH{font-size:13pt;margin:5mm 0 1mm;break-after:avoid}.kvY .kvK{border:0;border-top:.3mm solid #94a3b8;border-radius:0;margin:0;break-inside:avoid}.kvY .kvK summary{padding:2.5mm 0 1mm;font-size:12.5pt}.kvY .kvK summary:after{content:none!important}.kvY .kvD{padding:0 0 2.5mm 10mm}.kvY .kvD p,.kvY .kvD .kvN,.kvY .kvD .kvU{background:none;padding:0}.kvY .kvD dl{columns:2;column-gap:7mm}.kvY .kvD dl div{break-inside:avoid}.kvY .kvA,.kvY .kvS{display:none}
 /* v288: iş kartında başla / beklet / devral düğmeleri kendi satırında */
 .mkDg{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}.mkDg:empty{display:none}.mkDg .btn{flex:1 1 auto;width:auto!important}
+/* v294: 🏷️ ETİKET bölümü (etiketbol.js) */
+#eTabs button{font-size:15px;padding:13px 4px}#eTabs button.on{background:#be185d}
+.etH{margin:14px 0 8px;font-size:16px;font-weight:800;color:#334155}.etH.ac{color:#b91c1c}.etH span{font-weight:600;color:#64748b}.etM{margin:0 0 8px;font-size:15px}
+.etK{border-left:5px solid #be185d;padding:12px}.etK.ac{border-left-color:#dc2626}.etK.ok{border-left-color:#16a34a}
+.etB{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:17px}.etB b{font-size:19px}.etB>span:first-child{min-width:0;overflow-wrap:anywhere}.etB .badge{flex:none}
+.etU{margin-top:3px;color:#475569;font-size:15px;overflow-wrap:anywhere}
+.etO{list-style:none;margin:8px 0 0;padding:0;font-size:16px}.etO li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px dashed #e5e7eb;overflow-wrap:anywhere}
+.etO i{flex:none;width:20px;height:20px;border:2px solid #94a3b8;border-radius:5px;font:800 14px/16px Inter,system-ui,sans-serif;text-align:center;color:#fff}.etO .ok i{background:#16a34a;border-color:#16a34a}
+.etT{margin-top:8px;color:#166534;font-weight:700;font-size:15px}.etN{margin-top:8px;color:#b45309;font-weight:700;font-size:15px}
+.etK .acts{margin-top:10px}.etK .acts .big{grid-column:span 2}.etK .etG{grid-column:span 2}
+@media(min-width:900px){#eList{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:0 12px;align-items:start}#eList>.etH,#eList>.etM,#eList>.empty{grid-column:1/-1}}
+#iTabs button{background:none!important;color:#334155!important;text-align:left;font-size:16px!important;padding:6px 2px;cursor:default;box-shadow:none}

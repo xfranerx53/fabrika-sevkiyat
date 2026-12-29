@@ -111,7 +111,7 @@
 
   /* ---------- 🔍 HER ŞEYİ ARA ---------- */
   let IS=null,ST=null,isZ=0;
-  const BOL=[["is","İş emirleri ve etiket","etiket fiş"],["uretim","Üretim","ekstruder matbaa baskı kesim depo"],["sev","Sevkiyat","hazır ürün araç şoför teslim"],["dos","Dosyalar","onaylanan irsaliye arşiv"],["tah","Tahsilat","para çek ödeme"],["tal","Talimatlar",""],["stok","Stok & sipariş","malzeme tedarikçi"],["granul","Granül","granülcü"],["rap","Raporlar","excel"],["mak","Makineler","arıza bakım verim"],["yz","Yapay zekâ","rota öneri"]];
+  const BOL=[["is","İş emirleri","fiş yeni iş"],["etiket","Etiket","etiketi yapılmayan yapılan bas"],["uretim","Üretim","ekstruder matbaa baskı kesim depo"],["sev","Sevkiyat","hazır ürün araç şoför teslim"],["dos","Dosyalar","onaylanan irsaliye arşiv"],["tah","Tahsilat","para çek ödeme"],["tal","Talimatlar",""],["stok","Stok & sipariş","malzeme tedarikçi"],["granul","Granül","granülcü"],["rap","Raporlar","excel"],["mak","Makineler","arıza bakım verim"],["yz","Yapay zekâ","rota öneri"]];
   const SYF=[["ozet",null,"Özet","günün durumu"],["kisi",null,"Kişiler","kullanıcı hesap rol izin şifre davet"],["otr",null,"Oturumlar","cihaz telefon çıkış"],["gec",null,"İşlem geçmişi","geri al kim ne yaptı"],["gec","cop","Çöp kutusu","silinen geri yükle"],["gec","den","Denetim kaydı","silme şifre"]];
   async function veri(){if(IS&&Date.now()-isZ<120000)return;isZ=Date.now();try{const[a,b]=await Promise.all([db.ref("isEmirleri").once("value"),db.ref("stokKalem").once("value")]);IS=a.val()||{};ST=b.val()||{};ara()}catch(e){IS=IS||{};ST=ST||{}}}
   function ara(){const el=$("ynQR"),q=kc($("ynQ").value);if(!q){araKapat();return}

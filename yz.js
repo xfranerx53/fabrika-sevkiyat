@@ -239,7 +239,7 @@
       var rotaVar=sofor||yon||modGor("sevk");
       if(rotaVar)h+='<div id="yzRota"></div>';
       if(!v){h+='<div style="color:#667085;margin-top:12px">İş sırası planı henüz yok. Gece ajanı ilk mesai turunda hazırlar.</div>';B.innerHTML=h;if(rotaVar)rotaKur(B.querySelector("#yzRota"));return}
-      var gor=asl||(sofor?[]:["etiket","ekstruder","baski","kesim","depo"]);
+      var gor=asl||(sofor?[]:["ekstruder","baski","kesim","depo"]);
       if(gor.length){if(!asl&&v.yuk){var y=v.yuk;h+='<h3 style="margin:14px 0 6px">📊 Önümüzdeki iş yükü</h3><div>'+["ekstruder","baski","kesim"].map(function(a){var o=y[a]||{};var nm=Math.max(1,(window.MAKINELER||[]).filter(function(m){return m.as===a}).length),sa=(o.saat||0)/nm,tr=function(n){return(Math.round(n*10)/10).toLocaleString("tr-TR")};return ASAD[a]+': <b>'+Math.round(o.kg||0).toLocaleString("tr-TR")+' kg</b> ≈ '+tr(sa)+' saat ('+tr(sa/12)+' vardiya)'}).join("<br>")+'<br><small style="color:#667085">Bölümdeki makinelerin hepsi çalışırsa; tahminidir.</small></div>'+((v.gecGun||[]).length?'<div style="color:#b42318;margin-top:4px">⏰ 10 günden uzun bekleyen: '+e(v.gecGun.join(", "))+'</div>':"")}
         gor.forEach(function(a){h+='<h3 style="margin:14px 0 6px">'+ASAD[a]+' sırası</h3>'+kuyrukHtml(v.kuyruk,a)});
         if(asl&&asl[0]==="ekstruder")h+='<div style="color:#667085;font-size:13px;margin-top:6px">Sıra, aynı formül ve renkteki işler art arda gelecek şekilde dizildi (daha az geçiş).</div>'}

@@ -65,7 +65,10 @@
       var p="isEmirleri/"+id+"/";Object.keys(up).forEach(function(k){if(k.indexOf(p)===0){var f=k.slice(p.length);if(f.indexOf("/")<0)e[f]=up[k]}});
       var no=e.no||"İş emri",oz=isOzet(e),eu=e.ekleyenUid?"u_"+e.ekleyenUid:"",G="is",R=no,L=[];
       var t=o.tur;
-      if(t==="olustur")L.push([["as_etiket","yon"],{t:"is",ik:"🆕",b:"🆕 Yeni iş emri "+no,m:oz+(e.baskiVar?" · 🖨️ Baskılı":"")+(e.termin?" · Termin "+trTarih(e.termin):"")}]);
+      /* v294: etiketi yapılmamış iş kesime (kesimsizse depoya) geldi → etiketi yapana haber */
+      if((t==="ileri"||t==="gonder")&&(o.kime==="kesim"||o.kime==="depo"&&e.kesimYok)&&e.etiketYapildi!==true)L.push([["as_etiket"],{t:"is",ik:"🏷️",b:"🏷️ "+no+" "+(o.kime==="kesim"?"kesime":"depoya")+" geldi, etiketi yapılmadı",m:oz}]);
+      if(t==="olustur"){var ek_=(e.baskiVar?" · 🖨️ Baskılı":"")+(e.termin?" · Termin "+trTarih(e.termin):"");L.push([["as_etiket","yon"],{t:"is",ik:"🆕",b:"🆕 Yeni iş emri "+no,m:oz+ek_+"\n🏷️ Etiketi yapılacak"}]); /* v294: iş açılır açılmaz ekstruderde */
+        if(ASAMALAR.indexOf(o.kime)>0)L.push([["as_"+o.kime],{t:"asama",ik:"📥",b:(window.ONC&&ONC.var(e)?"🔴 ÖNCE BU: ":"📥 ")+no+" → "+asAd(o.kime)+" aşamasına geldi",m:oz+ek_}])}
       else if(t==="ileri"||t==="etiketsiz"){
         if(o.kime==="bitti")L.push([["as_depo","yon",eu],{t:"asama",ik:"✅",b:"✅ "+no+" üretimi bitti — depoya girdi",m:[e.musteri,(o.kg!=null?fmt(o.kg)+" kg":""),(o.paket?fmt(o.paket)+" paket":"")].filter(Boolean).join(" · ")+" · Hazır ürünlere aktarılmayı bekliyor"}]);
         else if(ASAMALAR.indexOf(o.kime)>=0){
@@ -270,7 +273,7 @@
       if(g==="pano"){if(isAdmin()&&window.panoAc)panoAc();return}
       if(g==="yz"){if(window.yzAc)yzAc();return}
       if(g==="mak"){if(window.makPanelAc)makPanelAc();return}
-      if(g==="is"||g==="uretim"||g==="rap"){if(!modGor(g))return toast("Bu bölüme erişim yetkiniz yok.");ac(g);return}
+      if(g==="is"||g==="etiket"||g==="uretim"||g==="rap"){if(!modGor(g))return toast("Bu bölüme erişim yetkiniz yok.");ac(g);return}
     }catch(e){toast(errText(e))}
   }
   window.bilGit=git;

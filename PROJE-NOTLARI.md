@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v293**
+**GÜNCEL SÜRÜM: v294**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -682,3 +682,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **29.12.2026 (v291)** Tarih yazan kayıtlarda saat ve dakika da var: iş emri kartındaki aşama satırları («🏷️ ETİKET: … · gg.aa.yyyy ss:dd»), «Etiketsiz devam edildi», ödeme alındı, depo girişi/düzeltmesi, sevkiyat ve dosyada «Kaydeden», siparişler, etiket galerisi, müşteri görüşme ve sipariş geçmişi, makine bakımı. Stok (canlı veri, sahibin faturalarına göre): ad = MARKA + renk + ürün kodu (TOYO, SUNC., MASKOM, RENKPLAST, SÖZAL, BİSA, BOYRAZ), satıcının ikinci kodu `kalite` alanında, faturadaki ad notta; koli ölçüyle eşleşir. 25.12.2026'daki «markasız» kuralı kalktı. Araç: mag-yonetim/araclar/stok-kod/esle.py. Markası bilinmeyen eski sayımlar «MARKASI YAZILACAK · …» adıyla durur. Sınama: kod 14/0, gerileme temiz.
 - **29.12.2026 (v292)** Boya (masterbatch) markaları düzeltildi (sahip, 29.12.2026 16:38): (v293 ile yeniden düzeltildi). Saat ve dakika iki yerde daha: sevkiyat kartında «Teslim eden», stok siparişinde «Geçmiş alışlar». Sınama: sd 3/0.
 - **29.12.2026 (v293)** Boya (masterbatch) ÜÇ firmadan alınır, marka = firma: MASKOM, RENKPLAST, SÖZAL (sahip, 29.12.2026 16:58; Maskom faturaları eklendi: M 113156 MAVİ, MD 9005-EXT dolgu). Canlıda 12 kalem güncellendi, 1 yeni (125 → 126), miktar değişmedi.
+- **29.12.2026 (v294)** 🏷️ ETİKET ayrı bölüm (sahibin isteği 17:24): yeni `etiketbol.js` (`ETB`), menüde İŞ EMİRLERİ'nin yanında. Etiket artık AŞAMA DEĞİL: yeni iş emri doğrudan `asama:"ekstruder"` + `asamaT` ile açılır (kural etiket/ekstruder kabul eder). Durum `etiketYapildi===true`, kim/saat `log/etiket`. YAPILMAYANLAR (kesim/depodakiler kırmızı, en üstte) · YAPILANLAR; iş BİTEN'e düşünce, aktarılınca ya da iptal olunca kendiliğinden kalkar. Tek dokunuş «✓ Etiketi yapıldı» (yazGeri), hareket türleri etiketok / etiketyok. Etiketsiz iş kesime gelince as_etiket'e bildirim. İş emirleri bölümü bütün açık işleri gösterir. «Etiketsiz devam et» penceresi (lbWarn) kalktı. Eski sürümle açılıp `etiket`te kalan iş için `asOrd` ve `etiketIleri` duruyor. Sınama: yerel etb 49/0, kural etiket-bolum 22/0.
