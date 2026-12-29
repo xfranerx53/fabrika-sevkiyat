@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v289**
+**GÜNCEL SÜRÜM: v290**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -678,3 +678,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **29.12.2026 · v287:** 📘 **Bölüm bölüm ayrıntılı kullanım kılavuzu** «📖 Nasıl?» içinde (`kilavuz.js`, pencere açılınca yüklenir; 7 görev; her konu: neden, nasıl, dikkat; iş emri formu kutu kutu, «Baskılı iş» / «Kesimsiz» yolları; arama; yönetici her görevi seçer ve yazdırır; operatör ve şoförde 🎬 Resimli / 📘 Kılavuz sekmeleri). `rehber.js`'teki eski kısa metinler kalktı. `kontrol.js` kılavuzun sürümünü ve «…» düğme adlarını denetler. Operatörün sıra düzeltmesi (⬆ Öne al, 🔁 aynı ölçü kutusu) yalnız ekstruder ve matbaada: `isplan.js` SIRAOP + kural plan/$a. ❓ asistan 40 sn cevap alamazsa kilitli kalmıyor.
 - **29.12.2026 · v288 (baştan sona inceleme, önce çalışan sonra yönetici gözüyle):** Raporlar satış tutarı iş emri fiyatından (`isFiyat` × teslim; koli fiyatı ve döviz dahil; önceden hep 0 ₺), ekstruder/baskı/kesim kg'si sipariş kg'si (≈). 👷 Takip: iş listesi yüklenmeden açılınca «işaretli işi yok» yazıyordu (`isHazir`), ofisin günü bütün işlemlerden (`islemGun`), geliş saati her yerde ilk basış. Sunucu `gelZaman`: vardiya başlayıp 15 dk geçince basmayana bir hatırlatma (`vardiya/ayar/gelHat`). İş planında kişisiz makinenin sırası o vardiyadakilere, ikinci makinede çalışana onun sırası da görünür. Şoför menüsünde bekleyen talimat/tahsilat sayısı, eski talimatta gün. Kartta çalışan işte «bekliyor» yazmaz, düğmeler ayrı satırda. «17/12 TERMİN» yazısı TERMİN'e geçer. Geçmiş'te teknik adlar Türkçe. Hammadde ekranında renk notları mürekkep sayılmaz.
 - **29.12.2026 · v289:** iş emrinde «🤝 Müşteri kendi alacak (sevkiyata girmez)» tiki (`isEmirleri/{id}/kendiAl`, sahibin isteği): kartta ve fişte yazar, depo girişinde «gelip alacak, depoda beklesin» hazır seçili, BİTEN'de asıl düğme «kendisi aldı», sevkiyata vermeden önce sorar, toplu sevkiyata girmez. Operatör kartında görünmez.
+- **29.12.2026 (v290)** Müşteri kartında «🤝 Malını hep kendi alır» (musteriler/{key}/kendiAl). İşaretliyse o müşterinin YENİ iş emrinde «Müşteri kendi alacak» tiki hazır gelir (musteri.js kendiVar; fotoğraf/mesaj/Getir ile doldurulunca kaydederken de bakılır); elle dokunulursa ve eski iş düzenlenirken karışmaz. Kural değişmedi. Sınama: kend2 39/0, kend 17/0, gerileme temiz.

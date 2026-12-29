@@ -75,7 +75,7 @@
     var G=L.filter(function(x){return(q||filt(x,F.f))&&(!q||nrm(x.ad+" "+(x.c&&x.c.ad||"")+" "+(x.c&&x.c.ilce||"")).indexOf(q)>=0)}).sort(function(a,b){if(F.f==="sessiz")return(b.g||0)-(a.g||0);if(F.f==="ara")return(b.g||0)-(a.g||0);return String(a.ad).localeCompare(String(b.ad),"tr")});
     $("musS").textContent=G.length+" müşteri • yeşil: teslim yerinin konumu var, kırmızı: haritadan seçilmeli";
     $("musL").innerHTML=G.slice(0,400).map(function(x){var d=x.d,c=x.c||{};
-      return'<div data-k="'+e(x.key)+'" style="border:1px solid #e5e7eb;border-left:5px solid '+(d.tk?"#16a34a":"#dc2626")+';border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer"><b>'+e(x.ad)+'</b> '+(x.g!=null?'<span style="font-size:12px;color:'+(x.g>=45?"#dc2626":"#667085")+'">'+(x.g<1?"son sipariş bugün":x.g===1?"son sipariş dün":"son sipariş "+x.g+" gün önce")+'</span> ':'')+'<span style="color:#667085;font-size:13px">'+e([c.ilce,c.il].filter(Boolean).join(" / "))+'</span><div style="font-size:13px">'+
+      return'<div data-k="'+e(x.key)+'" style="border:1px solid #e5e7eb;border-left:5px solid '+(d.tk?"#16a34a":"#dc2626")+';border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer"><b>'+e(x.ad)+'</b> '+(x.g!=null?'<span style="font-size:12px;color:'+(x.g>=45?"#dc2626":"#667085")+'">'+(x.g<1?"son sipariş bugün":x.g===1?"son sipariş dün":"son sipariş "+x.g+" gün önce")+'</span> ':'')+'<span style="color:#667085;font-size:13px">'+e([c.ilce,c.il].filter(Boolean).join(" / "))+'</span><div style="font-size:13px">'+(x.m.kendiAl?'<b style="color:#0e7490">🤝 Malını hep kendi alır</b> • ':'')+
         (d.amb?'🚚 Teslim: <b>'+e(d.t.ad)+'</b>'+(d.tk?"":' <span style="color:#dc2626">(konum yok)</span>'):d.kk?'<span style="color:#16a34a">📍 Kendi adresine teslim</span>':'<span style="color:#dc2626">📍 Konum seçilmemiş</span>')+(x.m.teslimNot?' • '+e(x.m.teslimNot):'')+'</div>'+(x.ar?'<div style="font-size:12px;color:#b45309">📞 '+e(x.ar)+'</div>':'')+'</div>'}).join("")+(G.length>400?'<div class="empty">İlk 400 gösteriliyor; arayın.</div>':'')+(G.length?'':'<div class="empty">Kayıt yok.</div>');
     $("musL").querySelectorAll("[data-k]").forEach(function(r){r.onclick=function(){detay(r.dataset.k)}})}
   /* ---------- müşteri kartı ---------- */
@@ -92,6 +92,7 @@
       '<button type="button" class="btn b6 sm" id="mdKon" style="margin-top:6px">📍 '+(x.d.kk?'Konumu haritadan değiştir':'Haritadan seç')+'</button>'+
       '<h4 style="margin:14px 0 4px">🚚 Teslim yeri</h4><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mdT" value="k"'+(tId?'':' checked')+' style="width:auto"> Müşterinin kendi adresi</label><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mdT" value="a"'+(tId?' checked':'')+' style="width:auto"> Ambar / başka adres</label>'+
       '<div id="mdA" style="'+(tId?'':'display:none')+'"><input id="mdAq" placeholder="🔍 Ambar ara" style="margin:4px 0"><select id="mdAs" size="6" style="height:auto">'+amb.map(function(a){return'<option value="'+e(a.id)+'"'+(a.id===tId?" selected":"")+'>'+(konum(a)?"📍 ":"⚠ ")+e(a.ad)+'</option>'}).join("")+'</select><button type="button" class="btn b6 sm" id="mdAy" style="margin-top:4px">➕ Listede yok: yeni ambar/adres haritadan ekle</button></div>'+
+      '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:700"><input type="checkbox" id="mdKa"'+(m.kendiAl?' checked':'')+' style="width:auto;margin-top:3px"><span>🤝 Malını hep kendi alır<br><small style="font-weight:400;color:#667085">Yeni iş emrinde «Müşteri kendi alacak» tiki hazır işaretli gelir.</small></span></label>'+
       '<label style="margin-top:8px">Teslim notu (ör. «Antalya ambarına, alıcı adı …», «sabah 9\'dan önce»)</label><input id="mdN" value="'+e(m.teslimNot||"")+'">'+
       '<h4 style="margin:14px 0 4px">☎ İletişim ve not</h4><input id="mdY" placeholder="Yetkili kişi" value="'+e(m.yetkili||"")+'"><input id="mdTel" placeholder="Telefon" value="'+e(m.tel||c.tel||"")+'" style="margin-top:6px"><textarea id="mdNot" rows="2" placeholder="Not" style="margin-top:6px">'+e(m.not||"")+'</textarea>'+
       '<div id="mdE" style="color:#b42318;font-size:13px"></div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn b6" id="mdV" style="margin:0">Vazgeç</button><button type="button" class="btn b1" id="mdK" style="margin:0">💾 Kaydet</button></div></div>';
@@ -117,7 +118,7 @@
       if(!k||k.id!==id)await musYaz(x,{kendiId:id});toast("✓ Konum kaydedildi");detay(key)};
     $("mdK").onclick=async function(){var t=d.querySelector('[name="mdT"]:checked').value,sec=$("mdAs").value;
       if(t==="a"&&!sec){$("mdE").textContent="Teslim edilecek ambarı/adresi seçin.";return}
-      var o={teslimId:t==="a"?sec:null,teslimNot:$("mdN").value.trim().slice(0,200),yetkili:$("mdY").value.trim().slice(0,100),tel:$("mdTel").value.trim().slice(0,40),not:$("mdNot").value.trim().slice(0,500)};
+      var o={kendiAl:$("mdKa").checked||null,teslimId:t==="a"?sec:null,teslimNot:$("mdN").value.trim().slice(0,200),yetkili:$("mdY").value.trim().slice(0,100),tel:$("mdTel").value.trim().slice(0,40),not:$("mdNot").value.trim().slice(0,500)};
       if(await musYaz(x,o)){d.close();toast("✓ Kaydedildi: "+x.ad);liste()}}}
   async function adresYaz(id,o,p,link){var u=String(link||"").trim().slice(0,500)||"https://www.google.com/maps?q="+p.lat+","+p.lon,db=firebase.database(),kn={lat:p.lat,lon:p.lon,u:u};if(p.yer)kn.yer=String(p.yer).slice(0,200);if(p.yaklasik)kn.yaklasik=true;
     try{if(id){await db.ref("sevkAdresleri/"+id).update({haritaUrl:u,konum:kn,duzenleyen:String((rec&&rec.ad)||"")});return id}
@@ -130,12 +131,17 @@
     var v=window.musteriBul(ad);if(v&&!confirm("«"+v.ad+"» zaten var. Yine de yeni müşteri açılsın mı?")){detay(v.key);return}
     var r=firebase.database().ref("musteriler").push();try{await r.set({ad:ad.slice(0,100),z:firebase.database.ServerValue.TIMESTAMP,duzenleyen:String((rec&&rec.ad)||"").slice(0,100)});V.M[r.key]={ad:ad};liste();detay(r.key)}catch(er){alert("Kaydedilemedi: "+(er&&er.message||er))}}
   /* ---------- iş emri formu: müşteri listesi + teslim yeri bilgisi ---------- */
+  /* v290 (sahip, 29.12.2026): kartında «malını hep kendi alır» işaretli müşterinin YENİ iş emrinde «Müşteri kendi alacak» tiki hazır gelir. Tike elle dokunulduysa (data-el) ya da var olan iş düzenleniyorsa karışılmaz */
+  function kendiVar(){var k=$("iKa"),i=$("iMu"),d=$("iDlg");if(!k||!i||!d||d.dataset.tsk!=="yeni"||k.dataset.el)return;var x=i.value.trim()&&window.musteriBul(i.value.trim()),v=!!(x&&x.m&&x.m.kendiAl);if(v)k.checked=true;else if(k.dataset.oto)k.checked=false;if(v)k.dataset.oto="1";else delete k.dataset.oto}
+  window.kendiVar=kendiVar;
   function isEmriKur(){var i=$("iMu");if(!i||i.dataset.mus)return;i.dataset.mus="1";var dl=document.createElement("datalist");dl.id="musDl";document.body.appendChild(dl);i.setAttribute("list","musDl");i.setAttribute("autocomplete","off");
     var b=document.createElement("div");b.id="iMuT";b.style.cssText="font-size:12px;margin-top:3px";i.parentNode.appendChild(b);
-    var gun=function(){if(!V.hazir)bagla();dl.innerHTML=hepsi().slice(0,600).map(function(x){return'<option value="'+e(x.ad)+'">'}).join("");var v=i.value.trim();if(!v){b.innerHTML="";return}
+    var gun=function(){if(!V.hazir)bagla();dl.innerHTML=hepsi().slice(0,600).map(function(x){return'<option value="'+e(x.ad)+'">'}).join("");var v=i.value.trim();kendiVar();if(!v){b.innerHTML="";return}
       var r=window.musteriTeslim(v);if(!r){b.innerHTML='<span style="color:#b45309">⚠ Müşterilerim\'de bulunamadı — listeden seçin</span>';return}
       b.innerHTML=r.adres?(konum(r.adres)?'<span style="color:#16a34a">🚚 Teslim: '+e(r.adres.ad)+(r.ambar?' (ambar)':'')+' 📍</span>':'<span style="color:#b45309">🚚 Teslim: '+e(r.adres.ad)+' — konum yok</span>'):'<span style="color:#dc2626">📍 Teslim yeri seçilmemiş</span> <a href="#" id="iMuAc">ayarla</a>';
+      if(r.musteri.m.kendiAl)b.innerHTML='<span style="color:#0e7490;font-weight:700">🤝 Malını hep kendi alır</span>';
       var a=$("iMuAc");if(a)a.onclick=function(ev){ev.preventDefault();window.musAc();setTimeout(function(){detay(r.musteri.key)},300)}};
+    {var ka=$("iKa");if(ka)ka.addEventListener("change",function(){ka.dataset.el="1"})}
     i.addEventListener("input",gun);i.addEventListener("focus",gun);i.addEventListener("change",gun)}
   /* ---------- menü kartı ---------- */
   function dugme(){var g=izin();var b=$("mMus");if(!b){var ref=document.querySelector('.menuBtn[data-go="stok"]');if(!ref)return;

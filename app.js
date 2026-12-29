@@ -2865,7 +2865,7 @@ function iAc(e){
   iEdit=e||null;const v=e||{},C=e?icolsTum(e):[];$("iT").textContent=e?"İş emrini düzenle":"Yeni iş emri";$("iGet").style.display=e?"none":"";$("iE").textContent="";
   [["iNo","no"],["iMu","musteri"],["iAdi","isAdi"],["iSt","stok"],["iFx","fx"],["iFo","formul"]].forEach(([i,f])=>$(i).value=v[f]||"");
   if(!e)$("iNo").value=iNext();iDL();
-  $("iTr").value=v.spTarih||bugun();$("iTermin").value=v.termin||"";$("iSpNo").value=v.spNo||"";$("iBv").checked=!!v.baskiVar;$("iKy").checked=!!v.kesimYok;$("iKa").checked=!!v.kendiAl;$("iKl").value=v.klise||"";
+  $("iTr").value=v.spTarih||bugun();$("iTermin").value=v.termin||"";$("iSpNo").value=v.spNo||"";$("iBv").checked=!!v.baskiVar;$("iKy").checked=!!v.kesimYok;$("iKa").checked=!!v.kendiAl;delete $("iKa").dataset.el;delete $("iKa").dataset.oto;$("iKl").value=v.klise||"";
   $("iFyW").classList.toggle("hide",!islemYap("fiyat"));$("iFyL").textContent=islemYap("fiyat")?"FİYAT :":"";$("iPb").value=PB[v.paraBirimi]?v.paraBirimi:"TRY";$("iFy").value=v.fiyat!=null?String(v.fiyat).replace(".",","):"";
   {const fs=v.fiyatS||{};let var_=false;[0,1,2].forEach(n=>{const x=fs[n];$("iFyS"+n).value=x>0?String(x).replace(".",","):"";if(x>0)var_=true});$("iFySW").classList.toggle("hide",!var_);$("iFySB").textContent=var_?"− Gizle":"＋ Ölçüye ayrı fiyat"}
   {const sx=$("iFx");[...sx.options].forEach(o=>{if(o.dataset.ek)o.remove()});
@@ -2875,7 +2875,7 @@ function iAc(e){
   {const gN=f=>notL(v[f]).join(" · ");document.querySelectorAll("#iCols [data-c]").forEach(i=>{const k=+i.dataset.c,c=C[k]||{},f=i.dataset.f,nt=f==="notU"||f==="notB";i.value=c[f]??(f==="urunAdi"&&((C[k]&&!C[k]._bos)||k===0)?v.urunAdi||"":f==="renk"&&k===0?v.renk||"":nt?(gN(f)||"-"):"")})}
   iQrGuncelle();if(window.makFormCiz)makFormCiz(v);$("iDlg").dataset.tsk=e&&e.id||"yeni";$("iDlg").showModal();
 }
-if(window.taslakEk)taslakEk("iDlg",{ad:"iş emri",dugme:"iAdd",ozet:v=>v.f.iMu&&v.f.iMu[1],sonra:()=>{iKdUI();iQrGuncelle();const f=[0,1,2].some(n=>$("iFyS"+n).value.trim());$("iFySW").classList.toggle("hide",!f);$("iFySB").textContent=f?"− Gizle":"＋ Ölçüye ayrı fiyat";if(window.makFormTazele)makFormTazele()}});
+if(window.taslakEk)taslakEk("iDlg",{ad:"iş emri",dugme:"iAdd",ozet:v=>v.f.iMu&&v.f.iMu[1],sonra:()=>{if($("iMu").value.trim())$("iKa").dataset.el="1";iKdUI();iQrGuncelle();const f=[0,1,2].some(n=>$("iFyS"+n).value.trim());$("iFySW").classList.toggle("hide",!f);$("iFySB").textContent=f?"− Gizle":"＋ Ölçüye ayrı fiyat";if(window.makFormTazele)makFormTazele()}});
 $("iAdd").onclick=()=>{if(!canIsAc())return toast("Yeni iş emrini sadece muhasebe, depo görevlisi ve yönetici açabilir.");iAc(null)};
 $("iNo2").onclick=()=>$("iDlg").close();
 /* v153: KDV yalnız faturalı (F-…) işte; X-PEŞİN'de +KDV kutusu gizli ve yazdırmada KDV yazmaz */
@@ -2911,6 +2911,7 @@ $("iOk").onclick=async()=>{let terY="";
   if(!g("iTermin")){const y=[...document.querySelectorAll('#iCols [data-f="renk"],#iCols [data-f="notU"],#iCols [data-f="notB"]')].map(i=>i.value).join(" | "),t=y.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})\s*TERM/i)||y.match(/TERM[İIiı]N[İIiı]?\s*:?\s*(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})/i);
     if(t){const v=(t[3].length===2?"20":"")+t[3]+"-"+t[2].padStart(2,"0")+"-"+t[1].padStart(2,"0"),dt=new Date(v+"T12:00:00");if(!isNaN(dt)&&dt.getDate()===+t[1]&&Math.abs(dt-Date.now())<4e10){$("iTermin").value=v;terY=v}}}
   const d={no,musteri:g("iMu"),isAdi:g("iAdi"),stok:g("iSt"),fx:g("iFx"),spTarih:g("iTr"),formul:g("iFo"),spNo:g("iSpNo"),klise:g("iKl").slice(0,60),notU:"",baskiVar:$("iBv").checked,kesimYok:$("iKy").checked,urunAdi:(S.find(c=>c.urunAdi)||{}).urunAdi||"",renk:(S.find(c=>c.renk)||{}).renk||"",notB:"",siparis:SK};
+  if(!iEdit&&window.kendiVar)kendiVar(); /* v290: müşteri fotoğraftan / mesajdan / Getir ile yazıldıysa da tik gelir */
   {const ka=$("iKa").checked;if(ka!==!!(iEdit&&iEdit.kendiAl))d.kendiAl=ka||null} /* v289: yalnız değiştiyse yazılır */
   {const tm=g("iTermin");if(iEdit?tm!==(iEdit.termin||""):tm)d.termin=tm} /* termin yalnızca değiştiyse yazılır (eski kurallarla uyum) */
   if(islemYap("fiyat")){const fy=parseFloat(g("iFy").replace(",","."));d.fiyat=fy>0?fy:null;d.kdvDahil=!(/^F/i.test(g("iFx"))&&$("iKd").checked);d.paraBirimi=$("iPb").value;
@@ -2930,7 +2931,7 @@ $("iOk").onclick=async()=>{let terY="";
       {const M=window.makFormOku?makFormOku({}):{};Object.keys(M).forEach(a=>{if(!M[a])delete M[a]});if(Object.keys(M).length)d.mak=M}
       const nk=db.ref("isEmirleri").push().key,up={};up["isEmirleri/"+nk]=d;if(FP)up["isFiyat/"+nk]=FP;hrkEk(up,nk,{tur:"olustur",kime:"etiket"});await db.ref().update(up);
       woMsg=["🆕 Yeni iş emri "+no,"🆕 *Yeni iş emri "+no+"*\nMüşteri: "+d.musteri+(d.isAdi?"\nİş: "+d.isAdi:"")+(d.stok?"\nStok: "+d.stok:"")+"\nMiktar: "+fmt(S.reduce((a,c)=>a+c.kg,0))+" kg"+(d.baskiVar?"\n🖨️ Baskılı":"")]}
-    $("iDlg").close();toast("İş emri kaydedildi"+(terY?" · teslim tarihi yazıdan alındı: "+trDate(terY):""));
+    $("iDlg").close();toast("İş emri kaydedildi"+(d.kendiAl?" · 🤝 müşteri kendi alacak":"")+(terY?" · teslim tarihi yazıdan alındı: "+trDate(terY):""));
   }catch(e){err(errText(e))}
   $("iOk").disabled=false;
 };
