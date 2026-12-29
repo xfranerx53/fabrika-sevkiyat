@@ -2408,7 +2408,7 @@ window.izgaraAcG=id=>izgaraAc(id);
 function isKisa(e){
   if(isKisaAcik.has(e.id))return isKart(e).replace('<div class="item sevk-border">','<div class="item sevk-border"><button type="button" class="btn b6 sm" data-kapa="'+esc(e.id)+'" style="width:auto;margin:0 0 6px">▲ Kısa görünüme dön</button>');
   const id=esc(e.id),o=asOrd(e),i=o.indexOf(e.asama),nx=o[i+1],C=icols(e);
-  const gun=bekGun(e);
+  const gun=window.calisiyorMu&&calisiyorMu(e,e.asama)?null:bekGun(e); /* v288: çalışan işte «N gündür bekliyor» yazmaz */
   const baskiAsama=["baski","kesim","depo"].includes(e.asama);
   const sat=C.map((c,j)=>{const p=[c.urunAdi||e.urunAdi||"",c.en?"en "+c.en:"",c.mikron?c.mikron+" µ":"",c.boy?"boy "+c.boy:"",c.korona||"",c.renk||(j===0?e.renk:"")||""].filter(Boolean).join(" · "),nt=String((baskiAsama?c.notB:c.notU)||"").trim();
     return `<div style="padding:4px 0;border-top:1px dashed #e5e7eb;font-weight:400"><b style="font-size:17px">${C.length>1?(j+1)+") ":""}${c.kg?esc(fmt(c.kg))+" kg":""}</b> ${[c.urunAdi||e.urunAdi||"",c.en?"<b>en "+esc(c.en)+"</b>":"",c.mikron?"<b>"+esc(c.mikron)+" µ</b>":"",c.boy?"boy "+esc(c.boy):"",c.korona||"",c.renk||(j===0?e.renk:"")||""].filter(Boolean).map(x=>/^<b>/.test(x)?x:esc(x)).join(" · ")}${c.paketKg?` · paket ${esc(c.paketKg)} kg`:""}${nt&&nt!=="-"?`<div style="color:#b45309;font-weight:800">📝 ${esc(nt)}</div>`:""}</div>`}).join("");
@@ -2882,7 +2882,7 @@ function baskiSor(w,no,mus){return new Promise(res=>{let d=$("bkSor");if(!d){d=d
     <button type="button" class="btn b2" style="width:100%;margin:0 0 14px;padding:18px;font-size:19px" data-k="yok">Baskısız iş</button>
     <button type="button" class="btn b6" style="width:100%" data-k="">‹ Forma dön</button>`;
   let c=null;d.onclick=ev=>{const b=ev.target.closest("[data-k]");if(!b)return;c=b.dataset.k||null;d.close()};d.onclose=()=>res(c);d.showModal()})}
-$("iOk").onclick=async()=>{
+$("iOk").onclick=async()=>{let terY="";
   const err=m=>{$("iE").textContent=m},g=id=>$(id).value.trim(),no=g("iNo").toUpperCase();
   if(!no)return err("Seri no gerekli (örn: MG-0945).");
   if(!g("iMu"))return err("Müşteri adı gerekli.");
@@ -2897,6 +2897,9 @@ $("iOk").onclick=async()=>{
   {const vm=(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id)||await isVarSunucu(no,iEdit&&iEdit.id):"";if(vm)return err(vm)}
   /* v224: ürün adı «BASKILI» ama baskı kutusu boşsa iş matbaaya uğramadan kesime geçiyordu */
   {const w=baskiSup({stok:g("iSt"),siparis:S,baskiVar:$("iBv").checked});if(w){const c=await baskiSor(w,no,g("iMu"));if(!c)return;if(c==="var")$("iBv").checked=true}}
+  /* v288: «17/12/26 TERMİN» yazısı renk ya da not kutusuna yazılıyor, asıl TERMİN kutusu boş kalıyordu (gecikme uyarısı çalışmıyordu) → tarih kendiliğinden TERMİN'e de geçer */
+  if(!g("iTermin")){const y=[...document.querySelectorAll('#iCols [data-f="renk"],#iCols [data-f="notU"],#iCols [data-f="notB"]')].map(i=>i.value).join(" | "),t=y.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})\s*TERM/i)||y.match(/TERM[İIiı]N[İIiı]?\s*:?\s*(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})/i);
+    if(t){const v=(t[3].length===2?"20":"")+t[3]+"-"+t[2].padStart(2,"0")+"-"+t[1].padStart(2,"0"),dt=new Date(v+"T12:00:00");if(!isNaN(dt)&&dt.getDate()===+t[1]&&Math.abs(dt-Date.now())<4e10){$("iTermin").value=v;terY=v}}}
   const d={no,musteri:g("iMu"),isAdi:g("iAdi"),stok:g("iSt"),fx:g("iFx"),spTarih:g("iTr"),formul:g("iFo"),spNo:g("iSpNo"),klise:g("iKl").slice(0,60),notU:"",baskiVar:$("iBv").checked,kesimYok:$("iKy").checked,urunAdi:(S.find(c=>c.urunAdi)||{}).urunAdi||"",renk:(S.find(c=>c.renk)||{}).renk||"",notB:"",siparis:SK};
   {const tm=g("iTermin");if(iEdit?tm!==(iEdit.termin||""):tm)d.termin=tm} /* termin yalnızca değiştiyse yazılır (eski kurallarla uyum) */
   if(islemYap("fiyat")){const fy=parseFloat(g("iFy").replace(",","."));d.fiyat=fy>0?fy:null;d.kdvDahil=!(/^F/i.test(g("iFx"))&&$("iKd").checked);d.paraBirimi=$("iPb").value;
@@ -2916,7 +2919,7 @@ $("iOk").onclick=async()=>{
       {const M=window.makFormOku?makFormOku({}):{};Object.keys(M).forEach(a=>{if(!M[a])delete M[a]});if(Object.keys(M).length)d.mak=M}
       const nk=db.ref("isEmirleri").push().key,up={};up["isEmirleri/"+nk]=d;if(FP)up["isFiyat/"+nk]=FP;hrkEk(up,nk,{tur:"olustur",kime:"etiket"});await db.ref().update(up);
       woMsg=["🆕 Yeni iş emri "+no,"🆕 *Yeni iş emri "+no+"*\nMüşteri: "+d.musteri+(d.isAdi?"\nİş: "+d.isAdi:"")+(d.stok?"\nStok: "+d.stok:"")+"\nMiktar: "+fmt(S.reduce((a,c)=>a+c.kg,0))+" kg"+(d.baskiVar?"\n🖨️ Baskılı":"")]}
-    $("iDlg").close();toast("İş emri kaydedildi");
+    $("iDlg").close();toast("İş emri kaydedildi"+(terY?" · teslim tarihi yazıdan alındı: "+trDate(terY):""));
   }catch(e){err(errText(e))}
   $("iOk").disabled=false;
 };

@@ -54,13 +54,16 @@
     return{u,ad:k.ad,bol:ROLB[k.rol],z,ilk,gc:z&&gc>GEC?gc:0,m,r,o,yok:r==="k",surer:S.length}}
   function ortak(u,ad,a,b,o){const ic=z=>+z>=a&&+z<b;
     V.vt.forEach(x=>{if(x.uid===u&&ic(x.z))o.push({t:+x.z,i:"🔁",m:"Vardiya notu yazdı"+(x.isNo?" · "+x.isNo:"")})});V.say.forEach(x=>{if(x.uid===u&&ic(x.z))o.push({t:+x.z,i:"📋",m:"Stok sayımı yaptı"+(+x.n?" · "+x.n+" kalem":"")})})}
+  /* v288: ofis çalışanının gününü bütün işlemlerinden okur (etiket şablonu, sipariş, stok, talimat, granül… iş emri/etiket/depo dışında kalan iş görünmüyor, «kaydı yok» yazıyordu) */
+  let ISG={};async function islemYukle(D){const k=key(D),n=Date.now();if(!window.islemGun||ISG[k]&&n-ISG[k].t<(+D===+g0(n)?6e4:36e5))return;ISG[k]={t:n,L:(ISG[k]||{}).L||[]};try{ISG[k].L=await islemGun(+D,+ekle(D,1))}catch(e){}}
   function digeri(u,k,D){const ad=yalin(k.ad),a=+D,b=+ekle(D,1),ic=z=>+z>=a&&+z<b,o=[],s=[],sy=(n,t)=>{if(n)s.push(n+" "+t)};
     if(k.rol==="Sevkiyat Sorumlusu"){const T=V.sev.filter(x=>ic(x.irsaliyeTarihi)&&yalin(x.irsaliyeCeken||x.teslimEden)===ad);T.forEach(x=>o.push({t:+x.irsaliyeTarihi,i:"🚚",m:"Teslim etti: "+(x.musteri||"-"),e:(x.kg?fmt(x.kg)+" kg":"")+(x.isEmriNo?" · "+x.isEmriNo:""),y:1}));sy(T.length,"teslim"+(T.length?" ("+fmt(Math.round(topla(T,x=>x.kg)))+" kg)":""));
       const L=V.tal.filter(x=>x.yapanUid===u&&ic(x.yapilmaZaman));L.forEach(x=>o.push({t:+x.yapilmaZaman,i:"📋",m:"Talimatı yaptı: "+String(x.metin||x.adresAd||"").slice(0,70),y:1}));sy(L.length,"talimat");
       const H=V.tah.filter(x=>x.alanUid===u&&ic(x.alinmaZaman));H.forEach(x=>o.push({t:+x.alinmaZaman,i:"💰",m:"Tahsilat aldı: "+(x.cari||"-"),y:1}));sy(H.length,"tahsilat")}
     else{const J=typeof isE!=="undefined"?isE:[],Y=J.filter(e=>ic(e.eklenmeTarihi)&&yalin(e.ekleyen)===ad),lg=t=>J.filter(e=>{const l=(e.log||{})[t];return l&&ic(l.zaman)&&yalin(l.kim)===ad}),Et=lg("etiket"),Dp=lg("depo"),yz=(L,i,m,z)=>L.forEach(e=>o.push({t:+z(e),i,m:m+": "+e.no+" · "+(e.musteri||"-"),y:1}));
-      yz(Y,"📋","İş emri açtı",e=>e.eklenmeTarihi);yz(Et,"🏷️","Etiketi bitirdi",e=>e.log.etiket.zaman);yz(Dp,"📦","Depo girişi yaptı",e=>e.log.depo.zaman);sy(Y.length,"iş emri");sy(Et.length,"etiket");sy(Dp.length,"depo girişi")}
-    ortak(u,ad,a,b,o);o.sort((x,y)=>x.t-y.t);if(!s.length&&o.length)s.push(o.length+" işlem");
+      yz(Y,"📋","İş emri açtı",e=>e.eklenmeTarihi);yz(Et,"🏷️","Etiketi bitirdi",e=>e.log.etiket.zaman);yz(Dp,"📦","Depo girişi yaptı",e=>e.log.depo.zaman);sy(Y.length,"iş emri");sy(Et.length,"etiket");sy(Dp.length,"depo girişi");
+      const HL=((ISG[key(D)]||{}).L||[]).filter(x=>x.u===u);if(HL.length){o.length=0;HL.forEach(x=>o.push({t:x.z,i:"•",m:x.m,y:1}));sy(HL.length,"işlem")}}
+    if(k.rol==="Sevkiyat Sorumlusu"||!((ISG[key(D)]||{}).L||[]).some(x=>x.u===u))ortak(u,ad,a,b,o);o.sort((x,y)=>x.t-y.t);if(!s.length&&o.length)s.push(o.length+" işlem");
     return{u,ad:k.ad,bol:"",z:0,ilk:o.length?o[0].t:0,m:s.length?s.join(" · ")+(o.length>1?" · son "+sa(o[o.length-1].t):""):"Bu gün kaydı yok",r:s.length?"y":"b",o}}
 
   /* ---------- gün ekranı ---------- */
@@ -99,7 +102,7 @@
   function ust(){const bug=+G===+g0(Date.now());$("tkT").innerHTML='<div class="tkSk"><button type="button" data-tks="gun" class="'+(sek==="gun"?"on":"")+'">Gün gün</button><button type="button" data-tks="ay" class="'+(sek==="ay"?"on":"")+'">Son 30 gün</button></div>'+(sek==="gun"?'<div class="tkG"><button type="button" data-tkn="-1" aria-label="Önceki gün">◀</button><b>'+(bug?"Bugün · ":"")+E(gunAd(G))+'</b><button type="button" data-tkn="1" aria-label="Sonraki gün"'+(bug?" disabled":"")+'>▶</button></div>':"")}
   function yaz(){const B=$("tkB"),y=B.scrollTop,d=$("dTkp");ust();if(!V)return;B.innerHTML=(sek==="gun"?gunCiz():ayCiz())+'<p class="mut tkNt">Saatler çalışanın düğmeye bastığı andır; geç basan geç görünür. '+GEC+' dakikaya kadar gecikme yazılmaz.</p>';if(d.open)B.scrollTop=y}
   async function ciz(yeni){if(!$("dTkp"))return;const k=sek+(sek==="gun"?key(G):"");ust();if(!yeni&&V&&VK===k&&Date.now()-VT<6e4)return yaz();if(VK!==k){V=null;$("tkB").innerHTML='<p class="mut">Yükleniyor…</p>'}if(mes===k)return;mes=k;
-    try{const S=g0(Date.now()),v=sek==="gun"?await veri(G,G):await veri(ekle(S,-29),S);if(k!==sek+(sek==="gun"?key(G):""))return;V=v;VT=Date.now();VK=k;yaz()}catch(x){$("tkB").innerHTML='<p class="err">Okunamadı: '+E(errText(x))+'</p>'}finally{if(mes===k)mes=false}}
+    try{const S=g0(Date.now()),v=(sek==="gun"?await Promise.all([veri(G,G),islemYukle(G)]):[await veri(ekle(S,-29),S)])[0];if(k!==sek+(sek==="gun"?key(G):""))return;V=v;VT=Date.now();VK=k;yaz()}catch(x){$("tkB").innerHTML='<p class="err">Okunamadı: '+E(errText(x))+'</p>'}finally{if(mes===k)mes=false}}
   function ac(){if(!isAdmin())return;const d=dlg();G=g0(Date.now());sek="gun";ac_.clear();V=null;VK="";if(!d.open)d.showModal();ciz(true)}
   setInterval(()=>{const d=$("dTkp");if(d&&d.open&&!document.hidden)ciz()},6e4);
 

@@ -102,12 +102,12 @@
     var ben=op&&benimAs();
     var h='<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+calAs(j).filter(function(a){return a!==T}).map(function(a){return'<span class="mkCal er">⏩ '+ASAD[a]+' de başladı · '+e(gecen(basl(j,a).ilk||basl(j,a).z))+' · '+e(basl(j,a).k||"")+'</span>'}).join("")+(ben&&ben!==T&&erkenOlur(j,ben)?K("b7",'data-er="'+e(j.id)+'" data-t="'+ben+'"','▶ İlk mal geldi, başladım'):'')+(b?'<span class="mkCal">⚙️ ÇALIŞIYOR · '+e(gecen(b.ilk||b.z))+(b.k?' · '+e(b.k):'')+'</span>':'')+
       (window.PLN?PLN.rozet(j):'')+(x||!op?'<span style="font-weight:800;color:'+(x?'#0f766e':'#b45309')+'">🏭 '+(x?e(x.ad):'Makine seçilmemiş')+'</span>':'');
-    if(can&&!j.aktarildi&&!durum){
+    if(can&&!j.aktarildi&&!durum){h+='<div class="mkDg">'; /* v288: düğmeler kendi satırında, yan yana (makine adının yanına sıkışıp alt satıra düşmüyordu) */
       if(!op)h+=calAs(j).filter(function(a){return a!==T}).map(function(a){return K("b6",'data-erd="'+e(j.id)+'" data-t="'+a+'"','⏸ '+ASAD[a].replace(/^\S+ /,"")+' başlamadı, işareti kaldır')}).join("");
       if(b)h+=(op&&b.uid!==me()?K("b2",'data-vg="kart" data-id="'+e(j.id)+'"','🙋 Bu işi devral'):"")+K("b6",'data-bdur="'+e(j.id)+'"','⏸ Beklet');
       else h+=K("b7",'data-bas="'+e(j.id)+'"',op?(x?'▶ Başladım':'▶ Başladım (makineyi seç)'):'▶ Başladı');
       if(sx&&m!==s&&!b)h+=K("b3",'data-makal="'+e(j.id)+'" data-m="'+e(s)+'"','➕ '+e(sx.ad)+"'e al");
-      if(x||!op)h+=K("b6",'data-makata="'+e(j.id)+'"',x?'Değiştir':'Makine seç')}
+      if(x||!op)h+=K("b6",'data-makata="'+e(j.id)+'"',x?'Değiştir':'Makine seç');h+='</div>'}
     return h+'</div>'};
   /* v239: «Fişler» görünümünde fişin başlığında çalışan iş */
   window.makKisa=function(j){return calAs(j).map(function(a){var b=basl(j,a),x=mBul(isMak(j,a));if(a!==j.asama)return'<span class="izgC er">⏩ '+ASAD[a]+' de başladı · '+e(gecen(b.ilk||b.z))+'</span>';return'<span class="izgC">⚙️ '+(x?e(x.ad)+' · ':'Çalışıyor · ')+e(gecen(b.ilk||b.z))+'</span>'}).join("")};
@@ -214,7 +214,10 @@
   function hamIhtiyac(V){var H=[["HIŞIR","HDPE"],["HISIR","HDPE"],["F-2","F2"],["F2","F2"],["LLDPE","LLDPE"],["KALS","KALSIT"],["MDPE","MDPE"],["MIDYUM","MDPE"],["BOREAL","BOREALIS"]],G={},B={};
     V.J.forEach(function(j){if(j.aktarildi||!(j.asama==="etiket"||j.asama==="ekstruder"))return;var f=String(j.formul||"").toLocaleUpperCase("tr-TR"),kg=kgIs(j),t=(H.find(function(h){return f.indexOf(h[0])>=0})||[0,"Diğer"])[1];
       G[t]=G[t]||{kg:0,is:0,f:{}};G[t].kg+=kg;G[t].is++;G[t].f[j.formul||"-"]=1});
-    V.J.forEach(function(j){if(j.aktarildi||!j.baskiVar||["etiket","ekstruder","baski"].indexOf(j.asama)<0)return;var r=String(j.renk||"Renk yazılmamış").trim()||"Renk yazılmamış";B[r]=(B[r]||0)+kgIs(j)});
+    V.J.forEach(function(j){if(j.aktarildi||!j.baskiVar||["etiket","ekstruder","baski"].indexOf(j.asama)<0)return;
+      /* v288: renk kutusuna «N.AYNISI», «Y.KLİŞE», «17/12 TERMİN», «BÜYÜK BOY» gibi not yazılıyor; mürekkep rengi sanılmasın. Her ölçü kendi rengine kendi kg’siyle eklenir */
+      var C=(typeof icols==="function"?icols(j):[]);(C.length?C:[{kg:kgIs(j),renk:j.renk}]).forEach(function(c,i){var r=String(c.renk||(i===0?j.renk:"")||"").toLocaleUpperCase("tr").replace(/^[NY]\.?\s*(AYN[IİŞS]+[IİŞS]*|KL[İI]ŞE)\s*[-:\/]*\s*/,"").trim();
+        if(!r||/^-+$|TERM[İI]N|\bBOY\b|NUMUNE|AYNI|KL[İI]ŞE|\d/.test(r))r="Renk yazılmamış (numunenin aynısı ya da yeni klişe)";if(+c.kg)B[r]=(B[r]||0)+(+c.kg)})});
     return{G:G,B:B}}
   var stokEsle={HDPE:/HDPE|HIŞIR|HISIR/i,F2:/F2/i,LLDPE:/LLDPE/i,KALSIT:/KALS/i,MDPE:/MDPE|MIDYUM/i,BOREALIS:/BOREAL/i};
   async function hamStok(){var v=(await db.ref("stokKalem").once("value")).val()||{},o={};Object.keys(v).forEach(function(k){var x=v[k];if(!x||!/Hammadde|Granül/i.test(x.kategori||""))return;Object.keys(stokEsle).forEach(function(t){if(stokEsle[t].test(x.ad||""))o[t]=(o[t]||0)+(+(x.mik&&x.mik.kg)||0)})});return o}

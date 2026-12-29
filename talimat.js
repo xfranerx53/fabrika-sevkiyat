@@ -18,6 +18,7 @@
   function fotoHtml(x,y){var f=fl(x,y);return f.length?(y?'<div class="sub" style="margin-top:6px;font-weight:700;color:#16a34a">📷 Yapınca çekilen</div>':"")+'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">'+f.map(function(s,i){return '<div class="fth"><img src="'+s+'" alt="Foto '+(i+1)+'" data-z="'+i+'"'+(y?' data-yf="1"':"")+' data-id="'+esc(x.id)+'" style="height:80px"></div>'}).join("")+'</div>':""}
   function adrHtml(x){if(!x.adres&&!x.haritaUrl)return"";
     return '<div class="sub" style="font-size:15px;color:#334155;margin-top:4px">📍 '+(x.adresAd?'<b>'+esc(x.adresAd)+'</b> · ':"")+esc(x.adres||"")+'</div><button class="btn b7 sm" style="width:auto;margin:4px 0 0" data-a="harita" data-id="'+esc(x.id)+'">🗺️ Harita / Yol tarifi</button>'}
+  var yas=function(x){return Math.floor((Date.now()-x.zaman)/864e5)};
   function kart(x,bitti){
     var b="";
     if(!bitti&&yapabilir(x))b+='<button class="btn b3 sm" style="width:auto;margin:6px 6px 0 0" data-a="yap" data-id="'+esc(x.id)+'">✓ Yaptım</button>';
@@ -27,7 +28,7 @@
     if(silebilir(x))b+='<button class="btn b5 sm" style="width:auto;margin:6px 0 0" data-a="sil" data-id="'+esc(x.id)+'">🗑 Sil</button>';
     return '<div class="item c" style="border-left-color:'+(bitti?"#16a34a":"#f59e0b")+'">'+
       '<b style="font-size:17px;white-space:pre-wrap">'+(bitti?"✓ ":"")+esc(x.metin)+'</b>'+
-      '<div class="sub">yazan: '+esc(x.atayan||"-")+' · '+esc(zm(x.zaman))+'</div>'+adrHtml(x)+fotoHtml(x)+
+      '<div class="sub">yazan: '+esc(x.atayan||"-")+' · '+esc(zm(x.zaman))+(!bitti&&yas(x)>1?' · <b style="color:#dc2626">'+yas(x)+' gündür bekliyor</b>':"")+'</div>'+adrHtml(x)+fotoHtml(x)+
       (bitti?'<div class="sub" style="color:#16a34a;font-weight:700">Yapan: '+esc(x.yapan||"-")+' · '+esc(zm(x.yapilmaZaman))+'</div>'+fotoHtml(x,1):'')+
       (b?'<div>'+b+'</div>':'')+'</div>';
   }
