@@ -986,3 +986,22 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 .plAyn{border:2px solid #7c3aed;background:#f5f3ff;border-radius:12px;padding:0 10px;margin:4px 0 8px}.plAyn summary{min-height:48px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:16px;cursor:pointer;color:#4c1d95}.plAyn summary::after{content:"▼";margin-left:auto;font-size:13px}.plAyn[open] summary::after{content:"▲"}.plAyn summary em{font-style:normal;background:#7c3aed;color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800}.plAyn p{margin:0 0 4px;font-size:14px;color:#475569}.plAyn>.btn{margin:4px 0 10px}
 .plAr{border-top:1px solid #ddd6fe;padding:8px 0}.plAr span{display:block;font-size:16px;cursor:pointer}.plAr small{display:block;font-size:14px;color:#334155}.plAr small.es{color:#b45309;font-weight:700}.plAr small.yn{color:#15803d;font-weight:800;align-self:center}.plAr>div{display:flex;gap:8px;margin-top:6px}.plAr .btn{margin:0;flex:1;min-height:46px;font-size:15px}
 .plV small.ay{color:#6d28d9;font-weight:700}.plC header small.plOp{color:#b45309;font-weight:800}.soY{width:100%;margin:0 0 8px;min-height:56px;font-size:18px}
+/* v286: 👷 kim ne zaman başladı */
+#dTkp{width:min(640px,97vw);max-height:94vh;border:0;border-radius:16px;padding:0;overflow:hidden}
+#dTkp[open]{display:flex;flex-direction:column}
+.tkH{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0f172a;color:#fff;font-size:18px}
+.tkH button{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px;cursor:pointer;width:auto;margin:0}
+.tkT{padding:10px 14px 0}.tkSk{display:flex;gap:6px}.tkSk button{flex:1;border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:9px;font-weight:700;font-size:15px;cursor:pointer;margin:0}.tkSk .on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.tkG{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.tkG button{width:52px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:10px;padding:9px 0;font-size:17px;cursor:pointer;margin:0}.tkG button:disabled{opacity:.3}
+#tkB{padding:4px 14px 16px;overflow:auto;flex:1}
+#tkB h3{margin:14px 0 6px;font-size:16px}#tkB h3 small{display:block;font-weight:600;font-size:14px;color:#475569;margin-top:1px}
+.tkK{border:1px solid #e2e8f0;border-radius:12px;margin-bottom:6px;overflow:hidden}
+.tkR{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;padding:10px 12px;text-align:left;cursor:pointer;color:#0f172a;font:inherit;margin:0}
+.tkN{flex:none;width:12px;height:12px;border-radius:50%;background:#cbd5e1}.tkN.y{background:#16a34a}.tkN.s{background:#f59e0b}.tkN.k{background:#dc2626}
+.tkO{flex:1;min-width:0}.tkO b{font-size:16px}.tkO small{color:#64748b;font-size:14px}.tkO em{display:block;font-style:normal;font-size:14px;color:#334155;overflow-wrap:anywhere}
+.tkS{flex:none;text-align:right}.tkS b{font-size:18px;font-variant-numeric:tabular-nums}.tkS small{display:block;font-size:13px;color:#64748b}.tkS .g{color:#b45309;font-weight:700}
+.tkD{border-top:1px solid #e2e8f0;background:#f8fafc;padding:8px 12px 12px}.tkD>div{display:flex;gap:8px;padding:5px 0;font-size:15px}.tkD time{flex:none;width:44px;font-weight:700;font-variant-numeric:tabular-nums}.tkD i{flex:none;width:20px;font-style:normal}.tkD span{min-width:0;overflow-wrap:anywhere}.tkD span small{display:block;color:#64748b;font-size:14px}.tkD .y{color:#15803d}.tkD .s{color:#92400e}
+.tkNt{font-size:13px;margin-top:12px}
+.tkA>div{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin:8px 0 0}.tkA small{color:#64748b;font-size:14px}.tkA span{display:block;font-size:15px;color:#334155;margin-top:2px}.tkA u{text-decoration:none;color:#b45309;font-weight:700}
+#uTkp{background:#fff;color:#1d4ed8;border:2px solid #1d4ed8;margin:0 0 8px}#uTkp small{display:block;font-weight:600;font-size:13px}
+.tkPn{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:11px 14px;margin:0 0 10px;text-align:left;cursor:pointer;color:#0f172a;font:inherit}.tkPn i{font-style:normal;font-size:24px}.tkPn span{flex:1;min-width:0}.tkPn b{display:block;font-size:16px}.tkPn small{font-size:14px;color:#475569}.tkPn em{font-style:normal;font-size:22px;color:#94a3b8}

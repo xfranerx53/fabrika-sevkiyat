@@ -49,6 +49,7 @@ async function temizle() {
   { const v = (await D.ref("hata").orderByKey().limitToLast(1000).once("value")).val() || {}, up = {}; for (const [k, r] of Object.entries(v)) if (r && TUM_UID.includes(r.u)) { up[k] = null; n.diger++; } if (Object.keys(up).length) await D.ref("hata").update(up); }
   const b = (await D.ref("bildirim").once("value")).val() || {};
   for (const [kn, ic] of Object.entries(b)) for (const [k, r] of Object.entries(ic || {})) if (r && TUM_UID.includes(r.ku)) await sil(`bildirim/${kn}/${k}`, "diger");
+  { const g = (await D.ref("vardiya/gelis").orderByKey().limitToLast(5).once("value")).val() || {}; for (const gn of Object.keys(g)) for (const u of TUM_UID) if (g[gn][u]) { await D.ref(`vardiya/gelis/${gn}/${u}`).remove(); n.diger++; } } /* v286 */
   for (const u of TUM_UID) {
     for (const y of ["kullanicilar/", "oturum/", "bildirimOku/", "vardiya/", "vardiya/geldi/", "vardiya/plan/", "sevkSorumlulari/", "yoneticiListe/", "mesajKutu/", "mailImza/", "bildirim/u_"]) await D.ref(y + u).remove().catch(() => { });
     await admin.auth().deleteUser(u).then(() => n.kul++, () => { });
@@ -242,6 +243,9 @@ try {
   const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
   /* v271: ↩ geri al (başla → geri al → yeniden başla → bitti → geri al) */
+  /* v286: geliş saati kalıcı yazılıyor mu (canlı kural), yönetici «Kim ne zaman başladı»yı açabiliyor mu */
+  { const gl = await poll(async () => { const g = (await D.ref("vardiya/gelis").orderByKey().limitToLast(3).once("value")).val() || {}, z = await get("vardiya/geldi/" + UID.eks + "/z"), x = Object.values(g).map(d => d[UID.eks]).find(Boolean); return x && x.z === z ? x : null; }, 20); ok("Geliş saati kalıcı yazıldı (canlı kural)", !!gl, JSON.stringify(gl)); }
+  { const t = await A.evaluate(async () => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); TKP.ac(); for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 500)); if (document.querySelector("#tkB .tkR,#tkB .err")) break; } const e = document.querySelector("#tkB .err"), n = document.querySelectorAll("#tkB .tkR").length; document.getElementById("dTkp").close(); return { n, e: e && e.innerText }; }); ok("👷 Kim ne zaman başladı açılıyor", t.n > 0 && !t.e, JSON.stringify(t)); }
   ok("Operatörde iş listesi açık (sade ekran yok)", await C.evaluate(() => { const l = document.getElementById("uList"); return !document.getElementById("sade") && !!l && l.offsetHeight > 0; }));
   const ga = () => C.evaluate(() => { const b = document.querySelector("#gaB.on [data-ga]"); if (!b) return false; b.click(); return true; });
   const g1 = await ga(), g1s = await poll(async () => (await get("isEmirleri/" + J.j3 + "/bas/ekstruder")) === null, 8);

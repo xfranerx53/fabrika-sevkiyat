@@ -14,7 +14,7 @@
 (function(){
   var RP;try{RP=firebase.database.Reference.prototype}catch(e){return}
   if(RP.__islem)return;RP.__islem=1;
-  var HARIC=/^(islemler|oturum|bildirim|bildirimOku|denetim|isHareket|hata|ai|aiTaslak|adresOneri|fotoTam|dosyaFoto|dosyaPdf|mikroOzet|cariler|cariBakiye)(\/|$)/;
+  var HARIC=/^(vardiya\/gelis|islemler|oturum|bildirim|bildirimOku|denetim|isHareket|hata|ai|aiTaslak|adresOneri|fotoTam|dosyaFoto|dosyaPdf|mikroOzet|cariler|cariBakiye)(\/|$)/;
   var BUYUK=150000,BILINMEZ="§?";
   var oSet=RP.set,oUpd=RP.update,oRem=RP.remove,oTr=RP.transaction;
   var yolu=function(r){try{var u=r.toString(),b=r.root.toString();return decodeURIComponent(u.slice(b.length)).replace(/^\/+|\/+$/g,"")}catch(e){return ""}};

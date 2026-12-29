@@ -110,7 +110,7 @@
     if(window.ynRozet)ynRozet({kisi:kul?kul.length:0,ozet:dikkat});
     if(!penAcik())return; /* pencere kapalıyken yalnız menüdeki yazı güncellenir */
     var cev=window.otrYon?otrYon.cevrimSay():null,H="",YOL=[];
-    H+='<div id="pnBek"></div>'+(window.VH?VH.html():""); /* v281: iptal, teslim onayı, ürün sorunu ve geciken işler tek listede (beklenen.js) */
+    H+='<div id="pnBek"></div><div id="pnTkp"></div>'+(window.VH?VH.html():""); /* v281: iptal, teslim onayı, ürün sorunu ve geciken işler tek listede (beklenen.js) */
     H+='<div class="pnSs">'+
       kutu({g:"is",n:S.is?isl.length:null,b:"Üretimdeki iş",a:S.is?topKg(isl,isKg)+" kg":""})+
       kutu({g:"sevk",n:ur?ur.length:null,b:"Sevk edilecek",a:ur&&ur.length?topKg(ur)+" kg":"liste boş"})+
@@ -147,7 +147,7 @@
     if(S.is&&isl.length&&trm<isl.length/2)H+='<div class="pnYol gri">ℹ️ Üretimdeki '+isl.length+' işin '+(trm?"yalnız "+trm+" tanesinde":"hiçbirinde")+' termin yazılı'+(trm?"":" değil")+'. Gecikme uyarısı yalnız termini yazılan işlerde çalışır.</div>';
     if(G)H+='<div class="pnBas">Şu an</div><div class="pnGr">'+G+'</div>';
     H+='<div class="pnBas">Yedek ve program durumu</div><div class="pnGr">'+(yedekEski?"":yedekKart())+'<div id="pnMus"></div><div id="pnKur"></div></div>';
-    if(box._h!==H){box._h=H;box.innerHTML=H;if(window.BKL)BKL.ciz();if(window.musteriPanoCiz)musteriPanoCiz($("pnMus"));if(window.kurulumCiz)kurulumCiz($("pnKur"))}
+    if(box._h!==H){box._h=H;box.innerHTML=H;if(window.BKL)BKL.ciz();if(window.TKP)TKP.panoCiz();if(window.musteriPanoCiz)musteriPanoCiz($("pnMus"));if(window.kurulumCiz)kurulumCiz($("pnKur"))}
   }
 
   /* ---------- gezinme ---------- */

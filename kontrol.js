@@ -57,6 +57,9 @@ for (const f of jsler) {
 }
 if (!hatalar.length) iyi("Tüm .js dosyalarında yazım hatası yok (" + jsler.length + " dosya)");
 
+// ---------- v286: yardım kılavuzu sunucuda 60.000 karakterden sonrası kesilir ----------
+{ const u = oku("yardim-kilavuz.txt").length; if (u > 59000) hata("yardim-kilavuz.txt " + u + " karakter: 60.000'den sonrası yardım asistanına gitmiyor, kısaltın"); else iyi("Yardım kılavuzu " + u + " / 60.000 karakter"); }
+
 // ---------- v285: açılış kurtarma + yedek ----------
 {
   const ix = oku("index.html"), ilk = (ix.match(/<script[^>]*src="([^"?]+)/) || [])[1];

@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v281
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v286
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -726,9 +726,9 @@ function ozYaz(o) {
 async function ozGonder(env, yalniz) {
   const gun = trGun(), gb = Date.parse(gun + "T00:00:00+03:00"), J = s => encodeURIComponent(JSON.stringify(s));
   const j = encodeURIComponent(await dbJeton(env)), oku = async (y, q) => { const r = await fetch(DB_URL + "/" + y + ".json?" + (q ? q + "&" : "") + "access_token=" + j); if (!r.ok) throw new Error(y + " okunamadı (" + r.status + ")"); return r.json(); };
-  const [is, ur, dos, tah, msj, kul, otr] = await Promise.all([oku("isEmirleri", "orderBy=" + J("eklenmeTarihi") + "&limitToLast=800"), oku("urunler"), oku("dosyalar", "orderBy=" + J("onayTarihi") + "&startAt=" + gb), oku("tahsilatlar"), oku("mesajKutu"), oku("kullanicilar"), oku("oturum")]);
+  const [is, ur, dos, tah, msj, kul, otr, geldi, V] = await Promise.all([oku("isEmirleri", "orderBy=" + J("eklenmeTarihi") + "&limitToLast=800"), oku("urunler"), oku("dosyalar", "orderBy=" + J("onayTarihi") + "&startAt=" + gb), oku("tahsilatlar"), oku("mesajKutu"), oku("kullanicilar"), oku("oturum"), oku("vardiya/geldi"), vrdOku(env)]);
   const o = ozSay({ is, ur, dos, tah, msj, kul, otr }, gb, gun); if (!yalniz && !o.hareket) return { ok: true, bos: true };
-  const p = gun.split("-"), b = "🌙 Gün özeti · " + p[2] + "." + p[1] + "." + p[0], m = ozYaz(o), key = "ozet-" + gun.replace(/-/g, "") + (yalniz ? "-" + Math.floor(Date.now() / 1000) : "");
+  const p = gun.split("-"), b = "🌙 Gün özeti · " + p[2] + "." + p[1] + "." + p[0], gl = gelYaz({ kul, geldi, ay: V.ay, plan: V.plan }, Date.now(), false), m = ozYaz(o) + (gl ? "\n🙋 Gündüz geliş: " + gl : ""), key = "ozet-" + gun.replace(/-/g, "") + (yalniz ? "-" + Math.floor(Date.now() / 1000) : "");
   await dbIste(env, "bildirim/" + (yalniz ? "u_" + yalniz : "yon") + "/" + key, "PUT", { t: "ozet", b, m, ik: "🌙", git: "pano", k: "Otomatik özet", ku: "sistem", z: { ".sv": "timestamp" } });
   const A = await aboneOku(env), Y = yalniz ? [yalniz] : Object.keys(kul || {}).filter(u => kul[u] && kul[u].onay === true && kul[u].yonetici === true);
   const E = Object.keys(A).filter(e => Y.includes(A[e].uid)); /* v242: konu kapatma kaldırıldı; özet ⚙️ Ayarlar › 🌙 Gün özeti'nden kapatılır */
@@ -751,6 +751,17 @@ async function ozZaman(env) {
    Programın sağlık kontrolünü her sabah Claude yapar, sonucunu ayarlar/sabahKontrol {z, durum:"tamam"|"sorun", metin}'e yazar (yonetim.mjs «sabah-yaz»). */
 /* fabrikanın çalıştığı süre (Cumartesi 08:00 – Pazartesi 08:00 arası sayılmaz; app.js calisMs ile aynı) */
 function isMs(a, b) { let t = Math.max(0, b - a); for (let D = trBas(trIso(a)) - (haftaG(trBas(trIso(a))) % 7 + 1) * GUN_MS; D < b; D += GUN_MS) if (haftaG(D) === 6) { const x = D + 8 * 3600e3, y = x + 48 * 3600e3; t -= Math.max(0, Math.min(b, y) - Math.max(a, x)); } return t; }
+/* v286: «Vardiyaya geldim» saatleri: "Ad 08:10, Ad 08:32 · geldim demeyen: Ad". gece = dün akşam başlayan gece vardiyası, değilse bugünün gündüzü. Vardiyasından 3 saat önceye kadar basan gelmiş sayılır (takip.js / vardiyagel.js ile aynı) */
+function gelYaz(v, simdi, gece) {
+  const D = trBas(trIso(simdi)) - (gece ? GUN_MS : 0), V = [], Y = [];
+  Object.keys(v.kul || {}).forEach(u => {
+    const k = v.kul[u]; if (!k || k.onay !== true || k.yonetici === true || !URE_ROL.includes(k.rol)) return;
+    const w = vrdGun((v.plan || {})[u], v.ay, D); if (!w || (w.b >= 1020 || w.b < 300) !== gece) return;
+    const b0 = D + w.b * 60e3, z = +((v.geldi || {})[u] || {}).z || 0, ad = String(k.ad || "?").split(/\s+/)[0]; if (simdi < b0 + 20 * 60e3) return;
+    if (z >= b0 - 3 * 3600e3 && z < b0 + 16 * 3600e3) V.push([z, ad + " " + new Date(z + 3 * 3600e3).toISOString().slice(11, 16)]); else Y.push(ad);
+  });
+  return [V.sort((a, b) => a[0] - b[0]).map(x => x[1]).join(", "), Y.length ? "geldim demeyen: " + Y.join(", ") : ""].filter(Boolean).join(" · ");
+}
 const SA_AS = { etiket: "Etiket", ekstruder: "Ekstruder", baski: "Matbaa", kesim: "Kesim", depo: "Depo" };
 function saYaz(v, simdi) {
   const gun = trIso(simdi), D = trBas(gun), g = haftaG(D), L = o => Object.values(o || {}).filter(x => x && typeof x === "object"), s = [], ilk = u => String(((v.kul || {})[u] || {}).ad || "?").split(/\s+/)[0];
@@ -760,9 +771,8 @@ function saYaz(v, simdi) {
   /* takılan: teslim tarihi geçmiş ya da 5 iş günüdür aynı bölümde kıpırdamamış (o an çalışan sayılmaz) */
   const T = A.map(([id, e]) => { const c = e.bas && e.bas[e.asama], z = Math.max(+e.asamaT || 0, +e.eklenmeTarihi || 0, ...L(e.log).map(l => +l.zaman || 0)); return { id, no: e.no, as: e.asama, gn: Math.floor(isMs(z, simdi) / GUN_MS), gc: /^\d{4}-\d\d-\d\d$/.test(e.termin || "") && e.termin < gun, c: !!(c && c.uid) }; }).filter(x => !x.c && (x.gc || x.gn >= 5)).sort((a, b) => (b.gc ? 1 : 0) - (a.gc ? 1 : 0) || b.gn - a.gn), Y = {}; A.forEach(([, e]) => { Y[e.asama] = (Y[e.asama] || 0) + 1; });
   const cok = Object.keys(Y).sort((a, b) => Y[b] - Y[a])[0]; if (T.length || cok) s.push("⏳ Takılan: " + (T.length ? T.length + " iş (" + T.slice(0, 3).map(x => x.no + (x.gc ? " teslim günü geçti" : " " + x.gn + " gün")).join(", ") + ")" : "yok") + (cok ? " · en çok iş: " + SA_AS[cok] + " (" + Y[cok] + ")" : ""));
-  /* gündüz vardiyası başladı ama «Vardiyaya geldim» demeyen üretim çalışanı */
-  const yk = Object.keys(v.kul || {}).filter(u => { const k = v.kul[u]; if (!k || k.onay !== true || k.yonetici === true || !URE_ROL.includes(k.rol)) return false; const w = vrdGun((v.plan || {})[u], v.ay, D); if (!w || w.b >= 1020 || w.b < 300) return false; const b0 = D + w.b * 60e3; return simdi > b0 + 20 * 60e3 && !(+((v.geldi || {})[u] || {}).z >= b0 - 2 * 3600e3); });
-  if (yk.length) s.push("🙋 «Vardiyaya geldim» demeyen: " + yk.map(ilk).join(", "));
+  /* v286: dün gece ve bu sabah kim kaçta «Vardiyaya geldim» dedi, kim demedi */
+  { const a = gelYaz(v, simdi, true), b = gelYaz(v, simdi, false); if (a) s.push("🌙 Dün gece geliş: " + a); if (b) s.push("🙋 Bu sabah geliş: " + b); }
   const M = {}; Object.values(v.msj || {}).forEach(k => Object.keys(k || {}).forEach(a => { if (k[a] && k[a].tur === "ariza" && k[a].durum === "acik") M[a] = 1; }));
   const n = [[A.filter(([id, e]) => e.iptalIst && !sus("ipt_" + id)).length, "iptal isteği"], [Object.keys(v.ur || {}).filter(id => v.ur[id] && v.ur[id].durum === "sevk_edildi" && !sus("tes_" + id)).length, "teslim onayı"], [Object.keys(M).filter(a => !sus("arz_" + a)).length, "arıza"], [A.filter(([, e]) => e.sorun && e.sorun.s && !sus("urs_" + e.sorun.s)).length, "ürün sorunu"], [T.filter(x => !sus("gec_" + x.id)).length, "geciken iş"]].filter(x => x[0]);
   s.push("📋 Sizden beklenen: " + (n.map(x => x[0] + " " + x[1]).join(" · ") || "yok"));

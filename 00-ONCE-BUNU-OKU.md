@@ -28,8 +28,9 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (28.12.2026, v285)
+## Şu anki durum (29.12.2026, v286)
 - **SADE EKRAN DENENDİ, OLMADI (sahip, 28.12.2026):** v271'deki tek işlik operatör ekranını sahip «bu olmadı, tamamen herkesten kaldır» dedi, v274'te kaldırıldı. YENİDEN YAPMA; operatör ekranı v270'teki hâlidir. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` (geri.js) ile geri alınabilir olmalı.
+- **👷 TAKİP TEK EKRANDA (v286, sahibin isteği 29.12.2026):** kişi takibi gerektiren her yeni şey `takip.js` (`TKP`) dökümüne satır olarak eklenir; ayrı takip ekranı açma, çalışana fazladan düğme koyma. Geliş saati `vardiya/gelis/{gün}/{uid}` (ilk basış kalır).
 - **SEÇİM KURALI (sahip, 28.12.2026):** tik / seçim konan her düğmeye ikinci dokunuş seçimi kaldırır (zorunluysa göndermeden önce sorulur).
 - **📋 SİZDEN BEKLENENLER (v281, sahibin isteği 28.12.2026):** yöneticiden cevap bekleyen her yeni şey `beklenen.js` listesine girer (tek dokunuşla cevap + ↩ Geri al); ana menüye ya da panele AYRI şerit/kart ekleme. Yöneticinin verdiği her karar `BKL.yaz(...)` ile kaydedilir (öteki yöneticiler kimin cevapladığını görür).
 - **MAKİNE SEÇİMİ OTOMATİKLEŞTİRİLMEYECEK (sahip, 28.12.2026):** makineyi operatör seçer, iş emrindeki seçim de olduğu gibi kalır; aynı ürün farklı makinede kesilebiliyor (torba kulplu makinede, el geçme Esmak'ta…). İleride genel kayıttan hangi ürünün nereye gittiği doğrulandıktan sonra konuşulacak.

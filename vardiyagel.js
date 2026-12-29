@@ -27,6 +27,12 @@
   const sorMu=()=>{const K=kalan();return K.length>0&&(vr()==="kesim"||new Set(K.map(j=>MK.isMak(j,vr())||j.id)).size>1||aday().length!==K.length)};
   /* bu yazımla birlikte «geldi» de işlenir (▶ Başladım diyen zaten gelmiştir) */
   function isaretle(up){if(vr()&&!geldiMi())up["vardiya/geldi/"+user.uid]={z:TS(),k:String(rec.ad||"?").slice(0,100)}}
+  /* v286: 👷 geliş saatinin kalıcı kaydı: vardiya/gelis/{vardiyanın başladığı gün}/{uid} {z,k,p}. «geldi» sunucuya işlendikten sonra AYRI yazılır (işi durdurmasın); o günün İLK basışı kalır. takip.js okur */
+  let gzT=null,gzY="",gzS=null;
+  function gunu(z){const p=window.VP&&VP.benim&&VP.benim(),d0=new Date(z);let en=null;if(p)for(const i of[-1,0,1]){const D=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i),v=VP.gun(p,D);if(!v)continue;const pb=+new Date(D.getFullYear(),D.getMonth(),D.getDate(),0,v.b),pt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()+(v.t<=v.b?1:0),0,v.t);if(z>=pb-4*SA&&z<pt&&(!en||Math.abs(z-pb)<Math.abs(z-en.p)))en={D,p:pb}}
+    const D=en?en.D:new Date(z-5*SA),q=n=>String(n).padStart(2,"0");return{g:D.getFullYear()+"-"+q(D.getMonth()+1)+"-"+q(D.getDate()),p:en&&en.p}}
+  function gelisSonra(){clearTimeout(gzT);gzT=setTimeout(async()=>{const u=kim,z=G&&+G.z;if(!u||window.KISI||!(z>0)||Date.now()-z>20*SA||gzY===u+z||!window.VP||!VP.hazir()||window.bagDurum&&!bagDurum().bagli)return;
+    try{const x=gunu(z),r=db.ref("vardiya/gelis/"+x.g+"/"+u),s=await r.once("value");if(kim!==u||!G||+G.z!==z)return;gzY=u+z;if(s.exists())return;const o={z,k:String(rec.ad||"?").slice(0,100)};if(x.p)o.p=x.p;await r.set(o);gzS={r,z}}catch(e){gzY=""}},4000)}
   async function al(L,as,KP,mks){as=as||vr();KP=KP||[];if(mesgul)return;mesgul=true;
     try{const up={},Y=[],eskiG=G||null,once=!geldiMi();
       for(const j of L){const b=calisiyorMu(j,as);if(!b)continue;const t=await taze("isEmirleri/"+j.id+"/bas/"+as);if(t===null||t&&t.uid===user.uid||t&&+t.z!==+b.z)continue;
@@ -41,7 +47,7 @@
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ciz()}}
   async function geri(){if(!SON||mesgul)return;mesgul=true;
     try{const up={};for(const x of SON.L){const t=await taze("isEmirleri/"+x.id+"/bas/"+x.as);if(x.kapali?t!==null&&t!==undefined:!t||t.uid!==user.uid)continue;up["isEmirleri/"+x.id+"/bas/"+x.as]=x.eski;if(x.seg)up[x.seg]=null;hrkEk(up,x.id,{tur:x.kapali?"vazgec":"devralx"})}
-      if(SON.g!==undefined)up["vardiya/geldi/"+user.uid]=SON.g;if(Object.keys(up).length)await yazG(db.ref().update(up));SON=null;toast("↩ Geri alındı")}
+      if(SON.g!==undefined){up["vardiya/geldi/"+user.uid]=SON.g;clearTimeout(gzT)}if(Object.keys(up).length)await yazG(db.ref().update(up));if(SON.g!==undefined&&gzS&&Date.now()-gzS.z<15*6e4){gzS.r.remove().catch(()=>{});gzS=null}SON=null;toast("↩ Geri alındı")}
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;ciz()}}
 
   /* ---------- 1) hangi makinedesiniz? → 2) kalan makineler ne durumda? ---------- */
@@ -72,7 +78,7 @@
     if(k==="geri")return void geri();if(k==="kart"){const j=isBulId(b.dataset.id);if(j)al([j],b.dataset.t||(calisiyorMu(j)?j.asama:vr()));return}
     sorMu()?secAc():al(aday())},true);
   function dinle(){const u=typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&window.MK&&vr()?user.uid:null;
-    if(u!==kim){if(ref){ref.off();ref=null}kim=u;G=undefined;SON=null;if(u){ref=db.ref("vardiya/geldi/"+u);ref.on("value",s=>{G=s.val()||null;ciz()},()=>{G=undefined})}}ciz()}
+    if(u!==kim){if(ref){ref.off();ref=null}kim=u;G=undefined;SON=null;clearTimeout(gzT);if(u){ref=db.ref("vardiya/geldi/"+u);ref.on("value",s=>{G=s.val()||null;ciz();gelisSonra()},()=>{G=undefined})}}ciz()}
   window.VG={isaretle,ciz,aday,geldiMi,basladi};
   (window.menuIs=window.menuIs||[]).push(dinle);setInterval(dinle,3000);
 })();
