@@ -1,5 +1,5 @@
-const CACHE = 'fabrika-v292';
-const V = '?v=292';
+const CACHE = 'fabrika-v293';
+const V = '?v=293';
 const STOK = 'stok-resim-1';
 const LIB = 'lib-1'; // v268: Firebase dosyaları (lib/, sürüm numarası adında) bir kez iner, telefonda kalır
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
