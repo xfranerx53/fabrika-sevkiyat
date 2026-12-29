@@ -1689,6 +1689,9 @@
         "haftalik": {
           ".validate": "newData.isBoolean()"
         },
+        "gelHat": {
+          ".validate": "newData.isBoolean()"
+        },
         "engec": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 720"
         },
