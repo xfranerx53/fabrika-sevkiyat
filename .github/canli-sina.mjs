@@ -310,6 +310,9 @@ try {
   if (MOD !== "sofor") {
   const C = globalThis.C_;
   /* ===== D) ❓ YARDIM ASİSTANI (gerçek sunucu + yapay zekâ; Türkçe) ===== */
+  /* v287: 📖 Nasıl? › 📘 Kılavuz canlıda yükleniyor mu (kilavuz.js sonradan yüklenir) */
+  await C.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); rehberAc(); const b = document.querySelector('#dReh [data-rs="kv"]'); if (b) b.click(); return 1; });
+  { const kv = await poll(() => C.evaluate(() => { const k = document.querySelectorAll("#dReh .kvK").length; return k > 8 ? k : null; }), 20); ok("📘 Bölüm kılavuzu açılıyor", !!kv, String(kv)); await C.evaluate(() => { document.getElementById("dReh").close(); return 1; }); }
   log("— D) Yardım asistanı —");
   for (const u of ["https://bildirim.magambalaj.com", "https://mag-bildirim.xfranerxx.workers.dev"]) { const r = await fetch(u + "/sifre-unuttum", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ k: "zz.olmayan" }) }).then(x => x.json(), e => ({ hata: e.message })); ok("«Şifremi unuttum» ucu cevap veriyor (" + new URL(u).hostname.split(".")[0] + ")", r && r.ok === true, JSON.stringify(r)); }
   const ham = await C.evaluate(async () => { try { const u = String((await firebase.database().ref("ayarlar/push/url").once("value")).val() || "").replace(/\/+$/, ""); const t = await firebase.auth().currentUser.getIdToken();
@@ -319,7 +322,7 @@ try {
     await C.evaluate(d => { localStorage.removeItem("yardimGecmis_" + firebase.auth().currentUser.uid); return 1; }, dl);
     await C.evaluate(q => { yardimAc(); document.getElementById("ydS").value = q; document.getElementById("ydOk").click(); return 1; }, soru);
     const cev = await poll(() => C.evaluate(() => { const b = [...document.querySelectorAll("#ydL [data-noi18n]")]; return b.length >= 2 && !/⏳/.test(document.getElementById("ydL").innerText) ? b[b.length - 1].innerText : null; }), 45);
-    const yedek = cev && /(لا يستطيع المساعد|Asistan şu an cevap veremiyor)/.test(cev);
+    const yedek = cev && /(لا يستطيع المساعد|Asistan şu an cevap veremiyor|Cevap gecikti)/.test(cev);
     ok(`Yardım asistanı cevap verdi (${dl})`, !!cev && !yedek && harf.test(cev), String(cev || "cevap yok").slice(0, 160));
     log(`   ${dl}: ${String(cev || "").replace(/\s+/g, " ").slice(0, 220)}`);
     await C.evaluate(() => { document.getElementById("dYardim").close(); return 1; });
