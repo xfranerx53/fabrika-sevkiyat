@@ -44,7 +44,7 @@
       (x.yon?'<div style="margin:2px 0 8px"><button type="button" class="btn b7 sm" data-ydy="'+i+'" style="width:auto;margin:0;padding:7px 12px">✉️ Yönetime sor</button></div>':'')}
   function ciz(){var L=el("ydL");if(!L)return;var h='';
     if(!KONUS.length){var o=(ONER[R().rol]||[]).concat(GENEL);
-      h+='<div style="color:#475569;margin-bottom:8px">Programla ilgili her şeyi sorabilirsiniz. Örnek sorular:</div>'+(window.rehberAc?'<button type="button" class="btn b7 sm" id="ydReh" style="display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px;font-size:16px">📖 Kısa anlatım: benim işim bu programda nasıl yapılır?</button>':"")+o.map(function(s){return'<button type="button" class="btn b6 sm" data-ydo="'+e(s)+'" style="display:block;width:100%;text-align:start;margin:0 0 6px;padding:9px 10px;font-size:15px">'+e(s)+'</button>'}).join("")}
+      h+='<div style="color:#475569;margin-bottom:8px">Programla ilgili her şeyi sorabilirsiniz. Örnek sorular:</div>'+(window.rehberAc?'<button type="button" class="btn b7 sm" id="ydReh" style="display:block;width:100%;text-align:start;margin:0 0 8px;padding:10px;font-size:16px">📖 Kullanım kılavuzu: benim işim bu programda nasıl yapılır?</button>':"")+o.map(function(s){return'<button type="button" class="btn b6 sm" data-ydo="'+e(s)+'" style="display:block;width:100%;text-align:start;margin:0 0 6px;padding:9px 10px;font-size:15px">'+e(s)+'</button>'}).join("")}
     h+=KONUS.map(balon).join("");if(mesgul)h+='<div style="color:#667085;margin:6px 0">⏳ Cevap hazırlanıyor…</div>';
     L.innerHTML=h;L.scrollTop=L.scrollHeight;
     var rh=el("ydReh");if(rh)rh.onclick=function(){el("dYardim").close();rehberAc()};
@@ -54,11 +54,11 @@
     var gec=KONUS.slice(-6).map(function(x){return{r:x.r,t:x.t}});KONUS.push({r:"user",t:s});mesgul=true;ciz();
     var cev=null,hata="";
     try{var u=await sunucu();if(!u)throw new Error("sunucu adresi yok");var t=await firebase.auth().currentUser.getIdToken();
-      var b=baglam(),r=await sunucuIste("/yardim",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(Object.assign({soru:s,dil:dil(),gecmis:gec},b))});
-      cev=await r.json().catch(function(){return null});if(!cev)throw new Error("sunucu cevabı okunamadı ("+r.status+")")}catch(er){hata=String(er&&er.message||er)}
+      var b=baglam(),ks=new AbortController(),kz=setTimeout(function(){ks.abort()},4e4),r=await sunucuIste("/yardim",{signal:ks.signal,method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(Object.assign({soru:s,dil:dil(),gecmis:gec},b))});
+      cev=await r.json().catch(function(){return null});clearTimeout(kz);if(!cev)throw new Error("sunucu cevabı okunamadı ("+r.status+")")}catch(er){hata=er&&er.name==="AbortError"?"zaman aşımı (40 sn)":String(er&&er.message||er)} /* v287: sunucu susarsa pencere «Cevap hazırlanıyor»da kilitli kalmaz */
     mesgul=false;
     if(cev&&cev.ok){KONUS.push({r:"model",t:cev.cevap,yon:!!cev.yonetim})}
-    else{var m=cev&&cev.hata==="kota"?T("Bugün çok soru soruldu; asistan yarın yine cevap verir. Sorunuzu yönetime gönderebilirsiniz."):T("Asistan şu an cevap veremiyor (internet ya da sunucu). Sorunuzu yönetime gönderebilirsiniz.");
+    else{var m=cev&&cev.hata==="kota"?T("Bugün çok soru soruldu; asistan yarın yine cevap verir. Sorunuzu yönetime gönderebilirsiniz."):/zaman aşımı/.test(hata)?T("Cevap gecikti. Soruyu yeniden sorun, olmazsa yönetime gönderin."):T("Asistan şu an cevap veremiyor (internet ya da sunucu). Sorunuzu yönetime gönderebilirsiniz.");
       KONUS.push({r:"model",t:m,yon:true,hata:hata||(cev&&cev.hata)||""})}
     kaydet();ciz();
     try{db.ref("yardimSoru").push({uid:me(),k:String(R().ad||"?").slice(0,100),rol:String(R().rol||"").slice(0,40),dil:dil(),soru:s.slice(0,600),cevap:String((cev&&cev.cevap)||("HATA: "+(hata||(cev&&cev.hata)||""))).slice(0,1500),z:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}catch(x){}}

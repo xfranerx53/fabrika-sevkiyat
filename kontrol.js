@@ -60,6 +60,23 @@ if (!hatalar.length) iyi("Tüm .js dosyalarında yazım hatası yok (" + jsler.l
 // ---------- v286: yardım kılavuzu sunucuda 60.000 karakterden sonrası kesilir ----------
 { const u = oku("yardim-kilavuz.txt").length; if (u > 59000) hata("yardim-kilavuz.txt " + u + " karakter: 60.000'den sonrası yardım asistanına gitmiyor, kısaltın"); else iyi("Yardım kılavuzu " + u + " / 60.000 karakter"); }
 
+// ---------- v287: 📘 bölüm kılavuzu («Nasıl?» penceresi) programla aynı mı ----------
+// Sahibin isteği (29.12.2026): «her eklemede burası da güncellensin». kilavuz.js'teki «gozden» bu sürüm değilse ya da kılavuzda adı geçen bir düğme programda yoksa yayın durur.
+{
+  global.window = {};
+  try { require("./kilavuz.js"); } catch (e) { hata("kilavuz.js çalışmıyor: " + e.message); }
+  const KL = global.window.KILAVUZ, sur = +(oku("sw.js").match(/fabrika-v(\d+)/) || [])[1];
+  if (KL) {
+    if (KL.gozden !== sur) hata("KILAVUZ: bu sürümde (v" + sur + ") değişenler kilavuz.js'e işlendi mi? Bakıp «gozden» sayısını " + sur + ", tarihi bugün yapın (şu an v" + KL.gozden + ")");
+    const sd = (x) => x.toLocaleLowerCase("tr").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\\?['’]/g, "'").replace(/[^a-zçğıöşü0-9&/%,.'()-]+/gi, " ").trim();
+    const kay = " " + sd(jsler.filter((f) => !["kilavuz.js", "rehber.js", "kontrol.js", "test-fakefb.js"].includes(f)).map(oku).join("\n") + oku("index.html")) + " ";
+    const yaz = JSON.stringify(KL.R), etk = [...new Set([...yaz.matchAll(/«([^»]+)»/g)].map((m) => m[1]))], yokK = etk.filter((x) => sd(x) && !kay.includes(sd(x)));
+    if (yokK.length) hata("KILAVUZ: programda bulunmayan düğme / yazı: " + yokK.map((x) => "«" + x + "»").join(", "));
+    const rolE = [...oku("app.js").matchAll(/^  "([^"]+)": *\{mod:/gm)].map((m) => m[1]).filter((r) => !KL.R[r]); if (rolE.length) hata("KILAVUZ: şu rolün kılavuzu yok: " + rolE.join(", "));
+    if (KL.gozden === sur && !yokK.length && !rolE.length) iyi("📘 Bölüm kılavuzu güncel (v" + KL.gozden + ", " + Object.keys(KL.R).length + " görev, " + etk.length + " düğme adı programla aynı)");
+  }
+}
+
 // ---------- v285: açılış kurtarma + yedek ----------
 {
   const ix = oku("index.html"), ilk = (ix.match(/<script[^>]*src="([^"?]+)/) || [])[1];
