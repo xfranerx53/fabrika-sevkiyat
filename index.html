@@ -75,7 +75,8 @@
     <h2>MAG AMBALAJ</h2>
     <p>Hoş geldiniz, <b id="menuAd"></b><br>Girmek istediğiniz bölümü seçin</p>
     <button class="menuBtn hide" style="background:#1e293b" id="mPano" type="button"><span class="ic">🛡️</span><div>YÖNETİCİ PANELİ<small id="mPanoS">Günün özeti, kullanıcılar, yedekleme</small></div></button>
-    <button class="menuBtn" style="background:#c82333" data-go="is"><span class="ic">📋</span><div>İŞ EMİRLERİ &amp; ETİKET<small>Yeni iş emri, etiket hazırlama</small></div></button>
+    <button class="menuBtn" style="background:#c82333" data-go="is"><span class="ic">📋</span><div>İŞ EMİRLERİ<small>Yeni iş emri aç, açık işler</small></div></button>
+    <button class="menuBtn" style="background:#be185d" data-go="etiket"><span class="ic">🏷️</span><div>ETİKET<small>Etiketi yapılacak ve yapılmış işler</small></div></button>
     <button class="menuBtn" style="background:#b45309" data-go="uretim"><span class="ic">🏭</span><div>ÜRETİM<small>Ekstruder, baskı, kesim, depo, biten</small></div></button>
     <button class="menuBtn" style="background:#ff9f1c" data-go="sevk"><span class="ic">🚚</span><div>SEVKİYAT<small>Hazır ürünler, sevk listesi, adresler</small></div></button>
     <button class="menuBtn hide" style="background:#0e7490" data-go="dos"><span class="ic">📁</span><div>DOSYALAR<small>Onaylanan sevkler, tamamlanan talimat ve tahsilatlar</small></div></button>
@@ -247,11 +248,16 @@
     <div id="iAna">
     <button class="btn b2 big" style="margin:0 0 10px" id="iAdd">＋ Yeni iş emri aç</button>
     <button class="btn b6" style="margin:0 0 10px" id="iMusF">📤 Müşteriye sipariş fişi gönder</button>
-    <button class="btn b7 hide" id="etNew" type="button" style="margin:0 0 10px">🏷️ Yeni etiket oluştur (iş emri olmadan)</button>
     <input id="iq" placeholder="🔍 Seri no, müşteri, stok adı ara..." style="margin-bottom:8px">
     <div class="tabs stabs" id="iTabs"></div>
     <div id="iList"></div>
     </div>
+  </div>
+  <div id="pEt" class="hide">
+    <input id="eq" type="search" placeholder="🔍 Seri no, müşteri, ürün, ölçü ara..." style="margin-bottom:8px">
+    <div class="tabs stabs iki" id="eTabs"></div>
+    <div id="eList"></div>
+    <button class="btn b6" id="etNew" type="button" style="margin:14px 0 10px">🏷️ İş emri olmadan etiket bas</button>
   </div>
   <div id="pDos" class="hide">
   <div id="vDos">
@@ -904,13 +910,6 @@
   <div id="lbGl"></div>
   <button class="btn b6" id="lbGx" type="button">Kapat</button>
 </dialog>
-<dialog id="lbWarn">
-  <h3 style="margin-bottom:8px">⚠️ Etiket yapılmadı</h3>
-  <p id="lbWT" style="font-size:17px;margin-bottom:12px"></p>
-  <button class="btn b7" id="lbWY" type="button" style="padding:14px;font-size:18px">🏷️ Etiket yap</button>
-  <button class="btn b2" id="lbWS" type="button">Etiketsiz devam et → Ekstruder</button>
-  <button class="btn b6" id="lbWX" type="button">Vazgeç</button>
-</dialog>
 <div id="lprn"></div>
 <script src="etkyazici.js?v=293"></script>
 <script src="etiket.js?v=293"></script>
@@ -940,6 +939,7 @@
 <script src="sipmail.js?v=293"></script>
 <script src="parcala.js?v=293"></script>
 <script src="toplu.js?v=293"></script>
+<script src="etiketbol.js?v=293"></script>
 <script src="sayim.js?v=293"></script>
 <script src="kolay.js?v=293"></script>
 <script src="kalici.js?v=293"></script>

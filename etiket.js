@@ -227,7 +227,8 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
         var e=live(),up={},sv=(e&&e.etiket)||{},n=nCol(e),done=0;
         L.forEach(function(x){up["etiket/k"+x.i]={isAdi:x.isAdi,urun:x.urun,ebat:x.ebat,kg:x.kg,adet:x.adet,tasarim:tsr(c),kim:ad(),zaman:firebase.database.ServerValue.TIMESTAMP}});
         for(var i=0;i<n;i++)if(sv["k"+i]||L.some(function(x){return x.i===i}))done++;
-        up.etiketYapildi=done>=n;up.etiketsiz=null;
+        var once=!!e&&e.etiketYapildi===true;up.etiketYapildi=once||done>=n;up.etiketsiz=null;
+        if(!once&&done>=n)up["log/etiket"]={kg:null,kim:ad(),zaman:firebase.database.ServerValue.TIMESTAMP}; /* v294: etiketin yapıldığı an */
         db.ref("isEmirleri/"+cur.id).update(up).catch(function(er){toast(errText(er))});
         hrkYaz(cur.id,{tur:"etiket",adet:L.length}).catch(function(){});
         L.forEach(function(x){var gid=gzk(Object.assign({},x,{tip:c.sm?"kucuk":"buyuk",mag:c.mag?1:0}));if(gGiz)delete gGiz[gid];db.ref("etiketGizli/"+gid).remove().catch(function(){})});
@@ -396,29 +397,13 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   (function(){var d=g("lbGet"),dn=false,out=function(ev){var r=d.getBoundingClientRect();return ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom};
     d.addEventListener("pointerdown",function(ev){dn=ev.target===d&&out(ev)});d.addEventListener("click",function(ev){if(dn&&ev.target===d&&out(ev))d.close();dn=false})})();
 
-  /* ---- ETİKET → EKSTRUDER geçişi ---- */
-  var wE=null;
-  /* Etiket aşaması tamamlandı kaydı (bildirim için); kural henüz yayınlanmadıysa sessizce atlanır */
-  function etLog(id){try{db.ref("isEmirleri/"+id+"/log/etiket").set({kg:null,kim:ad(),zaman:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}catch(x){}}
-  window.etiketIleri=function(e){
-    if(e.etiketYapildi){if(!confirm(e.no+" ("+(e.musteri||"-")+")\nETİKET → EKSTRUDER aşamasına geçirilsin mi?"))return;var u1={};u1["isEmirleri/"+e.id+"/asama"]="ekstruder";hrkEk(u1,e.id,{tur:"ileri",kimden:"etiket",kime:"ekstruder"});db.ref().update(u1).then(function(){etLog(e.id)}).catch(function(er){toast(errText(er))});return}
-    wE=e;var C=cols(e),sv=e.etiket||{},eks=[];
-    for(var i=0;i<nCol(e);i++)if(!sv["k"+i]){var x=C[i]||{};eks.push([i+1+".",x.en,x.boy].filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!==""}).join(" "))}
-    g("lbWT").textContent="Bu iş emri için etiket yapılmadı"+(eks.length?" ("+eks.join(", ")+" sütun)":"")+". Etiket yapmadan Ekstruder'e geçmek istiyor musunuz?";
-    g("lbWarn").showModal();
-  };
-  g("lbWY").onclick=function(){g("lbWarn").close();if(wE)window.etiketAc(wE)};
-  g("lbWX").onclick=function(){g("lbWarn").close()};
+  /* v294: etiket artık bekleten bir aşama değil (etiketbol.js). Yalnız eski sürümle açılıp «etiket»te kalmış iş için: doğrudan ekstrudere gönderir */
+  window.etiketIleri=function(e){var u1={};u1["isEmirleri/"+e.id+"/asama"]="ekstruder";hrkEk(u1,e.id,{tur:"ileri",kimden:"etiket",kime:"ekstruder"});db.ref().update(u1).then(function(){toast("✓ "+e.no+" ekstrudere gönderildi")}).catch(function(er){toast(errText(er))})};
   /* Dışarı dokununca kapat */
-  ["iDlg","lbDlg","lbWarn"].forEach(function(id){
+  ["iDlg","lbDlg"].forEach(function(id){
     var d=document.getElementById(id);if(!d)return;var dn=false;
     var out=function(ev){var r=d.getBoundingClientRect();return ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom};
     d.addEventListener("pointerdown",function(ev){dn=ev.target===d&&out(ev)});
     d.addEventListener("click",function(ev){if(dn&&ev.target===d&&out(ev))d.close();dn=false});
   });
-  g("lbWS").onclick=function(){
-    g("lbWarn").close();if(!wE)return;
-    var u2={};u2["isEmirleri/"+wE.id+"/asama"]="ekstruder";u2["isEmirleri/"+wE.id+"/etiketsiz"]=true;hrkEk(u2,wE.id,{tur:"etiketsiz",kimden:"etiket",kime:"ekstruder"});
-    db.ref().update(u2).then(function(){etLog(wE.id)}).catch(function(er){toast(errText(er))});
-  };
 })();

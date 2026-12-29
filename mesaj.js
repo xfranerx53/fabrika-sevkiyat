@@ -10,7 +10,7 @@
          girişte yazar, çalışanlar mesajın kime gideceğini buradan bilir. Bildirim: bildirim.js bil() t:"mesaj", git:"msj", r:key. */
 (function(){
   var GIT=[["","— Bağlantı yok —"],["sev:hazir","🚚 Sevkiyat · Hazır ürünler"],["sev:sevk_edilecek","🚚 Sevkiyat · Sevk edilecekler"],["sev:sevk_edildi","🚚 Sevkiyat · Sevk edilenler"],
-    ["rota:isuzu","🗺 Isuzu Kamyon rotası"],["rota:ford","🗺 Ford Minibüs rotası"],["isno","📄 Belirli bir iş emri (numara yazın)"],["is","📋 İş emirleri & etiket"],["uretim","🏭 Üretim"],
+    ["rota:isuzu","🗺 Isuzu Kamyon rotası"],["rota:ford","🗺 Ford Minibüs rotası"],["isno","📄 Belirli bir iş emri (numara yazın)"],["is","📋 İş emirleri"],["uretim","🏭 Üretim"],
     ["stok","📦 Stok & sipariş"],["sip","🛒 Siparişler"],["granul","♻️ Granül"],["dos","📁 Dosyalar"],["tal","📋 Talimatlar"],["tah","💰 Tahsilat"],["rap","📊 Raporlar"],["yz","🤖 Yapay zekâ (iş sırası)"],["hes","⚙️ Ayarlar"],["url","🌐 Web adresi (link yapıştırın)"]];
   var GAD={};GIT.forEach(function(x){GAD[x[0]]=x[1]});
   /* makineler: fotoğraflar makine/ klasöründe (sahibin masaüstündeki magfabfoto'dan küçültüldü) */

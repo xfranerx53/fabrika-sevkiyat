@@ -16,7 +16,8 @@
     const y=yRol()||{asama:[]},I={};
     if(isVeriGor())await Promise.all(["etiket","ekstruder","baski","kesim","depo"].map(a=>db.ref("isEmirleri").orderByChild("asama").equalTo(a).once("value").then(s=>{const v=s.val()||{};I[a]=Object.keys(v).map(k=>v[k]).filter(e=>e&&!e.aktarildi)}).catch(()=>{I[a]=[]})));
     const n=a=>(I[a]||[]).length;
-    if(modGor("is"))yaz("is",n("etiket")?n("etiket")+" iş etiket bekliyor":"Bekleyen etiket yok",asamaYap("etiket")?n("etiket"):0);
+    const HP=Object.keys(I).reduce((L,a)=>L.concat(I[a]),[]);if(modGor("is"))yaz("is",HP.length?"Yeni iş emri aç · "+HP.length+" açık iş":"Yeni iş emri aç",0);
+    if(modGor("etiket")&&window.ETB){const b=HP.filter(ETB.bekler).length,c=HP.filter(ETB.acil).length;yaz("etiket",b?b+" işin etiketi yapılmadı"+(c?" · "+c+" tanesi kesimde / depoda":""):"Etiketi bekleyen iş yok",b)}
     if(modGor("uretim")){const ac=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+n(a),0),gec=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+(I[a]||[]).filter(e=>terminGun(e)>0).length,0);
       yaz("uretim",n("depo")&&asamaYap("depo")?n("depo")+" iş depoya giriş bekliyor"+(gec?" · "+gec+" geciken":""):ac+" açık iş"+(gec?" · "+gec+" geciken":""),asamaYap("depo")?n("depo"):gec)}
     if(stokTam()){const s=(await db.ref("siparisler").orderByChild("eklenmeTarihi").limitToLast(200).once("value").catch(()=>null)),v=s&&s.val()||{},b=Object.keys(v).filter(k=>v[k]&&v[k].durum==="bekliyor").length;yaz("stok",b?b+" sipariş yolda":"",0)}
