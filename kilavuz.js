@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=290,tarih="29.12.2026";
+const gozden=291,tarih="29.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -24,11 +24,11 @@ const BOL={
   ekstruder:{ad:"Ekstruder",o:"en",makine:"ekstruderinizi",once:"Etiket",sonra:"baskılı iş matbaaya, baskısız iş kesime",
     ne:"Filmi siz çekersiniz. Etiketi hazırlanan iş size gelir; bitirince baskılıysa matbaaya, değilse kesime gider.",
     fis:[["ÜRÜN FORMÜLÜ","Hammadde ve renk (örneğin şeffaf orijinal linerli). Karışımı buna göre hazırlayın."],["EN","Filmin eni ve körüğü. 42*14*14: en 42, iki yanda 14'er körük. “Kapalı” ya da “T. açık” yazabilir."],["MİKRON","Filmin kalınlığı."],["KORONA","Bomlu: korona açık çekilir, boya filme böyle tutunur. Bomsuz: korona kapalı."],["SİPARİŞ MİKTARI","Kaç kg çekileceği. Yan yana sütun varsa her sütun ayrı ölçüdür."],["NOT","Ofisin size yazdığı not. İşe başlamadan mutlaka okuyun."]],
-    say:"masterbatch (boya)",sayN:["Boyayı PAKET değil KG yazın. Dolu paket 25 kg'dır: 2 dolu + yarım paket = 62,5."]},
+    say:"masterbatch (boya)",sayN:["Boyanın adı marka ile başlar (RENKPLAST, MASKOM), sonunda çuvalın üstündeki kod yazar; koda bakıp doğru satıra yazın.","Boyayı PAKET değil KG yazın. Dolu paket 25 kg'dır: 2 dolu + yarım paket = 62,5."]},
   baski:{ad:"Matbaa",o:"kazan",makine:"matbaanızı",once:"Ekstruder",sonra:"iş kesime (kesimsiz işte depoya)",
     ne:"Baskılı işlerin baskısını siz yaparsınız. Film ekstruderden gelir, bitirince kesime gider. Baskısız işler size hiç uğramaz.",
     fis:[["İŞİN ADI","Baskıdaki isim. Klişeyi bununla bulun."],["KLİŞE","Klişe bilgisi. Yeni klişe ya da «aynısı» gibi notlar burada ya da NOT'ta yazar."],["BASKI RENGİ","Hangi renk basılacağı; her sütun ayrı ölçüdür."],["BOY / KAZAN","Baskı boyu ve kazan ölçüsü. Aynı kazandaki işleri peş peşe almak kazan değiştirmeyi azaltır."],["KORONA","Bomlu yazmalı. Baskılı işte bomsuz yazıyorsa ya da boya tutmuyorsa basmadan ekstrudere ve yönetime haber verin."],["NOT","Alt bölümdeki not size ve kesimedir. Başlamadan okuyun."]],
-    say:"mürekkep, vernik ve alkol",sayN:["Mürekkebi TENEKE olarak yazın (1 teneke 20 kg, kg'yi program hesaplar). Yarım teneke 0,5: 2 dolu 1 yarım = 2,5.","Vernik ve alkol (karışım solvent, PM glikol) KG yazılır."]},
+    say:"mürekkep, vernik ve alkol",sayN:["Mürekkebin adı marka ile başlar (TOYO, SUNC.), sonunda tenekenin üstündeki kod yazar. Aynı rengin iki markası ayrı satırdır; koda bakıp doğru satıra yazın.","Mürekkebi TENEKE olarak yazın (1 teneke çoğunlukla 20 kg, kg'yi program hesaplar). Yarım teneke 0,5: 2 dolu 1 yarım = 2,5.","Vernik ve alkol (karışım solvent, PM glikol) KG yazılır."]},
   kesim:{ad:"Kesim",o:"en",makine:"kesim makinenizi",once:"Ekstruder ya da matbaa",sonra:"iş depoya",
     ne:"Filmi keser, poşet hâline getirir, paketlersiniz. İş ekstruderden (baskısız) ya da matbaadan (baskılı) gelir, bitirince depoya gider.",
     fis:[["ÜRÜN ADI","Atlet, kulplu, takviyeli, torba, rulo… Hangi makinede ve nasıl kesileceğini söyler."],["EN","Gelen filmin eni ve körüğü."],["BOY / KAZAN","Kesim boyu."],["PAKET / KG","Bir pakete kaç kg konacağı. Müşteri böyle istediği için buna uyun."],["SİPARİŞ MİKTARI","Kaç kg isteniyor; her sütun ayrı ölçüdür."],["NOT","Alt bölümdeki not matbaaya ve sizedir. Başlamadan okuyun."]],

@@ -209,14 +209,14 @@ window.tRozet=function(e){
     h+='<div class="note" style="'+ST("background:#fff7ed;border-color:#f97316;color:#9a3412")+'">🏭 FASONDA: '+esc(f.firma||"?")+" — "+(g==null?"":g===0?"bugün gitti":g+" gündür dışarıda")+(f.donusTarih?" · dönüş "+esc(trDate(f.donusTarih))+(gec?" ⏰ GEÇTİ":""):"")+(f.not?'<br><span style="font-weight:400">'+esc(f.not)+"</span>":"")+'</div>'}
   else if(f&&f.donen)h+='<div class="who">🏭 Fason: '+esc(f.firma||"")+" ("+esc(ASL[f.asama]||f.asama||"")+") — "+Math.max(0,Math.round((f.donen-f.giden)/864e5))+" gün dışarıda kaldı</div>";
   if(odemeBekle(e))h+='<div class="note" style="'+ST("background:#fef2f2;border-color:#e71d36;color:#991b1b")+'">💰 ÖDEME BEKLİYOR — teslim etmeyin'+(e.odeme.not?'<br><span style="font-weight:400">'+esc(e.odeme.not)+"</span>":"")+(e.odeme.kim?' <span style="font-weight:400">('+esc(e.odeme.kim)+")</span>":"")+'</div>';
-  else if(e.odeme&&e.odeme.alindi)h+='<div class="who">💰 Ödeme alındı'+(e.odeme.kim?" ("+esc(e.odeme.kim)+")":"")+"</div>";
+  else if(e.odeme&&e.odeme.alindi)h+='<div class="who">💰 Ödeme alındı'+(e.odeme.kim?" ("+esc(e.odeme.kim)+")":"")+(+e.odeme.alindi>1e11?" · "+esc(dTam(e.odeme.alindi)):"")+"</div>";
   if(e.teslimK&&!e.aktarildi&&e.asama!=="bitti"){var sk=sipKg(e),vk=teslimKg(e),yz=sk>0?Math.min(100,Math.round(vk/sk*100)):0;
     h+='<div class="note" style="margin-top:6px;background:#ecfeff;border-color:#0891b2;color:#155e75">📦 <b>KISMİ SEVK:</b> '+esc(fmt(vk))+(sk?' / '+esc(fmt(sk)):'')+' kg sevkiyata verildi'+(sk?' · <b>kalan '+esc(fmt(Math.max(0,r3(sk-vk))))+' kg</b><div style="height:7px;background:#cffafe;border-radius:9px;margin-top:5px"><i style="display:block;height:7px;border-radius:9px;background:#0891b2;width:'+yz+'%"></i></div>':'')+'</div>'}
   if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi){
     var gun=bekleGun(e);
-    if(gun!=null)h+='<div class="who" style="'+(gun>=7?"color:#b91c1c;font-weight:800":gun>=3?"color:#b45309;font-weight:800":"")+'">⏳ '+(gun===0?"Bugün depoya girdi":gun+" gündür depoda bekliyor")+"</div>";
+    if(gun!=null)h+='<div class="who" style="'+(gun>=7?"color:#b91c1c;font-weight:800":gun>=3?"color:#b45309;font-weight:800":"")+'">⏳ '+(gun===0?"Bugün depoya girdi":gun+" gündür depoda bekliyor")+(+((e.log||{}).depo||{}).zaman?" · "+esc(dTam(e.log.depo.zaman)):"")+"</div>";
     if(e.teslimK){var rem=depoKalem(e).reduce(function(a,x){return a+x.kg},0);h+='<div class="note" style="margin-top:6px">📦 <b>Kısmi:</b> '+esc(fmt(teslimKg(e)))+" kg verildi — <b>kalan "+esc(fmt(r3(rem)))+" kg depoda</b></div>"}
-    var dz=(e.log&&e.log.depo&&e.log.depo.duz);if(dz)h+='<div class="who">✏️ Depo girişi düzeltildi: eskisi '+esc(fmt(dz.kg))+" kg"+(dz.kim?" · "+esc(dz.kim):"")+"</div>"}
+    var dz=(e.log&&e.log.depo&&e.log.depo.duz);if(dz)h+='<div class="who">✏️ Depo girişi düzeltildi: eskisi '+esc(fmt(dz.kg))+" kg"+(dz.kim?" · "+esc(dz.kim):"")+(+dz.zaman?" · "+esc(dTam(dz.zaman)):"")+"</div>"}
   /* v289: iş emrinde «müşteri kendi alacak» işaretli (operatörü ilgilendirmez, ofis ve depo görür) */
   if(e.kendiAl&&!e.aktarildi&&!e.iptal&&!opRol())h+='<div class="note" style="margin-top:6px;background:#ecfeff;border-color:#0e7490;color:#155e75;font-weight:800">🤝 MÜŞTERİ KENDİ ALACAK'+(e.asama==="bitti"&&e.bekleAktar?" · mal hazır, gelmesi bekleniyor":" · sevkiyata verilmeyecek")+'</div>';
   if(e.kesimYok&&!e.aktarildi)h+='<div class="who">✂️ Kesimsiz iş (kesim aşaması atlanır)</div>';

@@ -356,7 +356,7 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
   function gCiz(){
     var w=trn(g("lbGq").value).split(/\s+/).filter(Boolean);
     gIt=gKaynak().filter(function(o){var h=trn([o.musteri,o.isAdi,o.urun,o.ebat,o.kg].join(" "));return w.every(function(k){return h.indexOf(k)>-1})});
-    var tarih=function(z){return z?new Date(z).toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit",year:"2-digit"}):""};
+    var tarih=function(z){return z?new Date(z).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}):""};
     var MAX=200,shown=0;
     g("lbGs").textContent=gIt.length+" etiket"+(gIt.length>MAX?" (ilk "+MAX+" gösteriliyor, aramayı daraltın)":"")+(cur&&!serbest&&cur.musteri?" · yeşil kutular bu müşterinin":"");
     function satir(o,i){var bz=gBoyut(dCfg(o));

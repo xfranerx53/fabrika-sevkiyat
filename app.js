@@ -560,7 +560,7 @@ function kart(u){
   ${u.haritaUrl||u.adres?`<button class="btn b7" data-a="map" data-id="${id}">🚀 Yol Tarifi Al</button>`:""}
   <button class="btn b3" data-a="wa" data-id="${id}">📲 WhatsApp ile paylaş</button>
   ${u.not?`<div class="note">📌 <b>Not:</b> ${esc(u.not)}</div>`:""}
-  <div class="who">Kaydeden: ${esc(u.ekleyen||"Bilinmiyor")}${u.duzenleyen?" · Son düzenleyen: "+esc(u.duzenleyen):""}</div>
+  <div class="who">Kaydeden: ${esc(u.ekleyen||"Bilinmiyor")}${+u.eklenmeTarihi?" · "+esc(zamanTR(+u.eklenmeTarihi)):""}${u.duzenleyen?" · Son düzenleyen: "+esc(u.duzenleyen):""}</div>
   ${mod==="sevk"&&u.durum==="sevk_edilecek"&&+u.rotaSira?`<div class="who" style="color:#7c3aed;font-weight:800">🔢 Rotada ${+u.rotaSira}. durak</div>`:""}
   ${mod==="sevk"&&u.durum!=="hazir"&&ARACLAR[u.arac]?`<div class="who" style="color:#0f766e;font-weight:700">🚚 ${esc(ARACLAR[u.arac])}${u.sevkSorumlu?" · Sevk sorumlusu: "+esc(u.sevkSorumlu):""}</div>`:""}
   ${u.teslimEden?`<div class="who" style="color:#2563eb;font-weight:700">${M().teslim}: ${esc(u.teslimEden)}</div>`:""}
@@ -1139,7 +1139,7 @@ $("sGrs").onclick=e=>{const b=e.target.closest("[data-g]");if(!b||b.dataset.g===
 $("sGeri").onclick=()=>{modSec("uretim");window.scrollTo(0,0)};
 function kGrupHtml(L,hep){const G=new Map();L.forEach(k=>{const c=(k.kategori||"").trim()||"Kategorisiz";if(!G.has(c))G.set(c,[]);G.get(c).push(k)});
   return[...G.keys()].sort((a,b)=>a==="Kategorisiz"?1:b==="Kategorisiz"?-1:a.localeCompare(b,"tr")).map(c=>{const M=G.get(c),ac=hep||kGrAcik.has(c),nl=M.filter(k=>dur(k)==="lo").length,nn=M.filter(k=>dur(k)==="no").length,kl=M.some(k=>k.kalite);
-    return`<div class="kGr"><button type="button" class="kGrB" data-gr="${esc(c)}"><span>${ac?"▼":"▶"} <b>${esc(c.toLocaleUpperCase("tr"))}</b> (${M.length})${stokTam()&&M.some(k=>SBOLUM[sBolum(k)])?` <small class="mut">· ${[...new Set(M.map(k=>SBOLUM[sBolum(k)]).filter(Boolean))].join(" + ")} sayar</small>`:""}</span><span class="kGrS">${nl?`<i class="lo">${nl} azalan</i>`:""}${nn?`<i class="no">${nn} tükenen</i>`:""}</span></button>${ac?(kl?'<div class="kBas"><span>STOK ADI</span><span>KALİTE</span><span>EBAT</span><span>MEVCUT</span><span></span></div>':"")+M.map(kkart).join(""):""}</div>`}).join("")}
+    return`<div class="kGr"><button type="button" class="kGrB" data-gr="${esc(c)}"><span>${ac?"▼":"▶"} <b>${esc(c.toLocaleUpperCase("tr"))}</b> (${M.length})${stokTam()&&M.some(k=>SBOLUM[sBolum(k)])?` <small class="mut">· ${[...new Set(M.map(k=>SBOLUM[sBolum(k)]).filter(Boolean))].join(" + ")} sayar</small>`:""}</span><span class="kGrS">${nl?`<i class="lo">${nl} azalan</i>`:""}${nn?`<i class="no">${nn} tükenen</i>`:""}</span></button>${ac?(kl?'<div class="kBas"><span>STOK ADI</span><span>KOD / KALİTE</span><span>EBAT</span><span>MEVCUT</span><span></span></div>':"")+M.map(kkart).join(""):""}</div>`}).join("")}
 function kkart(k){
   const d=dur(k),id=esc(k.id),n=norm(k),c={ok:["hazir-border","badge-hazir","YETERLİ"],lo:["sevk-border","badge-sevk","AZALIYOR"],no:["tamam-border","badge-no","TÜKENDİ"],bos:["","badge-bos","GİRİLMEDİ"]}[d];
   const canDel=isAdmin()||(k.ekleyenUid&&k.ekleyenUid===user.uid),open=kAcik.has(k.id),ph=stokFoto(k);
@@ -1405,20 +1405,20 @@ function oSatirHtml(r){
   if(p!=null){const v=Object.assign(kdvHesap({tutar:+p,kdv:pf.kdv,kdvDahil:pf.kdvDahil},q),{pb:pf.pb});
     fy=`<div class="sub" style="color:#854d0e">💰 <b>${esc(para(p,pf.pb))}</b> / ${esc(u.toLowerCase())}${pf.kdv!=null?" · KDV %"+esc(fmt(pf.kdv))+(pf.kdvDahil?" dahil":" hariç"):""} → ${topTxt(v)}</div>`}
   return `<div style="padding:6px 0;border-top:1px solid #f1f5f9;font-size:15px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${esc(tarih(o.eklenmeTarihi))}</b> · ${qt}</span><span class="badge ${ok?"badge-hazir":"badge-sevk"}" style="font-size:11px;padding:3px 6px">${ok?"STOKTA":"SİPARİŞTE"}</span></div>
-    <div class="sub">🏢 ${esc(o.firma||"-")}${ok&&o.teslimTarihi?" · teslim "+esc(tarih(o.teslimTarihi)):""}${o.not?" · 📌 "+esc(o.not):""}</div>${fy}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${esc(zamanTR(o.eklenmeTarihi))}</b> · ${qt}</span><span class="badge ${ok?"badge-hazir":"badge-sevk"}" style="font-size:11px;padding:3px 6px">${ok?"STOKTA":"SİPARİŞTE"}</span></div>
+    <div class="sub">🏢 ${esc(o.firma||"-")}${ok&&o.teslimTarihi?" · teslim "+esc(zamanTR(o.teslimTarihi)):""}${o.not?" · 📌 "+esc(o.not):""}</div>${fy}
     ${ok?"":`<div class="acts s" style="margin-top:5px"><button class="btn b3 sm" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 sm i" data-a="edit" data-id="${id}">✏️<small>Düzenle</small></button></div>`}${ok||g>0?(sipIrs(o).length?`<button type="button" class="btn b6 sm" style="margin-top:5px" data-a="sirs" data-id="${id}">📄 İrsaliyeyi gör${sipIrs(o).length>1?" ("+sipIrs(o).length+")":""}</button>`:`<button type="button" class="btn b4 sm" style="margin-top:5px" data-a="sirsadd" data-id="${id}">📷 İrsaliye fotoğrafı ekle</button>`):""}</div>`}
 function okart(o){
   const id=esc(o.id),ok=o.durum==="geldi",canDel=isAdmin()||(o.ekleyenUid&&o.ekleyenUid===user.uid),t=sTed.find(x=>x.id===o.tedId),L=satirlar(o),
         kismi=!ok&&L.some(x=>+x.gelen>0),pf=isAdmin()?(fyat.siparis||{})[o.id]:null,top=isAdmin()?sipTop(o):null;
   return `<div class="item c ${ok?"hazir-border":"sevk-border"}">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b class="nm">${o.no?`<span style="color:#1d4ed8">${esc(o.no)}</span> · `:""}${esc(o.firma||"-")}</b><span class="sub" style="margin:0;font-size:13px;flex:none">${esc(tarih(o.eklenmeTarihi))}</span><span class="badge ${ok?"badge-hazir":"badge-sevk"}">${ok?"STOKTA":kismi?"KISMİ GELDİ":"SİPARİŞTE"}</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b class="nm">${o.no?`<span style="color:#1d4ed8">${esc(o.no)}</span> · `:""}${esc(o.firma||"-")}</b><span class="sub" style="margin:0;font-size:13px;flex:none">${esc(zamanTR(o.eklenmeTarihi))}</span><span class="badge ${ok?"badge-hazir":"badge-sevk"}">${ok?"STOKTA":kismi?"KISMİ GELDİ":"SİPARİŞTE"}</span></div>
   <div style="font-size:15px;color:#0f172a;margin-top:3px;line-height:1.45">${L.map((x,i)=>"• "+esc(satirTxt(x,ok))+(pf&&pf.f&&pf.f[i]!=null?" × "+esc(para(pf.f[i],pf.pb)):"")).join("<br>")}</div>
   ${top?`<div class="addr" style="background:#fefce8;border-color:#fde68a;color:#854d0e">💰 ${topTxt(top)}</div>`:""}
   ${!ok&&o.teslimIst?`<div class="sub" style="font-weight:800;color:${sipGec(o)?"#b91c1c":"#334155"}">📅 Teslim: ${esc(trDate(o.teslimIst))}${sipGec(o)?" — GECİKTİ":""}</div>`:""}
   ${o.not?`<div class="sub">📌 ${esc(o.not)}</div>`:""}
   ${!ok&&t&&t.tel?`<div class="sub">${t.yetkili?"👤 "+esc(t.yetkili)+" ":""}<a href="tel:${esc(String(t.tel).replace(/[^\d+]/g,""))}">📞 ${esc(t.tel)}</a></div>`:""}
-  ${ok?`<div class="who" style="margin-top:2px">Stoğa eklendi: ${esc(tarih(o.teslimTarihi))} · ${esc(o.teslimAlan||"")}</div>`:""}
+  ${ok?`<div class="who" style="margin-top:2px">Stoğa eklendi: ${esc(zamanTR(o.teslimTarihi))} · ${esc(o.teslimAlan||"")}</div>`:""}
   ${sipIrsHtml(o)}
   <div class="acts s">
   ${ok?"":`<button class="btn b3" style="flex:3" data-a="in" data-id="${id}">✅ Geldi — Stokta</button><button class="btn b6 i" data-a="edit" data-id="${id}">✏️<small>Düzenle</small></button>`}
@@ -1890,7 +1890,7 @@ function dDetay(d){
     ${FKd?"":m||p?`<div class="grid" style="margin-top:6px">${m?`<div class="info full"><small>Müşteri</small><b>${esc(d.musteri)}</b></div>`:""}${p?ebatBlok(d.urun):""}</div>`:""}
     ${d.adres?`<div class="addr">📍 <b>Adres:</b> ${esc(d.adres)}</div>`:""}
     ${d.not?`<div class="note">📌 <b>Not:</b> ${esc(d.not)}</div>`:""}
-    <div class="who">Sevk tarihi: ${esc(trDate(d.tarih))} · Kaydeden: ${esc(d.ekleyen||"-")}</div>
+    <div class="who">Sevk tarihi: ${esc(trDate(d.tarih))} · Kaydeden: ${esc(d.ekleyen||"-")}${+d.eklenmeTarihi?" · "+esc(zamanTR(+d.eklenmeTarihi)):""}</div>
     ${d.teslimEden?`<div class="who" style="color:#2563eb;font-weight:700">${d.teslimTur==="elden"?"🤝 Elden teslim — alan":"Teslim eden"}: ${esc(d.teslimEden)}${d.irsaliyeTarihi?" · "+esc(dTam(d.irsaliyeTarihi)):""}</div>`:""}
     ${d.teslimTur==="elden"&&d.irsNot?`<div class="note">📝 ${esc(d.irsNot)}</div>`:""}${window.tDetay?tDetay(d):""}
     <div class="who" style="color:#0f766e;font-weight:700">✅ Onaylayan: ${esc(d.onaylayan||"-")}${d.onayTarihi?" · "+esc(dTam(d.onayTarihi)):""}</div>
@@ -1963,7 +1963,7 @@ function ftSor(top,yok,varN,gun){return new Promise(ok=>{
   const d=$("dFtU");
   $("ftuB").textContent="⚠️ "+yok.length+" dosyanın PDF'i hiç indirilmemiş";
   $("ftuM").textContent=gun+" günden eski, fotoğrafı olan "+top+" dosya bulundu. Bunlardan "+yok.length+" tanesinin PDF'i indirilmedi. Fotoğrafları silinirse irsaliye ve etiket fotoğrafları KALICI olarak kaybolur.";
-  $("ftuL").innerHTML=yok.slice(0,30).map(x=>'<div class="sub">• '+esc((x.musteri&&x.musteri!=="Etikete Bakınız"?x.musteri:x.cari||String(x.metin||"").slice(0,40)||"Dosya")+" · "+(x.onayTarihi?new Date(x.onayTarihi).toLocaleDateString("tr-TR"):""))+'</div>').join("")+(yok.length>30?'<div class="sub">… ve '+(yok.length-30)+' dosya daha</div>':"");
+  $("ftuL").innerHTML=yok.slice(0,30).map(x=>'<div class="sub">• '+esc((x.musteri&&x.musteri!=="Etikete Bakınız"?x.musteri:x.cari||String(x.metin||"").slice(0,40)||"Dosya")+" · "+zamanTR(x.onayTarihi))+'</div>').join("")+(yok.length>30?'<div class="sub">… ve '+(yok.length-30)+' dosya daha</div>':"");
   $("ftuI").textContent="🧹 Yalnız PDF'i indirilmiş "+varN+" dosyayı temizle";$("ftuI").classList.toggle("hide",!varN);
   const bit=s=>{d.close();ok(s)};
   $("ftuP").onclick=()=>bit("pdf");$("ftuI").onclick=()=>bit("indirilen");
@@ -2427,14 +2427,14 @@ function isKisa(e){
 const digerHtml=h=>/<button/.test(h)?`<details class="dgr"><summary>⋯ Diğer işlemler</summary>${h}</details>`:"";
 function isKart(e){
   const id=esc(e.id),o=asOrd(e),i=o.indexOf(e.asama),nx=o[i+1],canDel=isAdmin()||(islemYap("isSil")&&e.ekleyenUid&&e.ekleyenUid===user.uid);
-  const lg=Object.entries(e.log||{}).map(([k,v])=>`<div class="who">${esc(ASL[k]||k)}: ${v.kg!=null?esc(fmt(v.kg))+" kg":""}${v.paket?(v.kg!=null?" · ":"")+esc(fmt(v.paket))+" adet":""}${v.kim||v.zaman?(v.kg!=null||v.paket?" — ":"")+esc(v.kim||"")+" "+esc(v.zaman?tarih(v.zaman):""):""}${k==="depo"&&Array.isArray(v.kalem)?"<br>"+v.kalem.map((x,i)=>{const c=icols(e)[i]||{};return esc([i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" - ")+": "+fmt(x&&x.kg)+" kg · "+fmt(x&&x.paket)+" paket")}).join("<br>"):""}</div>`).join("");
+  const lg=Object.entries(e.log||{}).map(([k,v])=>`<div class="who">${esc(ASL[k]||k)}: ${v.kg!=null?esc(fmt(v.kg))+" kg":""}${v.paket?(v.kg!=null?" · ":"")+esc(fmt(v.paket))+" adet":""}${v.kim||v.zaman?(v.kg!=null||v.paket?" — ":"")+esc(v.kim||"")+(v.zaman?" · "+esc(zamanTR(v.zaman)):""):""}${k==="depo"&&Array.isArray(v.kalem)?"<br>"+v.kalem.map((x,i)=>{const c=icols(e)[i]||{};return esc([i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" - ")+": "+fmt(x&&x.kg)+" kg · "+fmt(x&&x.paket)+" paket")}).join("<br>"):""}</div>`).join("");
   let frm="";try{frm=`<div class="isf">${isForm(e,islemYap("fiyat"),true)}</div>`}catch(er){frm=""}
   return `<div class="item sevk-border">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">${esc(e.no)}</b><span class="badge badge-sevk">${esc(ASL[e.asama]||e.asama)}</span></div>
   ${terminRozet(e)}${window.tRozet?tRozet(e):""}
   ${frm}
   ${window.makRozet?makRozet(e):""}
-  ${e.asama==="etiket"?`<div class="note" style="margin-top:6px">🏷️ ${e.etiketYapildi?"Etiket hazır ✅":"Etiket henüz yapılmadı — Ekstruder'e geçmeden önce etiket hazırlayın"}</div>`:(e.etiketsiz?`<div class="who">⚠️ Etiketsiz devam edildi</div>`:"")}
+  ${e.asama==="etiket"?`<div class="note" style="margin-top:6px">🏷️ ${e.etiketYapildi?"Etiket hazır ✅":"Etiket henüz yapılmadı — Ekstruder'e geçmeden önce etiket hazırlayın"}</div>`:(e.etiketsiz?`<div class="who">⚠️ Etiketsiz devam edildi${e.log&&e.log.etiket&&e.log.etiket.zaman?" · "+esc(zamanTR(e.log.etiket.zaman)):""}</div>`:"")}
   ${lg}
   ${tikPanel(e)}
   <div class="acts">${e.asama==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">🏷️ Etiket hazırla</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}${window.ksBtn?ksBtn(e):""}
@@ -2785,7 +2785,7 @@ const notGet=id=>[...$(id).querySelectorAll("input")].map(i=>i.value.trim()).fil
    Hazır ürünlere aktarırken formun kopyası (fiyat HARİÇ) urunler kaydına yazılır; Dosyalar'a taşınınca kayıtla birlikte gider. */
 function isSnap(e){const s={};["no","musteri","isAdi","stok","fx","spTarih","formul","notU","baskiVar","urunAdi","renk","notB","siparis","log"].forEach(k=>{if(e[k]!==undefined&&e[k]!==null)s[k]=e[k]});return JSON.parse(JSON.stringify(s))}
 function isFormBul(u){return u&&(u.isFormu||(u.isEmriId&&isE.find(x=>x.id===u.isEmriId)))||null}
-function isLogHtml(e){return Object.entries(e.log||{}).map(([k,v])=>`<div class="who">${esc(ASL[k]||k)}: ${v.kg!=null?esc(fmt(v.kg))+" kg":""}${v.paket?(v.kg!=null?" · ":"")+esc(fmt(v.paket))+" adet":""}${v.kim||v.zaman?(v.kg!=null||v.paket?" — ":"")+esc(v.kim||"")+" "+esc(v.zaman?tarih(v.zaman):""):""}${k==="depo"&&Array.isArray(v.kalem)?"<br>"+v.kalem.map((x,i)=>{const c=icols(e)[i]||{};return esc([i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" - ")+": "+fmt(x&&x.kg)+" kg · "+fmt(x&&x.paket)+" paket")}).join("<br>"):""}</div>`).join("")}
+function isLogHtml(e){return Object.entries(e.log||{}).map(([k,v])=>`<div class="who">${esc(ASL[k]||k)}: ${v.kg!=null?esc(fmt(v.kg))+" kg":""}${v.paket?(v.kg!=null?" · ":"")+esc(fmt(v.paket))+" adet":""}${v.kim||v.zaman?(v.kg!=null||v.paket?" — ":"")+esc(v.kim||"")+(v.zaman?" · "+esc(zamanTR(v.zaman)):""):""}${k==="depo"&&Array.isArray(v.kalem)?"<br>"+v.kalem.map((x,i)=>{const c=icols(e)[i]||{};return esc([i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" - ")+": "+fmt(x&&x.kg)+" kg · "+fmt(x&&x.paket)+" paket")}).join("<br>"):""}</div>`).join("")}
 function isFormKutu(u){const e=isFormBul(u);if(!e)return"";let f="";try{f=`<div class="isf">${isForm(e,islemYap("fiyat"))}</div>`}catch(er){return""}return f+isLogHtml(e)}
 /* ===== YAZDIRMA: A4 yatay, yan yana 2 adet üretim iş takip formu ===== */
 function isForm(e,fy,tk){
