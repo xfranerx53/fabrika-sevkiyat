@@ -217,6 +217,8 @@ window.tRozet=function(e){
     if(gun!=null)h+='<div class="who" style="'+(gun>=7?"color:#b91c1c;font-weight:800":gun>=3?"color:#b45309;font-weight:800":"")+'">⏳ '+(gun===0?"Bugün depoya girdi":gun+" gündür depoda bekliyor")+"</div>";
     if(e.teslimK){var rem=depoKalem(e).reduce(function(a,x){return a+x.kg},0);h+='<div class="note" style="margin-top:6px">📦 <b>Kısmi:</b> '+esc(fmt(teslimKg(e)))+" kg verildi — <b>kalan "+esc(fmt(r3(rem)))+" kg depoda</b></div>"}
     var dz=(e.log&&e.log.depo&&e.log.depo.duz);if(dz)h+='<div class="who">✏️ Depo girişi düzeltildi: eskisi '+esc(fmt(dz.kg))+" kg"+(dz.kim?" · "+esc(dz.kim):"")+"</div>"}
+  /* v289: iş emrinde «müşteri kendi alacak» işaretli (operatörü ilgilendirmez, ofis ve depo görür) */
+  if(e.kendiAl&&!e.aktarildi&&!e.iptal&&!opRol())h+='<div class="note" style="margin-top:6px;background:#ecfeff;border-color:#0e7490;color:#155e75;font-weight:800">🤝 MÜŞTERİ KENDİ ALACAK'+(e.asama==="bitti"&&e.bekleAktar?" · mal hazır, gelmesi bekleniyor":" · sevkiyata verilmeyecek")+'</div>';
   if(e.kesimYok&&!e.aktarildi)h+='<div class="who">✂️ Kesimsiz iş (kesim aşaması atlanır)</div>';
   return h};
 window.ksBtn=function(e){return ksOlur(e)?'<button type="button" class="btn b4" style="grid-column:span 2;padding:12px;font-size:16px;margin:0" data-a="kismi" data-id="'+esc(e.id)+'">'+(e.asama==="bitti"?"📦 Bir kısmını sevkiyata ver":"📦 Kısmi sevk — çıkanı ver, iş açık kalsın")+'</button>':""};
@@ -316,6 +318,7 @@ window.tAks=function(a,e){
   if((a==="ileri"||a==="gonder"||a==="kismi")&&window.IPT&&IPT.bekler(e)&&!confirm("❌ "+e.no+" için iptal bildirilmiş, yönetici onayı bekleniyor.\nYine de devam edilsin mi?"))return true; /* v267 */
   if(e.stokG&&["geri","gonder","aktar","elden","kismi","iptal","depoduz"].indexOf(a)>-1){toast("Bu iş stoğa eklenmiş. Önce «↩ Stok girişini geri al» deyin.");return true} /* v264 */
   if(a==="ileri"&&e.fason&&e.fason.aktif){toast("🏭 Bu iş şu an FASONDA ("+(e.fason.firma||"?")+"). Önce «📥 Fasondan geldi» deyin.");return true}
+  if((a==="aktar"||a==="kismi")&&e.kendiAl&&!confirm("🤝 "+e.no+": iş emrinde «müşteri kendi alacak» işaretli.\nYine de sevkiyata verilsin mi?"))return true; /* v289 */
   if(a==="aktar"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de hazır ürünlere aktarılsın mı?"))return true;
   if(a==="kismi"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de sevkiyata verilsin mi?"))return true;
   var M={yanlis:yanlisGeri,kismi:kismiSevk,depoduz:depoDuzelt,iptal:iptalEt,iptalgeri:iptalGeri,fason:fasonGonder,fasongeldi:fasonGeldi,odeme:odemeIsaretle,odemealindi:odemeAlindi};

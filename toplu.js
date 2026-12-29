@@ -107,8 +107,8 @@
   const sessiz=async f=>{const w=window.waOner;window.waOner=()=>{};try{return await f()}finally{window.waOner=w}}; /* her iş için ayrı WhatsApp önerisi açılmasın */
   const bitir=()=>{if(typeof izSec!=="undefined")izSec.clear();isListele()};
   window.hazirToplu=async function(L){
-    const ok=L.filter(e=>!(window.SU&&SU.stokMu(e))&&e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&!e.iptal&&!odemeBekle(e)&&depoKalem(e).some(x=>x.kg>0||x.paket>0)),at=L.length-ok.length;
-    if(!ok.length){alert("Seçilenlerin hiçbiri sevkiyata hazır yapılamıyor.\n\nUygun iş: depoya girmiş (BİTEN), henüz sevkiyata verilmemiş ve ödeme beklemeyen iş. (Müşterisi STOK olan işler kendi kartından «📥 Stoğa ekle» ile girer.)");return}
+    const ok=L.filter(e=>!(window.SU&&SU.stokMu(e))&&!e.kendiAl&&e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&!e.iptal&&!odemeBekle(e)&&depoKalem(e).some(x=>x.kg>0||x.paket>0)),at=L.length-ok.length;
+    if(!ok.length){alert("Seçilenlerin hiçbiri sevkiyata hazır yapılamıyor.\n\nUygun iş: depoya girmiş (BİTEN), henüz sevkiyata verilmemiş ve ödeme beklemeyen iş. (Müşterisi STOK olan işler kendi kartından «📥 Stoğa ekle» ile girer; «müşteri kendi alacak» işaretli iş sevkiyata toplu verilmez.)");return}
     if(!confirm(ok.length+" iş Sevkiyat › HAZIR ÜRÜN listesine aktarılsın mı?\n\n"+adlar(ok,eAd)+(at?"\n\nAtlanacak: "+at+" (uygun değil)":"")))return;
     await sessiz(()=>sirala(ok,e=>hazirYap(e).then(()=>true),"sevkiyata hazır",eAd));bitir()};
   window.depoToplu=function(L){
@@ -124,7 +124,7 @@
       const oku=(i,j,f)=>+String(d.querySelector('input[data-i="'+i+'"][data-j="'+j+'"][data-f="'+f+'"]').value).replace(",",".")||0,G=[];let eksi=false;
       ok.forEach((e,i)=>{const P=K[i].map((c,j)=>({kg:oku(i,j,"kg"),paket:Math.floor(oku(i,j,"paket"))}));if(P.some(x=>x.kg<0||x.paket<0))eksi=true;if(P.some(x=>x.kg>0||x.paket>0))G.push({e,P})});
       const err=m=>{d.querySelector("[data-e]").textContent=m};if(eksi)return err("Değerler 0 veya daha büyük olmalı.");if(!G.length)return err("En az bir işe kg veya paket yazın.");
-      const n=sv?d.querySelector("[data-n]").value:"bek",r3=x=>Math.round(x*1000)/1000,E2=[];let stk=0;d.close();
+      const n=sv?d.querySelector("[data-n]").value:"bek",r3=x=>Math.round(x*1000)/1000,E2=[];let stk=0,knd=0;d.close();
       await sessiz(()=>sirala(G,async({e,P})=>{
         await isTaze(e,"depo");const TS=firebase.database.ServerValue.TIMESTAMP,TK=e.teslimK||{},m=Math.max(P.length,...Object.keys(TK).map(i=>+i+1)),
           KT=Array.from({length:m},(_,i)=>{const k=P[i]||{kg:0,paket:0},t=TK[i]||{};return{kg:r3(k.kg+(+t.kg||0)),paket:k.paket+(+t.paket||0)}}),dp={kg:r3(KT.reduce((a,x)=>a+x.kg,0)),paket:KT.reduce((a,x)=>a+x.paket,0),kalem:KT},up={},y="isEmirleri/"+e.id+"/";
@@ -133,8 +133,9 @@
         await db.ref().update(up);if(window.ileriNot)ileriNot(e,"depo","bitti");
         const e2=Object.assign({},e,{asama:"bitti",bekleAktar:true,log:Object.assign({},e.log,{depo:dp})});
         if(window.SU&&SU.stokMu(e2)){stk++;return}
+        if(n==="hazir"&&e2.kendiAl){knd++;return} /* v289 */
         if(n==="hazir"&&!odemeBekle(e2))await hazirYap(e2);else if(n==="elden")E2.push(e2)},"depoya girdi",x=>eAd(x.e)));
-      bitir();if(stk)alert("📥 "+stk+" işin müşterisi STOK: BİTEN'de bekliyor. Kartındaki «📥 Stoğa ekle» ile stoğa alın.");if(E2.length)eldenToplu(E2)}};
+      bitir();if(stk)alert("📥 "+stk+" işin müşterisi STOK: BİTEN'de bekliyor. Kartındaki «📥 Stoğa ekle» ile stoğa alın.");if(knd)alert("🤝 "+knd+" iş «müşteri kendi alacak» işaretli: sevkiyata verilmedi, BİTEN'de bekliyor. Müşteri gelince kartındaki «Müşteri kendisi aldı»ya basın.");if(E2.length)eldenToplu(E2)}};
 
   /* ---------- canlı listeler yeniden çizilince işaretler korunur ---------- */
   function kur(){Object.keys(B).forEach(n=>{ciz(n);let tm=0;const ci=()=>{if(!tm)tm=requestAnimationFrame(()=>{tm=0;ciz(n)})};
