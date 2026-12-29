@@ -16,8 +16,10 @@
   let G=null,sek="gun",V=null,VT=0,VK="",ac_=new Set(),mes=false,OZ=null,OZT=0;
 
   /* ---------- veri ---------- */
+  /* v288: iş listesi yalnız Üretim'e girilince yükleniyordu; ekran menüden ya da panelden açılınca herkese «işaretli işi yok» yazıyordu → liste yüklenene kadar beklenir */
+  async function isHazir(){try{if(!iRef)isYukle();const ok=()=>["etiket","ekstruder","baski","kesim","depo"].every(k=>iAkt[k]!==undefined);for(let i=0;i<60&&!ok();i++)await new Promise(r=>setTimeout(r,150))}catch(e){}}
   async function temel(){const[K,gl]=await Promise.all([oku(db.ref("kullanicilar")),oku(db.ref("vardiya/geldi"))]);return{K,gl}}
-  async function veri(ilk,son){const a=+ilk-GMS,b=+son+2*GMS;
+  async function veri(ilk,son){const a=+ilk-GMS,b=+son+2*GMS;await isHazir();
     const[T,ge,dos,tal,tah,vt,say]=await Promise.all([temel(),oku(db.ref("vardiya/gelis").orderByKey().startAt(key(ekle(ilk,-1))).endAt(key(ekle(son,1)))),oku(db.ref("dosyalar").orderByChild("onayTarihi").startAt(a).endAt(b+7*GMS)),
       oku(db.ref("sevkTalimat").orderByChild("zaman").limitToLast(150)),oku(db.ref("tahsilatlar").orderByChild("zaman").limitToLast(150)),oku(db.ref("vardiyaTeslim").orderByChild("z").startAt(a).endAt(b)),oku(db.ref("stokSayim"))]);
     const ur=typeof urunler!=="undefined"&&Array.isArray(urunler)?urunler:dizi(await oku(db.ref("urunler")));
@@ -108,7 +110,7 @@
 
   /* ---------- özet yazısı (Üretim düğmesi, panel kartı): «Gündüz: 3 / 5 geldi dedi · demeyen: …» ---------- */
   async function ozet(){if(!isAdmin()||!window.VP||!VP.tum||!VP.tum()||!VP.hazir())return null;if(OZ&&Date.now()-OZT<12e4)return OZ;let eV;
-    try{const t=await temel();eV=V;const n=Date.now(),B=g0(n),A={g:[],y:[],gc:0,ad:"",bas:0};V=Object.assign({ge:{},vt:[],say:[],sev:[],tal:[],tah:[]},t);
+    try{const[t,ge]=await Promise.all([temel(),oku(db.ref("vardiya/gelis").orderByKey().limitToLast(2)),isHazir()]);eV=V;const n=Date.now(),B=g0(n),A={g:[],y:[],gc:0,ad:"",bas:0};V=Object.assign({ge,vt:[],say:[],sev:[],tal:[],tah:[]},t);
       calisan().forEach(u=>{const k=V.K[u];if(!ROLB[k.rol])return;[ekle(B,-1),B].forEach(D=>{const w=vard(u,D);if(!w||n<w.pb-DK*30||n>=w.pt)return;A.bas=A.bas||w.pb;A.ad=w.gece?"Gece":"Gündüz";const x=operator(u,k,D,w);if(x.z)A.g.push(x);else A.y.push(x);if(x.gc)A.gc++})});
       OZ=A;OZT=n;return A}catch(e){return null}finally{if(eV!==undefined)V=eV}}
   const ozYazi=A=>{if(!A||!(A.g.length+A.y.length))return"Geliş saatleri, kim hangi işte, son 30 gün";const y=Date.now()>A.bas+20*DK?A.y.filter(x=>x.yok):[];return A.ad+": "+A.g.length+" / "+(A.g.length+A.y.length)+" geldi dedi"+(A.gc?" · "+A.gc+" geç":"")+(y.length?" · demeyen: "+y.map(x=>String(x.ad).split(/\s+/)[0]).join(", "):"")};
