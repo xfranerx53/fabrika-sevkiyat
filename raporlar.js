@@ -34,15 +34,25 @@
         rd(db.ref("dosyalar").orderByChild("onayTarihi").startAt(fMs-7*864e5)),
         rd(db.ref("stokHareket").orderByChild("zaman").startAt(fMs).endAt(tMs)),
         rd(db.ref("stokKalem")),
-        adm?rd(db.ref("siparisler")):Promise.resolve({})]);
-      D={is:X[0],urn:X[1],dos:X[2],har:X[3],kal:X[4],sip:X[5]};
+        adm?rd(db.ref("siparisler")):Promise.resolve({}),
+        adm?rd(db.ref("isFiyat")).catch(function(){return{}}):Promise.resolve({}),
+        adm?rd(db.ref("maliyet/kur")).catch(function(){return{}}):Promise.resolve({})]);
+      D={is:X[0],urn:X[1],dos:X[2],har:X[3],kal:X[4],sip:X[5],fy:X[6],kur:X[7]};
     }catch(e){g("rpO").innerHTML='<div class="empty">Okunamadı: '+esc(errText(e))+'</div>';g("rpOk").disabled=false;return}
     cur=hesapla(D,f,t,adm);cur.f=f;cur.t=t;cur.adm=adm;cur.z=Date.now();tab="ozet";all=false;allC=false;ciz();g("rpOk").disabled=false;g("rpCsv").classList.remove("hide");g("rpPdf").classList.remove("hide")}
 
   function hesapla(D,f,t,adm){
     var inR=function(d){return d>=f&&d<=t},ms=aylar(f,t),A={};
     ms.forEach(function(k){A[k]={ek:0,ba:0,ke:0,de:0,pk:0,n:0,sk:0,sat:0,tuk:0,alim:0}});
-    var T={ek:0,ba:0,ke:0,de:0,pk:0,n:0,sk:0,sat:0,tuk:0,alim:0,iade:0,fysiz:0,fyli:0,mfysiz:0};
+    var T={ek:0,ba:0,ke:0,de:0,pk:0,n:0,sk:0,sat:0,tuk:0,alim:0,iade:0,fysiz:0,fyli:0,mfysiz:0,isF:0,dov:0,tah:0};
+    var sip=function(e){return icols(e).reduce(function(t,c){return t+(+c.kg||0)},0)},kurV=function(pb){var k=D.kur&&D.kur[pb];return+(k&&(k.doviz||k.efektif))||0};
+    /* v288: sevkin tutarı iş emrindeki fiyattan (isFiyat, kg fiyatı × teslim edilen kg, KDV hariç). Fiyat v238'de iş emrinden ayrılınca rapor onu göremiyor, hep «fiyat yok» diyordu.
+       Ölçüye ayrı fiyat: kısmi sevkin ölçü kg'leri ya da depo girişindeki ölçü kg'leriyle. Kg fiyatı olamayacak büyüklükteki fiyat (koli fiyatı) hesaba katılmaz. Döviz bugünkü kurla çevrilir. */
+    var isTutar=function(u){var F=D.fy&&D.fy[u.isEmriId];if(!F)return null;var e=D.is[u.isEmriId]||{},pb=F.paraBirimi||"TRY",kr=pb==="TRY"?1:kurV(pb),fx=String(e.fx||(u.isFormu&&u.isFormu.fx)||"");if(!kr)return null;
+      var kd=/^F/i.test(fx)&&F.kdvDahil===true?1.2:1,ok=function(p){return p>0&&p*kr<600},kg=+u.kg||0,fs=F.fiyatS||{},h=0,top=0;
+      if(!Object.keys(fs).length){var p0=+F.fiyat||0,pk=+u.paket||0,bir=kg>0?p0*kr*pk/kg:0;if(ok(p0))h=kg*p0;else if(bir>=60&&bir<=400)h=pk*p0;/* koli fiyatı: paket × fiyat (kg’ye düşen tutar makulse) */else return null}
+      else{var K=u.kismiK||((e.log||{}).depo||{}).kalem||[];K=Array.isArray(K)?K:Object.values(K);K.forEach(function(x,i){var p=+fs[i]||+F.fiyat||0,q=+(x&&x.kg)||0;if(q>0&&ok(p)){h+=q*p;top+=q}});if(!(top>0)||Math.abs(top-kg)>kg*.02+1)return null}
+      return{h:h*kr/kd,dov:pb!=="TRY"}};
     /* 1) Üretim: iş emri aşama kayıtları */
     /* v112: «Depoya giren» yalnız GERÇEKTEN var olan işleri sayar. Dosyalar/sevk kayıtları silinince ya da aşama geri alınınca
        iş emrindeki eski depo kaydı kalıyordu ve rapor onu hâlâ topluyordu. Artık: iş emri hâlâ BİTEN'de bekliyorsa VEYA
@@ -58,17 +68,17 @@
       [["ekstruder","ek"],["baski","ba"],["kesim","ke"],["depo","de"]].forEach(function(s){var x=lg[s[0]];if(!x||!x.zaman)return;
         var d=dKey(x.zaman);if(!inR(d))return;
         if(s[0]==="depo"&&!gercek(id,e))return;
-        var a=A[d.slice(0,7)],kg=+x.kg||0;a[s[1]]+=kg;T[s[1]]+=kg;
+        var a=A[d.slice(0,7)],kg=x.kg!=null?+x.kg||0:sip(e);if(x.kg==null&&kg)T.tah++; /* v288: «Bitti» derken kg sorulmuyor → sipariş kg'si sayılır (Makineler › Verim ile aynı) */a[s[1]]+=kg;T[s[1]]+=kg;
         if(s[0]==="depo"){a.pk+=+x.paket||0;T.pk+=+x.paket||0;a.n++;T.n++}})});
     /* 2) Müşteri bazlı sevk (sevk edilmiş + dosyalanmış; iade fişleri ayrı) */
     var S={},seen={};
     Object.keys(D.urn).map(function(k){return Object.assign({id:k},D.urn[k])}).filter(function(u){return u.durum==="sevk_edildi"})
       .concat(Object.keys(D.dos).map(function(k){return Object.assign({id:k},D.dos[k])})).forEach(function(u){
-        if(seen[u.id])return;seen[u.id]=1;var d=dTarih(u);if(!d||!inR(d))return;
+        if(seen[u.id]||u.kaynak)return;seen[u.id]=1;var d=dTarih(u);if(!d||!inR(d))return;
         if(u.irsTur==="iade"){T.iade++;return}
         var key=musKey(u.musteri),o=S[key]||(S[key]={ad:key,n:0,kg:0,pk:0,h:0,fyli:0}),a=A[d.slice(0,7)],kg=+u.kg||0;
         o.n++;o.kg+=kg;o.pk+=+u.paket||0;a.sk+=kg;T.sk+=kg;
-        if(adm){var v=sevkTop(u);if(v){o.h+=v.h;o.fyli++;a.sat+=v.h;T.sat+=v.h;T.fyli++}else T.fysiz++}});
+        if(adm){var v=sevkTop(u);if(!v&&(v=isTutar(u))){T.isF++;if(v.dov)T.dov++}if(v){o.h+=v.h;o.fyli++;a.sat+=v.h;T.sat+=v.h;T.fyli++}else T.fysiz++}});
     /* 3) Alış fiyatları (siparişlerden): kalem+birim → [{t,h}] */
     var P={};
     if(adm)Object.keys(D.sip).forEach(function(id){var o=D.sip[id],pf=(fyat.siparis||{})[id];if(!pf||!pf.f||(pf.pb&&pf.pb!=="TRY"))return;
@@ -113,19 +123,21 @@
   var topSatir=function(i,ad,alt,deg,bw){return'<div class="rtr"><i class="rrk">'+(i+1)+'</i><div class="rtx"><b>'+esc(ad)+'</b>'+(alt?'<small>'+esc(alt)+'</small>':"")+bw+'</div><span>'+deg+'</span></div>'};
   var gitBtn=function(t,y){return'<button type="button" class="rgit" data-t="'+t+'">'+esc(y)+' →</button>'};
 
+  /* v288: tutarın nereden geldiği */
+  var satAlt=function(T){return[T.isF?T.isF+" sevk iş emri fiyatından":"",T.dov?T.dov+"’i dövizli, bugünkü kurla":"",T.fysiz?T.fysiz+" sevkte fiyat yok":""].filter(Boolean).join(" · ")||"Fiyatı girilen sevklerden"},ys=function(T){return T.tah?"≈ ":""};
   function tabOzet(R){
     var T=R.T,adm=R.adm,o="",mx=Math.max.apply(null,R.ms.map(function(k){return R.A[k].de}).concat([0]));
     o+=kart("Genel görünüm",'<div class="rg">'
       +kpi(1,"🏭","Depoya giren (üretilen)",esc(fmt(T.de)),"kg",esc(fmt(T.pk))+" paket · "+T.n+" iş emri")
-      +kpi(2,"🧪","Ekstruder film",esc(fmt(T.ek)),"kg","Baskı "+esc(fmt(T.ba))+" · Kesim "+esc(fmt(T.ke))+" kg")
+      +kpi(2,"🧪","Ekstruder film",ys(T)+esc(fmt(T.ek)),"kg","Baskı "+esc(fmt(T.ba))+" · Kesim "+esc(fmt(T.ke))+" kg")
       +kpi(3,"🚚","Sevk edilen",esc(fmt(T.sk)),"kg",R.S.length+" müşteri")
-      +(adm?kpi(4,"💵","Satış (KDV hariç)",esc(fmt(T.sat)),"₺",T.fysiz?T.fysiz+" sevkte fiyat yok":"Fiyatı girilen sevklerden")
+      +(adm?kpi(4,"💵","Satış (KDV hariç)",esc(fmt(T.sat)),"₺",esc(satAlt(T)))
            :kpi(4,"📦","Tüketilen malzeme",String(R.C.length),"kalem","Stok çıkışı olan kalem"))+'</div>');
     if(adm){var fark=T.sat-T.tuk,kg=T.de;
       o+=kart("Mali özet (KDV hariç)",'<div class="rg">'
         +kpi(5,"🧾","Malzeme maliyeti",esc(fmt(T.tuk)),"₺","Tüketilen stok çıkışları")
-        +kpi(fark<0?6:4,"📈","Satış − malzeme",esc(fmt(fark)),"₺","Brüt gösterge")
-        +kpi(3,"⚖️","Kg başına malzeme",kg>0?esc(fmt(T.tuk/kg)):"-","₺/kg","Üretilen kg'a göre")
+        +(T.tuk>0?kpi(fark<0?6:4,"📈","Satış − malzeme",esc(fmt(fark)),"₺","Brüt gösterge"):kpi(4,"📈","Satış − malzeme","—","","Malzeme çıkışı yazılmadığı için hesaplanamaz"))
+        +kpi(3,"⚖️","Kg başına malzeme",kg>0&&T.tuk>0?esc(fmt(T.tuk/kg)):"-","₺/kg","Üretilen kg'a göre")
         +kpi(2,"🛒","Dönem alımı",esc(fmt(T.alim)),"₺","Teslim alınan siparişler")+'</div>')}
     if(R.ms.length>1)o+=kart("Aylık üretim (kg)",'<div class="rmc">'+R.ms.map(function(k){var a=R.A[k];return'<div class="rmr"><span>'+esc(AY(k))+'</span>'+bar(a.de,mx)+'<b>'+esc(fmt(a.de))+'</b></div>'}).join("")+'</div>');
     var sm=R.S.length?R.S[0].kg:0,cm=R.C.length?(adm?R.C[0].tut:R.C[0].n):0;
@@ -138,19 +150,19 @@
     return kart("Aylık üretim (kg)",tbl(["Ay","Ekstruder","Baskı","Kesim","Depo","Paket","İş emri"],
       R.ms.map(function(k){var a=R.A[k];return'<tr><td>'+esc(AY(k))+bar(a.de,mx)+'</td><td>'+esc(fmt(a.ek))+'</td><td>'+esc(fmt(a.ba))+'</td><td>'+esc(fmt(a.ke))+'</td><td><b>'+esc(fmt(a.de))+'</b></td><td>'+esc(fmt(a.pk))+'</td><td>'+a.n+'</td></tr>'}),
       '<tr class="tp"><td>Toplam</td><td>'+esc(fmt(T.ek))+'</td><td>'+esc(fmt(T.ba))+'</td><td>'+esc(fmt(T.ke))+'</td><td>'+esc(fmt(T.de))+'</td><td>'+esc(fmt(T.pk))+'</td><td>'+T.n+'</td></tr>')
-      +nt("Kg değerleri, her aşamada «Bitti» denirken girilen miktarlardır; ilgili ayın tarihine göre toplanır."))}
+      +nt("Depo: tartılıp yazılan kg. Ekstruder, baskı ve kesim: «Bitti» denen işin sipariş kg’si (tartım sorulmadığı için yaklaşık). İşin bittiği aya yazılır."))}
 
   function tabSevk(R){
     var T=R.T,adm=R.adm,sm=R.S.length?R.S[0].kg:0,lim=all?R.S.length:15;
     var o='<div class="rg">'+kpi(3,"🚚","Sevk edilen",esc(fmt(T.sk)),"kg",R.S.length+" müşteri")
-      +(adm?kpi(4,"💵","Tutar (KDV hariç)",esc(fmt(T.sat)),"₺",T.fysiz?T.fysiz+" sevkte fiyat yok":"Tüm sevklerde fiyat var"):kpi(1,"📦","Paket",esc(fmt(R.S.reduce(function(a,s){return a+s.pk},0))),"","Sevk edilen paket"))+'</div>';
+      +(adm?kpi(4,"💵","Tutar (KDV hariç)",esc(fmt(T.sat)),"₺",esc(satAlt(T))):kpi(1,"📦","Paket",esc(fmt(R.S.reduce(function(a,s){return a+s.pk},0))),"","Sevk edilen paket"))+'</div>';
     if(!R.S.length)return o+kart("Müşteri bazlı sevk",bosK("🚚","Bu dönemde sevk kaydı yok"));
     o+=kart("Müşteri bazlı sevk",tbl(["#","Müşteri","Sevk","Kg","Paket","Pay"].concat(adm?["Tutar (KDV hariç)"]:[]),
       R.S.slice(0,lim).map(function(s,i){return'<tr><td class="rno">'+(i+1)+'</td><td>'+esc(s.ad)+bar(s.kg,sm)+'</td><td>'+s.n+'</td><td><b>'+esc(fmt(s.kg))+'</b></td><td>'+esc(fmt(s.pk))+'</td><td>'+esc(pay(s.kg,T.sk))+'</td>'+(adm?'<td>'+(s.fyli?esc(fmt(s.h)):"-")+'</td>':"")+'</tr>'}),
       '<tr class="tp"><td></td><td>Toplam ('+R.S.length+' müşteri)</td><td>'+R.S.reduce(function(a,s){return a+s.n},0)+'</td><td>'+esc(fmt(T.sk))+'</td><td>'+esc(fmt(R.S.reduce(function(a,s){return a+s.pk},0)))+'</td><td>%100</td>'+(adm?'<td>'+esc(fmt(T.sat))+'</td>':"")+'</tr>',"rt2")
       +(R.S.length>15?'<button class="btn b6 sm rall" type="button" id="rpAll">'+(all?"İlk 15'i göster":"Tümünü göster ("+R.S.length+")")+'</button>':"")
       +nt("Sevk tarihi: irsaliye/teslim tarihi. "+(T.iade?T.iade+" iade kaydı toplamlara dahil edilmedi.":"")));
-    if(adm&&T.fysiz)o+='<div class="rwarn">'+T.fysiz+' sevk kaydında fiyat girilmemiş; tutar toplamına dahil değil.</div>';
+    if(adm&&T.fysiz)o+='<div class="rwarn">'+T.fysiz+' sevkin iş emrinde fiyat yok ya da fiyatın birimi anlaşılamadı; tutar toplamına dahil değil.</div>';
     return o}
 
   function tabMalz(R){
@@ -165,8 +177,8 @@
     var T=R.T,kg=T.de,pk=kg>0?T.tuk/kg:0,fark=T.sat-T.tuk;
     var o='<div class="rg">'
       +kpi(5,"🧾","Malzeme maliyeti",esc(fmt(T.tuk)),"₺","Tüketilen malzeme")
-      +kpi(fark<0?6:4,"📈","Satış − malzeme",esc(fmt(fark)),"₺","Brüt gösterge")
-      +kpi(3,"⚖️","Kg başına malzeme",kg>0?esc(fmt(pk)):"-","₺/kg","Üretilen kg'a göre")
+      +(T.tuk>0?kpi(fark<0?6:4,"📈","Satış − malzeme",esc(fmt(fark)),"₺","Brüt gösterge"):kpi(4,"📈","Satış − malzeme","—","","Malzeme çıkışı yazılmadığı için hesaplanamaz"))
+      +kpi(3,"⚖️","Kg başına malzeme",kg>0&&T.tuk>0?esc(fmt(pk)):"-","₺/kg","Üretilen kg'a göre")
       +kpi(2,"🛒","Dönem alımı",esc(fmt(T.alim)),"₺","Teslim alınan")+'</div>';
     o+=kart("Aylık maliyet ve satış (₺, KDV hariç)",tbl(["Ay","Malzeme","Alım","Satış","Fark"],
       R.ms.map(function(k){var a=R.A[k],f=a.sat-a.tuk;return'<tr><td>'+esc(AY(k))+'</td><td>'+esc(fmt(a.tuk))+'</td><td>'+esc(fmt(a.alim))+'</td><td>'+esc(fmt(a.sat))+'</td><td class="'+(f<0?"rneg":"rpos")+'">'+esc(fmt(f))+'</td></tr>'}),
@@ -199,15 +211,15 @@
       var kv=function(a,v,st,ac){s.satir([{v:a,s:"kl"},{v:v,s:st},{v:ac||"",s:"ac"}])};
       s.bolum("ÜRETİM VE SEVK");s.baslikSatir(["Gösterge","Değer","Açıklama"],[0,2]);s.dondur=0;
       kv("Depoya giren (üretilen)",r2(T.de),"kvNum","kg · "+r2(T.pk)+" paket · "+T.n+" iş emri");
-      kv("Ekstruder film",r2(T.ek),"kvNum","kg");
+      kv("Ekstruder film",r2(T.ek),"kvNum",T.tah?"kg (sipariş kg’si, yaklaşık)":"kg");
       kv("Baskı",r2(T.ba),"kvNum","kg");
       kv("Kesim",r2(T.ke),"kvNum","kg");
       kv("Sevk edilen",r2(T.sk),"kvNum","kg · "+R.S.length+" müşteri");
       kv("Tüketilen malzeme",R.C.length,"kvInt","kalem (stok çıkışı olan)");
       if(adm){s.bos();s.bolum("MALİ ÖZET (KDV HARİÇ)");s.baslikSatir(["Gösterge","Değer","Açıklama"],[0,2]);s.dondur=0;
-        kv("Satış",r2(T.sat),"kvTl",T.fysiz?T.fysiz+" sevk kaydında fiyat girilmemiş":"Fiyatı girilen sevklerden");
+        kv("Satış",r2(T.sat),"kvTl",satAlt(T));
         kv("Tüketilen malzeme maliyeti",r2(T.tuk),"kvTl","Tüketim tarihindeki en yakın önceki sipariş fiyatı");
-        kv("Satış − malzeme",r2(T.sat-T.tuk),"kvTl","Brüt gösterge");
+        T.tuk>0?kv("Satış − malzeme",r2(T.sat-T.tuk),"kvTl","Brüt gösterge"):kv("Satış − malzeme","—","txt","Malzeme çıkışı yazılmadığı için hesaplanamaz");
         kv("Üretilen kg başına malzeme",r2(T.de>0?T.tuk/T.de:0),"kvTl","₺ / kg");
         kv("Dönem alımı (teslim alınan)",r2(T.alim),"kvTl","Siparişlerden");
         kv("Mevcut stok değeri",r2(R.SV),"kvTl",R.SVn?R.SVn+" kalem/birim, son alış fiyatıyla":"")}

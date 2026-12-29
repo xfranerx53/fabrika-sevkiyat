@@ -113,7 +113,7 @@
   function ozet(gr){var S={};gr.D.forEach(function(x){var k=kimlik(x.p,x);S[(k.etk+" "+k.ad).trim()]=1});var a=Object.keys(S);return a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"")}
   var ham={},kisiler={};
   /* v243: «ne yaptı» — değişikliklerden tek cümle */
-  function neYapti(g){var S=[],say={},ek=function(t,a){if(!say[t]){say[t]=[];S.push(t)}if(a&&say[t].indexOf(a)<0)say[t].push(a)},B=function(p){return AD[p]||""},yeni=function(x){return J(x.o)==null&&J(x.s)!=null},sil=function(x){return J(x.s)===null&&x.o!=="null"};
+  function neYapti(g){var S=[],say={},YAN=[],yan=function(t){if(YAN.indexOf(t)<0)YAN.push(t)}/* asıl işin yanında yazılmaz, tek başınaysa yazılır */,ek=function(t,a){if(!say[t]){say[t]=[];S.push(t)}if(a&&say[t].indexOf(a)<0)say[t].push(a)},B=function(p){return AD[p]||""},yeni=function(x){return J(x.o)==null&&J(x.s)!=null},sil=function(x){return J(x.s)===null&&x.o!=="null"};
     var no=function(id){var k=kimlik("isEmirleri/"+id,{});return k.ad},cop=g.D.some(function(x){return/^cop\/[^\/]+$/.test(x.p)&&yeni(x)}),dos=g.D.some(function(x){return/^dosyalar\/[^\/]+$/.test(x.p)&&yeni(x)}),stG=g.D.some(function(x){return/\/stokG$/.test(x.p)}),ipT=g.D.some(function(x){return/^isEmirleri\/[^\/]+\/iptal$/.test(x.p)});
     g.D.forEach(function(x){var q=x.p.split("/"),n=q[0],id=q[1],a=q.slice(2).join("/"),v=J(x.s),k=n+"/"+id;
       if(n==="cop"){if(q.length===2&&yeni(x))ek("Sildi (çöp kutusuna)",v&&v.baslik);else if(q.length===2&&sil(x))ek("Çöp kutusundan çıkardı",(J(x.o)||{}).baslik);return}
@@ -133,11 +133,21 @@
       if(n==="siparisler"){ek(!a&&yeni(x)?"Sipariş verdi":a==="durum"&&v==="geldi"?"Siparişi teslim aldı":/^irs/.test(a)?(sil(x)?"Sipariş irsaliyesini kaldırdı":"Sipariş irsaliyesi ekledi"):"Siparişi düzenledi",B(k));return}
       if(n==="kullanicilar"){ek({rol:"Rolünü değiştirdi",onay:v?"Hesabı onayladı":"Hesabı engelledi",yonetici:v?"Yönetici yaptı":"Yöneticiliğini aldı",ad:"Adını değiştirdi",cikisT:"Tüm cihazlardan çıkardı"}[a]||(/^izin/.test(a)?"İzinlerini değiştirdi":!a&&yeni(x)?"Yeni kişi ekledi":"Kişiyi değiştirdi"),B(k));return}
       if(n==="stokHareket"||n==="stokSayim"){if(n==="stokSayim")ek("Stok sayımını bitirdi");return}
-      if(n==="ayarlar"||n==="vardiya"||n==="okumaAyar"){ek("Ayar değiştirdi");return}
+      /* v288: teknik klasör adı («vardiyaTeslim ekledi», «etiketGizli değiştirdi») yerine ne yapıldığı yazar */
+      if(k==="vardiya/geldi"){ek("«Vardiyaya geldim» dedi");return}if(n==="vardiyaTeslim"){ek(sil(x)?"Vardiya notunu sildi":"Vardiya notu yazdı",v&&v.isNo);return}
+      if(k==="vardiya/plan"||n==="vardiya"){ek("Vardiya düzenledi",B("kullanicilar/"+q[2]));return}if(n==="isPlan"){ek("İş planında makineye kişi seçti");return}
+      if(n==="uretimOlay"){ek(!a&&yeni(x)?(v&&v.tur==="urun"?"Üründe sorun bildirdi":"Arıza bildirdi"):"Arıza / sorun kaydını güncelledi");return}
+      if(n==="mesajKutu"){ek("Mesaj yazdı");return}if(/^etiket(Sablon|Gizli|Gecmis)$/.test(n)||k==="ayarlar/etiket"){yan("Etiket şablonu kaydetti");return}
+      if(n==="yoneticiListe"||n==="sevkSorumlulari"){yan("Kişi listesi güncellendi");return}if(n==="yonKarar"||n==="yonBak"){yan("«Sizden beklenenler»i cevapladı");return}
+      if(n==="maliyet"){ek("Maliyet bilgisi yazdı");return}if(n==="fiyatlar"){ek("Fiyat yazdı");return}
+      if(n==="ayarlar"||n==="okumaAyar"){ek("Ayar değiştirdi");return}
       ek((ETK[n]||n)+(yeni(x)?" ekledi":sil(x)?" sildi":" değiştirdi"),B(k))});
     /* «kaldırdı / düzenledi» asıl işin yan etkisiyse yazılmaz */
-    if(S.length>1)S=S.filter(function(t){return!/( düzenledi|^Makine seçti|^Fiyat yazdı)$/.test(t)});if(!S.length)S=Object.keys(say).slice(0,1);
+    if(S.length>1)S=S.filter(function(t){return!/( düzenledi|^Makine seçti|^Fiyat yazdı)$/.test(t)});if(!S.length)S=Object.keys(say).slice(0,1);if(!S.length&&YAN.length){S=YAN.slice(0,1);say[S[0]]=[]}
     return S.slice(0,2).map(function(t){var L=say[t];return"<b>"+esc(t)+"</b>"+(L.length?": "+esc(L.slice(0,3).join(", "))+(L.length>3?" ve "+(L.length-3)+" kayıt daha":""):"")}).join(" · ")||"<b>"+esc(ozet(g))+"</b>"}
+  /* v288: 👷 takip ekranı ofis çalışanının gününü buradan okur → [{u, z, m}] (a–b arası, düz yazı) */
+  window.islemGun=async function(a,b){var s=await firebase.database().ref("islemler").orderByChild("z").startAt(a).endAt(b-1).limitToLast(1500).once("value"),eski=ham;ham=s.val()||{};
+    try{return gruplar().filter(function(g){return !g.ga&&!g.gc}).map(function(g){var d=document.createElement("div");d.innerHTML=neYapti(g);return{u:g.u,z:g.z,m:d.textContent}})}finally{ham=eski}};
   function gruplar(){var G={};Object.keys(ham).forEach(function(key){var r=ham[key];var id=r.u+"|"+(r.g||key);
     var g=G[id]||(G[id]={id:id,u:r.u,k:r.k,z:r.z,e:r.e,keys:[],D:[],ga:null,gc:r.gc||null});
     g.keys.push(key);g.z=Math.max(g.z||0,r.z||0);if(r.ga)g.ga=r.ga;if(r.gc)g.gc=r.gc;
