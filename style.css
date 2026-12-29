@@ -1028,3 +1028,9 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 .etK .acts{margin-top:10px}.etK .acts .big{grid-column:span 2}.etK .etG{grid-column:span 2}
 @media(min-width:900px){#eList{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:0 12px;align-items:start}#eList>.etH,#eList>.etM,#eList>.empty{grid-column:1/-1}}
 #iTabs button{background:none!important;color:#334155!important;text-align:left;font-size:16px!important;padding:6px 2px;cursor:default;box-shadow:none}
+/* v295: Etiket › «Fişler» görünümü */
+#eList>.etI{grid-column:1/-1}.etI{gap:10px;margin-bottom:12px;align-items:start}
+.etF{border:2px solid #be185d;border-radius:10px;padding:5px;background:#fff;min-width:0}.etF.ac{border-color:#dc2626}.etF.ok{border-color:#16a34a}
+.etF .izgK{border-color:#e2e8f0}.etF .etT,.etF .etN{margin:6px 3px 0;font-size:14px;overflow-wrap:anywhere}
+.etFb{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.etFb .btn{flex:1 1 118px;width:auto;margin:0;padding:11px 6px;font-size:15px}
+@media(min-width:901px){.etI{grid-template-columns:repeat(4,minmax(0,1fr))}}
