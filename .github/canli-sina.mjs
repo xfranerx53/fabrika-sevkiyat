@@ -137,6 +137,10 @@ try {
   const surum = await A.evaluate(() => { const s = document.querySelector('script[src*="teslim.js"]'); return s ? s.getAttribute("src") : "YOK"; });
   ok("Canlı sitede teslim.js yayında (" + surum + ")", /teslim\.js\?v=\d+/.test(surum));
   ok("Yönetici işleri ekranda görüyor", await isHazir(A, NO.j1));
+  /* v304: bilgisayarda PC modu (yönetici), şoförde her zaman telefon modu */
+  { const P = await giris("adm", false); await P.evaluate(() => document.querySelector('[data-go="is"]').click()); const t = await poll(() => P.evaluate(() => EKR.pc() && getComputedStyle(document.getElementById("yan")).display === "flex" && document.querySelectorAll("#iList .pcR[data-iz]").length > 0));
+    ok("Bilgisayarda PC modu: sol çubuk ve iş tablosu (v304)", t); await P.evaluate(() => EKR.sec("tel")); ok("Telefon moduna dönülüyor (v304)", await P.evaluate(() => !EKR.pc() && !document.querySelector(".pcT")));
+    ok("PC modunda ekran hatası yok (v304)", !P.hatalar.length, P.hatalar.join(" | ")); await P.context().close(); }
   /* v303: programın kendi karekod okuyucusu canlı adresten iniyor ve okuyor mu */
   ok("Karekod okuyucusu iniyor ve okuyor (v303)", await A.evaluate(async () => { try { await QRT.zxYukle(); const q = isQrMat("ZZ-9"), n = q.getModuleCount(), m = 6, c = document.createElement("canvas"); c.width = c.height = (n + 8) * m; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#000"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * m, (r + 4) * m, m, m); return /is=ZZ-9/.test(await QRT.zxOku(x.getImageData(0, 0, c.width, c.height))); } catch (e) { return false; } }));
 

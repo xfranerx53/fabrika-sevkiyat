@@ -5,12 +5,13 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=303,tarih="30.12.2026";
+const gozden=304,tarih="30.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
 /* ====================== HERKES ====================== */
 const H={
+  ekran:{i:"🖥️",b:"Telefon modu ve PC modu",n:"Bilgisayarda geniş ekran boşa gitmesin, düğmeler alt alta yığılmasın.",y:["Bilgisayarda program PC modunda açılır: bölümler solda durur, işler tablo hâlinde alt alta dizilir. Satıra tıklayınca fiş ve bütün işlemler açılır.","Eski görünümü isterseniz sol altta «📱 Telefon moduna geç». Geri dönmek için sol üstte «🖥️ PC moduna geç».","Aynı seçim «⚙️ Ayarlar» › «👤 Hesabım» içinde de var. Her bilgisayar kendi seçimini hatırlar.","Sol üstteki «🏠 Ana menü» bildiğiniz menüye götürür; o değişmedi."],d:["Telefonda ve dar pencerede her zaman telefon modu kullanılır. Operatör ve sevkiyatçı ekranı hep telefon modundadır."]},
   qr:{i:"📷",b:"Karekodu okutmak",n:"Etiketteki karekodu okutunca o iş kendiliğinden açılır; aramaya gerek kalmaz.",y:["Üst çubukta «📖 Nasıl?»ın yanındaki «📷 QR okut»a basın.","Telefonu bir karış (20 cm) uzakta tutun, karekodu sarı çerçeveye alın. Kendiliğinden okur.","Bulanıksa yaklaştırmayın, biraz uzaklaştırın ve görüntüye bir kez dokunun. Küçük kalıyorsa 2x ya da 3x'e basın.","Karanlıksa «🔦 Işık», görüntü hiç netleşmiyorsa «🔄 Öteki kamera». (Bu düğmeler telefonun izin verdiği kadar çıkar.)","Yine okumazsa «📸 Fotoğraf çekip okut»: her telefonda çalışır. Ya da numarayı yazıp «Aç» deyin."],d:["Karekoda çok yaklaşmayın: iyi telefonların büyük merceği yakını netleyemez, bu yüzden okumaz."]},
   geri:{i:"↩️",b:"Yanlış bastım",n:"Yanlış dokunuş kimseyi uğraştırmadan düzelsin.",y:["Başladım, Beklet, Bitti, Devral, Vardiyaya geldim gibi her dokunuştan sonra ekranın altında 15 saniye sarı «↩ Geri al» durur. Dokunun, iş eski hâline döner.","Yanlış işte «✓ Bitti» dediyseniz ve 15 saniye geçtiyse: Üretim ekranının üstünde 10 dakika yeşil satır durur, «↩ Yanlış bastım» deyin.","Daha geç fark ettiyseniz ✉️ ile yönetime yazın; onlar geri alır.","Seçtiğiniz bir makineye, işe ya da nedene YENİDEN dokununca seçim kalkar."]},
   net:{i:"📴",b:"İnternet kesilirse",n:"Üretim internet yüzünden durmasın.",y:["Üstte kırmızı şerit çıkar. İşinize normal devam edin.","Yaptığınız kayıtlar ve çektiğiniz fotoğraflar telefonda saklanır, internet gelince kendiliğinden gider.","Programı kapattıysanız internet varken bir kez açmanız yeter."],d:["Şeritte «Uygulamayı KAPATMAYIN» yazıyorsa o kayıt gidene kadar kapatmayın."]},
@@ -165,7 +166,7 @@ const yon={ne:"Her şeyi görür, kararı verirsiniz. Günlük işiniz üç yerd
     {i:"📘",b:"Öteki bölümler ne yapıyor?",y:["Bu pencerenin üstündeki listeden görevi seçin; o bölümün gördüğü kılavuz açılır. Yazdırıp makinenin yanına asabilirsiniz."]}]};
 
 const ortak=[H.bil,H.mesaj,H.net,H.ayar,H.yard],opr=/Operatörü$/,R={"Muhasebe":muh,"Ekstruder Operatörü":op("ekstruder"),"Matbaa Operatörü":op("baski"),"Kesim Operatörü":op("kesim"),"Sevkiyat Sorumlusu":sfr,"Depo Görevlisi":depo,"Yönetici":yon};
-Object.keys(R).forEach(k=>{R[k].K=R[k].K.concat(k==="Yönetici"?[G("OFİS İŞLERİ (gerekince siz de yapabilirsiniz)"),O.ac,O.form,O.yol,O.etiket,O.depo,O.sevk,O.stoktan,G("HERKES İÇİN"),H.qr,H.bil,H.net,H.ayar,H.yard]:[G("HERKES İÇİN")].concat(opr.test(k)?[H.geri]:[],k==="Sevkiyat Sorumlusu"?[]:[H.qr],ortak))});
+Object.keys(R).forEach(k=>{R[k].K=R[k].K.concat(k==="Yönetici"?[G("OFİS İŞLERİ (gerekince siz de yapabilirsiniz)"),O.ac,O.form,O.yol,O.etiket,O.depo,O.sevk,O.stoktan,G("HERKES İÇİN"),H.qr,H.ekran,H.bil,H.net,H.ayar,H.yard]:[G("HERKES İÇİN")].concat(opr.test(k)?[H.geri]:[],k==="Sevkiyat Sorumlusu"?[]:[H.qr],opr.test(k)||k==="Sevkiyat Sorumlusu"?[]:[H.ekran],ortak))});
 
 /* ---------- çizim ---------- */
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),Y=s=>E(s).replace(/«[^»]+»/g,m=>"<b>"+m+"</b>");

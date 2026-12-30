@@ -15,13 +15,18 @@
   async function oku(){
     const y=yRol()||{asama:[]},I={};
     if(isVeriGor())await Promise.all(["etiket","ekstruder","baski","kesim","depo"].map(a=>db.ref("isEmirleri").orderByChild("asama").equalTo(a).once("value").then(s=>{const v=s.val()||{};I[a]=Object.keys(v).map(k=>v[k]).filter(e=>e&&!e.aktarildi)}).catch(()=>{I[a]=[]})));
-    const n=a=>(I[a]||[]).length;
+    isYaz(I);
+    if(stokTam()){const s=(await db.ref("siparisler").orderByChild("eklenmeTarihi").limitToLast(200).once("value").catch(()=>null)),v=s&&s.val()||{},b=Object.keys(v).filter(k=>v[k]&&v[k].durum==="bekliyor").length;yaz("stok",b?b+" sipariş yolda":"",0)}
+    if(sofor())yaz("stok","Streç film, boş koli ve masura sayımı",0)}
+  function isYaz(I){const n=a=>(I[a]||[]).length;
     const HP=Object.keys(I).reduce((L,a)=>L.concat(I[a]),[]);if(modGor("is"))yaz("is",HP.length?"Yeni iş emri aç · "+HP.length+" açık iş":"Yeni iş emri aç",0);
     if(modGor("etiket")&&window.ETB){const b=HP.filter(ETB.bekler).length,c=HP.filter(ETB.acil).length;yaz("etiket",b?b+" işin etiketi yapılmadı"+(c?" · "+c+" tanesi kesimde / kilo bekliyor":""):"Etiketi bekleyen iş yok",b)}
     if(modGor("uretim")){const ac=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+n(a),0),gec=["ekstruder","baski","kesim","depo"].reduce((t,a)=>t+(I[a]||[]).filter(e=>terminGun(e)>0).length,0);
-      yaz("uretim",n("depo")&&asamaYap("depo")?n("depo")+" işin kilosu alınmamış"+(gec?" · "+gec+" geciken":""):ac+" açık iş"+(gec?" · "+gec+" geciken":""),asamaYap("depo")?n("depo"):gec)}
-    if(stokTam()){const s=(await db.ref("siparisler").orderByChild("eklenmeTarihi").limitToLast(200).once("value").catch(()=>null)),v=s&&s.val()||{},b=Object.keys(v).filter(k=>v[k]&&v[k].durum==="bekliyor").length;yaz("stok",b?b+" sipariş yolda":"",0)}
-    if(sofor())yaz("stok","Streç film, boş koli ve masura sayımı",0)}
+      yaz("uretim",n("depo")&&asamaYap("depo")?n("depo")+" işin kilosu alınmamış"+(gec?" · "+gec+" geciken":""):ac+" açık iş"+(gec?" · "+gec+" geciken":""),asamaYap("depo")?n("depo"):gec)}}
+  /* v304: PC modunda sol çubuktaki sayılar. İş listesi ekrandaysa oradan (okuma yapmadan), değilse en çok 10 dk'da bir */
+  window.menuSay=()=>{if(!(user&&rec&&rec.onay===true))return;sevkYaz();
+    if(["is","uretim","etiket"].includes(panel)&&isE.length){const I={};["etiket","ekstruder","baski","kesim","depo"].forEach(a=>{I[a]=isE.filter(e=>e.asama===a&&!e.aktarildi)});isYaz(I)}
+    else if(!document.hidden&&Date.now()-son>600000){son=Date.now();oku().catch(()=>{})}};
   /* sevkiyat sayıları zaten bellekte: her turda güncel */
   function sevkYaz(){
     if(modGor("sevk")){const oy=isAdmin()?urunler.filter(u=>u.durum==="sevk_edildi").length:0,h=urunler.filter(u=>u.durum==="hazir").length,e=urunler.filter(u=>u.durum==="sevk_edilecek"),b=e.filter(u=>u.sevkSorumluUid===user.uid).length;

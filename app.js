@@ -124,7 +124,7 @@ let urunler=[],limit=60,tab="hazir",editId="",fotos=[],stream=null,irsHedef=null
    menuSon (kolay.js) düzeni kurar: hepsi ekrana çizilmeden ÖNCE, aynı anda çalışır. */
 let ekHazir=false,ekBek=null,ekSay=0;
 const menuDuzen=()=>[...(window.menuIs||[]),window.menuSon].forEach(f=>{try{if(f)f()}catch(e){}});
-const goster=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v));navDurum(v);if(v==="vMenu"||v==="vApp")menuDuzen()};
+const goster=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v));navDurum(v);if(v==="vMenu"||v==="vApp")menuDuzen();if(window.EKR)EKR.guncelle()};
 const ekAc=()=>{ekHazir=true;if(ekBek){const v=ekBek;ekBek=null;goster(v)}};
 const ekDene=()=>{if(ekHazir||!ekBek)return;ekSay++;
   if(document.readyState==="loading"&&ekSay<600)return setTimeout(ekDene,50);
@@ -2307,10 +2307,10 @@ function isListele(){
   const rk=x=>{const g=terminGun(x);return g!==null&&g>0?g:-1};L.sort(isYeniSira);if(u&&window.makSirala&&!st.aktif){const s=makSirala(L,T).slice();L.length=0;s.forEach(x=>L.push(x))}else if(u&&window.calUst){const s=calUst(L.slice());L.length=0;s.forEach(x=>L.push(x))}else if(!st.aktif&&window.ONC){const s=ONC.sirala(L.slice());L.length=0;s.forEach(x=>L.push(x))} /* v205: seçili makinenin işleri üstte */ /* v180: en son açılan en üstte (gecikenler ayrıca üstteki kırmızı kutuda) */
   const GE=isE.filter(x=>ST.includes(x.asama)&&asamaGor(x.asama)&&rk(x)>0&&(!opRol()||asamaYap(x.asama))).sort((x,y)=>rk(y)-rk(x));
   const gb=GE.length?'<div class="note" style="background:#fee2e2;border-color:#e71d36;color:#991b1b;margin:0 0 8px"><b>⏰ '+GE.length+' geciken iş</b>'+GE.slice(0,6).map(x=>'<div style="font-size:14px">'+esc(x.no)+' · '+esc(x.musteri||"-")+' · <b>'+rk(x)+' gün</b> · '+esc(ASL[x.asama]||x.asama)+'</div>').join("")+(GE.length>6?'<div style="font-size:13px">… ve '+(GE.length-6)+' tane daha</div>':"")+'</div>':"";
-  $(u?"uList":"iList").innerHTML=gb+(u&&window.makBar&&!st.aktif?makBar(T):"")+(window.tBar&&u&&!st.aktif?tBar(T):"")+(st.aktif?'<div class="mut" style="font-size:13px;margin:0 0 6px">🔎 Arama/filtre açık: '+(u?"tüm üretim aşamalarında":"tüm aşamalarda")+' gösteriliyor</div>':"")+kisaBar(kisaMi()&&!st.aktif?L.filter(x=>asamaYap(x.asama)).length:0)+(u&&window.erkenHtml&&!st.aktif&&!izgaraMi()?erkenHtml(T):"")+(izgaraMi()?izgaraHtml(st.aktif?L.filter(e=>e.asama!=="bitti"):isE.filter(e=>e.asama!=="bitti"&&!e.aktarildi&&asamaGor(e.asama))):(kisaMi()&&L.length?L.map(isKisa).join(""):izgaraHtml(L,st.aktif?"Aramaya uygun iş emri yok.":u?T==="depo"?"Kilosu alınacak iş yok.":"Bu aşamada iş emri yok.":"Açık iş emri yok.")))+(u&&window.yoldaHtml&&!st.aktif&&!izgaraMi()?yoldaHtml(T):""); /* v181: «Form» görünümü yerine «Fişler»: bu aşamanın fişleri Tüm fişler ızgarasıyla aynı görünümde */
+  $(u?"uList":"iList").innerHTML=gb+(u&&window.makBar&&!st.aktif?makBar(T):"")+(window.tBar&&u&&!st.aktif?tBar(T):"")+(st.aktif?'<div class="mut" style="font-size:13px;margin:0 0 6px">🔎 Arama/filtre açık: '+(u?"tüm üretim aşamalarında":"tüm aşamalarda")+' gösteriliyor</div>':"")+kisaBar(kisaMi()&&!st.aktif?L.filter(x=>asamaYap(x.asama)).length:0)+(u&&window.erkenHtml&&!st.aktif&&!izgaraMi()?erkenHtml(T):"")+(izgaraMi()?izgaraHtml(st.aktif?L.filter(e=>e.asama!=="bitti"):isE.filter(e=>e.asama!=="bitti"&&!e.aktarildi&&asamaGor(e.asama))):(kisaMi()&&L.length?(window.EKR&&EKR.pc()?EKR.tablo(L):L.map(isKisa).join("")):izgaraHtml(L,st.aktif?"Aramaya uygun iş emri yok.":u?T==="depo"?"Kilosu alınacak iş yok.":"Bu aşamada iş emri yok.":"Açık iş emri yok.")))+(u&&window.yoldaHtml&&!st.aktif&&!izgaraMi()?yoldaHtml(T):""); /* v181: «Form» görünümü yerine «Fişler»: bu aşamanın fişleri Tüm fişler ızgarasıyla aynı görünümde */
   if(window.irGoster)irGoster();
   if(Object.keys(iSon).length>=iLimit&&st.aktif){const bt=document.createElement("button");bt.className="btn b6";bt.id="iEski";bt.textContent="⬇️ Daha eski iş emirlerini yükle (şu an son "+iLimit+")";bt.onclick=()=>{iLimit+=300;toast("Daha eski kayıtlar yükleniyor…");isYukle()};$(u?"uList":"iList").appendChild(bt)}
-if(u&&window.VG)VG.ciz();if(u&&window.PLN)PLN.benimCiz();isfSigdir()}
+if(u&&window.VG)VG.ciz();if(u&&window.PLN)PLN.benimCiz();if(window.EKR&&EKR.pc()&&window.menuSay)menuSay();isfSigdir()}
 /* Karttaki form kutusunu genişliğe sığdır (telefonda yana kaydırma gerekmesin) */
 var isfRO=window.ResizeObserver?new ResizeObserver(es=>{if(es.some(en=>String(Math.round(en.contentRect.width))!==en.target.dataset.w))isfSigdir()}):null;
 function isfSigdir(){
@@ -2354,7 +2354,7 @@ function tikPanel(e){
   return h}
 /* v165: «Benim işlerim» kısa liste — operatör tek bakışta ne yapacağını görür, tek dokunuşla «Bitti →» der (form istenirse açılır) */
 const isKisaAcik=new Set();
-const kisaMi=()=>{if(izSecMod&&topluYap())return false;let v=null;try{v=localStorage.getItem("isKisa")}catch(er){}return v===null?!isAdmin():v==="1"};
+const kisaMi=()=>{if(izSecMod&&topluYap())return false;const p=window.EKR&&EKR.pc();let v=null;try{v=localStorage.getItem(p?"isKisaPc":"isKisa")}catch(er){}return v===null?p||!isAdmin():v==="1"};
 /* v169: Üretim › «🗂 Tüm fişler» ızgarası (deneme): bütün açık fişler küçük, yan yana (geniş ekranda 8'li), seçenekler gizli; fişe dokununca büyür ve seçenekler görünür */
 const izgaraMi=()=>{try{return panel==="uretim"&&localStorage.getItem("isIzgara_"+panel)==="1"}catch(er){return false}}; /* v294: İş emirleri bölümü zaten bütün açık işleri gösterir */
 /* v268: görünüm düğmeleri resim + yazı (sahibi: «Fişler tek sayfa, Tüm fişler arka arkaya 5 sayfa gibi olsun»): satırlar = Liste · tek kâğıt = Fişler · üst üste 5 kâğıt = Tüm fişler */
@@ -2363,7 +2363,7 @@ const GORIK=(()=>{const k=(x,y,ic)=>`<g transform="translate(${x} ${y})"><rect x
   return{kisa:s(44,r(1.5)+r(14.8)+r(28.1)),form:s(24,k(0,4.5,1)),izgara:s(56,[4,3,2,1,0].map(n=>k(n*7.8,8.4-n*2,n===0)).join(""))}})();
 const kisaBar=n=>{const iz=izgaraMi(),k=!iz&&kisaMi(),u=panel==="uretim"||panel==="is",fs=!iz&&!k,
   G=(on,d,t)=>`<button type="button" class="gorS${on?" on":""}" data-gor="${d}" aria-pressed="${on}">${GORIK[d]}<span>${t}</span></button>`;
-  return `<div class="gorW${panel==="uretim"?"":" iki"}">${G(k,"kisa","Liste")}${G(fs,"form","Fişler")}${panel==="uretim"?G(iz,"izgara","Tüm fişler"):""}</div><div class="gorB"><b>${iz?"Bütün bölümlerin açık fişleri <small>· büyütmek için dokunun</small>":fs?(panel==="is"?"Açık işlerin fişleri":"Bu bölümün fişleri")+" <small>· büyütmek için dokunun</small>":n?`Sizi bekleyen <span style="color:#b42318">${n}</span> iş`:"İşler"}</b>${u&&topluYap()?`<button type="button" class="btn ${izSecMod?"b3":"b6"} sm" data-izsec="1" style="width:auto;margin:0">${izSecMod?"✖ Seçimi kapat":"☑ Toplu seçim"}</button>`:""}</div>`};
+  const h=`<div class="gorW${panel==="uretim"?"":" iki"}">${G(k,"kisa","Liste")}${G(fs,"form","Fişler")}${panel==="uretim"?G(iz,"izgara","Tüm fişler"):""}</div><div class="gorB"><b>${iz?"Bütün bölümlerin açık fişleri <small>· büyütmek için dokunun</small>":fs?(panel==="is"?"Açık işlerin fişleri":"Bu bölümün fişleri")+" <small>· büyütmek için dokunun</small>":n?`Sizi bekleyen <span style="color:#b42318">${n}</span> iş`:"İşler"}</b>${u&&topluYap()?`<button type="button" class="btn ${izSecMod?"b3":"b6"} sm" data-izsec="1" style="width:auto;margin:0">${izSecMod?"✖ Seçimi kapat":"☑ Toplu seçim"}</button>`:""}</div>`;return window.EKR&&EKR.pc()?`<div class="gorP">${h}</div>`:h};
 /* v172: toplu seçim · v236: Muhasebe de (yetkisi olan işlemlerde) */
 const topluYap=()=>isAdmin()||!!(rec&&rec.onay===true&&rec.rol==="Muhasebe");window.topluYap=topluYap;
 let izSecMod=false;const izSec=new Set();
@@ -2533,8 +2533,8 @@ const isAksiyon=async ev=>{
 $("etNew").onclick=()=>{if(!(asamaYap("etiket")||isAdmin())){toast("Etiket hazırlama yetkiniz yok.");return}if(window.etiketSerbest)etiketSerbest()};
 /* v165: kısa liste düğmeleri (görünüm değiştir, formu aç/kapat) önce; diğerleri isAksiyon */
 const isListTik=ev=>{const k=ev.target.closest("[data-kisa]"),ac=ev.target.closest("[data-ac]"),kp=ev.target.closest("[data-kapa]");
-  const gr=ev.target.closest("[data-gor]"),iz=ev.target.closest("[data-iz]");
-  if(gr){const g=gr.dataset.gor;if(g==="kisa"){izSecMod=false;izSec.clear()}try{localStorage.setItem("isIzgara_"+panel,g==="izgara"?"1":"0");if(g!=="izgara")localStorage.setItem("isKisa",g==="kisa"?"1":"0")}catch(er){}isListele();return}
+  const gr=ev.target.closest("[data-gor]"),iz=ev.target.closest("button[data-a]")?null:ev.target.closest("[data-iz]");
+  if(gr){const g=gr.dataset.gor;if(g==="kisa"){izSecMod=false;izSec.clear()}try{localStorage.setItem("isIzgara_"+panel,g==="izgara"?"1":"0");if(g!=="izgara")localStorage.setItem(window.EKR&&EKR.pc()?"isKisaPc":"isKisa",g==="kisa"?"1":"0")}catch(er){}isListele();return}
   const ist=ev.target.closest("[data-izsec]"),izt=ev.target.closest("[data-izt]");
   if(ist){izSecMod=!izSecMod;izSec.clear();isListele();return}
   if(izt){izToplu(izt.dataset.izt);return}

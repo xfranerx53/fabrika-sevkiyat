@@ -21,7 +21,7 @@
       +'<div class="acts">'+(ok?'<button type="button" class="btn b7" data-et="bas" data-id="'+id+'">🖨️ Yeniden bas</button><button type="button" class="btn b6" data-et="fis" data-id="'+id+'">🧾 Fişi gör</button><button type="button" class="btn b6 etG" data-et="geri" data-id="'+id+'">↩ Yapılmadı olarak işaretle</button>'
         :'<button type="button" class="btn b7 big" data-et="bas" data-id="'+id+'">🏷️ Etiket hazırla</button><button type="button" class="btn b3" data-et="tamam" data-id="'+id+'">✓ Etiketi yapıldı</button><button type="button" class="btn b6" data-et="fis" data-id="'+id+'">🧾 Fişi gör</button>')+'</div></div>'}
   /* v295 (sahip, 29.12.2026): Üretim'deki gibi «Liste» ve «Fişler» görünümü; ilk açılışta aynı kural: yöneticide fişler, ötekilerde liste */
-  const listeMi=()=>{let v=null;try{v=localStorage.getItem("etGor")}catch(x){}return v?v==="liste":!isAdmin()};
+  const listeMi=()=>{const p=window.EKR&&EKR.pc();let v=null;try{v=localStorage.getItem(p?"etGorPc":"etGor")}catch(x){}return v?v==="liste":p||!isAdmin()};
   const dg=(a,t,c,id)=>'<button type="button" class="btn '+c+'" data-et="'+a+'" data-id="'+id+'">'+t+'</button>';
   function fis(e){const id=E(e.id),ok=tamam(e),l=(e.log||{}).etiket||{},n=icols(e).length,b=icols(e).filter((c,i)=>(e.etiket||{})["k"+i]).length;
     return'<div class="etF'+(acil(e)?" ac":ok?" ok":"")+'"><div class="izgK" data-et="fis" data-id="'+id+'" title="'+E(e.no+" · "+(e.musteri||""))+'">'+izgaraIc(e)+'</div>'
@@ -47,7 +47,7 @@
     hrkEk(up,e.id,{tur:ok?"etiketok":"etiketyok"});await yazGeri(up,e.no+(ok?": etiketi yapıldı":": etiketi yapılmadı olarak işaretlendi"),e.id)}
   let mesgul=false;
   function kur(){const K=$("eList");if(!K)return;$("eTabs").onclick=ev=>{const b=ev.target.closest("[data-t]");if(!b)return;T=b.dataset.t;$("eq").value="";ciz();window.scrollTo(0,0)};$("eq").oninput=ciz;
-    $("eGor").onclick=ev=>{const b=ev.target.closest("[data-eg]");if(!b)return;try{localStorage.setItem("etGor",b.dataset.eg)}catch(x){}ciz()};
+    $("eGor").onclick=ev=>{const b=ev.target.closest("[data-eg]");if(!b)return;try{localStorage.setItem(window.EKR&&EKR.pc()?"etGorPc":"etGor",b.dataset.eg)}catch(x){}ciz()};
     K.onclick=async ev=>{const b=ev.target.closest("[data-et]");if(!b||mesgul)return;const e=isBulId(b.dataset.id),a=b.dataset.et;if(!e)return toast("Bu iş artık listede değil.");
       if(a==="fis")return void izgaraAcG(e.id);if(a==="bas"){if(!asamaYap("etiket"))return toast("Etiket işlemi için yetkiniz yok.");return void etiketAc(e)}
       mesgul=true;b.disabled=true;try{await isaret(e,a==="tamam")}catch(x){toast(errText(x))}finally{mesgul=false;b.disabled=false}}}
