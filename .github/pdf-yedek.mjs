@@ -13,7 +13,14 @@ const [tamDosya = "teshis-tam/tam.json", durumDosya = "pdf-durum.json"] = proces
 const tam = JSON.parse(fs.readFileSync(tamDosya, "utf8"));
 const durum = fs.existsSync(durumDosya) ? JSON.parse(fs.readFileSync(durumDosya, "utf8")) : {};
 const sirala = o => Array.isArray(o) ? o.map(sirala) : o && typeof o === "object" ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sirala(o[k])])) : o;
-const D = tam.dosyalar || {}, F = tam.dosyaFoto || {}, FT = tam.fotoTam || {};
+const D = { ...(tam.dosyalar || {}) }, F = { ...(tam.dosyaFoto || {}) }, FT = tam.fotoTam || {};
+/* v298: 🔧 ARIZA DEFTERİ (arizaKayit): kapanan arıza, ürün sorunu ve bakımlar da PDF olur → «Arıza ve sorun kayıtları» klasörü. Çözümü sonradan yazılırsa aynı PDF yenilenir */
+let arz = 0;
+for (const [k, x] of Object.entries(tam.arizaKayit || {})) {
+  if (!x || typeof x !== "object" || x.durum !== "giderildi") continue;
+  const foto = [...Object.values((x.t === "urun" && tam.urunSorun && tam.urunSorun[k] && tam.urunSorun[k].foto) || {}), ...Object.values((tam.arizaFoto || {})[k] || {})].filter(y => typeof y === "string");
+  D["arz-" + k] = { ...x, kaynak: "ariza", yapilmaZaman: +x.gz || +x.z || 0 }; if (foto.length) F["arz-" + k] = { fotolar: foto }; arz++;
+}
 const ozet = id => crypto.createHash("sha256").update(JSON.stringify(sirala([D[id], F[id] || null]))).digest("hex").slice(0, 20);
 /* v229: «Foto temizle» yapılmış kaydın fotoğraflı PDF'i zaten alınmışsa yeniden yapılmaz (yoksa fotoğrafsızı üstüne yazılırdı) */
 /* v252: yol = Bölüm / ay / gün / ad.pdf (4 parça). Eski düzendeki (Bölüm/ad.pdf) kayıtlar bir kez yeni yerine üretilir */
@@ -26,7 +33,7 @@ const GK = tam.granulKayit || {}, granul = Object.entries(tam.granulcular || {})
   const L = Object.entries(GK).filter(([, x]) => x && x.gid === gid).map(([id, x]) => ({ id, ...x }));
   return { gid, g: { ...g, id: gid }, L, o: crypto.createHash("sha256").update(JSON.stringify(sirala([g.ad, L.sort((a, b) => a.id < b.id ? -1 : 1)]))).digest("hex").slice(0, 20) };
 }).filter(x => x.L.length && (!durum["granul-" + x.gid] || durum["granul-" + x.gid].o !== x.o));
-console.log(`📄 Dosyalar: ${Object.keys(D).length} kayıt, PDF gereken (yeni/değişen): ${degisen.length} · 🌾 Granül defteri değişen: ${granul.length}`);
+console.log(`📄 Dosyalar: ${Object.keys(D).length - arz} kayıt + 🔧 arıza defteri: ${arz} kayıt, PDF gereken (yeni/değişen): ${degisen.length} · 🌾 Granül defteri değişen: ${granul.length}`);
 if (!degisen.length && !granul.length) process.exit(0);
 /* yedek-damga.mjs okur: iş yarıda kalırsa hepsi «yapılamadı» sayılır, bitince gerçek sayılar yazılır */
 const sonuc = (n, hata) => fs.writeFileSync("pdf-sonuc.json", JSON.stringify({ n, hata }));

@@ -166,9 +166,15 @@ function kismiSevk(e0){
     var P=H.filter(function(x){return x.kg>0||x.paket>0});if(!P.length)return hata("En az bir satıra kg veya paket yazın.");
     if(bit&&P.some(function(x){return x.kg>x.ust.kg+0.0005||x.paket>x.ust.paket}))return hata("Depodaki miktardan fazla yazılamaz.");
     var t=r3(P.reduce(function(a,x){return a+x.kg},0));
-    if(sip>0&&onc+t>sip*1.1&&!confirm("Toplam sevk ("+fmt(r3(onc+t))+" kg) siparişten ("+fmt(sip)+" kg) fazla. Doğru mu?"))return;
+    if(bit&&sip>0&&onc+t>sip*1.1&&!confirm("Toplam sevk ("+fmt(r3(onc+t))+" kg) siparişten ("+fmt(sip)+" kg) fazla. Doğru mu?"))return;
+    /* v298: malın TAMAMI yanlışlıkla «kısmi sevk» yazılıyor, sonra aynı kilo depo girişine bir daha giriliyordu (MG-1001, MG-1027) → olmayan mal «depoda kalan» görünüyordu */
+    if(!bit&&sip>0&&onc+t>=sip*0.9){
+      var c=await sor({v:'<span style="font-size:44px">📦</span>',b:"Bu, işin bütün malı mı?",a:"Sipariş "+fmt(sip)+" kg · "+(onc?"daha önce "+fmt(onc)+" kg verildi, şimdi ":"yazdığınız ")+fmt(t)+" kg. Kısmi sevk yalnız malın DEVAMI GELECEKSE kullanılır.",u:onc+t>sip*1.1?["Toplam, siparişten "+fmt(r3(onc+t-sip))+" kg fazla."]:null,e:"Evet, hepsi bu",y:"📦 Hayır, devamı gelecek",h:"Vazgeç"});
+      if(!c)return;
+      if(c!=="yan"){if(e0.asama!=="depo"||!asamaYap("depo"))return hata("Bu iş şu an "+(ASL[e0.asama]||e0.asama)+" bölümünde. Mal bittiyse kısmi sevk yazmayın: önce iş DEPO'ya gelsin, sonra kartta «📦 Depoya girişi kaydet» deyin.");
+        d.close();depoAc(e0,false,H);toast("Miktarlar hazır geldi: «✓ Kaydet» deyin, iş kapanır.");return}}
     bt.disabled=true;
-    try{var son=await kismiYaz(e0.id,P);d.close();toast(son?"✓ Kalan mal da verildi — iş emri kapandı":"✓ "+fmt(t)+" kg Sevkiyat › Hazır ürünler'e verildi. İş emri açık.")}
+    try{var son=await kismiYaz(e0.id,P);d.close();ksCubuk(e0,t,son)}
     catch(er){hata(errText(er));bt.disabled=false}};
   document.body.appendChild(d);d.dataset.tsk=e0.id;d.showModal();return Promise.resolve()}
 /* parçayı yazar; dönen: iş kapandı mı. Sunucudaki güncel iş emrinden hesaplar (iki kişi aynı anda verirse miktar kaybolmasın) */
@@ -186,7 +192,7 @@ async function kismiYaz(id,P){
   rec.not=((tam?"SON PARÇA":"KISMİ SEVK")+(sip?" · toplam "+fmt(cum)+" / "+fmt(sip)+" kg":"")+" · "+(rec.not||"")).slice(0,300);
   up["urunler/"+key]=rec;up[base+"teslimK"]=tk;up[base+"aktarKeys/"+key]="kismi";
   if(tam){up[base+"aktarildi"]=true;up[base+"aktarTarih"]=TS}
-  hrkEk(up,id,{tur:"kismi",kg:k.tkg,paket:k.tpk});await db.ref().update(up);
+  hrkEk(up,id,{tur:"kismi",kg:k.tkg,paket:k.tpk});await db.ref().update(up);kismiYaz.son={id:id,key:key};
   waOner("📦 Sevke hazır (kısmi)","📦 *Sevke hazır — "+(tam?"son parça":"KISMİ")+"*\nMüşteri: "+(e.musteri||"-")+"\nİş emri: "+e.no+"\n"+k.lines.join("\n")+"\nBu parça: "+fmt(k.tkg)+" kg · "+fmt(k.tpk)+" paket"+(sip?"\nToplam: "+fmt(cum)+" / "+fmt(sip)+" kg":""));
   return tam}
 window.kismiYaz=kismiYaz;
@@ -196,7 +202,68 @@ window.parcaGeri=async function(up,isId,key,kk){
   Object.keys(tk).forEach(function(i){var a=tk[i]||{},b=(kk||{})[i]||{},kg=Math.max(0,r3((+a.kg||0)-(+b.kg||0))),pk=Math.max(0,(+a.paket||0)-(+b.paket||0));if(kg>0||pk>0)yeni[i]={kg:kg,paket:pk}});
   up[base+"teslimK"]=Object.keys(yeni).length?yeni:null;up[base+"aktarKeys/"+key]=null;
   if(e.aktarildi){up[base+"aktarildi"]=null;up[base+"aktarTarih"]=null}
+  var gk=0,gp=0;Object.values(kk||{}).forEach(function(x){gk+=+(x&&x.kg)||0;gp+=+(x&&x.paket)||0});hrkEk(up,isId,{tur:"kismigeri",kg:r3(gk),paket:gp}); /* v298: işin geçmişinde görünsün */
   return e.no||true};
+
+/* ------------------------------------------------------------------ v298 (sahip, 30.12.2026): KISMİ SEVKİ İPTAL + MİKTAR DENETİMİ */
+var ksIpYetki=function(){return modGor("sevk")&&sevForm()&&(isAdmin()||islemYap("geriAl"))};
+var dpDuzYetki=function(){return isAdmin()||(asamaYap("depo")&&islemYap("geriAl"))};
+var topla=function(K,f){return r3(Object.values(K||{}).reduce(function(a,x){return a+(+(x&&x[f])||0)},0))};
+/* şimdi yazılan, daha önce kısmi verilenin aynısı mı (aynı mal ikinci kez mi yazılıyor)? */
+window.ayniMal=function(e,K){var o=teslimKg(e),s=topla(K,"kg"),sip=sipKg(e);return o>0&&s>0&&Math.abs(s-o)<=Math.max(1,o*.02)&&(!sip||o+s>sip*1.1)};
+/* yazım yanlışları: engellemez, sorar */
+window.miktarUyari=function(e,K){var U=[],sip=sipKg(e),top=r3(topla(K,"kg")+teslimKg(e));
+  Object.values(K||{}).forEach(function(x){if(x&&+x.kg>=10&&+x.kg===+x.paket)U.push("Kg ile paket aynı: "+fmt(x.kg)+" kg / "+fmt(x.paket)+" paket. Biri yanlış olabilir.")});
+  if(sip>0&&top>sip*1.25)U.push("Sipariş "+fmt(sip)+" kg, toplam "+fmt(top)+" kg oluyor ("+fmt(r3(top-sip))+" kg fazla).");
+  else if(sip>0&&top>0&&top<sip*.5)U.push("Sipariş "+fmt(sip)+" kg, yazılan "+fmt(top)+" kg ("+fmt(r3(sip-top))+" kg eksik).");
+  return U};
+window.miktarAz=function(e,K){var s=sipKg(e);return s>0&&topla(K,"kg")+teslimKg(e)<s*.5};
+window.ksOlur=ksOlur;
+/* parçayı sevkiyattan kaldırır, miktarı işe geri yazar */
+async function ksSil(isId,key){
+  var u=(await db.ref("urunler/"+key).once("value")).val();
+  if(!u)throw new Error("Bu parça artık Sevkiyat'ta yok. Listeye yeniden bakın.");
+  if(u.durum!=="hazir")throw new Error("Bu parça sevk listesine alınmış. Önce Sevkiyat'ta Hazır ürünler'e geri alın.");
+  var up={};await parcaGeri(up,isId,key,u.kismiK);up["urunler/"+key]=null;await db.ref().update(up);return u}
+function ksCubuk(e,t,son){var x=kismiYaz.son,m=son?"✓ Kalan mal da verildi, iş emri kapandı":"✓ "+e.no+": "+fmt(t)+" kg kısmi sevk verildi, iş açık";
+  if(!x||x.id!==e.id||!window.geriCubuk)return toast(m);
+  geriCubuk(m,async function(){await ksSil(x.id,x.key);toast("↩ Kısmi sevk geri alındı")})}
+window.ksCubuk=ksCubuk;
+/* depo girişinden sonra 15 sn «↩ Geri al»: sevkiyata düşen kayıt kalkar, iş DEPO'ya döner */
+window.depoGeri=async function(id){
+  var e=(await db.ref("isEmirleri/"+id).once("value")).val();if(!e||e.asama!=="bitti")throw new Error("Bu iş az önce değişti, geri alınamadı.");
+  var up={},b="isEmirleri/"+id+"/",K=Object.keys(e.aktarKeys||{}).filter(function(k){return e.aktarKeys[k]===true});
+  for(var i=0;i<K.length;i++){var u=(await db.ref("urunler/"+K[i]).once("value")).val();if(!u||u.durum!=="hazir")throw new Error("Mal sevk listesine alınmış; geri alınamadı.");up["urunler/"+K[i]]=null;up[b+"aktarKeys/"+K[i]]=null}
+  if(e.aktarildi){if(!K.length)throw new Error("Bu iş kapanmış, geri alınamadı.");up[b+"aktarildi"]=null;up[b+"aktarTarih"]=null}
+  up[b+"asama"]="depo";hrkEk(up,id,{tur:"geri",kimden:"bitti",kime:"depo"});await db.ref().update(up);toast("↩ "+e.no+" yeniden DEPO bölümünde")};
+/* kartta «↩ Kısmi sevki iptal et»: parçalar tarih, kişi ve miktarıyla listelenir */
+async function ksIptal(e0){
+  if(!ksIpYetki()){toast("Kısmi sevki muhasebe ya da yönetici iptal eder.");return}
+  var id=e0.id,d=document.createElement("dialog");d.id="dKsIp";d.style.cssText="width:94vw;max-width:480px;max-height:92vh;overflow:auto;border:0;border-radius:14px;padding:14px;margin:auto;inset:0";
+  document.body.appendChild(d);d.addEventListener("close",function(){d.remove()});
+  async function ciz(){
+    var e=(await db.ref("isEmirleri/"+id).once("value")).val()||{},K=Object.keys(e.aktarKeys||{}).filter(function(k){return e.aktarKeys[k]==="kismi"}),L=[];
+    for(var i=0;i<K.length;i++){var u=(await db.ref("urunler/"+K[i]).once("value")).val();L.push({k:K[i],u:u})}
+    if(!L.length){d.close();return}
+    d.innerHTML='<h3 style="margin:0 0 6px;font-size:19px">↩ '+esc(e.no||"")+' — kısmi sevki iptal et</h3><div class="note" style="margin-bottom:8px">İptal edilen mal <b>Sevkiyat’tan kalkar</b>, miktarı işe geri döner. İş emri silinmez.</div>'
+      +L.map(function(x){var u=x.u,hz=u&&u.durum==="hazir";return'<div style="border:1.5px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px"><b style="font-size:17px">'+(u?esc(fmt(u.kg))+" kg · "+esc(fmt(u.paket))+" paket":"Teslim edilmiş parça")+'</b>'
+        +(u?'<div class="who">'+esc(dTam(u.eklenmeTarihi))+" · "+esc(u.ekleyen||"")+'</div>':"")
+        +(hz?'<button type="button" class="btn b5" data-ksi="'+esc(x.k)+'" style="margin:8px 0 0">↩ Bu kısmi sevki iptal et</button>':'<div class="mut" style="margin-top:4px">'+(u?(u.durum==="sevk_edildi"?"🚚 Müşteriye gitmiş, buradan iptal edilmez.":"🚚 Sevk listesinde. Önce Sevkiyat’ta Hazır ürünler’e geri alın."):"📁 Dosyalar’a taşınmış, buradan iptal edilmez.")+'</div>')+'</div>'}).join("")
+      +'<div class="err" data-e></div><button type="button" class="btn b6" data-x>Kapat</button>';
+    d.querySelector("[data-x]").onclick=function(){d.close()};
+    d.querySelectorAll("[data-ksi]").forEach(function(b){b.onclick=async function(){b.disabled=true;
+      try{var u=await ksSil(id,b.dataset.ksi);toast("✓ Kısmi sevk iptal edildi: "+fmt(u.kg)+" kg işe geri döndü");await ksMukerrer(id,u);if(d.open)await ciz()}
+      catch(er){b.disabled=false;d.querySelector("[data-e]").textContent=errText(er)}}})}
+  d.innerHTML='<div class="mut">Yükleniyor…</div>';d.showModal();await ciz()}
+/* aynı mal depo girişine de yazılmışsa toplamı düzeltir (sorar) */
+async function ksMukerrer(id,u){
+  if(!dpDuzYetki())return;var e=Object.assign({id:id},(await db.ref("isEmirleri/"+id).once("value")).val()),o=e.log&&e.log.depo;if(e.asama!=="bitti"||e.aktarildi||!o)return;
+  var t=+o.kg||0,p=+u.kg||0,sip=sipKg(e),kal=r3(t-p);
+  if(!(kal>0.5)||kal<teslimKg(e)||!(Math.abs(kal-p)<=Math.max(1,p*.02)&&(!sip||t>sip*1.1)||(sip>0&&t>sip*1.25)))return;
+  var c=await sor({v:'<span style="font-size:44px">⚖️</span>',b:"Aynı mal depo girişine de yazılmış mı?",a:"Depo girişi "+fmt(t)+" kg görünüyor"+(sip?", sipariş "+fmt(sip)+" kg":"")+". Aynı mal iki kez yazıldıysa toplam "+fmt(kal)+" kg’ye düşer.",e:"Evet, düzelt",h:"Hayır, doğru"});if(c!==true)return;
+  var KK=u.kismiK||{},K=(Array.isArray(o.kalem)?o.kalem:Object.values(o.kalem||{0:{kg:t,paket:o.paket}})).map(function(x,i){var y=KK[i]||{};return{kg:Math.max(0,r3((+(x&&x.kg)||0)-(+y.kg||0))),paket:Math.max(0,(+(x&&x.paket)||0)-(+y.paket||0))}}),up={},TS=firebase.database.ServerValue.TIMESTAMP;
+  up["isEmirleri/"+id+"/log/depo"]={kg:topla(K,"kg"),paket:topla(K,"paket"),kalem:K,kim:o.kim||ad(),zaman:o.zaman||TS,duz:{kg:t,paket:+o.paket||0,kim:ad(),zaman:TS}};hrkEk(up,id,{tur:"depoduz",kg:topla(K,"kg"),paket:topla(K,"paket")});
+  await db.ref().update(up);toast("✓ Depo girişi düzeltildi: "+fmt(topla(K,"kg"))+" kg")}
 
 /* ------------------------------------------------------------------ kartlarda görünenler */
 function bekleGun(e){var z=+((e.log||{}).depo||{}).zaman||0;return z?Math.floor(calisMs(z)/864e5):null}
@@ -211,20 +278,21 @@ window.tRozet=function(e){
   if(odemeBekle(e))h+='<div class="note" style="'+ST("background:#fef2f2;border-color:#e71d36;color:#991b1b")+'">💰 ÖDEME BEKLİYOR — teslim etmeyin'+(e.odeme.not?'<br><span style="font-weight:400">'+esc(e.odeme.not)+"</span>":"")+(e.odeme.kim?' <span style="font-weight:400">('+esc(e.odeme.kim)+")</span>":"")+'</div>';
   else if(e.odeme&&e.odeme.alindi)h+='<div class="who">💰 Ödeme alındı'+(e.odeme.kim?" ("+esc(e.odeme.kim)+")":"")+(+e.odeme.alindi>1e11?" · "+esc(dTam(e.odeme.alindi)):"")+"</div>";
   if(e.teslimK&&!e.aktarildi&&e.asama!=="bitti"){var sk=sipKg(e),vk=teslimKg(e),yz=sk>0?Math.min(100,Math.round(vk/sk*100)):0;
-    h+='<div class="note" style="margin-top:6px;background:#ecfeff;border-color:#0891b2;color:#155e75">📦 <b>KISMİ SEVK:</b> '+esc(fmt(vk))+(sk?' / '+esc(fmt(sk)):'')+' kg sevkiyata verildi'+(sk?' · <b>kalan '+esc(fmt(Math.max(0,r3(sk-vk))))+' kg</b><div style="height:7px;background:#cffafe;border-radius:9px;margin-top:5px"><i style="display:block;height:7px;border-radius:9px;background:#0891b2;width:'+yz+'%"></i></div>':'')+'</div>'}
+    h+='<div class="note" style="margin-top:6px;background:#ecfeff;border-color:#0891b2;color:#155e75">📦 <b>KISMİ SEVK:</b> '+esc(fmt(vk))+(sk?' / '+esc(fmt(sk)):'')+' kg sevkiyata verildi'+(sk?' · <b>kalan '+esc(fmt(Math.max(0,r3(sk-vk))))+' kg</b><div style="height:7px;background:#cffafe;border-radius:9px;margin-top:5px"><i style="display:block;height:7px;border-radius:9px;background:#0891b2;width:'+yz+'%"></i></div>':'')+ksIpBtn(e)+'</div>'}
   if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi){
     var gun=bekleGun(e);
     if(gun!=null)h+='<div class="who" style="'+(gun>=7?"color:#b91c1c;font-weight:800":gun>=3?"color:#b45309;font-weight:800":"")+'">⏳ '+(gun===0?"Bugün depoya girdi":gun+" gündür depoda bekliyor")+(+((e.log||{}).depo||{}).zaman?" · "+esc(dTam(e.log.depo.zaman)):"")+"</div>";
-    if(e.teslimK){var rem=depoKalem(e).reduce(function(a,x){return a+x.kg},0);h+='<div class="note" style="margin-top:6px">📦 <b>Kısmi:</b> '+esc(fmt(teslimKg(e)))+" kg verildi — <b>kalan "+esc(fmt(r3(rem)))+" kg depoda</b></div>"}
+    if(e.teslimK){var rem=depoKalem(e).reduce(function(a,x){return a+x.kg},0);h+='<div class="note" style="margin-top:6px">📦 <b>Kısmi:</b> '+esc(fmt(teslimKg(e)))+" kg verildi — <b>kalan "+esc(fmt(r3(rem)))+" kg depoda</b>"+ksIpBtn(e)+"</div>"}
     var dz=(e.log&&e.log.depo&&e.log.depo.duz);if(dz)h+='<div class="who">✏️ Depo girişi düzeltildi: eskisi '+esc(fmt(dz.kg))+" kg"+(dz.kim?" · "+esc(dz.kim):"")+(+dz.zaman?" · "+esc(dTam(dz.zaman)):"")+"</div>"}
   /* v289: iş emrinde «müşteri kendi alacak» işaretli (operatörü ilgilendirmez, ofis ve depo görür) */
   if(e.kendiAl&&!e.aktarildi&&!e.iptal&&!opRol())h+='<div class="note" style="margin-top:6px;background:#ecfeff;border-color:#0e7490;color:#155e75;font-weight:800">🤝 MÜŞTERİ KENDİ ALACAK'+(e.asama==="bitti"&&e.bekleAktar?" · mal hazır, gelmesi bekleniyor":" · sevkiyata verilmeyecek")+'</div>';
   if(e.kesimYok&&!e.aktarildi)h+='<div class="who">✂️ Kesimsiz iş (kesim aşaması atlanır)</div>';
   return h};
-window.ksBtn=function(e){return ksOlur(e)?'<button type="button" class="btn b4" style="grid-column:span 2;padding:12px;font-size:16px;margin:0" data-a="kismi" data-id="'+esc(e.id)+'">'+(e.asama==="bitti"?"📦 Bir kısmını sevkiyata ver":"📦 Kısmi sevk — çıkanı ver, iş açık kalsın")+'</button>':""};
+function ksIpBtn(e){return ksIpYetki()&&!opRol()&&Object.values(e.aktarKeys||{}).indexOf("kismi")>-1?'<button type="button" class="btn b6 sm" style="margin:8px 0 0;width:auto" data-a="ksiptal" data-id="'+esc(e.id)+'">↩ Kısmi sevki iptal et</button>':""}
+window.ksBtn=function(e){return ksOlur(e)?'<button type="button" class="btn b4" style="grid-column:span 2;padding:12px;font-size:16px;margin:0" data-a="kismi" data-id="'+esc(e.id)+'">'+(e.asama==="bitti"?"📦 Bir kısmını sevkiyata ver":"📦 Bir kısmını ver, devamı gelecek (kısmi sevk)")+'</button>':""};
 window.tBtn=function(e){
   var id=esc(e.id),B=function(c,a,t){return '<button type="button" class="btn '+c+'" data-a="'+a+'" data-id="'+id+'">'+t+'</button>'},L=[];
-  if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&isAdmin())L.push(B("b6","depoduz","✏️ Depo kg düzelt"));
+  if(e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&dpDuzYetki())L.push(B("b6","depoduz","✏️ Depo kg düzelt"));
   if(!e.aktarildi&&e.asama!=="bitti"&&["ekstruder","baski","kesim"].indexOf(e.asama)>-1&&(asamaYap(e.asama)||isAdmin()))L.push(e.fason&&e.fason.aktif?B("b3","fasongeldi","📥 Fasondan geldi"):B("b6","fason","🏭 Fasona gönder"));
   if(!e.aktarildi&&!e.iptal&&odemeYetki())L.push(odemeBekle(e)?B("b3","odemealindi","✅ Ödeme alındı"):B("b6","odeme","💰 Ödeme bekliyor"));
   if(window.US)L.unshift(US.btn(e));if(window.ONC)L.unshift(ONC.btn(e));if(window.IPT)L.push(IPT.btn(e));
@@ -247,7 +315,7 @@ window.tBar=function(T){
 
 /* ------------------------------------------------------------------ eylemler */
 async function depoDuzelt(e){
-  if(!isAdmin()){toast("Depo girişini yalnız yönetici düzeltebilir.");return}
+  if(!dpDuzYetki()){toast("Depo girişini muhasebe ya da yönetici düzeltir.");return}
   if(e.aktarildi){toast("Bu iş kapanmış; önce Hazır ürünlerden iş emrine geri alın.");return}
   if(e.asama!=="bitti"){toast("Yalnız depoya girmiş (BİTEN) işte düzeltilir.");return}
   depoAc(e,true)}
@@ -321,7 +389,7 @@ window.tAks=function(a,e){
   if((a==="aktar"||a==="kismi")&&e.kendiAl&&!confirm("🤝 "+e.no+": iş emrinde «müşteri kendi alacak» işaretli.\nYine de sevkiyata verilsin mi?"))return true; /* v289 */
   if(a==="aktar"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de hazır ürünlere aktarılsın mı?"))return true;
   if(a==="kismi"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de sevkiyata verilsin mi?"))return true;
-  var M={yanlis:yanlisGeri,kismi:kismiSevk,depoduz:depoDuzelt,iptal:iptalEt,iptalgeri:iptalGeri,fason:fasonGonder,fasongeldi:fasonGeldi,odeme:odemeIsaretle,odemealindi:odemeAlindi};
+  var M={yanlis:yanlisGeri,kismi:kismiSevk,ksiptal:ksIptal,depoduz:depoDuzelt,iptal:iptalEt,iptalgeri:iptalGeri,fason:fasonGonder,fasongeldi:fasonGeldi,odeme:odemeIsaretle,odemealindi:odemeAlindi};
   if(!M[a])return false;
   M[a](e).catch(function(er){toast(errText(er))});return true};
 

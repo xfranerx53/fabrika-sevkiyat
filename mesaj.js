@@ -50,9 +50,9 @@
     r.textContent="🔧"+n;r.style.display=n?"":"none"})}
 
   /* ---------------- gönderme (fan-out) ---------------- */
-  async function yolla(uidler,o,kanallar){var key=db.ref("mesajKutu").push().key,up={},S={};(uidler||[]).concat([me()]).forEach(function(u){if(u)S[u]=1});
+  async function yolla(uidler,o,kanallar,ek){var key=db.ref("mesajKutu").push().key,up={},S={};(uidler||[]).concat([me()]).forEach(function(u){if(u)S[u]=1});
     var v=Object.assign({ku:me(),k:benAd(),z:TS()},o);Object.keys(v).forEach(function(k){if(v[k]===""||v[k]==null)delete v[k]});
-    Object.keys(S).forEach(function(u){up["mesajKutu/"+u+"/"+key]=v});
+    Object.keys(S).forEach(function(u){up["mesajKutu/"+u+"/"+key]=v});if(ek)ek(up,key);
     await yazG(db.ref().update(up));
     var gov=o.tur==="mesaj"?String(o.m||"").slice(String(o.b).length).trim():String(o.m||"");
     if(window.bil)bil(kanallar,{t:"mesaj",ik:o.tur==="ariza"?"🔧":o.tur==="urun"?"⚠️":o.tur==="cevap"?"↩️":"✉️",b:(o.tur==="ariza"?"🔧 ":o.tur==="urun"?"⚠️ Üründe sorun: ":o.tur==="cevap"?"↩️ ":"✉️ ")+o.b,m:gov||(o.git?"➡️ dokunun":""),git:"msj",r:key});
@@ -123,12 +123,12 @@
     var secH='<div class="usN"><button type="button" data-nd="mak" class="'+(neDe==="mak"?"on":"")+'"><i>🏭</i>Makinede sorun</button><button type="button" data-nd="urun" class="'+(neDe==="urun"?"on":"")+'"><i>📦</i>Üründe sorun</button></div>',bagla=function(){B.querySelectorAll("[data-nd]").forEach(function(b){b.onclick=function(){neDe=b.dataset.nd;arizaCiz()}})};
     if(window.US&&neDe==="urun"){B.innerHTML=secH+'<div id="usB"></div>';bagla();US.form(el("usB"));return}
     var h=(window.US?secH:"")+(ac_.length?'<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;margin-bottom:8px"><b style="color:#b91c1c">🔧 Açık arıza: '+ac_.length+'</b>'+ac_.map(function(x){return'<button type="button" class="btn b6 sm" data-kon="'+e(x.ust||x.key)+'" style="display:block;width:100%;text-align:left;margin:6px 0 0">'+e(x.mad||"Makine")+' — '+sure((Date.now()-(+x.z||0))/6e4)+' · '+e(x.k||"")+'</button>'}).join("")+'</div>':"");
-    h+='<div style="font-weight:800;margin-bottom:6px">1) Hangi makine?</div>';
+    h+=(window.ADF?'<button type="button" class="btn b6" id="arDf" style="width:100%;margin:0 0 10px">📖 Eski arızalar ve çözümleri</button>':"")+'<div style="font-weight:800;margin-bottom:6px">1) Hangi makine?</div>';
     gor.forEach(function(a){h+=(gor.length>1?'<div style="font-weight:700;color:#475569;margin:8px 0 4px">'+ASAD[a]+'</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
       MAK.filter(function(x){return x.as===a}).map(function(x){var s=x.id===secMak;return'<button type="button" data-mk="'+x.id+'" style="padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;border:'+(s?'4px solid #dc2626':'2px solid #e2e8f0')+';text-align:center"><img src="makine/'+x.id+'.jpg" alt="" loading="lazy" style="width:100%;height:110px;object-fit:contain;background:#f8fafc;display:block"><div style="padding:6px 4px;font-weight:800;font-size:14px;color:'+(s?'#b91c1c':'#0f172a')+'">'+(s?'✓ ':'')+e(x.ad)+'</div></button>'}).join("")+'</div>'});
     h+='<div style="font-weight:800;margin:12px 0 6px">2) Makine durumu</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="btn '+(durdu?'b5':'b6')+'" data-dr="1" style="margin:0">🛑 Makine DURDU</button><button type="button" class="btn '+(durdu===false?'b1':'b6')+'" data-dr="0" style="margin:0">⚠️ Çalışıyor, sorunlu</button></div>'+
       '<div style="font-weight:800;margin:12px 0 6px">3) Ne oldu? <span style="font-weight:400;color:#667085">(dokunun, konuşun ya da yazın)</span></div><div id="arCh" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">'+NEDEN.map(function(n,q){return'<button type="button" class="btn b6 sm arN" data-n="'+e(n)+'"><i>'+NIK[q]+'</i>'+e(n)+'</button>'}).join("")+'</div>'+
-      '<textarea id="arM" maxlength="400" rows="2" placeholder="Kısaca açıklayın"></textarea>'+(window.sesDugme?sesDugme("arM"):"")+'<div class="err" id="arE" style="margin-top:6px"></div>'+
+      '<textarea id="arM" maxlength="400" rows="2" placeholder="Kısaca açıklayın"></textarea>'+(window.sesDugme?sesDugme("arM"):"")+'<div id="arEs"></div><div class="err" id="arE" style="margin-top:6px"></div>'+
       '<button type="button" class="btn b5" id="arOk" style="width:100%;margin-top:8px;font-size:17px;padding:14px">🔧 Arızayı bildir</button>';
     B.innerHTML=h;el("arM").value=tx;bagla();
     B.querySelectorAll("[data-mk]").forEach(function(b){b.onclick=function(){secMak=secMak===b.dataset.mk?null:b.dataset.mk;arizaCiz()}});
@@ -138,11 +138,14 @@
     /* v274: seçili nedenin işareti her zaman yazıdan hesaplanır (makine seçince ekran yeniden çizilir, işaret kayboluyordu; elle silinince de kalıyordu) */
     function nedIs(){var L=el("arM").value.split(",").map(function(x){return x.trim()});el("arCh").querySelectorAll("[data-n]").forEach(function(b){b.classList.toggle("on",L.indexOf(b.dataset.n)>=0)})}
     el("arM").addEventListener("input",nedIs);nedIs();
+    /* v298: seçilen makinede daha önce ne olmuş, nasıl çözülmüş (yazdıkça en benzeyen üste gelir) */
+    var esT=0,esk=function(){if(secMak&&window.ADF)ADF.benzer(el("arEs"),{t:"mak",mk:secMak,m:el("arM").value})};esk();el("arM").addEventListener("input",function(){clearTimeout(esT);esT=setTimeout(esk,400)});el("arCh").addEventListener("click",function(){setTimeout(esk,0)});
+    var df=el("arDf");if(df)df.onclick=function(){ADF.ac({mk:secMak||""})};
     el("arOk").onclick=async function(){var E=el("arE"),mk=MAK.find(function(x){return x.id===secMak}),m=el("arM").value.trim(),Y=yonUidler();
       if(!mk){E.textContent="Önce arızalı makineye dokunun.";return}if(!m){E.textContent="Ne olduğunu kısaca yazın ya da bir nedene dokunun.";return}if(durdu===null){E.textContent="Makine durdu mu, çalışıyor mu? Birine dokunun.";return}
       if(!Y.length&&!adm()){E.textContent="Yönetici listesi henüz yok; birazdan tekrar deneyin.";return}
       var b=el("arOk");b.disabled=true;
-      try{await yolla(Y,{tur:"ariza",b:(durdu?"DURDU: ":"Sorunlu: ")+mk.ad,m:m.slice(0,400),al:{yon:true},mk:mk.id,mad:mk.ad,as:mk.as,durdu:durdu,durum:"acik"},["yon"]);
+      try{await yolla(Y,{tur:"ariza",b:(durdu?"DURDU: ":"Sorunlu: ")+mk.ad,m:m.slice(0,400),al:{yon:true},mk:mk.id,mad:mk.ad,as:mk.as,durdu:durdu,durum:"acik"},["yon"],function(up,key){up["arizaKayit/"+key]={t:"mak",mk:mk.id,mad:mk.ad,as:mk.as,m:m.slice(0,400),durdu:durdu,uid:me(),k:benAd(),z:TS(),durum:"acik"}});
         toast("✓ Arıza bildirildi — yönetime iletildi");secMak=null;durdu=true;el("arM").value="";sekme="kutu";ciz()}
       catch(er){b.disabled=false;E.textContent="Gönderilemedi: "+hata(er)}}}
 
@@ -175,7 +178,7 @@
     if(ar)h+='<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">'+(mk?'<img src="makine/'+mk.id+'.jpg" alt="" style="width:110px;height:80px;object-fit:contain;background:#f8fafc;border-radius:8px;flex:none">':'')+'<div><b style="font-size:17px">'+e(i.mad||"Makine")+'</b><br>'+(i.durdu?'<span style="color:#b91c1c;font-weight:800">🛑 Makine durdu</span>':'<span style="color:#b45309;font-weight:800">⚠️ Çalışıyor, sorunlu</span>')+'<br><small style="color:#667085">'+(acik?'Açık: '+sure((Date.now()-(+i.z||0))/6e4):'Duruş: '+sure(((+i.gz||0)-(+i.z||0))/6e4)+(i.gk?' · gideren: '+e(i.gk):''))+'</small></div></div>';
     h+=L.map(function(x){var ben=x.ku===me();return'<div style="margin:6px 0;display:flex;'+(ben?'justify-content:flex-end':'')+'"><div style="max-width:88%;padding:8px 10px;border-radius:12px;background:'+(ben?'#ede9fe':'#f1f5f9')+'"><div style="font-size:12px;color:#667085">'+(ben?"Siz":e(x.k||"?"))+' · '+e(zf(x.z))+'</div><div style="white-space:pre-wrap;font-size:15px">'+e(x.m||x.b)+'</div></div></div>'}).join("");
     if(ur&&i.sk)h+='<button type="button" class="btn '+(urA?"b3":"b6")+'" id="kUs" style="width:100%;margin:6px 0;font-size:16px">📷 Fotoğrafa bak'+(urA?" · ✅ Çözüldü":"")+'</button>';
-    h+='<div id="kOkundu"></div>';
+    if(acik)h+='<div id="kEski"></div>';h+='<div id="kOkundu"></div>';
     var lnk=i.git&&i.git!=="msj";
     if(lnk)h+='<button type="button" class="btn b2" id="kGit" style="width:100%;margin:6px 0">➡️ '+e((GAD[i.git==="is"&&i.r?"isno":i.git]||"Aç").replace(/^\S+\s/,""))+(i.git==="is"&&i.r?" "+e(i.r):"")+'</button>';
     if(acik&&(adm()||i.ku===me()))h+='<button type="button" class="btn b3" id="kGid" style="width:100%;margin:6px 0;font-size:16px">✅ Arıza giderildi</button>';
@@ -186,7 +189,7 @@
     var ub=d.querySelector("#kUs");if(ub)ub.onclick=function(){d.close();if(window.US)US.goster(i.sk)};
     var gb=d.querySelector("#kGid");if(gb)gb.onclick=function(){gider(i,gb)};
     d.querySelector("#kCvOk").onclick=function(){cevapla(i,this)};
-    if(!d.open)d.showModal();
+    if(!d.open)d.showModal();if(acik&&window.ADF)ADF.benzer(d.querySelector("#kEski"),{t:"mak",mk:i.mk,m:i.m,key:i.key});
     okunduHtml(i).then(function(x){var o=d.querySelector("#kOkundu");if(o&&d.dataset.ust===ust)o.innerHTML=x}).catch(function(){})}
   function katilimcilar(i){/* konuşmadaki kişiler (ben hariç) */var S={};if(i.ku)S[i.ku]=1;var al=i.al||{};
     if(al.yon)yonUidler().forEach(function(u){S[u]=1});Object.keys(al).forEach(function(u){if(u!=="yon"&&u!=="genel")S[u]=1});delete S[me()];return Object.keys(S)}
@@ -200,13 +203,16 @@
     try{await cevapYaz(i,m,A);
       t.value="";toast("✓ Cevap gönderildi")}
     catch(er){E.textContent="Gönderilemedi: "+hata(er)}b.disabled=false}
-  async function gider(i,b,liste_){if(!await sor({v:sorResim(i.mk?"makine/"+i.mk+".jpg":"",[["🔧",i.mad||"Makine",i.m||"","du"],["✅","Çalışıyor","","ok"]]),a:"Arıza giderildi mi?"}))return;b.disabled=true;
-    try{var A=katilimcilar(i).concat([me()]),up={},now=Date.now(),dk=Math.max(1,Math.min(4320,Math.round((now-(+i.z||now))/6e4)));
-      A.forEach(function(u){if(adm()||YON[u]||u===me()){up["mesajKutu/"+u+"/"+i.key+"/durum"]="giderildi";up["mesajKutu/"+u+"/"+i.key+"/gz"]=now;up["mesajKutu/"+u+"/"+i.key+"/gk"]=benAd()}});
-      await yazG(db.ref().update(up));
+  async function gider(i,b,liste_){
+    /* v298 (sahip, 30.12.2026): kapatırken «ne yapıldı, nasıl çözüldü» sorulur; arıza defterine (arizaKayit) yazılır */
+    var c=await ADF.sor({t:"mak",mk:i.mk,mad:i.mad||"Makine",m:i.m||i.b});if(!c)return false;b.disabled=true;
+    try{var A=katilimcilar(i).concat([me()]),r=await taze("arizaKayit/"+i.key),up={},now=Date.now(),dk=Math.max(1,Math.min(4320,Math.round((now-(+i.z||now))/6e4)));
+      ADF.kapanis(up,i.key,r===undefined||r,{t:"mak",mk:i.mk||"",mad:String(i.mad||"Makine").slice(0,60),as:i.as||"diger",m:String(i.m||i.b||"Arıza").slice(0,400),durdu:!!i.durdu,uid:i.ku||me(),k:String(i.k||"?").slice(0,100),z:Math.min(+i.z||now,now)},c,dk);
+      if(!i.eksik)A.forEach(function(u){if(adm()||YON[u]||u===me()){up["mesajKutu/"+u+"/"+i.key+"/durum"]="giderildi";up["mesajKutu/"+u+"/"+i.key+"/gz"]=now;up["mesajKutu/"+u+"/"+i.key+"/gk"]=benAd()}});
+      await yazG(db.ref().update(up));await ADF.fotoYaz(i.key,c);
       try{await db.ref("uretimOlay").push().set({tur:"ariza",asama:i.as||"diger",makine:String(i.mad||"").slice(0,40),dk:dk,sebep:String(i.m||"").slice(0,300),kim:String(i.k||"").slice(0,100),uid:me(),zaman:TS()})}catch(er){}
-      if(window.bil)bil(A.filter(function(u){return u!==me()}).map(function(u){return"u_"+u}),{t:"mesaj",ik:"✅",b:"✅ Arıza giderildi: "+(i.mad||""),m:"Duruş "+sure(dk)+" · "+benAd(),git:"msj",r:i.key});
-      if(window.BKL)BKL.yaz("arz","arızayı kapattı","",(i.mad||"")+" · duruş "+sure(dk));toast("✓ Arıza kapatıldı ("+sure(dk)+")");if(!liste_)konusma(i.ust||i.key)}
+      if(window.bil)bil(A.filter(function(u){return u!==me()}).map(function(u){return"u_"+u}),{t:"mesaj",ik:"✅",b:"✅ Arıza giderildi: "+(i.mad||""),m:[c.yap||c.coz?"Yapılan: "+[c.yap,c.coz].filter(Boolean).join(" · ").slice(0,140):"","Duruş "+sure(dk)+" · "+benAd()].filter(Boolean).join("\n"),git:"msj",r:i.key});
+      if(window.BKL)BKL.yaz("arz","arızayı kapattı","",(i.mad||"")+" · duruş "+sure(dk));toast(c.sonra?"✓ Arıza kapatıldı ("+sure(dk)+"). Nasıl çözüldüğünü yazmayı unutmayın.":"✓ Arıza kapatıldı ("+sure(dk)+"), çözümü deftere yazıldı");if(!liste_)konusma(i.ust||i.key);return true}
     catch(er){b.disabled=false;alert("Kaydedilemedi: "+hata(er))}}
 
   /* ---- 🔔'den gelen: bildirim.js git() buraya yönlendirir ---- */
@@ -225,7 +231,10 @@
   /* v281: «Sizden beklenenler» listesi (beklenen.js) */
   window.mesajAcik=acikArizalar;window.yonKisiler=function(){return YON};
   window.mesajHizli=async function(k,m){var i=liste().find(function(x){return x.key===k||x.sk===k});if(!i)throw new Error("Bu kaydın yazışması sizde yok.");var A=katilimcilar(i);if(A.length)await cevapYaz(i,m,A)};
-  window.arizaGider=function(k,b){var i=liste().find(function(x){return x.key===k});if(!i)throw new Error("Bu arıza az önce kapatılmış.");return gider(i,b||{},1)};
+  window.arizaGider=async function(k,b){var i=liste().find(function(x){return x.key===k&&x.tur==="ariza"});
+    if(i&&i.durum!=="acik")throw new Error("Bu arıza az önce kapatılmış.");
+    if(!i){var r=await taze("arizaKayit/"+k);if(!r||r.durum!=="acik")throw new Error("Bu arıza az önce kapatılmış.");i=Object.assign({},r,{key:k,ku:r.uid,tur:"ariza",al:{yon:true},eksik:1})}
+    return gider(i,b||{},1)};
   window.mesajBolum=async function(as,o){var v=(await db.ref("kullanicilar").once("value")).val()||{};K=v;var A=Object.keys(v).filter(function(u){var x=v[u];return x&&x.onay===true&&u!==me()&&x.kullanici!=="magajan"&&(as==="depo"?x.rol==="Depo Görevlisi"&&!x.yonetici:as==="etiket"?x.rol==="Muhasebe"&&!x.yonetici:ROLAS[x.rol]===as)});
     if(!A.length)throw new Error("Bu bölümde kayıtlı çalışan yok.");await yolla(A,Object.assign({tur:"mesaj",al:A.reduce(function(s,u){s[u]=true;return s},{})},o),A.map(function(u){return"u_"+u}));return A.length};
   window.mesajAc=ac;window.arizaAc=function(n){if(durdu===null)durdu=true;neDe=n==="urun"?"urun":"mak";ac("ariza")};

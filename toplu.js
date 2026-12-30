@@ -124,6 +124,9 @@
       const oku=(i,j,f)=>+String(d.querySelector('input[data-i="'+i+'"][data-j="'+j+'"][data-f="'+f+'"]').value).replace(",",".")||0,G=[];let eksi=false;
       ok.forEach((e,i)=>{const P=K[i].map((c,j)=>({kg:oku(i,j,"kg"),paket:Math.floor(oku(i,j,"paket"))}));if(P.some(x=>x.kg<0||x.paket<0))eksi=true;if(P.some(x=>x.kg>0||x.paket>0))G.push({e,P})});
       const err=m=>{d.querySelector("[data-e]").textContent=m};if(eksi)return err("Değerler 0 veya daha büyük olmalı.");if(!G.length)return err("En az bir işe kg veya paket yazın.");
+      /* v298: aynı malın ikinci kez yazılması durdurulur, yazım yanlışı sorulur */
+      const ik=G.filter(x=>x.e.teslimK&&ayniMal(x.e,x.P));if(ik.length)return err(ik.map(x=>x.e.no).join(", ")+": kısmi sevkte verilen miktarın aynısını yazdınız. Aynı malsa buradan boş bırakın; kartındaki «📦 Depoya girişi kaydet»i açıp boş kaydedin, iş kapanır.");
+      const UY=[];G.forEach(x=>miktarUyari(x.e,x.P).forEach(m=>UY.push(x.e.no+": "+m)));if(UY.length&&!await sor({v:'<span style="font-size:44px">⚖️</span>',b:"Şu miktarlara bir daha bakın",u:UY.slice(0,8),e:"Doğru, kaydet",h:"Düzelteyim"}))return;
       const n=sv?d.querySelector("[data-n]").value:"bek",r3=x=>Math.round(x*1000)/1000,E2=[];let stk=0,knd=0;d.close();
       await sessiz(()=>sirala(G,async({e,P})=>{
         await isTaze(e,"depo");const TS=firebase.database.ServerValue.TIMESTAMP,TK=e.teslimK||{},m=Math.max(P.length,...Object.keys(TK).map(i=>+i+1)),
