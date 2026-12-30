@@ -330,6 +330,9 @@ try {
   }
 } catch (e) {
   bad++; log("❌ Sınama durdu: " + String(e.message).split("\n")[0].slice(0, 200));
+  /* v296: durduğu anda açık pencereler ve tıklamayı neyin engellediği (yalnız kimlik/sınıf; kişi ya da müşteri adı yazılmaz) */
+  try { for (const l of String(e.message).split("\n").slice(1, 40)) if (/intercepts|not visible|not enabled|outside|waiting for|resolved to|detached/.test(l)) log("   · " + l.replace(/>[^<]*</g, "><").replace(/(value|title|alt|aria-label)="[^"]*"/g, "").slice(0, 220)); } catch (x) { }
+  try { for (const c of tarayici.contexts()) for (const g of c.pages()) log("   · pencereler: " + JSON.stringify(await g.evaluate(() => [...document.querySelectorAll("dialog[open]")].map(d => (d.id || "adsız") + (d.querySelector("[data-ok]") ? "+ok" : ""))))); } catch (x) { }
 } finally {
   try { if (tarayici) await tarayici.close(); } catch (e) { }
   try { await temizle(); await bekle(6000); await temizle(); /* v280: son anda bir çalışanın telefonu sınama işine yazdıysa */ } catch (e) { bad++; log("❌ TEMİZLİK HATASI (elle bak): " + String(e.message).slice(0, 160)); }
