@@ -40,10 +40,10 @@
       h+='<div style="font-weight:700;margin:8px 0 2px">📦 Bu müşterinin hazır ürünleri ('+E.length+')</div>'+E.map(satir).join("")}
     else h+='<div style="background:#fef3c7;border-radius:10px;padding:8px 10px;margin:8px 0">Bu müşteri için <b>hazır ürün yok</b>. Üretilecekse: İş emirleri › 💬 Mesajdan iş emri. Şoföre iş olarak gitsin: <button type="button" class="btn b6 sm" id="smTal">📋 Talimat olarak gönder</button></div>';
     if(D.length)h+='<details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;color:#667085">Diğer hazır ürünler ('+D.length+')</summary>'+D.map(satir).join("")+'</details>';
-    if(ST.U.length){h+='<div style="display:flex;gap:6px;margin-top:8px"><select id="smArac" style="flex:1"><option value="">Araç seçin</option>'+Object.keys(ARACLAR).map(function(k){return'<option value="'+k+'">'+e(ARACLAR[k])+'</option>'}).join("")+'</select>'+
+    if(ST.U.length){h+='<label style="font-size:13px;margin-top:8px">Hangi gün gidecek?</label><div id="smGun"></div><div style="display:flex;gap:6px;margin-top:8px"><select id="smArac" style="flex:1"><option value="">Araç seçin</option>'+Object.keys(ARACLAR).map(function(k){return'<option value="'+k+'">'+e(ARACLAR[k])+'</option>'}).join("")+'</select>'+
         '<select id="smSor" style="flex:1"><option value="">Sevkiyat sorumlusu</option>'+ST.sor.map(function(x,i){return'<option value="'+i+'">'+e(x.ad)+'</option>'}).join("")+'</select></div>'+
         '<button type="button" class="btn b2" id="smAl" style="margin-top:6px">🚚 Seçilenleri sevk listesine al</button><div id="smE" style="color:#b42318;font-size:13px"></div>'}
-    S.innerHTML=h;
+    var eskiG=$("smGun")?SG.oku($("smGun")):"";S.innerHTML=h;if($("smGun"))SG.sec($("smGun"),eskiG);
     $("smMus").onchange=function(){ST.mus=this.value===""?null:AL[+this.value];ST.sec={};ciz()};$("smYer").onchange=function(){ST.yer=this.value===""?null:AL[+this.value]};
     S.querySelectorAll("[data-su]").forEach(function(c){c.onchange=function(){ST.sec[c.dataset.su]=c.checked}});
     var t=$("smTal");if(t)t.onclick=talimat;var a=$("smAl");if(a)a.onclick=function(){al(AL)}}
@@ -54,11 +54,11 @@
     if(!ids.length){E.textContent="En az bir hazır ürün işaretleyin.";return}if(!ARACLAR[ar]){E.textContent="Aracı seçin.";return}if($("smSor").value===""||!sx){E.textContent="Sevkiyat sorumlusunu seçin.";return}
     var y=ST.yer||ST.mus,not="📩 "+ST.m.replace(/\s*\n+\s*/g," / ").slice(0,250),b=$("smAl");b.disabled=true;
     try{var up={};ids.forEach(function(id){var u=ST.U.find(function(x){return x.id===id});if(!u)return;var p="urunler/"+id+"/";
-        up[p+"durum"]="sevk_edilecek";up[p+"teslimEden"]=null;up[p+"arac"]=ar;up[p+"sevkSorumlu"]=sx.ad;up[p+"sevkSorumluUid"]=sx.uid;
+        up[p+"durum"]="sevk_edilecek";up[p+"teslimEden"]=null;up[p+"arac"]=ar;up[p+"sevkSorumlu"]=sx.ad;up[p+"sevkSorumluUid"]=sx.uid;up[p+"sevkT"]=SG.oku($("smGun"));
         if(y){up[p+"adres"]=String(y.adres||y.ad||"").slice(0,300);up[p+"haritaUrl"]=String(y.haritaUrl||"").slice(0,500)}
         up[p+"not"]=((u.not?String(u.not)+"\n":"")+not).slice(0,500)});
       await firebase.database().ref().update(up);
-      if(window.bil)bil(["u_"+sx.uid],{t:"sevk",ik:"🚚",b:"🚚 Size sevkiyat verildi: "+((ST.mus&&ST.mus.ad)||"-"),m:ids.length+" kalem · "+ARACLAR[ar]+(y&&y!==ST.mus?" · teslim: "+y.ad:""),git:"sev:sevk_edilecek"});
+      if(window.bil)bil(["u_"+sx.uid],{t:"sevk",ik:"🚚",b:"🚚 Size sevkiyat verildi: "+((ST.mus&&ST.mus.ad)||"-"),m:ids.length+" kalem · "+ARACLAR[ar]+SG.bil(SG.oku($("smGun")))+(y&&y!==ST.mus?" · teslim: "+y.ad:""),git:"sev:sevk_edilecek"});
       $("dSevMsj").close();toast("✓ "+ids.length+" kalem sevk listesine alındı")}
     catch(er){b.disabled=false;E.textContent="Kaydedilemedi: "+(typeof errText==="function"?errText(er):er)}}
   /* düğme: Sevkiyat › sekmelerin üstünde, yalnız sevk modülünde ve ofis/yöneticiye */

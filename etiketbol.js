@@ -6,7 +6,7 @@
 (function(){
   const E=s=>esc(s==null?"":s),TS=()=>firebase.database.ServerValue.TIMESTAMP;
   const acik=e=>!!e&&!!e.asama&&e.asama!=="bitti"&&!e.aktarildi&&!e.iptal,tamam=e=>e.etiketYapildi===true,bekler=e=>acik(e)&&!tamam(e),acil=e=>bekler(e)&&(e.asama==="kesim"||e.asama==="depo");
-  const GR=[["acil","🔴 Önce bunlar: iş kesimde ya da depoda, etiketi yok"],["baski","🖨️ Matbaada"],["ekstruder","🏭 Ekstruderde"]],grup=e=>acil(e)?"acil":e.asama==="baski"?"baski":"ekstruder";
+  const GR=[["acil","🔴 Önce bunlar: iş kesimde ya da kilo bekliyor, etiketi yok"],["baski","🖨️ Matbaada"],["ekstruder","🏭 Ekstruderde"]],grup=e=>acil(e)?"acil":e.asama==="baski"?"baski":"ekstruder";
   const lz=e=>+(((e.log||{}).etiket||{}).zaman)||0,kg=e=>icols(e).reduce((t,c)=>t+cKg(c),0);
   let T="yok";
   const eslesir=(e,W)=>{const t=trn([e.no,e.spNo,e.musteri,e.isAdi,e.stok,e.urunAdi,...icols(e).flatMap(c=>[c.en,c.boy,c.urunAdi])].filter(Boolean).join(" "));return W.every(w=>t.includes(w))};
@@ -33,16 +33,16 @@
   function ciz(){if(panel!=="etiket")return;const K=$("eList");if(!K)return;const W=trn($("eq").value.trim()).split(/\s+/).filter(Boolean),A=isE.filter(acik),Y=sirala(A.filter(e=>!tamam(e))),O=A.filter(tamam).sort((a,b)=>lz(b)-lz(a));
     $("eTabs").innerHTML=[["yok","⏳ YAPILMAYANLAR",Y.length],["var","✅ YAPILANLAR",O.length]].map(([k,t,n])=>'<button type="button" data-t="'+k+'" class="'+(k===T&&!W.length?"on":"")+'">'+t+" ("+n+")</button>").join("");
     const gr=L=>GR.map(([k,t])=>{const G=L.filter(e=>grup(e)===k);return G.length?bas_(t,G.length,k==="acil"?"ac":"")+ciz1(G):""}).join("");let h;const gb=gorBar(),GB=$("eGor");if(GB._h!==gb){GB._h=gb;GB.innerHTML=gb}
-    if(W.length){const y=Y.filter(e=>eslesir(e,W)),o=O.filter(e=>eslesir(e,W));h=(y.length?bas_("⏳ Etiketi yapılmayan",y.length)+ciz1(y):"")+(o.length?bas_("✅ Etiketi yapılan",o.length)+ciz1(o):"")||'<div class="empty">Aramaya uygun açık iş yok. Biten işin etiketi: Üretim › BİTEN › iş kartı › «⋯ Diğer işlemler» › «🏷️ Etiket».</div>'}
+    if(W.length){const y=Y.filter(e=>eslesir(e,W)),o=O.filter(e=>eslesir(e,W));h=(y.length?bas_("⏳ Etiketi yapılmayan",y.length)+ciz1(y):"")+(o.length?bas_("✅ Etiketi yapılan",o.length)+ciz1(o):"")||'<div class="empty">Aramaya uygun açık iş yok. Biten işin etiketi: İş Emirleri’nde arayın › iş kartı › «⋯ Diğer işlemler» › «🏷️ Etiket».</div>'}
     else if(T==="yok")h=gr(Y)||'<div class="empty">🎉 Etiketi bekleyen iş yok.</div>';
-    else h=O.length?'<div class="mut etM">Yeni yapılan üstte. İş BİTEN\'e düşünce buradan kendiliğinden kalkar.</div>'+ciz1(O):'<div class="empty">Etiketi yapılmış açık iş yok.</div>';
+    else h=O.length?'<div class="mut etM">Yeni yapılan üstte. İşin kilosu yazılınca buradan kendiliğinden kalkar.</div>'+ciz1(O):'<div class="empty">Etiketi yapılmış açık iş yok.</div>';
     if(K._h!==h){K._h=h;K.innerHTML=h}isfSigdir()}
   /* fişte ve üretim kartında tek satır */
   function durum(e){const g=e.etiketsiz&&lz(e)?" · "+E(zamanTR(lz(e))):"";
     if(!acik(e))return e.etiketsiz?'<div class="who">⚠️ Etiketsiz devam edildi'+g+'</div>':"";
     return tamam(e)?'<div class="who" style="color:#0f766e;font-weight:800">🏷️ Etiketi hazır ✅</div>':'<div class="note" style="margin-top:6px">🏷️ Etiketi henüz yapılmadı'+(e.etiketsiz?" (etiketsiz devam edildi"+g+")":"")+'</div>'}
   /* tek dokunuş: 15 sn «↩ Geri al» (geri.js yazGeri eski değerleri geri yazar) */
-  async function isaret(e,ok){if(!asamaYap("etiket"))return toast("Etiket işlemi için yetkiniz yok.");const y="isEmirleri/"+e.id+"/",up={},a=await taze(y+"asama");if(a===null||a==="bitti")return toast(e.no+(a===null?" silinmiş.":" BİTEN'e geçmiş; etiketi artık burada değil."));
+  async function isaret(e,ok){if(!asamaYap("etiket"))return toast("Etiket işlemi için yetkiniz yok.");const y="isEmirleri/"+e.id+"/",up={},a=await taze(y+"asama");if(a===null||a==="bitti")return toast(e.no+(a===null?" silinmiş.":" bitmiş; etiketi artık burada değil."));
     if(ok){up[y+"etiketYapildi"]=true;up[y+"etiketsiz"]=null;up[y+"log/etiket"]={kg:null,kim:ad(),zaman:TS()}}else{up[y+"etiketYapildi"]=null;up[y+"log/etiket"]=null;up[y+"etiket"]=null}
     hrkEk(up,e.id,{tur:ok?"etiketok":"etiketyok"});await yazGeri(up,e.no+(ok?": etiketi yapıldı":": etiketi yapılmadı olarak işaretlendi"),e.id)}
   let mesgul=false;

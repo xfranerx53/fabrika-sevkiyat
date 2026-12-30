@@ -66,11 +66,11 @@
       var no=e.no||"İş emri",oz=isOzet(e),eu=e.ekleyenUid?"u_"+e.ekleyenUid:"",G="is",R=no,L=[];
       var t=o.tur;
       /* v294: etiketi yapılmamış iş kesime (kesimsizse depoya) geldi → etiketi yapana haber */
-      if((t==="ileri"||t==="gonder")&&(o.kime==="kesim"||o.kime==="depo"&&e.kesimYok)&&e.etiketYapildi!==true)L.push([["as_etiket"],{t:"is",ik:"🏷️",b:"🏷️ "+no+" "+(o.kime==="kesim"?"kesime":"depoya")+" geldi, etiketi yapılmadı",m:oz}]);
+      if((t==="ileri"||t==="gonder")&&(o.kime==="kesim"||o.kime==="depo"&&e.kesimYok)&&e.etiketYapildi!==true)L.push([["as_etiket"],{t:"is",ik:"🏷️",b:"🏷️ "+no+" "+(o.kime==="kesim"?"kesime":"kilo almaya")+" geldi, etiketi yapılmadı",m:oz}]);
       if(t==="olustur"){var ek_=(e.baskiVar?" · 🖨️ Baskılı":"")+(e.termin?" · Termin "+trTarih(e.termin):"");L.push([["as_etiket","yon"],{t:"is",ik:"🆕",b:"🆕 Yeni iş emri "+no,m:oz+ek_+"\n🏷️ Etiketi yapılacak"}]); /* v294: iş açılır açılmaz ekstruderde */
         if(ASAMALAR.indexOf(o.kime)>0)L.push([["as_"+o.kime],{t:"asama",ik:"📥",b:(window.ONC&&ONC.var(e)?"🔴 ÖNCE BU: ":"📥 ")+no+" → "+asAd(o.kime)+" aşamasına geldi",m:oz+ek_}])}
       else if(t==="ileri"||t==="etiketsiz"){
-        if(o.kime==="bitti")L.push([["as_depo","yon",eu],{t:"asama",ik:"✅",b:"✅ "+no+" üretimi bitti — depoya girdi",m:[e.musteri,(o.kg!=null?fmt(o.kg)+" kg":""),(o.paket?fmt(o.paket)+" paket":"")].filter(Boolean).join(" · ")+" · Hazır ürünlere aktarılmayı bekliyor"}]);
+        if(o.kime==="bitti")L.push([["as_depo","yon",eu],{t:"asama",ik:"✅",b:"⚖️ "+no+" üretimi bitti, kilosu yazıldı",m:[e.musteri,(o.kg!=null?fmt(o.kg)+" kg":""),(o.paket?fmt(o.paket)+" paket":"")].filter(Boolean).join(" · ")+""}]);
         else if(ASAMALAR.indexOf(o.kime)>=0){
           L.push([["as_"+o.kime],{t:"asama",ik:"📥",b:(window.ONC&&ONC.var(e)?"🔴 ÖNCE BU: ":"📥 ")+no+" → "+asAd(o.kime)+" aşamasına geldi",m:oz+(o.kimden?" · "+asAd(o.kimden)+" tamamlandı":"")+(t==="etiketsiz"?" · ⚠️ etiketsiz geçti":"")}]);
           if(t==="etiketsiz")L.push([["yon"],{t:"asama",ik:"⚠️",b:"⚠️ "+no+" etiket yapılmadan "+asAd(o.kime)+"'e geçti",m:oz}]);

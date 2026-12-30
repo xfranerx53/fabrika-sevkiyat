@@ -30,17 +30,17 @@
     const n=String(b).trim()+(boyA&&!kat(b).includes(boyA)?" "+boyA:""),eb=rulo&&/\d\s*[*xX]\s*\d/.test(by)?by:[en,by].filter(Boolean).join(" / ");return{ad:n.slice(0,90),ebat:eb.slice(0,60),key:kat([n,eb].join("|")).slice(0,160)}}
   let G=null;
   function girisAc(e,P){if(!yetki())return toast("Stoğa eklemeyi yönetici, muhasebe ve depo yapabilir.");if(e.aktarildi)return toast("Bu iş zaten kapatılmış.");
-    P=(P||depoKalem(e)).filter(x=>x.kg>0||x.paket>0);if(!P.length)return toast("Depo girişi boş.");
+    P=(P||depoKalem(e)).filter(x=>x.kg>0||x.paket>0);if(!P.length)return toast("Kilosu yazılmamış.");
     return bekleAc(()=>{G={e,R:P.map(x=>{const o=oneri(e,x.c),k=KL.find(y=>y.uretK===o.key)||KL.find(y=>kat(y.ad)===kat(o.ad)&&kat(y.ebat)===kat(o.ebat));return{x,o,id:k?k.id:""}})};girisCiz();if(!$("dStG").open)$("dStG").showModal()})}
   function girisCiz(){const sat=KL.filter(k=>sGrup(k)==="satis").sort(kSirala),kt=[...new Set(sat.map(k=>k.kategori||"Diğer"))].sort((a,b)=>(b===KTG)-(a===KTG)||a.localeCompare(b,"tr"));
     const d=pencere("dStG",'<h3 style="margin-bottom:4px">📥 Stoğa ekle — '+E(G.e.no)+'</h3><p class="mut" style="font-size:14px;margin-bottom:8px">'+E([G.e.isAdi,G.e.stok].filter(x=>!bosM(x)).join(" · "))+'</p>'
-      +G.R.map((r,i)=>{const k=bul(r.id),b=k?birimler(k):{kg:true,pb:"koli"},x=r.x;return'<div style="border:1.5px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px"><b>'+E([x.i+1,x.c.en,x.c.boy].filter(v=>!bosM(v)).join(" - "))+'</b> <span class="mut" style="font-size:14px">depoya giren '+E([x.kg>0?fmt(x.kg)+" kg":"",x.paket>0?fmt(x.paket)+" paket":""].filter(Boolean).join(" · "))+'</span>'
+      +G.R.map((r,i)=>{const k=bul(r.id),b=k?birimler(k):{kg:true,pb:"koli"},x=r.x;return'<div style="border:1.5px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px"><b>'+E([x.i+1,x.c.en,x.c.boy].filter(v=>!bosM(v)).join(" - "))+'</b> <span class="mut" style="font-size:14px">tartılan '+E([x.kg>0?fmt(x.kg)+" kg":"",x.paket>0?fmt(x.paket)+" paket":""].filter(Boolean).join(" · "))+'</span>'
         +'<label style="margin-top:8px">Hangi stok kalemine?</label><select data-gk="'+i+'"><option value="">🆕 Yeni kalem aç</option>'+kt.map(c=>'<optgroup label="'+E(c)+'">'+sat.filter(k=>(k.kategori||"Diğer")===c).map(k=>'<option value="'+E(k.id)+'"'+(k.id===r.id?" selected":"")+'>'+E(adT(k))+'</option>').join("")+'</optgroup>').join("")+'</select>'
         +(k?'<div class="mut" style="font-size:14px;margin:4px 0">Şu an stokta: <b>'+E(mikT(norm(k).mik)||"0")+'</b></div>':'<div>'+kutu('data-ga="'+i+'"',"Ürün adı",r.o.ad,'maxlength="90"')+kutu('data-ge="'+i+'"',"Ölçü",r.o.ebat,'maxlength="60"')+'</div>')
         +'<div class="grid" style="margin-top:6px">'+(b.kg?kutu('data-gkg="'+i+'"',"Kg",x.kg||"",SY):"")+(b.pb?kutu('data-gpb="'+i+'"',UL[b.pb]||b.pb,x.paket||"",SY):"")+'</div></div>'}).join("")
       +'<div class="err" data-e></div><div style="display:flex;gap:8px"><button type="button" class="btn b6" data-x>Sonra</button><button type="button" class="btn b3" data-ok>📥 Stoğa ekle</button></div>');
     d.onchange=ev=>{const s=ev.target;if(s.dataset.gk!=null){G.R[+s.dataset.gk].id=s.value;girisCiz()}};
-    d.querySelector("[data-x]").onclick=()=>{d.close();toast("İş Üretim › BİTEN'de bekliyor; «📥 Stoğa ekle» oradan da yapılır.")};d.querySelector("[data-ok]").onclick=girisKay}
+    d.querySelector("[data-x]").onclick=()=>{d.close();toast("İş Üretim › KG ALINMAMIŞ bölümünde bekliyor; «📥 Stoğa ekle» oradan da yapılır.")};d.querySelector("[data-ok]").onclick=girisKay}
   async function girisKay(){const d=$("dStG"),b=d.querySelector("[data-ok]"),h=d.querySelector("[data-e]"),e=G.e,v=(a,i)=>{const x=d.querySelector("["+a+'="'+i+'"]');return x?x.value:""};h.textContent="";
     if(!bagli())return void(h.textContent="İnternet yok. Bağlantı gelince yeniden deneyin.");b.disabled=true;
     try{await isTaze(e);await cek();const up={},K=[];let tk=0,tp=0;
@@ -56,7 +56,7 @@
       if(window.bil)bil(["stok","yon"],{t:"stok",ik:"📥",b:"📥 Stoğa girdi: "+K.map(x=>x.ad).join(", ").slice(0,80),m:(e.no||"")+" · "+K.map(x=>"+"+mikT(x.mik)).join(" | "),git:"stok"})}
     catch(x){h.textContent=errText(x)}b.disabled=false}
   async function girisGeri(e){if(!yetki()||!islemYap("geriAl"))return toast("Bu işlemi yönetici ve muhasebe yapabilir.");if(!e.stokG)return;if(!bagli())return toast("İnternet yok.");const K=Array.isArray(e.stokG.k)?e.stokG.k:Object.values(e.stokG.k||{});
-    if(!confirm("↩ "+e.no+" stok girişi geri alınsın mı?\n\n"+K.map(x=>x.ad+": −"+mikT(x.mik)).join("\n")+"\n\nMiktar stoktan düşer, iş yeniden BİTEN'de bekler."))return;
+    if(!confirm("↩ "+e.no+" stok girişi geri alınsın mı?\n\n"+K.map(x=>x.ad+": −"+mikT(x.mik)).join("\n")+"\n\nMiktar stoktan düşer, iş yeniden KG ALINMAMIŞ bölümünde bekler."))return;
     const s=await db.ref("isEmirleri/"+e.id+"/stokG").once("value");if(!s.exists())return toast("Az önce başka biri geri almış.");const up={},p="isEmirleri/"+e.id+"/";for(const x of K){const g={};Object.keys(x.mik||{}).forEach(u=>g[u]=-x.mik[u]);await oynat(up,x.id,g,"Üretim girişi geri alındı: "+e.no)}
     up[p+"stokG"]=null;up[p+"aktarildi"]=null;up[p+"aktarTarih"]=null;hrkEk(up,e.id,{tur:"stokgeri"});await db.ref().update(up);toast("↩ Stok girişi geri alındı: "+e.no)}
 

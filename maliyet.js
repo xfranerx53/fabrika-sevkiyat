@@ -122,7 +122,7 @@
       return '<button type="button" class="mlU" data-mr="'+esc(x.id)+'"><b>'+esc(x.ad)+'</b><span>'+esc(t)+' → <b>'+tl(r.tl)+'</b>/kg · yoğunluk '+f2(r.yog,3)+'</span>'+(Math.abs(r.top-100)>0.01?'<em>⚠ toplam %'+f2(r.top,1)+'</em>':'')+'</button>'}).join("")||'<div class="empty">Reçete yok.</div>';
     return h+'<button type="button" class="btn b6" data-mr="yeni">＋ Reçete ekle</button>'}
   function cizGider(){
-    var a=ay(),h='<div class="mut" style="font-size:13px;margin:6px 0">Her ayın giderlerini girin; program o ay depoya giren üretim kg\'ına böler ve kg başı gerçek gideri bulur. «Kur & ayarlar»dan «aylık gerçek» seçilirse ürün maliyetlerinde bu kullanılır.</div>';
+    var a=ay(),h='<div class="mut" style="font-size:13px;margin:6px 0">Her ayın giderlerini girin; program o ay üretilip kilosu yazılan kg\'a böler ve kg başı gerçek gideri bulur. «Kur & ayarlar»dan «aylık gerçek» seçilirse ürün maliyetlerinde bu kullanılır.</div>';
     var AL=Object.keys(G).sort().reverse();
     h+=AL.map(function(m){var g=giderAy(m);return '<button type="button" class="mlU" data-mg="'+esc(m)+'"><b>'+esc(ayAd(m))+(a.giderKaynak==="aylik"&&a.giderAy===m?" ✅ kullanılıyor":"")+'</b><span>Toplam '+tl(g.top,0)+' · üretim '+f2(g.kg,0)+' kg → <b>'+tl(g.tlKg)+'/kg</b></span></button>'}).join("")||'<div class="empty">Henüz ay girilmedi.</div>';
     return h+'<button type="button" class="btn b6" data-mg="yeni">＋ Ay ekle</button>'}
@@ -195,12 +195,12 @@
   function giderAc(m){var x=m?G[m]:{k:{}},d=new Date(),vm=m||(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));
     var ciz2=function(){var t=GIDER_K.reduce(function(s,k){return s+n($("mg_"+k[0]).value)},0),kg=n($("mgKe").value)||n($("mgKo").dataset.v)||(+x.kgMikro||0);$("mgOz").innerHTML="Toplam <b>"+tl(t,0)+"</b> ÷ "+f2(kg,0)+" kg = <b>"+(kg>0?tl(t/kg):"—")+"/kg</b>"};
     pencere(m?"Giderler: "+ayAd(m):"Yeni ay",'<div class="grid"><div class="full"><label>Ay</label><input id="mgAy" type="month" value="'+esc(vm)+'"'+(m?" disabled":"")+'></div>'+GIDER_K.map(function(k){return alan("mg_"+k[0],k[1]+" (₺, aylık)",(x.k||{})[k[0]])}).join("")
-      +'<div class="full"><div class="note" id="mgKo" data-v="'+(+x.kgOto||0)+'">Bu ay depoya giren üretim: <b>'+f2(x.kgOto||0,0)+' kg</b> (iş emirlerinden hesaplanıyor…)</div>'+(x.kgMikro&&!x.kgElle?'<div class="note">Bu aya ait programda üretim kaydı yoksa kayıtlı miktar kullanılır: <b>'+f2(x.kgMikro,0)+' kg</b></div>':'')+'</div>'+alan("mgKe","Üretim kg'ını elle düzelt (boş = otomatik)",x.kgElle)+'</div><div class="note" id="mgOz" style="margin-top:8px"></div>',
+      +'<div class="full"><div class="note" id="mgKo" data-v="'+(+x.kgOto||0)+'">Bu ay üretilen (kilosu yazılan): <b>'+f2(x.kgOto||0,0)+' kg</b> (iş emirlerinden hesaplanıyor…)</div>'+(x.kgMikro&&!x.kgElle?'<div class="note">Bu aya ait programda üretim kaydı yoksa kayıtlı miktar kullanılır: <b>'+f2(x.kgMikro,0)+' kg</b></div>':'')+'</div>'+alan("mgKe","Üretim kg'ını elle düzelt (boş = otomatik)",x.kgElle)+'</div><div class="note" id="mgOz" style="margin-top:8px"></div>',
       async function(){var am=$("mgAy").value;if(!/^\d{4}-\d{2}$/.test(am))throw new Error("Ay seçin.");var k={};GIDER_K.forEach(function(g){var v=n($("mg_"+g[0]).value);if(v)k[g[0]]=v});
         await yaz("gider/"+am,{k:k,kgOto:n($("mgKo").dataset.v),kgElle:nb($("mgKe").value),kgMikro:x.kgMikro||null,mikro:x.mikro||null,z:TS()})},
       m?async function(){await yaz("gider/"+m,null)}:null,
       async function(){ciz2();$("mdG").addEventListener("input",ciz2);
-        var hes=async function(){var am=$("mgAy").value,kg=await uretimKg(am);var b=$("mgKo");if(!b)return;if(kg==null){b.innerHTML="Üretim kg'ı okunamadı, elle girin.";return}b.dataset.v=kg;b.innerHTML="Bu ay ("+esc(ayAd(am))+") depoya giren üretim: <b>"+f2(kg,0)+" kg</b> (iş emirlerindeki depo girişleri)";ciz2()};
+        var hes=async function(){var am=$("mgAy").value,kg=await uretimKg(am);var b=$("mgKo");if(!b)return;if(kg==null){b.innerHTML="Üretim kg'ı okunamadı, elle girin.";return}b.dataset.v=kg;b.innerHTML="Bu ay ("+esc(ayAd(am))+") üretilen (kilosu yazılan): <b>"+f2(kg,0)+" kg</b> (iş emirlerine yazılan kilolar)";ciz2()};
         $("mgAy").addEventListener("change",hes);hes()})}
   /* ---------- ürün kartı (canlı hesap) ---------- */
   var UA=[["grup","Grup (fiyat listesinde başlık)","t"],["ad","Ürün adı","t"]];

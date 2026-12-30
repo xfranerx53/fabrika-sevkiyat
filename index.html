@@ -20,13 +20,13 @@
 <meta property="og:description" content="Çalışan girişi">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://magambalaj.web.app/icon-512.png">
-<script src="acilis.js?v=301"></script>
+<script src="acilis.js?v=302"></script>
 <script src="lib/firebase-app-8.10.1.js"></script>
 <script src="lib/firebase-auth-8.10.1.js"></script>
 <script src="lib/firebase-database-8.10.1.js"></script>
-<script src="hatakayit.js?v=301"></script>
-<link rel="stylesheet" href="style.css?v=301">
-<script src="yazi.js?v=301"></script>
+<script src="hatakayit.js?v=302"></script>
+<link rel="stylesheet" href="style.css?v=302">
+<script src="yazi.js?v=302"></script>
 </head>
 <body>
 <input type="file" id="irsF" accept="image/*" capture="environment" class="hide">
@@ -538,8 +538,9 @@
 </dialog>
 <dialog id="dArac">
   <h3 style="margin-bottom:4px">➡️ Sevk Listesine Al</h3>
-  <p class="mut" style="font-size:14px;margin-bottom:10px">Sevkiyat sorumlusunu ve aracı seçin.</p>
-  <label for="sorS">Sevkiyat sorumlusu</label><select id="sorS"><option value="">Yükleniyor...</option></select>
+  <p class="mut" style="font-size:14px;margin-bottom:10px">Günü, sevkiyat sorumlusunu ve aracı seçin.</p>
+  <label>Hangi gün gidecek?</label><div id="aracG"></div>
+  <label for="sorS" style="margin-top:8px">Sevkiyat sorumlusu</label><select id="sorS"><option value="">Yükleniyor...</option></select>
   <label for="aracS" style="margin-top:8px">Araç</label><select id="aracS"><option value="">Araç seçin</option><option value="isuzu">Isuzu Kamyon (34 DFV 172)</option><option value="ford">Ford Minibüs (34 EOM 772)</option></select>
   <div class="err" id="aracE" style="margin-top:6px"></div>
   <div style="display:flex;gap:8px"><button type="button" class="btn b6" id="aracX">Vazgeç</button><button type="button" class="btn b3" id="aracOk">✓ Sevk listesine al</button></div>
@@ -794,24 +795,20 @@
   <button class="btn b6" id="hkNo" style="width:100%;margin-top:6px">Kapat</button>
 </dialog>
 <dialog id="dDepo">
-  <h3 id="dpT" style="margin-bottom:4px">Depoya giriş</h3>
-  <p class="mut" style="font-size:13px;margin-bottom:8px">Her sipariş sütunu için depoya giren kg ve paket / koli sayısını yazın. Boş bıraktığınız sütun kaydedilmez.</p>
+  <h3 id="dpT" style="margin-bottom:4px">Kilosunu yaz</h3>
+  <p class="mut" style="font-size:13px;margin-bottom:8px">Her ölçünün tartılan kg’sini ve paket / koli sayısını yazın. Boş bıraktığınız sütun kaydedilmez.</p>
   <div id="dpKs" class="note hide" style="background:#ecfeff;border-color:#0891b2;color:#155e75;margin-bottom:8px"></div>
   <div id="dpRows"></div>
-  <div id="dpElW" class="hide dpSec"><b>Kaydedince ne olsun?</b>
-    <label id="dpStL" class="hide"><input type="radio" name="dpS" id="dpSt"><span><b>📥 Stoğa girsin</b><small>Müşterisi STOK: miktar STOK &amp; SİPARİŞ › SATIŞ ÜRÜNLERİ'ne eklenir.</small></span></label>
-    <label id="dpHzL"><input type="radio" name="dpS" id="dpHz" checked><span><b>🚚 Sevkiyata hazır olsun</b><small>Sevkiyat › HAZIR ÜRÜN listesine eklenir.</small></span></label>
-    <label id="dpElL"><input type="radio" name="dpS" id="dpEl"><span><b>🤝 Müşteri kendisi / şoförü alacak</b><small>Sevkiyata girmez, doğrudan Dosyalar'a geçer.</small></span></label>
-    <label><input type="radio" name="dpS" id="dpBk"><span><b>📦 Şimdilik depoda beklesin</b><small>Üretim › BİTEN'de durur, sonra aktarılır.</small></span></label></div>
+  <div id="dpNe" class="note" style="margin-top:4px"></div>
   <div class="err" id="dpE" style="margin-top:6px"></div>
-  <div style="display:flex;gap:8px"><button class="btn b6" id="dpNo">Vazgeç</button><button class="btn b3" id="dpOk">Kaydet → BİTEN</button></div>
+  <div style="display:flex;gap:8px"><button class="btn b6" id="dpNo">Vazgeç</button><button class="btn b3" id="dpOk">✓ Kaydet</button></div>
 </dialog>
 <dialog id="dElden">
   <h3 id="elT" style="margin-bottom:4px">🤝 Elden teslim</h3>
-  <p class="mut" id="elAy" style="font-size:13px;margin-bottom:8px">Bu iş Sevkiyat'a hiç girmeden doğrudan <b>Dosyalar</b>'a alınır (müşteri kendisi gelip aldığında, şoförünü gönderdiğinde ya da numune / iç kullanım çıkışında).</p>
+  <p class="mut" id="elAy" style="font-size:13px;margin-bottom:8px">Mal şoföre verilmeden doğrudan <b>Dosyalar</b>'a alınır (müşteri kendisi gelip aldığında, şoförünü gönderdiğinde ya da numune / iç kullanım çıkışında).</p>
   <div id="elOz" class="note" style="margin-bottom:8px"></div>
   <div id="elOde" class="note hide" style="background:#fef2f2;border-color:#e71d36;color:#991b1b;margin-bottom:8px"></div>
-  <div id="elRowsW"><label class="s">Teslim edilen miktar <span class="mut" style="font-weight:400">(kısmi teslimde azaltın; kalan depoda kalır)</span></label><div id="elRows"></div><div id="elKis" class="note hide" style="margin-bottom:8px"></div></div>
+  <div id="elRowsW"><label class="s">Teslim edilen miktar <span class="mut" style="font-weight:400">(hepsini almadıysa azaltın; kalan HAZIR ÜRÜN’de kalır)</span></label><div id="elRows"></div><div id="elKis" class="note hide" style="margin-bottom:8px"></div></div>
   <div id="elFarkW" class="hide"><div id="elFarkT" class="note" style="margin-bottom:6px"></div><label class="s">Fark nedeni</label><select id="elFark"><option value="">— seçin —</option><option value="Müşteri farkı kabul etti">Müşteri farkı kabul etti</option><option value="Fatura gerçek miktara göre kesilecek">Fatura gerçek miktara göre kesilecek</option><option value="Fire / üretim farkı">Fire / üretim farkı</option><option value="Diğer">Diğer</option></select></div>
   <label class="s">Teslim türü</label>
   <select id="elTur"><option value="Müşteri kendisi aldı">Müşteri kendisi aldı</option><option value="Müşterinin şoförü / aracı aldı">Müşterinin şoförü / aracı aldı</option><option value="Nakliye / kargo aldı">Nakliye / kargo aldı</option><option value="🧪 Numune (satış değil)" data-s="numune">🧪 Numune (satış değil)</option><option value="🎁 Ücretsiz / hediye (satış değil)" data-s="hediye">🎁 Ücretsiz / hediye (satış değil)</option><option value="🏭 Fabrika iç kullanımı (satış değil)" data-s="ic">🏭 Fabrika iç kullanımı (satış değil)</option><option value="Diğer">Diğer</option></select>
@@ -841,22 +838,24 @@
   <input id="qtM" placeholder="Örn: MG-0945" autocomplete="off" autocapitalize="characters" enterkeyhint="go">
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn b6" id="qtX" type="button">Vazgeç</button><button class="btn b3" id="qtOk" type="button">Aç</button></div>
 </dialog>
-<script src="xlsx-yaz.js?v=301"></script>
-<script src="raporlar.js?v=301"></script>
+<script src="xlsx-yaz.js?v=302"></script>
+<script src="raporlar.js?v=302"></script>
 
 <div id="toast"></div>
 
-<script src="qr.js?v=301"></script>
-<script src="logo.js?v=301"></script>
-<script src="taslak.js?v=301"></script>
-<script src="app.js?v=301"></script>
+<script src="qr.js?v=302"></script>
+<script src="logo.js?v=302"></script>
+<script src="taslak.js?v=302"></script>
+<script src="sevkgun.js?v=302"></script>
+<script src="sevkkart.js?v=302"></script>
+<script src="app.js?v=302"></script>
 <!-- FOTO BÜYÜTME + İNDİRME (bağımsız blok: ana koddan ayrı, hata olsa bile uygulamayı etkilemez) -->
 <div id="fvBox"><img id="fvImg" alt="Fotoğraf"><div class="fvb"><a id="fvDl" download="foto.jpg" href="#">⬇️ İndir</a><button id="fvCl" type="button">✖ Kapat</button></div><small>İndirme çalışmazsa fotoğrafa uzun basıp "Kaydet" seçin.</small></div>
-<script src="foto-onizleme.js?v=301"></script>
-<script src="saat.js?v=301"></script>
+<script src="foto-onizleme.js?v=302"></script>
+<script src="saat.js?v=302"></script>
 <div id="prn"></div>
-<script src="diyalog.js?v=301"></script>
-<script src="sor.js?v=301"></script>
+<script src="diyalog.js?v=302"></script>
+<script src="sor.js?v=302"></script>
 <!-- ===================== ETİKET AŞAMASI (Godex / etiket yazıcı) ===================== -->
 <dialog id="lbDlg">
   <h3 id="lbT" style="margin-bottom:4px">🏷️ Etiket hazırla</h3>
@@ -920,8 +919,8 @@
   <button class="btn b6" id="lbGx" type="button">Kapat</button>
 </dialog>
 <div id="lprn"></div>
-<script src="etkyazici.js?v=301"></script>
-<script src="etiket.js?v=301"></script>
+<script src="etkyazici.js?v=302"></script>
+<script src="etiket.js?v=302"></script>
 <dialog id="gDlg" style="width:min(520px,95vw);max-height:90vh;overflow:auto">
   <h3 style="margin-bottom:4px">📋 Getir — geçmişte yazılan ebatlar</h3>
   <p style="font-size:13px;color:#64748b;margin-bottom:6px">Müşteri adını yazın: o müşteriye yazılmış her ayrı ebat ayrı satırda gelir. İstediklerinizi tikleyin (en çok 3), «Getir»e basın. Seri no ve tarih yeniden verilir.</p>
@@ -931,68 +930,68 @@
   <div id="gtL"></div>
   <div style="position:sticky;bottom:0;background:#fff;padding-top:6px;display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="btn b3" id="gOk" type="button" disabled>Ebat seçin</button><button class="btn b6" id="gX" type="button">Kapat</button></div>
 </dialog>
-<script src="adrsec.js?v=301"></script>
-<script src="talimat.js?v=301"></script>
-<script src="tahsilat.js?v=301"></script>
-<script src="bildirim.js?v=301"></script>
-<script src="surum.js?v=301"></script>
-<script src="maliyet.js?v=301"></script>
-<script src="granul.js?v=301"></script>
-<script src="arama.js?v=301"></script>
-<script src="teslim.js?v=301"></script>
-<script src="israpor.js?v=301"></script>
-<script src="fotookut.js?v=301"></script>
-<script src="pano.js?v=301"></script>
-<script src="sipform.js?v=301"></script>
-<script src="msgyap.js?v=301"></script>
-<script src="sipmail.js?v=301"></script>
-<script src="parcala.js?v=301"></script>
-<script src="toplu.js?v=301"></script>
-<script src="etiketbol.js?v=301"></script>
-<script src="sayim.js?v=301"></script>
-<script src="kolay.js?v=301"></script>
-<script src="kalici.js?v=301"></script>
-<script src="kurcizim.js?v=301"></script>
-<script src="iscizim.js?v=301"></script>
-<script src="kur.js?v=301"></script>
-<script src="rehber.js?v=301"></script>
-<script src="baglanti.js?v=301"></script>
-<script src="hesap.js?v=301"></script>
-<script src="kisi.js?v=301"></script>
-<script src="yz.js?v=301"></script>
-<script src="arizadefter.js?v=301"></script>
-<script src="mesaj.js?v=301"></script>
-<script src="fabrika.js?v=301"></script>
-<script src="yardim.js?v=301"></script>
-<script src="gemini-model.js?v=301"></script>
-<script src="adrtam.js?v=301"></script>
-<script src="yzmesaj.js?v=301"></script>
-<script src="kurulum.js?v=301"></script>
-<script src="sevkmesaj.js?v=301"></script>
-<script src="musteri.js?v=301"></script>
-<script src="musterikrm.js?v=301"></script>
-<script src="oturum.js?v=301"></script>
-<script src="vardiya.js?v=301"></script>
-<script src="vardiyaplan.js?v=301"></script>
-<script src="musfis.js?v=301"></script>
-<script src="stokuret.js?v=301"></script>
-<script src="iptal.js?v=301"></script>
-<script src="vardiyagel.js?v=301"></script>
-<script src="vardiyahafta.js?v=301"></script>
-<script src="oncelik.js?v=301"></script>
-<script src="beklenen.js?v=301"></script>
-<script src="takip.js?v=301"></script>
-<script src="eksik.js?v=301"></script>
-<script src="urunsorun.js?v=301"></script>
-<script src="isplan.js?v=301"></script>
-<script src="geri.js?v=301"></script>
-<script src="isgecmis.js?v=301"></script>
-<script src="bilizin.js?v=301"></script>
-<script src="sesyaz.js?v=301"></script>
-<script src="yonetim.js?v=301"></script>
-<script src="ayarlar.js?v=301"></script>
-<script src="islem.js?v=301"></script>
-<script src="yzcek.js?v=301"></script>
-<script src="sw-kayit.js?v=301"></script>
+<script src="adrsec.js?v=302"></script>
+<script src="talimat.js?v=302"></script>
+<script src="tahsilat.js?v=302"></script>
+<script src="bildirim.js?v=302"></script>
+<script src="surum.js?v=302"></script>
+<script src="maliyet.js?v=302"></script>
+<script src="granul.js?v=302"></script>
+<script src="arama.js?v=302"></script>
+<script src="teslim.js?v=302"></script>
+<script src="israpor.js?v=302"></script>
+<script src="fotookut.js?v=302"></script>
+<script src="pano.js?v=302"></script>
+<script src="sipform.js?v=302"></script>
+<script src="msgyap.js?v=302"></script>
+<script src="sipmail.js?v=302"></script>
+<script src="parcala.js?v=302"></script>
+<script src="toplu.js?v=302"></script>
+<script src="etiketbol.js?v=302"></script>
+<script src="sayim.js?v=302"></script>
+<script src="kolay.js?v=302"></script>
+<script src="kalici.js?v=302"></script>
+<script src="kurcizim.js?v=302"></script>
+<script src="iscizim.js?v=302"></script>
+<script src="kur.js?v=302"></script>
+<script src="rehber.js?v=302"></script>
+<script src="baglanti.js?v=302"></script>
+<script src="hesap.js?v=302"></script>
+<script src="kisi.js?v=302"></script>
+<script src="yz.js?v=302"></script>
+<script src="arizadefter.js?v=302"></script>
+<script src="mesaj.js?v=302"></script>
+<script src="fabrika.js?v=302"></script>
+<script src="yardim.js?v=302"></script>
+<script src="gemini-model.js?v=302"></script>
+<script src="adrtam.js?v=302"></script>
+<script src="yzmesaj.js?v=302"></script>
+<script src="kurulum.js?v=302"></script>
+<script src="sevkmesaj.js?v=302"></script>
+<script src="musteri.js?v=302"></script>
+<script src="musterikrm.js?v=302"></script>
+<script src="oturum.js?v=302"></script>
+<script src="vardiya.js?v=302"></script>
+<script src="vardiyaplan.js?v=302"></script>
+<script src="musfis.js?v=302"></script>
+<script src="stokuret.js?v=302"></script>
+<script src="iptal.js?v=302"></script>
+<script src="vardiyagel.js?v=302"></script>
+<script src="vardiyahafta.js?v=302"></script>
+<script src="oncelik.js?v=302"></script>
+<script src="beklenen.js?v=302"></script>
+<script src="takip.js?v=302"></script>
+<script src="eksik.js?v=302"></script>
+<script src="urunsorun.js?v=302"></script>
+<script src="isplan.js?v=302"></script>
+<script src="geri.js?v=302"></script>
+<script src="isgecmis.js?v=302"></script>
+<script src="bilizin.js?v=302"></script>
+<script src="sesyaz.js?v=302"></script>
+<script src="yonetim.js?v=302"></script>
+<script src="ayarlar.js?v=302"></script>
+<script src="islem.js?v=302"></script>
+<script src="yzcek.js?v=302"></script>
+<script src="sw-kayit.js?v=302"></script>
 </body>
 </html>

@@ -21,7 +21,7 @@
     var K=kalemler(u),kal=K.map(function(k,i){var a=A[i]||{};return{ad:k.ad,kg:r3(k.kg-(+a.kg||0)),paket:k.paket-(+a.paket||0)}}),ayr=K.map(function(k,i){var a=A[i]||{};return{ad:k.ad,kg:r3(a.kg),paket:+a.paket||0}});
     if(kal.concat(ayr).some(function(k){return k.kg<0||k.paket<0}))throw new Error("Kayıttaki miktardan fazla yazılamaz.");
     var key=db.ref("urunler").push().key,Y=Object.assign({},u),M1=miktarAlan(u,kal),M2=miktarAlan(u,ayr),b="urunler/"+u.id+"/";
-    ["id","irsaliye","irsEkler","irsTur","irsNot","irsaliyeCeken","irsaliyeTarihi","teslimEden","arac","sevkSorumlu","sevkSorumluUid","rotaSira","geri","farkKg","farkNot","duzenleyen"].forEach(function(k){delete Y[k]});
+    ["id","irsaliye","irsEkler","irsTur","irsNot","irsaliyeCeken","irsaliyeTarihi","teslimEden","arac","sevkSorumlu","sevkSorumluUid","rotaSira","sevkT","geri","farkKg","farkNot","duzenleyen"].forEach(function(k){delete Y[k]});
     var sade=function(x){return typeof x==="string"?x.split("#")[0]:x};if(Y.foto)Y.foto=sade(Y.foto);if(Y.fotolar)Y.fotolar=(Array.isArray(Y.fotolar)?Y.fotolar:Object.values(Y.fotolar)).filter(Boolean).map(sade);
     Object.assign(Y,M2,{durum:"hazir",tarih:bugun(),ekleyen:ad(),ekleyenUid:user.uid,eklenmeTarihi:TS(),not:[not,u.not].filter(Boolean).join(" · ").slice(0,300)});
     Object.keys(M1).forEach(function(k){up[b+k]=M1[k]});if(u.farkKg!=null)up[b+"farkKg"]=null;

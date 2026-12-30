@@ -129,7 +129,7 @@
   function tabOzet(R){
     var T=R.T,adm=R.adm,o="",mx=Math.max.apply(null,R.ms.map(function(k){return R.A[k].de}).concat([0]));
     o+=kart("Genel görünüm",'<div class="rg">'
-      +kpi(1,"🏭","Depoya giren (üretilen)",esc(fmt(T.de)),"kg",esc(fmt(T.pk))+" paket · "+T.n+" iş emri")
+      +kpi(1,"🏭","Üretilen (kilosu alınan)",esc(fmt(T.de)),"kg",esc(fmt(T.pk))+" paket · "+T.n+" iş emri")
       +kpi(2,"🧪","Ekstruder film",ys(T)+esc(fmt(T.ek)),"kg","Baskı "+esc(fmt(T.ba))+" · Kesim "+esc(fmt(T.ke))+" kg")
       +kpi(3,"🚚","Sevk edilen",esc(fmt(T.sk)),"kg",R.S.length+" müşteri")
       +(adm?kpi(4,"💵","Satış (KDV hariç)",esc(fmt(T.sat)),"₺",esc(satAlt(T)))
@@ -148,7 +148,7 @@
 
   function tabUretim(R){
     var T=R.T,mx=Math.max.apply(null,R.ms.map(function(k){return R.A[k].de}).concat([0]));
-    return kart("Aylık üretim (kg)",tbl(["Ay","Ekstruder","Baskı","Kesim","Depo","Paket","İş emri"],
+    return kart("Aylık üretim (kg)",tbl(["Ay","Ekstruder","Baskı","Kesim","Üretilen","Paket","İş emri"],
       R.ms.map(function(k){var a=R.A[k];return'<tr><td>'+esc(AY(k))+bar(a.de,mx)+'</td><td>'+esc(fmt(a.ek))+'</td><td>'+esc(fmt(a.ba))+'</td><td>'+esc(fmt(a.ke))+'</td><td><b>'+esc(fmt(a.de))+'</b></td><td>'+esc(fmt(a.pk))+'</td><td>'+a.n+'</td></tr>'}),
       '<tr class="tp"><td>Toplam</td><td>'+esc(fmt(T.ek))+'</td><td>'+esc(fmt(T.ba))+'</td><td>'+esc(fmt(T.ke))+'</td><td>'+esc(fmt(T.de))+'</td><td>'+esc(fmt(T.pk))+'</td><td>'+T.n+'</td></tr>')
       +nt("Depo: tartılıp yazılan kg. Ekstruder, baskı ve kesim: «Bitti» denen işin sipariş kg’si (tartım sorulmadığı için yaklaşık). İşin bittiği aya yazılır."))}
@@ -211,7 +211,7 @@
       var s=X.sayfa("Özet",[42,22,54],"MAG AMBALAJ — Rapor Özeti",alt);
       var kv=function(a,v,st,ac){s.satir([{v:a,s:"kl"},{v:v,s:st},{v:ac||"",s:"ac"}])};
       s.bolum("ÜRETİM VE SEVK");s.baslikSatir(["Gösterge","Değer","Açıklama"],[0,2]);s.dondur=0;
-      kv("Depoya giren (üretilen)",r2(T.de),"kvNum","kg · "+r2(T.pk)+" paket · "+T.n+" iş emri");
+      kv("Üretilen (kilosu alınan)",r2(T.de),"kvNum","kg · "+r2(T.pk)+" paket · "+T.n+" iş emri");
       kv("Ekstruder film",r2(T.ek),"kvNum",T.tah?"kg (sipariş kg’si, yaklaşık)":"kg");
       kv("Baskı",r2(T.ba),"kvNum","kg");
       kv("Kesim",r2(T.ke),"kvNum","kg");

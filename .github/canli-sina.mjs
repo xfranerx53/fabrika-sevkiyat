@@ -140,8 +140,11 @@ try {
 
   // A1 depo + elden, KISMİ (100 → 40 kg) + foto
   await A.evaluate(n => { depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j1); await bekle(500);
-  await A.fill('#dpRows [data-f="kg"]', "100"); await A.fill('#dpRows [data-f="paket"]', "5"); await A.check("#dpEl"); await A.click("#dpOk");
-  ok("Depo girişi → elden teslim penceresi açıldı", await A.waitForSelector("#dElden[open]", { timeout: 10000 }).then(() => true, () => false));
+  await A.fill('#dpRows [data-f="kg"]', "100"); await A.fill('#dpRows [data-f="paket"]', "5"); await A.click("#dpOk");
+  /* v302: BİTEN yok; kilosu yazılan iş doğrudan HAZIR ÜRÜN'e düşer, müşteri malı oradan alır */
+  const aldi = async (pg, kg) => { const u = await poll(async () => (await urunBul()).find(([, r]) => r.durum === "hazir" && r.kg === kg)); if (u) await pg.evaluate(o => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); eldenUrun(o); return 1; }, { id: u[0] }); return u; };
+  ok("Kilosu yazılan iş doğrudan HAZIR ÜRÜN'de (100 kg)", !!(await aldi(A, 100)));
+  ok("Müşteri kendisi aldı penceresi açıldı", await A.waitForSelector("#dElden[open]", { timeout: 10000 }).then(() => true, () => false));
   await A.fill('#elRows [data-f="kg"]', "40"); await A.fill('#elRows [data-f="paket"]', "2");
   await A.selectOption("#elTur", { index: 1 }); await A.fill("#elKim", "Sinama Alici"); await A.fill("#elTel", "5550000000"); await A.fill("#elPlaka", "34 ZZ 000");
   await A.setInputFiles("#elFoto", jpg); await bekle(1200); await A.click("#elOk");
@@ -151,16 +154,14 @@ try {
   const f1 = d1 && await poll(async () => await get("dosyaFoto/" + d1[0] + "/irsaliye"), 8);
   ok("İrsaliye fotoğrafı yazıldı", !!f1);
   const j1 = await get("isEmirleri/" + J.j1);
-  ok("İş emrinde teslimK=40, iş tamamlandı SAYILMADI", j1 && j1.teslimK && j1.teslimK[0].kg === 40 && !j1.aktarildi, JSON.stringify(j1 && j1.teslimK));
+  ok("İş kapandı, aldığı parça «elden» yazıldı", !!j1 && j1.aktarildi === true && !!d1 && (j1.aktarKeys || {})[d1[0]] === "elden", JSON.stringify(j1 && j1.aktarKeys));
 
   // A2 kalan 60 kg
-  await A.evaluate(n => { { const e = window.isE.find(x => x.no === n); eldenAc(e, depoKalem(e)); } return 1; }, NO.j1); await bekle(600);
+  ok("Kalan 60 kg HAZIR ÜRÜN'de duruyor", !!(await aldi(A, 60))); await A.waitForSelector("#dElden[open]", { timeout: 10000 }).catch(() => { });
   const kalan = await A.inputValue('#elRows [data-f="kg"]').catch(() => "?");
   ok("İkinci teslimde kalan 60 kg hazır geliyor", String(kalan) === "60", String(kalan));
   await A.click("#elOk");
-  const j1b = await poll(async () => { const j = await get("isEmirleri/" + J.j1); return j && j.aktarildi ? j : null; });
-  ok("Kalan teslim → iş tamamlandı (aktarildi)", !!j1b && j1b.teslimK[0].kg === 100, j1b ? "" : "aktarildi yok");
-  ok("Dosyalar'da 2 teslim kaydı", (await dosyaBul()).length === 2);
+  ok("Dosyalar'da 2 teslim kaydı, HAZIR ÜRÜN'de mal kalmadı", !!(await poll(async () => (await dosyaBul()).length === 2 && !(await urunBul()).some(([, r]) => r.isEmriId === J.j1))));
 
   // A3 iade
   const dk = (await dosyaBul())[0];
@@ -205,7 +206,7 @@ try {
   const B = await giris("dep");
   ok("Depo görevlisi işi görüyor", await isHazir(B, NO.j2));
   await B.evaluate(n => { depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j2); await bekle(500);
-  await B.fill('#dpRows [data-f="kg"]', "80"); await B.fill('#dpRows [data-f="paket"]', "4"); await B.check("#dpEl"); await B.click("#dpOk");
+  await B.fill('#dpRows [data-f="kg"]', "80"); await B.fill('#dpRows [data-f="paket"]', "4"); await B.click("#dpOk"); await aldi(B, 80);
   await B.waitForSelector("#dElden[open]", { timeout: 10000 }).catch(() => { });
   await B.fill('#elRows [data-f="kg"]', "30"); await B.fill('#elRows [data-f="paket"]', "2"); await B.selectOption("#elTur", { index: 1 });
   await B.setInputFiles("#elFoto", jpg); await bekle(1200); await B.click("#elOk");
@@ -214,12 +215,17 @@ try {
   const irs = u2 && await poll(async () => await get("urunler/" + u2[0] + "/irsaliye"), 10);
   ok("Fotoğraf kayıttan SONRA yazıldı (kural yolu)", !!irs);
   const j2 = await get("isEmirleri/" + J.j2);
-  ok("Depo görevlisi teslimK yazabildi", !!(j2 && j2.teslimK && j2.teslimK[0].kg === 30));
+  ok("Depo görevlisi teslimi işe yazabildi (elden)", !!(await poll(async () => { const j = await get("isEmirleri/" + J.j2); return !!(j && u2 && (j.aktarKeys || {})[u2[0]] === "elden"); }, 8)), JSON.stringify(j2 && j2.aktarKeys));
   /* v224: depo girişi tek adımda sevkiyata hazır (kendiliğinden seçili) */
   await B.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j6); await bekle(400);
   await B.fill('#dpRows [data-f="kg"]', "95"); await B.fill('#dpRows [data-f="paket"]', "5"); await B.click("#dpOk");
   const u6 = await poll(async () => (await urunBul()).find(([, r]) => r.durum === "hazir" && r.kg === 95)), j6 = await get("isEmirleri/" + J.j6);
-  ok("Depo girişi tek adımda Sevkiyat › HAZIR ÜRÜN'e düştü", !!u6 && !!j6 && j6.asama === "bitti" && j6.aktarildi === true, JSON.stringify([!!u6, j6 && j6.asama, j6 && j6.aktarildi]));
+  ok("Kilo yazma tek adımda Sevkiyat › HAZIR ÜRÜN'e düştü", !!u6 && !!j6 && j6.asama === "bitti" && j6.aktarildi === true, JSON.stringify([!!u6, j6 && j6.asama, j6 && j6.aktarildi]));
+  if (u6) { /* v302: sevk günü yazılabiliyor (depo görevlisi) + yönetici HAZIR ÜRÜN'deki kiloyu düzeltebiliyor */
+    const sg = await B.evaluate(id => firebase.database().ref("urunler/" + id).update({ sevkT: "2027-01-04" }).then(() => "YAZILDI", e => "RED"), u6[0]); ok("Sevk günü yazılabiliyor (kurallar)", sg === "YAZILDI", sg);
+    await A.evaluate(o => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); mod = "sevk"; return kgDuz(o).then(() => 1, e => String(e)); }, Object.assign({ id: u6[0] }, u6[1])); await bekle(500);
+    const es = await A.inputValue('#dpRows [data-f="kg"]').catch(() => "?"); await A.fill('#dpRows [data-f="kg"]', "96"); await A.click("#dpOk");
+    ok("HAZIR ÜRÜN'deki kilo düzeltildi (95 → 96)", es === "95" && !!(await poll(async () => { const L = (await urunBul()).filter(([, r]) => r.isEmriId === J.j6); return L.length === 1 && L[0][1].kg === 96 && L[0][1].durum === "hazir"; })), es); }
   const sil = await B.evaluate(id => firebase.database().ref("isEmirleri/" + id + "/iptal").set({ neden: "x" }).then(() => "YAZILDI", e => "RED"), J.j2);
   ok("Yönetici olmayan iptal YAZAMIYOR (canlı kural)", sil === "RED", sil);
   const dos = await B.evaluate(id => firebase.database().ref("dosyalar/" + id).set({ musteri: "x" }).then(() => "YAZILDI", e => "RED"), "zz-izinsiz-" + RUN);

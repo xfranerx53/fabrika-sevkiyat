@@ -4,7 +4,7 @@
    hrkAc («⋯ Diğer işlemler › 🕘 Geçmiş») de aynı listeyi (isgTopla) kullanır. */
 (function(){
   var H={}; /* iş → {im: işin son hâli, v: hareketler, s: sevk kayıtları, y: okunuyor} */
-  var E=function(x){return esc(x==null?"":x)},AD=function(k){return String(ASL[k]||(k==="bitti"?"BİTEN":k)||"").replace(/^[^\p{L}\p{N}]+/u,"")};
+  var E=function(x){return esc(x==null?"":x)},AD=function(k){return String(ASL[k]||(k==="bitti"?"BİTTİ":k)||"").replace(/^[^\p{L}\p{N}]+/u,"")};
   window.isgTopla=function(e,v,S){
     var L=Object.keys(v||{}).map(function(k){return v[k]}).filter(function(x){return x&&x.tur});
     if(!L.some(function(x){return x.tur==="olustur"})&&e.eklenmeTarihi)L.push({tur:"olustur",kim:e.ekleyen,zaman:e.eklenmeTarihi,eski:1});
@@ -20,7 +20,7 @@
     return L.sort(function(a,b){return(a.zaman||0)-(b.zaman||0)})};
   function ne(x){var a=AD(x.kimden),k=AD(x.kime),t=x.tur;
     return t==="olustur"?"📝 Üretim iş takip formunu yazdı":t==="duzenle"?"✏️ Formu düzeltti"+(k&&k!==a?" → "+k:""):t==="isBas"?"▶ "+a+" başladı":t==="isAra"?"⏸ "+a+" ara verdi":t==="_tes"?"🚚 Teslim etti, irsaliyeyi yükledi":t==="_onay"?"✔️ Teslimi onayladı"
-      :t==="ileri"?(x.kimden==="depo"?"📦 Depoya girişini yaptı":"✅ "+a+" bitti"+(k?" → "+k:"")):(HT[t]||t)+(k&&k!==a?" → "+k:"")}
+      :t==="ileri"?(x.kimden==="depo"?"⚖️ Kilosunu yazdı":"✅ "+a+" bitti"+(k?" → "+k:"")):(HT[t]||t)+(k&&k!==a?" → "+k:"")}
   window.isgNe=ne;
   function satir(x){var m=[x.kg!=null&&+x.kg?fmt(x.kg)+" kg":"",x.paket?fmt(x.paket)+" paket":"",x.adet?x.adet+" etiket":""].filter(Boolean).join(" · "),k=String(x.kim||"").trim(),r=k.match(/^(.*?)\s*\((.*)\)$/);
     return'<li'+(x.tur==="olustur"?' class="ilk"':"")+'><span><b>'+E(ne(x))+'</b>'+(m?' <i>'+E(m)+'</i>':"")+'<small>'+(r?E(r[1])+' <em>'+E(r[2])+'</em>':E(k||"—"))+'</small></span><time>'+(x.zaman?E(zamanTR(x.zaman)).replace(" ","<br>"):"—")+'</time></li>'}
@@ -33,6 +33,6 @@
       Promise.all([db.ref("isHareket/"+id).once("value").then(function(s){return s.val()||{}}).catch(function(){return null})].concat(eksik.map(function(k){return db.ref("dosyalar/"+k).once("value").then(function(s){return s.val()}).catch(function(){return null})})))
         .then(function(R){bit(R[0],yer.concat(R.slice(1).filter(Boolean)))})},0)}
   function html(e){var h=H[e.id]||{},L=window.isgTopla(e,h.v,h.s),d=e.log&&e.log.depo&&Array.isArray(e.log.depo.kalem)?e.log.depo.kalem:null;
-    return'<section class="isg" data-isg="'+E(e.id)+'"><h4>🕘 Kim, ne zaman, ne yaptı</h4><ol>'+L.map(satir).join("")+'</ol>'+(d&&d.length>1?'<p>Depoya giren: '+d.map(function(x,i){var c=icols(e)[i]||{};return E([i+1,c.en,c.boy].filter(function(v){return v!=null&&String(v).trim()!==""}).join(" - "))+": "+E(fmt(x&&x.kg))+" kg · "+E(fmt(x&&x.paket))+" paket"}).join("<br>")+'</p>':"")+'</section>'}
+    return'<section class="isg" data-isg="'+E(e.id)+'"><h4>🕘 Kim, ne zaman, ne yaptı</h4><ol>'+L.map(satir).join("")+'</ol>'+(d&&d.length>1?'<p>Yazılan kilo: '+d.map(function(x,i){var c=icols(e)[i]||{};return E([i+1,c.en,c.boy].filter(function(v){return v!=null&&String(v).trim()!==""}).join(" - "))+": "+E(fmt(x&&x.kg))+" kg · "+E(fmt(x&&x.paket))+" paket"}).join("<br>")+'</p>':"")+'</section>'}
   window.isgHtml=function(e){if(!e||!e.id)return"";try{oku(e);return html(e)}catch(x){return typeof isLogHtml==="function"?isLogHtml(e):""}};
 })();

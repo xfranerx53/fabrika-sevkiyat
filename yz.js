@@ -96,7 +96,7 @@
     bag(db.ref("sevkAdresleri"),"a")}
   async function topla(ham){var uid=(firebase.auth().currentUser||{}).uid,adm=typeof isAdmin==="function"&&isAdmin(),D=[];
     ROTA.A=ham.a||[];
-    ham.u.forEach(function(u){if(ROTA.arac&&u.arac!==ROTA.arac)return;D.push({id:"u/"+u.__id,rs:+u.rotaSira||0,tur:"sevk",ad:u.musteri||"",not:((u.kg?u.kg+" kg ":"")+String(u.urun||"").split("\n")[0]).trim(),kg:+u.kg||0,adres:u.adres||"",harita:u.haritaUrl||"",adresAd:""})});
+    ham.u.forEach(function(u){if(!ROTA.arac&&window.SG&&SG.gun(u))return;if(ROTA.arac&&(u.arac!==ROTA.arac||(window.SG?SG.gun(u):"")!==(ROTA.gun||"")))return;D.push({id:"u/"+u.__id,rs:+u.rotaSira||0,tur:"sevk",ad:u.musteri||"",not:((u.kg?u.kg+" kg ":"")+String(u.urun||"").split("\n")[0]).trim(),kg:+u.kg||0,adres:u.adres||"",harita:u.haritaUrl||"",adresAd:""})});
     if(!ROTA.arac)ham.t.forEach(function(x){if(x.durum==="yapildi")return;if(!(adm||x.hedefUid==="*"||x.hedefUid===uid||x.atayanUid===uid||!rolSofor()))return;if(!(x.adres||x.haritaUrl||x.adresAd))return;
       D.push({id:"t/"+x.__id,tur:"talimat",ad:x.adresAd||String(x.metin||"Talimat").split("\n")[0].slice(0,40),not:String(x.metin||"").split("\n")[0].slice(0,90),adres:x.adres||"",harita:x.haritaUrl||"",adresAd:x.adresAd||""})});
     if(!ROTA.arac)ham.h.forEach(function(x){if(x.durum!=="bekliyor")return;D.push({id:"h/"+x.__id,tur:"tahsilat",ad:x.cari||x.adresAd||"",not:String(x.not||"").slice(0,90),adres:x.adres||"",harita:x.haritaUrl||"",adresAd:x.adresAd||""})});
@@ -215,7 +215,7 @@
       window.open(LL[0],"_blank","noopener");
       q("#rtSon").innerHTML=LL.length>1?'<div style="margin-top:6px;font-size:13px;color:#667085">Google tek seferde en çok 10 nokta alır; rota parçalara bölündü:</div>'+LL.map(function(u,i){return'<a href="'+e(u)+'" target="_blank" rel="noopener" style="display:inline-block;margin:6px 6px 0 0;padding:8px 12px;border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700">🗺 '+(i+1)+'. parça</a>'}).join(""):"";
       takipBasla()}}
-  window.aracRotaAc=function(arac){var d=dlg();ROTA.arac=arac;ROTA.sira=null;ROTA.bas=null;ROTA.kirli=false;
+  window.aracRotaAc=function(arac,gun){var d=dlg();ROTA.arac=arac;ROTA.gun=gun||""; /* v302: rota seçili günün sevkleriyle */ROTA.sira=null;ROTA.bas=null;ROTA.kirli=false;
     d.querySelector("#yzBas").textContent="🗺 "+(((window.ARACLAR||{})[arac])||"Araç")+" — rota";d.showModal();
     var B=d.querySelector("#yzB");B.innerHTML='<div id="yzRota"></div>';rotaKur(B.querySelector("#yzRota"))};
   window.yzRotaTest={koord:koord,sirala:sirala,linkler:linkler,adresBul:adresBul,turUzun:turUzun,bolge:bolge,ROTA:ROTA};

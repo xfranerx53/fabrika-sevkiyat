@@ -16,8 +16,8 @@
     "Matbaa Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Formda tik nasıl konur?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Stok sayımını nasıl yaparım?"],
     "Kesim Operatörü":["İşi nasıl bitirip sonraki aşamaya geçiririm?","Makine arızasını nasıl bildiririm?","Vardiya teslim notunu nasıl yazarım?","Bakım «Yapıldı» nasıl işaretlenir?","Stok sayımını nasıl yaparım?"],
     "Sevkiyat Sorumlusu":["Teslimi nasıl kaydederim?","Rotayı haritada nasıl açarım?","İrsaliye fotoğrafı nasıl çekilir?","Bana verilen sevkleri nerede görürüm?"],
-    "Depo Görevlisi":["Depo girişini nasıl kaydederim?","Stok sayımı nasıl yapılır?","Sevk listesine nasıl alırım?","Araç doluluğunu nerede görürüm?"],
-    "Muhasebe":["Yeni iş emri nasıl açılır?","Depo girişini nasıl kaydederim?","Tedarikçiye sipariş formu nasıl gönderilir?","Teslim edilen iş Dosyalar'a nasıl geçer?","Kısmi sevk nasıl yapılır?"]};
+    "Depo Görevlisi":["Biten işin kilosunu nasıl yazarım?","Stok sayımı nasıl yapılır?","Sevk listesine nasıl alırım?","Araç doluluğunu nerede görürüm?"],
+    "Muhasebe":["Yeni iş emri nasıl açılır?","Biten işin kilosunu nasıl yazarım?","Tedarikçiye sipariş formu nasıl gönderilir?","Teslim edilen iş Dosyalar'a nasıl geçer?","Kısmi sevk nasıl yapılır?"]};
   var GENEL=["Bildirimler telefona gelmiyor, ne yapmalıyım?","Yönetime nasıl mesaj yazarım?","Yazılar küçük, nasıl büyütürüm?"];
   var KONUS=[],yuklu=false,mesgul=false;
   function anahtar(){return"yardimGecmis_"+(me()||"")}

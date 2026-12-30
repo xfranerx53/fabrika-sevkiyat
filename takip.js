@@ -63,7 +63,7 @@
       const L=V.tal.filter(x=>x.yapanUid===u&&ic(x.yapilmaZaman));L.forEach(x=>o.push({t:+x.yapilmaZaman,i:"📋",m:"Talimatı yaptı: "+String(x.metin||x.adresAd||"").slice(0,70),y:1}));sy(L.length,"talimat");
       const H=V.tah.filter(x=>x.alanUid===u&&ic(x.alinmaZaman));H.forEach(x=>o.push({t:+x.alinmaZaman,i:"💰",m:"Tahsilat aldı: "+(x.cari||"-"),y:1}));sy(H.length,"tahsilat")}
     else{const J=typeof isE!=="undefined"?isE:[],Y=J.filter(e=>ic(e.eklenmeTarihi)&&yalin(e.ekleyen)===ad),lg=t=>J.filter(e=>{const l=(e.log||{})[t];return l&&ic(l.zaman)&&yalin(l.kim)===ad}),Et=lg("etiket").filter(e=>!e.etiketsiz),Dp=lg("depo"),yz=(L,i,m,z)=>L.forEach(e=>o.push({t:+z(e),i,m:m+": "+e.no+" · "+(e.musteri||"-"),y:1}));
-      yz(Y,"📋","İş emri açtı",e=>e.eklenmeTarihi);yz(Et,"🏷️","Etiketi bitirdi",e=>e.log.etiket.zaman);yz(Dp,"📦","Depo girişi yaptı",e=>e.log.depo.zaman);sy(Y.length,"iş emri");sy(Et.length,"etiket");sy(Dp.length,"depo girişi");
+      yz(Y,"📋","İş emri açtı",e=>e.eklenmeTarihi);yz(Et,"🏷️","Etiketi bitirdi",e=>e.log.etiket.zaman);yz(Dp,"📦","Kilosunu yazdı",e=>e.log.depo.zaman);sy(Y.length,"iş emri");sy(Et.length,"etiket");sy(Dp.length,"kilo yazma");
       const HL=((ISG[key(D)]||{}).L||[]).filter(x=>x.u===u);if(HL.length){o.length=0;HL.forEach(x=>o.push({t:x.z,i:"•",m:x.m,y:1}));sy(HL.length,"işlem")}}
     if(k.rol==="Sevkiyat Sorumlusu"||!((ISG[key(D)]||{}).L||[]).some(x=>x.u===u))ortak(u,ad,a,b,o);o.sort((x,y)=>x.t-y.t);if(!s.length&&o.length)s.push(o.length+" işlem");
     return{u,ad:k.ad,bol:"",z:0,ilk:o.length?o[0].t:0,m:s.length?s.join(" · ")+(o.length>1?" · son "+sa(o[o.length-1].t):""):"Bu gün kaydı yok",r:s.length?"y":"b",o}}
@@ -92,7 +92,7 @@
         const bt=J.reduce((t,e)=>t+AS.filter(T=>{const l=(e.log||{})[T];return l&&+l.zaman>=+bas&&yalin(l.kim)===ad}).length,0);
         U.push({s:s.indexOf(ROLB[k.rol]),ad:k.ad,b:ROLB[k.rol],y:[gn+" gün geldi dedi",gc?"<u>"+gc+" gün geç</u> (ort. "+sure(gt/gc*DK)+")":"",yk?"<u>"+yk+" gün kaydı yok</u>":"",bt+" iş bitirdi"]})}
       else if(k.rol==="Sevkiyat Sorumlusu"){const T=V.sev.filter(x=>+x.irsaliyeTarihi>=+bas&&yalin(x.irsaliyeCeken||x.teslimEden)===ad);U.push({s:5,ad:k.ad,b:"Sevkiyat",y:[T.length+" teslim",T.length?fmt(Math.round(topla(T,x=>x.kg)))+" kg":"",V.tal.filter(x=>x.yapanUid===u&&+x.yapilmaZaman>=+bas).length+" talimat"]})}
-      else{const Y=J.filter(e=>+e.eklenmeTarihi>=+bas&&yalin(e.ekleyen)===ad).length,Dp=J.filter(e=>{const l=(e.log||{}).depo;return l&&+l.zaman>=+bas&&yalin(l.kim)===ad}).length;U.push({s:6,ad:k.ad,b:"Muhasebe",y:[Y+" iş emri",Dp+" depo girişi"]})}});
+      else{const Y=J.filter(e=>+e.eklenmeTarihi>=+bas&&yalin(e.ekleyen)===ad).length,Dp=J.filter(e=>{const l=(e.log||{}).depo;return l&&+l.zaman>=+bas&&yalin(l.kim)===ad}).length;U.push({s:6,ad:k.ad,b:"Muhasebe",y:[Y+" iş emri",Dp+" kilo yazma"]})}});
     const g1=new Date(ilkG+"T00:00:00");return'<div class="tkA">'+U.sort((a,b)=>a.s-b.s||String(a.ad).localeCompare(b.ad,"tr")).map(x=>'<div><b>'+E(x.ad)+'</b> <small>'+E(x.b)+'</small><span>'+x.y.filter(Boolean).join(" · ")+'</span></div>').join("")+'</div>'+(+g1>+bas?'<p class="mut">Geliş saatleri '+g1.getDate()+" "+AY[g1.getMonth()]+' tarihinden beri tutuluyor.</p>':"")}
 
   /* ---------- pencere ---------- */

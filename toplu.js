@@ -1,6 +1,6 @@
 /* toplu.js — (v236) ☑ TOPLU SEÇİM: listelerde birden çok kaydı işaretleyip tek seferde işlem (yönetici + muhasebe).
    Bölümler: Sevkiyat, Stok kalemleri, Siparişler, Tedarikçiler, Adresler, Tahsilat, Granül. İş emirleri / Üretim'in seçimi app.js'te (izBar / izToplu);
-   oranın «📦 Depoya gir» ve «🚚 Sevkiyata hazır yap» pencereleri burada (depoToplu, hazirToplu).
+   oranın «⚖️ Kilosunu yaz» ve «🚚 Sevkiyata hazır yap» pencereleri burada (depoToplu, hazirToplu).
    YETKİ: bir kayıtta işlem ancak o kaydın KENDİ KARTINDA aynı düğme varsa yapılır (tek tek yapamadığını toplu da yapamaz). Asıl kilit rules.json.
    Yeni bölüm eklemek: aşağıdaki B tablosuna bir satır. */
 (function(){
@@ -15,8 +15,9 @@
 
   const B={
     sev:{kok:["liste"],kart:".item",bul:id=>urunler.find(x=>x.id===id),kg:true,gor:()=>mod==="sevk"&&sevForm(),is:[
-      {k:"sevk",t:"➡️ Sevk listesine al",c:"b3",ok:(c,u)=>u.durum==="hazir",yap:L=>sevkPen(L)},
-      {k:"arac",t:"🚚 Araç / sorumlu değiştir",c:"b7",ok:c=>var_(c,"arac"),yap:L=>sevkPen(L)},
+      {k:"sevk",t:"➡️ Sevk listesine al",c:"b3",ok:(c,u)=>u.durum==="hazir",yap:L=>{const o=L.filter(u=>u.kendiAl||u.odemeB);if(o.length&&!confirm("Dikkat: "+o.length+" kayıtta «müşteri kendi alacak» ya da «ödeme bekliyor» yazıyor.\nYine de sevk listesine alınsın mı?\n\n"+adlar(o,uAd)))return;return sevkPen(L)}},
+      {k:"elden",t:"🤝 Müşteri kendisi aldı",c:"b7",ok:c=>var_(c,"eldenu"),yap:L=>{const o=L.filter(u=>u.odemeB);if(o.length)return alert("💰 Ödeme bekleyen "+o.length+" kayıt var, onları tek tek kapatın:\n\n"+adlar(o,uAd));return confirm(L.length+" kaydın TAMAMINI müşteri kendisi mi aldı?\n(Şoföre verilmez"+(isAdmin()?", Dosyalar’a geçer":", yönetici onayına düşer")+")\n\n"+adlar(L,uAd))&&sirala(L,u=>eldenHizli(u).then(()=>true),"müşteriye teslim edildi",uAd)}},
+      {k:"arac",t:"🚚 Araç / sorumlu / gün değiştir",c:"b7",ok:c=>var_(c,"arac"),yap:L=>sevkPen(L)},
       {k:"onay",t:"✅ Onayla (Dosyalara)",c:"b3",ok:c=>var_(c,"onay"),yap:L=>confirm(L.length+" teslim onaylansın ve Dosyalar'a taşınsın mı?\n\n"+adlar(L,uAd))&&sirala(L,async u=>{await durBak("urunler/"+u.id,"sevk_edildi");let y=u;if(u.geri&&!u.geri.tam){await geriDepoya(u);const s=await db.ref("urunler/"+u.id).once("value");y=Object.assign({id:u.id},s.val())}await dosyayaTasi(y)},"onaylandı",uAd)},
       {k:"iptal",t:"↩️ Hazır ürünlere geri al",c:"bgeri",ok:(c,u)=>u.durum==="sevk_edilecek"&&durumB("hazir")(c),yap:L=>confirm(L.length+" sevkiyat İPTAL edilip Hazır ürünlere dönsün mü?\n\n"+adlar(L,uAd))&&durumYaz(L,"hazir")},
       {k:"tgeri",t:"↩️ Teslimi geri al",c:"bgeri",ok:(c,u)=>u.durum==="sevk_edildi"&&durumB("sevk_edilecek")(c),yap:L=>confirm(L.length+" TESLİM geri alınsın mı? (Sevk edilecek'e döner)\n\n"+adlar(L,uAd))&&durumYaz(L,"sevk_edilecek")},
@@ -74,25 +75,25 @@
     cizHep();return n}
 
   /* ---------- sevkiyat ---------- */
-  const durumYaz=(L,to)=>sirala(L,async u=>{const up={durum:to,teslimEden:null};if(to==="hazir")Object.assign(up,{geri:null,arac:null,sevkSorumlu:null,sevkSorumluUid:null,rotaSira:null});
+  const durumYaz=(L,to)=>sirala(L,async u=>{const up={durum:to,teslimEden:null};if(to==="hazir")Object.assign(up,{geri:null,arac:null,sevkSorumlu:null,sevkSorumluUid:null,rotaSira:null,sevkT:null});
     await durBak("urunler/"+u.id,u.durum,"teslimEden");await db.ref("urunler/"+u.id).update(up);
     if(window.bil&&u.sevkSorumluUid)bil(["u_"+u.sevkSorumluUid,"yon"],{t:"sevk",ik:"↩️",b:to==="hazir"?"↩️ Sevkiyat iptal edildi (hazır ürünlere döndü): "+(u.musteri||"-"):"↩️ Teslim geri alındı: "+(u.musteri||"-"),m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet",git:"sev:"+to})},"geri alındı",uAd);
   function pencere(html){const d=document.createElement("dialog");d.className="tpPen";d.innerHTML=html;document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.querySelector("[data-x]").onclick=()=>d.close();d.showModal();return d}
   async function sevkPen(L){
     const kg=topKg(L),yeni=L[0].durum==="hazir",ids=new Set(L.map(u=>u.id));
-    const d=pencere('<h3>'+(yeni?"➡️ "+L.length+" ürünü sevk listesine al":"🚚 "+L.length+" sevkiyatın araç / sorumlusunu değiştir")+'</h3><div class="tpOz">'+L.map(u=>"<b>"+esc(u.musteri||"-")+"</b> · "+esc(fmt(u.kg))+" kg").join("<br>")+"<br><b>Toplam: "+esc(fmt(kg))+' kg</b></div><label>SEVKİYAT SORUMLUSU</label><select data-s><option value="">Yükleniyor…</option></select><label style="margin-top:8px">ARAÇ</label><select data-r><option value="">Araç seçin</option>'+Object.keys(ARACLAR).map(a=>'<option value="'+esc(a)+'">'+esc(ARACLAR[a])+"</option>").join("")+'</select><div data-y></div><div class="err" data-e></div><div class="tpAlt"><button type="button" class="btn b6" data-x>Vazgeç</button><button type="button" class="btn b3" data-ok>✓ Kaydet</button></div>');
-    const g=a=>d.querySelector("[data-"+a+"]"),hata=m=>{g("e").textContent=m};
-    const yuk=()=>{g("y").innerHTML=Object.keys(ARAC_KAP).map(a=>{const v=urunler.filter(x=>x.durum==="sevk_edilecek"&&x.arac===a&&!ids.has(x.id)).reduce((t,x)=>t+(+x.kg||0),0)+(a===g("r").value?kg:0);return'<div style="margin-top:6px;padding:6px 8px;border-radius:10px;background:'+(a===g("r").value?"#f0fdf4":"#f8fafc")+'"><b style="font-size:13px">'+esc(ARACLAR[a])+"</b>"+yukBar(v,ARAC_KAP[a])+"</div>"}).join("")};
-    g("r").onchange=yuk;yuk();let R=[];
-    g("ok").onclick=async()=>{const x=R.find(y=>y.uid===g("s").value),ar=g("r").value;if(!x)return hata("Sevkiyat sorumlusunu seçin.");if(!ARACLAR[ar])return hata("Aracı seçin.");d.close();let ys=0,ykg=0;
+    const d=pencere('<h3>'+(yeni?"➡️ "+L.length+" ürünü sevk listesine al":"🚚 "+L.length+" sevkiyatın araç / sorumlu / gününü değiştir")+'</h3><div class="tpOz">'+L.map(u=>"<b>"+esc(u.musteri||"-")+"</b> · "+esc(fmt(u.kg))+" kg").join("<br>")+"<br><b>Toplam: "+esc(fmt(kg))+' kg</b></div><label>HANGİ GÜN GİDECEK?</label><div data-g></div><label style="margin-top:8px">SEVKİYAT SORUMLUSU</label><select data-s><option value="">Yükleniyor…</option></select><label style="margin-top:8px">ARAÇ</label><select data-r><option value="">Araç seçin</option>'+Object.keys(ARACLAR).map(a=>'<option value="'+esc(a)+'">'+esc(ARACLAR[a])+"</option>").join("")+'</select><div data-y></div><div class="err" data-e></div><div class="tpAlt"><button type="button" class="btn b6" data-x>Vazgeç</button><button type="button" class="btn b3" data-ok>✓ Kaydet</button></div>');
+    const g=a=>d.querySelector("[data-"+a+"]"),hata=m=>{g("e").textContent=m};SG.sec(g("g"),L.every(u=>u.sevkT===L[0].sevkT)?L[0].sevkT:"");
+    const yuk=()=>{g("y").innerHTML=Object.keys(ARAC_KAP).map(a=>{const v=urunler.filter(x=>x.durum==="sevk_edilecek"&&x.arac===a&&!ids.has(x.id)&&(SG.gun(x)||bugun())===SG.oku(g("g"))).reduce((t,x)=>t+(+x.kg||0),0)+(a===g("r").value?kg:0);return'<div style="margin-top:6px;padding:6px 8px;border-radius:10px;background:'+(a===g("r").value?"#f0fdf4":"#f8fafc")+'"><b style="font-size:13px">'+esc(ARACLAR[a])+"</b>"+yukBar(v,ARAC_KAP[a])+"</div>"}).join("")};
+    g("r").onchange=yuk;g("g").addEventListener("sg",yuk);yuk();let R=[];
+    g("ok").onclick=async()=>{const x=R.find(y=>y.uid===g("s").value),ar=g("r").value;if(!x)return hata("Sevkiyat sorumlusunu seçin.");if(!ARACLAR[ar])return hata("Aracı seçin.");const gT=SG.oku(g("g"));d.close();let ys=0,ykg=0;
       await sirala(L,async u=>{
         const c=await durBak("urunler/"+u.id,u.durum,"sevkSorumlu");if(c&&(+c.kg||0)!==(+u.kg||0))throw new Error("miktarı değişmiş (şu an "+fmt(c.kg)+" kg)");
-        const mt=(!u.adres&&!u.haritaUrl&&window.musteriTeslimAlan)?musteriTeslimAlan(u.musteri):{},ayni=u.durum==="sevk_edilecek"&&u.sevkSorumluUid===x.uid&&u.arac===ar;
-        await db.ref("urunler/"+u.id).update(Object.assign({durum:"sevk_edilecek",teslimEden:null,arac:ar,sevkSorumlu:x.ad,sevkSorumluUid:x.uid,geri:null},u.arac!==ar||u.durum!=="sevk_edilecek"?{rotaSira:null}:{},mt.haritaUrl||mt.adres?mt:{}));
+        const mt=(!u.adres&&!u.haritaUrl&&window.musteriTeslimAlan)?musteriTeslimAlan(u.musteri):{},ayni=u.durum==="sevk_edilecek"&&u.sevkSorumluUid===x.uid&&u.arac===ar&&(SG.gun(u)||bugun())===gT;
+        await db.ref("urunler/"+u.id).update(Object.assign({durum:"sevk_edilecek",teslimEden:null,arac:ar,sevkSorumlu:x.ad,sevkSorumluUid:x.uid,sevkT:gT,geri:null},!ayni||u.durum!=="sevk_edilecek"?{rotaSira:null}:{},mt.haritaUrl||mt.adres?mt:{}));
         if(!ayni){ys++;ykg+=+u.kg||0}
         if(window.bil&&u.durum==="sevk_edilecek"&&u.sevkSorumluUid&&u.sevkSorumluUid!==x.uid)bil(["u_"+u.sevkSorumluUid],{t:"sevk",ik:"↪️",b:"↪️ Sevkiyat sizden alındı: "+(u.musteri||"-"),m:"Yeni sorumlu: "+x.ad,git:"sev:sevk_edilecek"})
       },yeni?"sevk listesine alındı":"değiştirildi",uAd);
-      if(ys&&window.bil)bil(["u_"+x.uid],{t:"sevk",ik:"🚚",b:"🚚 Size "+ys+" sevkiyat verildi",m:fmt(Math.round(ykg*10)/10)+" kg · "+ARACLAR[ar],git:"sev:sevk_edilecek"})}; /* şoföre tek bildirim */
+      if(ys&&window.bil)bil(["u_"+x.uid],{t:"sevk",ik:"🚚",b:"🚚 Size "+ys+" sevkiyat verildi",m:fmt(Math.round(ykg*10)/10)+" kg · "+ARACLAR[ar]+SG.bil(gT),git:"sev:sevk_edilecek"})}; /* şoföre tek bildirim */
     try{const v=(await db.ref("sevkSorumlulari").once("value")).val()||{};R=Object.keys(v).map(k=>({uid:k,ad:String((v[k]&&v[k].ad)||"?")})).sort((a,b)=>a.ad.localeCompare(b.ad,"tr"));
       const t=L.every(u=>u.sevkSorumluUid===L[0].sevkSorumluUid)?L[0].sevkSorumluUid:"";g("s").innerHTML='<option value="">Sevkiyat sorumlusu seçin</option>'+R.map(x=>'<option value="'+esc(x.uid)+'"'+(x.uid===t?" selected":"")+">"+esc(x.ad)+"</option>").join("")}
     catch(e){g("s").innerHTML='<option value="">Liste okunamadı</option>';hata(errText(e))}}
@@ -108,37 +109,36 @@
   const bitir=()=>{if(typeof izSec!=="undefined")izSec.clear();isListele()};
   window.hazirToplu=async function(L){
     const ok=L.filter(e=>!(window.SU&&SU.stokMu(e))&&!e.kendiAl&&e.asama==="bitti"&&e.bekleAktar&&!e.aktarildi&&!e.iptal&&!odemeBekle(e)&&depoKalem(e).some(x=>x.kg>0||x.paket>0)),at=L.length-ok.length;
-    if(!ok.length){alert("Seçilenlerin hiçbiri sevkiyata hazır yapılamıyor.\n\nUygun iş: depoya girmiş (BİTEN), henüz sevkiyata verilmemiş ve ödeme beklemeyen iş. (Müşterisi STOK olan işler kendi kartından «📥 Stoğa ekle» ile girer; «müşteri kendi alacak» işaretli iş sevkiyata toplu verilmez.)");return}
+    if(!ok.length){alert("Seçilenlerin hiçbiri sevkiyata hazır yapılamıyor.\n\nUygun iş: kilosu yazılmış, henüz sevkiyata verilmemiş ve ödeme beklemeyen iş. (Müşterisi STOK olan işler kendi kartından «📥 Stoğa ekle» ile girer; «müşteri kendi alacak» işaretli iş sevkiyata toplu verilmez.)");return}
     if(!confirm(ok.length+" iş Sevkiyat › HAZIR ÜRÜN listesine aktarılsın mı?\n\n"+adlar(ok,eAd)+(at?"\n\nAtlanacak: "+at+" (uygun değil)":"")))return;
     await sessiz(()=>sirala(ok,e=>hazirYap(e).then(()=>true),"sevkiyata hazır",eAd));bitir()};
   window.depoToplu=function(L){
     const ok=L.filter(e=>e.asama==="depo"&&!(e.fason&&e.fason.aktif)),at=L.length-ok.length;
-    if(!ok.length){alert("Seçilenlerin hiçbiri DEPO aşamasında değil.");return}
-    if(!asamaYap("depo")){toast("Depo girişi yetkiniz yok.");return}
+    if(!ok.length){alert("Seçilenlerin hiçbiri KG ALINMAMIŞ bölümünde değil.");return}
+    if(!asamaYap("depo")){toast("Kilo yazma yetkiniz yok.");return}
     const sv=modGor("sevk"),K=ok.map(e=>{const C=icols(e);return C.length?C:[{}]});
-    const d=pencere('<h3>📦 '+ok.length+' iş — toplu depo girişi</h3><div class="sub">Her satıra depoya giren kg ve paketi yazın. <b>Boş bırakılan iş değişmez.</b>'+(at?"<br>"+at+" iş DEPO aşamasında olmadığı için atlandı.":"")+'</div><button type="button" class="btn b6 sm" data-dol style="width:auto;margin:8px 0">✍️ Boş kg\'lara sipariş miktarını yaz</button><div class="tpDep">'+
+    const d=pencere('<h3>⚖️ '+ok.length+' işin kilosunu yaz</h3><div class="sub">Her satıra tartılan kg’yi ve paketi yazın. <b>Boş bırakılan iş değişmez.</b>'+(at?"<br>"+at+" iş KG ALINMAMIŞ’ta olmadığı için atlandı.":"")+'</div><button type="button" class="btn b6 sm" data-dol style="width:auto;margin:8px 0">✍️ Boş kg\'lara sipariş miktarını yaz</button><div class="tpDep">'+
       ok.map((e,i)=>'<div class="tpIs"><b>'+esc(e.no)+"</b> "+esc(e.musteri||"-")+(e.teslimK?' <span style="color:#b45309;font-weight:700">kısmi sevk yapılmış: yalnız KALANI yazın</span>':"")+K[i].map((c,j)=>{const t=(e.teslimK||{})[j]||{},kl=Math.max(0,Math.round(((+c.kg||0)-(+t.kg||0))*1000)/1000);return'<div class="tpSt"><span>'+esc([c.en,c.boy].filter(Boolean).join(" × ")||"Ürün")+(cMik(c)?"<small>sipariş "+esc(cMik(c))+(+t.kg>0?" · kalan "+esc(fmt(kl)):"")+"</small>":"")+'</span><input type="number" inputmode="decimal" min="0" step="any" placeholder="Kg" data-i="'+i+'" data-j="'+j+'" data-f="kg" data-k="'+(kl||"")+'"><input type="number" inputmode="numeric" min="0" step="1" placeholder="Paket" data-i="'+i+'" data-j="'+j+'" data-f="paket"></div>'}).join("")+"</div>").join("")+
-      "</div>"+(sv?'<label style="margin-top:8px">Kaydedince ne olsun?</label><select data-n><option value="hazir">🚚 Sevkiyata hazır olsun (HAZIR ÜRÜN)</option><option value="elden">🤝 Müşteriye zaten teslim edildi / kendisi aldı</option><option value="bek">⏸ BİTEN\'de beklesin</option></select>':"")+'<div class="err" data-e></div><div class="tpAlt"><button type="button" class="btn b6" data-x>Vazgeç</button><button type="button" class="btn b3" data-ok>✓ Kaydet</button></div>');
+      "</div>"+(sv?'<div class="note" style="margin-top:6px">🚚 Kaydedince hepsi <b>Sevkiyat › HAZIR ÜRÜN</b>’e düşer.</div>':"")+'<div class="err" data-e></div><div class="tpAlt"><button type="button" class="btn b6" data-x>Vazgeç</button><button type="button" class="btn b3" data-ok>✓ Kaydet</button></div>');
     d.querySelector("[data-dol]").onclick=()=>$q('input[data-f="kg"]',d).forEach(x=>{if(!x.value&&x.dataset.k)x.value=x.dataset.k});
     d.querySelector("[data-ok]").onclick=async()=>{
       const oku=(i,j,f)=>+String(d.querySelector('input[data-i="'+i+'"][data-j="'+j+'"][data-f="'+f+'"]').value).replace(",",".")||0,G=[];let eksi=false;
       ok.forEach((e,i)=>{const P=K[i].map((c,j)=>({kg:oku(i,j,"kg"),paket:Math.floor(oku(i,j,"paket"))}));if(P.some(x=>x.kg<0||x.paket<0))eksi=true;if(P.some(x=>x.kg>0||x.paket>0))G.push({e,P})});
       const err=m=>{d.querySelector("[data-e]").textContent=m};if(eksi)return err("Değerler 0 veya daha büyük olmalı.");if(!G.length)return err("En az bir işe kg veya paket yazın.");
       /* v298: aynı malın ikinci kez yazılması durdurulur, yazım yanlışı sorulur */
-      const ik=G.filter(x=>x.e.teslimK&&ayniMal(x.e,x.P));if(ik.length)return err(ik.map(x=>x.e.no).join(", ")+": kısmi sevkte verilen miktarın aynısını yazdınız. Aynı malsa buradan boş bırakın; kartındaki «📦 Depoya girişi kaydet»i açıp boş kaydedin, iş kapanır.");
+      const ik=G.filter(x=>x.e.teslimK&&ayniMal(x.e,x.P));if(ik.length)return err(ik.map(x=>x.e.no).join(", ")+": kısmi sevkte verilen miktarın aynısını yazdınız. Aynı malsa buradan boş bırakın; kartındaki «⚖️ Kilosunu yaz»ı açıp boş kaydedin, iş kapanır.");
       const UY=[];G.forEach(x=>miktarUyari(x.e,x.P).forEach(m=>UY.push(x.e.no+": "+m)));if(UY.length&&!await sor({v:'<span style="font-size:44px">⚖️</span>',b:"Şu miktarlara bir daha bakın",u:UY.slice(0,8),e:"Doğru, kaydet",h:"Düzelteyim"}))return;
-      const n=sv?d.querySelector("[data-n]").value:"bek",r3=x=>Math.round(x*1000)/1000,E2=[];let stk=0,knd=0;d.close();
+      const r3=x=>Math.round(x*1000)/1000;let stk=0;d.close();
       await sessiz(()=>sirala(G,async({e,P})=>{
         await isTaze(e,"depo");const TS=firebase.database.ServerValue.TIMESTAMP,TK=e.teslimK||{},m=Math.max(P.length,...Object.keys(TK).map(i=>+i+1)),
           KT=Array.from({length:m},(_,i)=>{const k=P[i]||{kg:0,paket:0},t=TK[i]||{};return{kg:r3(k.kg+(+t.kg||0)),paket:k.paket+(+t.paket||0)}}),dp={kg:r3(KT.reduce((a,x)=>a+x.kg,0)),paket:KT.reduce((a,x)=>a+x.paket,0),kalem:KT},up={},y="isEmirleri/"+e.id+"/";
         up[y+"asama"]="bitti";up[y+"bekleAktar"]=true;up[y+"log/depo"]=Object.assign({kim:ad(),zaman:TS},dp);
         hrkEk(up,e.id,{tur:"ileri",kimden:"depo",kime:"bitti",kg:r3(P.reduce((a,x)=>a+x.kg,0)),paket:P.reduce((a,x)=>a+x.paket,0)});
         await db.ref().update(up);if(window.ileriNot)ileriNot(e,"depo","bitti");
-        const e2=Object.assign({},e,{asama:"bitti",bekleAktar:true,log:Object.assign({},e.log,{depo:dp})});
+        const e2=Object.assign({},e,{asama:"bitti",bekleAktar:true,log:Object.assign({},e.log,{depo:Object.assign({kim:ad(),zaman:Date.now()},dp)})});
         if(window.SU&&SU.stokMu(e2)){stk++;return}
-        if(n==="hazir"&&e2.kendiAl){knd++;return} /* v289 */
-        if(n==="hazir"&&!odemeBekle(e2))await hazirYap(e2);else if(n==="elden")E2.push(e2)},"depoya girdi",x=>eAd(x.e)));
-      bitir();if(stk)alert("📥 "+stk+" işin müşterisi STOK: BİTEN'de bekliyor. Kartındaki «📥 Stoğa ekle» ile stoğa alın.");if(knd)alert("🤝 "+knd+" iş «müşteri kendi alacak» işaretli: sevkiyata verilmedi, BİTEN'de bekliyor. Müşteri gelince kartındaki «Müşteri kendisi aldı»ya basın.");if(E2.length)eldenToplu(E2)}};
+        if(sv)await hazirYap(e2)},"kaydedildi, HAZIR ÜRÜN’de",x=>eAd(x.e)));
+      bitir();if(stk)alert("📥 "+stk+" işin müşterisi STOK: KG ALINMAMIŞ bölümünde bekliyor. Kartındaki «📥 Stoğa ekle» ile stoğa alın.")}};
 
   /* ---------- canlı listeler yeniden çizilince işaretler korunur ---------- */
   function kur(){Object.keys(B).forEach(n=>{ciz(n);let tm=0;const ci=()=>{if(!tm)tm=requestAnimationFrame(()=>{tm=0;ciz(n)})};

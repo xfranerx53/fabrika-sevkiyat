@@ -41,7 +41,7 @@
       topS+=sk;topU+=uk;topP+=pk;if(sure>=0){topSure+=sure;nSure++}
       return{"Seri no":e.no||"","Müşteri":e.musteri||"","İşin adı":e.isAdi||"","Stok adı":e.stok||"","Sipariş (kg)":sk,"Üretilen (kg)":uk,"Paket":pk,
         "Baskılı":e.baskiVar?"Evet":"Hayır","Termin":e.termin?tarGun(e.termin):"","Açılış":tarSaat(e.eklenmeTarihi),"Bitiş":tarSaat(z),"Toplam süre":sureTxt(sure),
-        "Açan":e.ekleyen||"","Depoya giren":d.kim||""}});
+        "Açan":e.ekleyen||"","Kiloyu yazan":d.kim||""}});
     sonSatir={sayfalar:[["Biten işler",X]]};sonDosya="biten-isler_"+a+"_"+b;
     g("irSon").innerHTML=chips([[L.length,"biten iş emri"],[fmt(topS)+" kg","sipariş"],[fmt(topU)+" kg","üretilen"],[fmt(topP),"paket"]].concat(nSure?[[sureTxt(topSure/nSure),"ort. süre"]]:[]));
     g("irL").innerHTML=L.length?tablo(["Seri no","Müşteri","İş","Üretilen kg","Bitiş","Süre"],X.map(function(r){return[r["Seri no"],r["Müşteri"],r["İşin adı"],fmt(r["Üretilen (kg)"]),r["Bitiş"],r["Toplam süre"]]})):'<div class="empty">Bu dönemde biten iş emri yok.</div>'}
