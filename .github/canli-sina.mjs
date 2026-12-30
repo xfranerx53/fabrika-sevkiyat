@@ -244,12 +244,12 @@ try {
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
   /* v298: malın tamamı «kısmi» yazılınca sorar; kısmi sevk kartından iptal edilir; arıza defteri (çözümü yönetici yazar) */
   { await D.ref("isEmirleri/" + J.j7).set(IS(NO.j7, "depo")); await isHazir(A, NO.j7);
-    await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); kismiSevk(isE.find(e => e.no === n)); return 1; }, NO.j7); await bekle(500);
+    await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); tAks("kismi", isE.find(e => e.no === n)); return 1; }, NO.j7); await bekle(500);
     await A.fill('#dKismi [data-f="kg"]', "98"); await A.fill('#dKismi [data-f="paket"]', "5"); await A.click("#dKismi [data-ok]");
     const s1 = await A.waitForSelector('#dSor[open] [data-sor="yan"]', { timeout: 6000 }).then(() => true, () => false); if (s1) await A.click('#dSor [data-sor="yan"]');
     const k1 = await poll(async () => { const t = await get("isEmirleri/" + J.j7 + "/teslimK"); return !!(t && t[0] && t[0].kg === 98); }, 10);
     ok("Kısmi sevk: tamamı yazılınca soruyor, sonra yazıldı", s1 && k1 === true, JSON.stringify([s1, k1]));
-    await bekle(800); await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); ksIptal(isE.find(e => e.no === n)); return 1; }, NO.j7);
+    await bekle(800); await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); tAks("ksiptal", isE.find(e => e.no === n)); return 1; }, NO.j7);
     const s2 = await A.waitForSelector("#dKsIp [data-ksi]", { timeout: 6000 }).then(() => true, () => false); if (s2) await A.click("#dKsIp [data-ksi]");
     const k2 = await poll(async () => (await get("isEmirleri/" + J.j7 + "/teslimK")) === null && !(await urunBul()).some(([, r]) => r.kg === 98), 10);
     ok("↩ Kısmi sevk iptal edildi: sevkiyattan kalktı, miktar işe döndü", s2 && k2 === true, JSON.stringify([s2, k2]));

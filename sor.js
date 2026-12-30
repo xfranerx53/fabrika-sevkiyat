@@ -19,7 +19,7 @@
 
   /* ---------- 📋 sayımda kalemin resmi ---------- */
   var RENK=[[/ALTIN/,"linear-gradient(135deg,#8a6414,#f6dd8c 45%,#b8861b 70%,#f3d57a)"],[/GÜMÜŞ/,"linear-gradient(135deg,#7b838c,#f3f5f7 45%,#9aa2ab 70%,#e3e6ea)"],[/BAKIR/,"linear-gradient(135deg,#7a3b16,#e9a878 45%,#a3542a 70%,#dd9562)"],
-    [/LACİVERT/,"#14235c"],[/MAGENTA/,"#d6007a"],[/TURUNCU|ORANJ/,"#f97316"],[/FİLDİŞİ/,"#f6eeda"],[/KREM/,"#fbe9bf"],[/BEJ/,"#dcc49b"],[/KAHVE/,"#5b3417"],[/KIRMIZI/,"#d31a1a"],[/YEŞİL/,"#15803d"],[/MAVİ/,"#1557c0"],[/SARI/,"#facc15"],[/SİYAH/,"#111111"],[/BEYAZ/,"#ffffff"]];
+    [/BORDO/,"#8e1230"],[/LACİVERT/,"#14235c"],[/MAGENTA/,"#d6007a"],[/TURUNCU|ORANJ/,"#f97316"],[/FİLDİŞİ/,"#f6eeda"],[/KREM/,"#fbe9bf"],[/BEJ/,"#dcc49b"],[/KAHVE/,"#5b3417"],[/KIRMIZI/,"#d31a1a"],[/YEŞİL/,"#15803d"],[/MAVİ/,"#1557c0"],[/SARI/,"#facc15"],[/SİYAH/,"#111111"],[/BEYAZ/,"#ffffff"]];
   var svg=function(x){return'<svg viewBox="0 0 56 56" aria-hidden="true">'+x+'</svg>'},yz=function(x,y,s,t,f){return'<text x="'+x+'" y="'+y+'" font-size="'+s+'" font-weight="800" text-anchor="middle" fill="'+(f||"#0f172a")+'" font-family="Arial,Helvetica,sans-serif">'+esc(t)+'</text>'};
   document.addEventListener("error",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("syI"))t.remove()},true);
   window.stokResim=function(k,cizim){var ad=String(k.ad||"").toLocaleUpperCase("tr-TR"),kt=String(k.kategori||"").toLocaleUpperCase("tr-TR"),h=ad+" "+kt,f=window.stokFoto?stokFoto(k):"";

@@ -265,6 +265,24 @@ async function ksMukerrer(id,u){
   up["isEmirleri/"+id+"/log/depo"]={kg:topla(K,"kg"),paket:topla(K,"paket"),kalem:K,kim:o.kim||ad(),zaman:o.zaman||TS,duz:{kg:t,paket:+o.paket||0,kim:ad(),zaman:TS}};hrkEk(up,id,{tur:"depoduz",kg:topla(K,"kg"),paket:topla(K,"paket")});
   await db.ref().update(up);toast("✓ Depo girişi düzeltildi: "+fmt(topla(K,"kg"))+" kg")}
 
+/* ------------------------------------------------------------------ v299 (sahip, 30.12.2026: «neden sadece aradığımda gözüküyor»): sevkiyata verilmiş işin malı ŞU AN nerede?
+   k: hazir | sevk_edilecek | sevk_edildi | dosya · y: yazı · g: gidilecek ekran · u: sevkiyat kaydı */
+window.malYeri=function(e){
+  if(!e||e.asama!=="bitti"||!e.aktarildi)return null;
+  if(e.iptal)return{y:"❌ İPTAL"};if(e.stokG)return{y:"📥 STOĞA ALINDI"};
+  if(!modGor("sevk")||opRol()||!["hazir","sevk_edilecek","sevk_edildi"].every(function(d){return uAkt[d]}))return{y:"🚚 SEVKİYATA VERİLDİ"};
+  var U=urunler.filter(function(u){return u.isEmriId===e.id}),b=function(d){return U.find(function(u){return u.durum===d})},u;
+  if(u=b("hazir"))return{k:"hazir",y:"🚚 SEVKİYATTA · HAZIR ÜRÜN",g:"sev:hazir",u:u};
+  if(u=b("sevk_edilecek"))return{k:"sevk_edilecek",y:"🚚 ŞOFÖRDE"+(u.sevkSorumlu?": "+String(u.sevkSorumlu).replace(/\s*\(.*$/,""):""),g:"sev:sevk_edilecek",u:u};
+  if(u=b("sevk_edildi"))return{k:"sevk_edildi",y:"✅ TESLİM EDİLDİ, ONAY BEKLİYOR",g:"sev:sevk_edildi",u:u};
+  return{k:"dosya",y:Object.values(e.aktarKeys||{}).indexOf("elden")>-1?"🤝 MÜŞTERİ ALDI · DOSYALAR’DA":"📁 TESLİM EDİLDİ · DOSYALAR’DA",g:"dos"}};
+window.malYeriRozet=function(e){var m=malYeri(e);return m?'<span class="myR '+(m.k||"")+'">'+esc(m.y)+'</span>':""};
+/* BİTEN listesinin altı: sevkiyata verilmiş ama teslimi onaylanmamış işler */
+window.sevktekiler=function(){return isE.filter(function(e){var m=malYeri(e);return m&&m.u}).sort(function(a,b){return(+b.aktarTarih||0)-(+a.aktarTarih||0)})};
+async function malGit(e){var m=malYeri(e);if(!m||!m.g){toast("Bu işin malı "+(m?m.y:"depoda bekliyor"));return}
+  document.querySelectorAll("dialog[open]").forEach(function(d){d.close()});bilGit({git:m.g,_ac:1});if(!m.u)return;
+  for(var i=0;i<20;i++){await new Promise(function(r){setTimeout(r,150)});var b=document.querySelector('#liste [data-id="'+m.u.id+'"]'),k=b&&b.closest(".item");if(k&&k.offsetParent){k.scrollIntoView({block:"center"});k.classList.add("myV");setTimeout(function(){k.classList.remove("myV")},4000);return}}}
+
 /* ------------------------------------------------------------------ kartlarda görünenler */
 function bekleGun(e){var z=+((e.log||{}).depo||{}).zaman||0;return z?Math.floor(calisMs(z)/864e5):null}
 window.tRozet=function(e){
@@ -389,7 +407,7 @@ window.tAks=function(a,e){
   if((a==="aktar"||a==="kismi")&&e.kendiAl&&!confirm("🤝 "+e.no+": iş emrinde «müşteri kendi alacak» işaretli.\nYine de sevkiyata verilsin mi?"))return true; /* v289 */
   if(a==="aktar"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de hazır ürünlere aktarılsın mı?"))return true;
   if(a==="kismi"&&odemeBekle(e)&&!confirm("💰 "+e.no+" ÖDEME BEKLİYOR"+(e.odeme.not?" ("+e.odeme.not+")":"")+".\nYine de sevkiyata verilsin mi?"))return true;
-  var M={yanlis:yanlisGeri,kismi:kismiSevk,ksiptal:ksIptal,depoduz:depoDuzelt,iptal:iptalEt,iptalgeri:iptalGeri,fason:fasonGonder,fasongeldi:fasonGeldi,odeme:odemeIsaretle,odemealindi:odemeAlindi};
+  var M={yanlis:yanlisGeri,kismi:kismiSevk,ksiptal:ksIptal,malgit:malGit,depoduz:depoDuzelt,iptal:iptalEt,iptalgeri:iptalGeri,fason:fasonGonder,fasongeldi:fasonGeldi,odeme:odemeIsaretle,odemealindi:odemeAlindi};
   if(!M[a])return false;
   M[a](e).catch(function(er){toast(errText(er))});return true};
 

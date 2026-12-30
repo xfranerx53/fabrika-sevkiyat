@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=298,tarih="30.12.2026";
+const gozden=299,tarih="30.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -99,7 +99,7 @@ const O={
     y:["DEPO sekmesindeki işte «📦 Depoya girişi kaydet». Her ölçünün tartılan kg'sini ve paket sayısını yazın.","Ne olacağını seçin: «Sevkiyata hazır olsun» (hazır seçili; mal HAZIR ÜRÜN'e düşer), «Müşteri kendisi / şoförü alacak» (sevkiyata girmez) ya da «Şimdilik depoda beklesin» (BİTEN'de durur).","«✓ Kaydet»."],
     d:["İş emrinde «müşteri kendi alacak» işaretliyse «Müşteri gelip alacak, depoda beklesin» hazır seçilidir; müşteri o an aldıysa «Müşteri şimdi aldı»yı seçin.","Boş bıraktığınız ölçü kaydedilmez.","Kaydettikten sonra 15 saniye «↩ Geri al» çıkar. Sonradan: BİTEN'deki kartta «✏️ Depo kg düzelt» (muhasebe ve yönetici).","Miktar siparişten çok farklıysa ya da kg ile paket aynı yazılmışsa program sorar: doğruysa «Doğru, kaydet», değilse «Düzelteyim»."]},
   kismi:{i:"✂️",b:"Kısmi sevk: işin bir kısmı önce gidecek",n:"Müşteri kalanını beklemesin, ama iş kapanmış da sayılmasın.",y:["Yalnız malın DEVAMI GELECEKSE kullanın. Malın tamamı geldiyse «📦 Depoya girişi kaydet» doğru düğmedir.","Kartta «📦 Bir kısmını ver, devamı gelecek (kısmi sevk)» → çıkan kg ve paketi yazın → «📦 Hazır ürünlere ver».","Kartta ne kadarının verildiği ve kalanı yazar. İstediğiniz kadar tekrarlanır.","İş bitince depo girişinde yalnız KALANI yazın."],d:["Yanlış verdiyseniz: hemen «↩ Geri al», sonradan işin kartında «↩ Kısmi sevki iptal et» → «↩ Bu kısmi sevki iptal et». Mal sevkiyattan kalkar, miktar işe döner.","Aynı miktarı depo girişine bir daha yazarsanız program durdurur; aynı malsa «Aynı mal, işi kapat» deyin."]},
-  biten:{i:"⏳",b:"Depoda bekleyen mal (BİTEN)",y:["BİTEN sekmesinde sevkiyata verilmemiş mal durur; kaç gündür beklediği yazar.","Gidecekse «🚚 Sevkiyata hazır yap», müşteri geldiyse «🤝 Müşteri kendisi aldı (sevkiyatsız → Dosyalar)».","Kartta «MÜŞTERİ KENDİ ALACAK» yazan işi şoföre vermeyin; müşterinin gelmesi beklenir. Fikir değişirse «🚚 Yine de sevkiyata ver»."]},
+  biten:{i:"⏳",b:"Depoda bekleyen mal (BİTEN)",y:["BİTEN sekmesinde sevkiyata verilmemiş mal durur; kaç gündür beklediği yazar.","Gidecekse «🚚 Sevkiyata hazır yap», müşteri geldiyse «🤝 Müşteri kendisi aldı (sevkiyatsız → Dosyalar)».","Kartta «MÜŞTERİ KENDİ ALACAK» yazan işi şoföre vermeyin; müşterinin gelmesi beklenir. Fikir değişirse «🚚 Yine de sevkiyata ver».","Altta «Sevkiyata verilenler»: üretimi bitmiş, malı artık Sevkiyat'ta olan işler. Üstünde malın yeri yazar (hazır ürün, şoförde, onay bekliyor); «🚚 Sevkiyatta göster» doğrudan o mala götürür. Teslimi onaylanınca Dosyalar'a geçer."]},
   odeme:{i:"💰",b:"Ödeme gelmeden mal çıkmasın",n:"Parası beklenen iş yanlışlıkla teslim edilmesin.",y:["Kartta «⋯ Diğer işlemler» › «💰 Ödeme bekliyor». Kartta kırmızı uyarı çıkar, teslimde sorulur.","Para gelince «✅ Ödeme alındı»."]},
   iptal:{i:"❌",b:"Sipariş iptal oldu",n:"Son kararı yönetici verir; siz bildirince üretim boşuna sürmez.",y:["Kartta «⋯ Diğer işlemler» › «❌ İptal bildir» → neden → üretilmiş mal varsa kg → «❌ Yöneticiye bildir».","Yönetici cevap verene kadar kartta «İptal onayı bekliyor» yazar."],d:["Üretilmiş mal kaybolmaz: iptal notuyla hazır ürünlere düşer."]},
   sevk:{i:"🚚",b:"Malı şoföre vermek",n:"Şoför yalnız kendisine verileni görür. Vermediğiniz mal gitmez.",

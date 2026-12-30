@@ -1045,3 +1045,9 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 .adT{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.adT .btn{width:auto;margin:0;flex:1 1 auto}.adM{margin-top:8px;width:100%}.adU{display:flex;justify-content:space-between;align-items:center;gap:8px}.adU>span:last-child{display:flex;gap:6px}.adU .btn{width:auto;margin:0}.adN{font-size:14px;margin:-2px 2px 8px}
 .dfile.adY{border-left-color:#16a34a}.dfile .adW{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.dfile .adC{color:#166534;font-weight:700}
 #dSor .soY{margin-top:12px}
+
+/* v299: malın yeri (BİTEN ve arama) */
+.myR{display:inline-block;margin-left:6px;background:#0e7490;color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:800;line-height:1.35}.myR.sevk_edildi{background:#15803d}.myR.dosya{background:#475569}
+.myG{margin:18px 0 8px;padding:10px 12px;background:#ecfeff;border:1.5px solid #0891b2;border-radius:10px;color:#155e75}.myG b{display:block;font-size:17px}.myG small{display:block;font-size:14px;margin-top:2px}
+.izgA .myR{margin-left:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-size:12px}
+.item.myV{outline:4px solid #f59e0b;outline-offset:2px}
