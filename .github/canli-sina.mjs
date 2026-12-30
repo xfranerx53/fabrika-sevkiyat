@@ -36,7 +36,7 @@ async function temizle() {
     const v = (await D.ref(kok).orderByKey().limitToLast(400).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) if (r && zz(r.musteri)) { await sil(kok + "/" + k, kok === "urunler" ? "urun" : "dosya"); for (const f of ["dosyaFoto", "fotoTam", "fotolar"]) await D.ref(f + "/" + k).remove().catch(() => { }); }
   }
-  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay", "yardimSoru", "yonKarar", "yonBak", "sevkTalimat"]) {
+  for (const kok of ["isHareket", "islemler", "cop", "uretimOlay", "yardimSoru", "yonKarar", "yonBak", "sevkTalimat", "arizaKayit"]) {
     const v = (await D.ref(kok).orderByKey().limitToLast(500).once("value")).val() || {};
     for (const [k, r] of Object.entries(v)) {
       const s = JSON.stringify(r || {});
@@ -73,8 +73,8 @@ const IS = (no, asama, extra = {}) => ({
   siparis: [{ en: "10", boy: "10", mikron: "1", korona: "BOMSUZ", kg: 100, urunAdi: "SINAMA" }],
   log: { etiket: { kim: "x", zaman: Date.now() - 3600e3 } }, ...extra,
 });
-const J = { j1: "zz-j1-" + RUN, j2: "zz-j2-" + RUN, j3: "zz-j3-" + RUN, j4: "zz-j4-" + RUN, j5: "zz-j5-" + RUN, j6: "zz-j6-" + RUN };
-const NO = { j1: "ZZ-1" + RUN, j2: "ZZ-2" + RUN, j3: "ZZ-3" + RUN, j4: "ZZ-4" + RUN, j5: "ZZ-5" + RUN, j6: "ZZ-6" + RUN };
+const J = { j1: "zz-j1-" + RUN, j2: "zz-j2-" + RUN, j3: "zz-j3-" + RUN, j4: "zz-j4-" + RUN, j5: "zz-j5-" + RUN, j6: "zz-j6-" + RUN, j7: "zz-j7-" + RUN };
+const NO = { j1: "ZZ-1" + RUN, j2: "ZZ-2" + RUN, j3: "ZZ-3" + RUN, j4: "ZZ-4" + RUN, j5: "ZZ-5" + RUN, j6: "ZZ-6" + RUN, j7: "ZZ-7" + RUN };
 
 let tarayici;
 try {
@@ -242,6 +242,24 @@ try {
   if (basBt) await C.evaluate(() => { const m = document.querySelector('#dMakSec[open] [data-ms="eks-kunghsing-eski"]') || document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
   const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
+  /* v298: malın tamamı «kısmi» yazılınca sorar; kısmi sevk kartından iptal edilir; arıza defteri (çözümü yönetici yazar) */
+  { await D.ref("isEmirleri/" + J.j7).set(IS(NO.j7, "depo")); await isHazir(A, NO.j7);
+    await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); kismiSevk(isE.find(e => e.no === n)); return 1; }, NO.j7); await bekle(500);
+    await A.fill('#dKismi [data-f="kg"]', "98"); await A.fill('#dKismi [data-f="paket"]', "5"); await A.click("#dKismi [data-ok]");
+    const s1 = await A.waitForSelector('#dSor[open] [data-sor="yan"]', { timeout: 6000 }).then(() => true, () => false); if (s1) await A.click('#dSor [data-sor="yan"]');
+    const k1 = await poll(async () => { const t = await get("isEmirleri/" + J.j7 + "/teslimK"); return !!(t && t[0] && t[0].kg === 98); }, 10);
+    ok("Kısmi sevk: tamamı yazılınca soruyor, sonra yazıldı", s1 && k1 === true, JSON.stringify([s1, k1]));
+    await bekle(800); await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); ksIptal(isE.find(e => e.no === n)); return 1; }, NO.j7);
+    const s2 = await A.waitForSelector("#dKsIp [data-ksi]", { timeout: 6000 }).then(() => true, () => false); if (s2) await A.click("#dKsIp [data-ksi]");
+    const k2 = await poll(async () => (await get("isEmirleri/" + J.j7 + "/teslimK")) === null && !(await urunBul()).some(([, r]) => r.kg === 98), 10);
+    ok("↩ Kısmi sevk iptal edildi: sevkiyattan kalktı, miktar işe döndü", s2 && k2 === true, JSON.stringify([s2, k2]));
+    const ak = "zz-a-" + RUN, a1 = await C.evaluate(([k, u]) => { const T = firebase.database.ServerValue.TIMESTAMP; return firebase.database().ref("arizaKayit/" + k).set({ t: "mak", mk: "eks-f2-ldpe", mad: "ZZ SINAMA", as: "ekstruder", m: "ZZ sinama rezistans", durdu: false, uid: u, k: "x", z: T, durum: "giderildi", gz: T, gk: "x" }).then(() => "YAZILDI", () => "RED"); }, [ak, UID.eks]);
+    await A.evaluate(k => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); ADF.duz(k); return 1; }, ak);
+    const s3 = await A.waitForSelector("#dArzC[open] #adN", { timeout: 6000 }).then(() => true, () => false); if (s3) { await A.click("#adY button"); await A.fill("#adN", "sinama cozumu"); await A.click('#dArzC [data-adu="ok"]'); }
+    const a2 = await poll(async () => { const x = await get("arizaKayit/" + ak); return x && x.coz === "sinama cozumu" && !!x.yap; }, 10);
+    const a3 = await C.evaluate(async () => { await ADF.oku(1); return ADF.benzerleri({ t: "mak", mk: "eks-f2-ldpe", m: "rezistans", n: 9 }).some(x => x.coz === "sinama cozumu"); }).catch(() => false);
+    ok("🔧 Arıza defteri: kayıt, çözüm ve «daha önce böyle çözülmüş» çalışıyor", a1 === "YAZILDI" && s3 && a2 === true && a3, JSON.stringify([a1, s3, a2, a3]));
+    await D.ref("arizaKayit/" + ak).remove(); await A.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); return 1; }); }
   /* v271: ↩ geri al (başla → geri al → yeniden başla → bitti → geri al) */
   /* v286: geliş saati kalıcı yazılıyor mu (canlı kural), yönetici «Kim ne zaman başladı»yı açabiliyor mu */
   { const gl = await poll(async () => { const g = (await D.ref("vardiya/gelis").orderByKey().limitToLast(3).once("value")).val() || {}, z = await get("vardiya/geldi/" + UID.eks + "/z"), x = Object.values(g).map(d => d[UID.eks]).find(Boolean); return x && x.z === z ? x : null; }, 20); ok("Geliş saati kalıcı yazıldı (canlı kural)", !!gl, JSON.stringify(gl)); }
