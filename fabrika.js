@@ -162,7 +162,10 @@
     try{var b16=Date.now()-16*36e5;if(calisMs(b16)<16*36e5)b16-=16*36e5-calisMs(b16)+48*36e5; /* v266: Pazartesi sabahı, Cuma gecesinin notu da görünür (arada fabrika kapalıydı) */
       var v=(await db.ref("vardiyaTeslim").orderByChild("z").startAt(b16).once("value")).val()||{};
       var L=Object.keys(v).map(function(k){return Object.assign({id:k},v[k])}).filter(function(x){return x.as===as&&x.uid!==me()&&calisMs(+x.z)<=16*36e5&&!(x.oku&&x.oku[me()])}).sort(function(a,b){return(+b.z||0)-(+a.z||0)});
-      if(!L.length)return;var d=dlg("dTeslimOku","min(500px,95vw)");
+      if(!L.length)return;
+      /* v297: çalışan o sırada başka pencerede yazıyorsa üstüne açılmaz; o pencere kapanınca gelir */
+      var kim_=me();await new Promise(function(r){(function b(){document.querySelector("dialog[open]")?setTimeout(b,1500):r()})()});if(me()!==kim_)return;
+      var d=dlg("dTeslimOku","min(500px,95vw)");
       d.innerHTML='<div style="padding:12px 16px;background:#0f766e;color:#fff;border-radius:14px 14px 0 0"><b style="font-size:18px">🔁 Önceki vardiyadan teslim</b><div style="font-size:13px;opacity:.9">İşe başlamadan önce okuyun</div></div><div style="padding:12px 16px;max-height:70vh;overflow:auto">'+L.map(tsKart).join("")+
         '<button type="button" class="btn b3" id="vtOkudum" style="width:100%;margin-top:8px;font-size:17px;padding:14px">✓ Okudum, işe başlıyorum</button></div>';
       d.addEventListener("cancel",function(ev){ev.preventDefault()});

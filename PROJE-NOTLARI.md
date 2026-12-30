@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v296**
+**GÜNCEL SÜRÜM: v297**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -685,3 +685,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **29.12.2026 (v294)** 🏷️ ETİKET ayrı bölüm (sahibin isteği 17:24): yeni `etiketbol.js` (`ETB`), menüde İŞ EMİRLERİ'nin yanında. Etiket artık AŞAMA DEĞİL: yeni iş emri doğrudan `asama:"ekstruder"` + `asamaT` ile açılır (kural etiket/ekstruder kabul eder). Durum `etiketYapildi===true`, kim/saat `log/etiket`. YAPILMAYANLAR (kesim/depodakiler kırmızı, en üstte) · YAPILANLAR; iş BİTEN'e düşünce, aktarılınca ya da iptal olunca kendiliğinden kalkar. Tek dokunuş «✓ Etiketi yapıldı» (yazGeri), hareket türleri etiketok / etiketyok. Etiketsiz iş kesime gelince as_etiket'e bildirim. İş emirleri bölümü bütün açık işleri gösterir. «Etiketsiz devam et» penceresi (lbWarn) kalktı. Eski sürümle açılıp `etiket`te kalan iş için `asOrd` ve `etiketIleri` duruyor. Sınama: yerel etb 49/0, kural etiket-bolum 22/0.
 - **29.12.2026 (v295)** Etiket bölümünde Üretim'deki gibi «Liste» / «Fişler» görünümü (sahibin isteği 18:38): seçim cihazda `etGor`, ilk açılış yöneticide Fişler, ötekilerde Liste. Küçük fişin içi ortak: `izgaraIc(e)`. Fişe dokununca büyür, «Etiket hazırla» en üstte. Sınama: etf 27/0.
 - **30.12.2026 (v296)** Mürekkep ve masterbatch RENGE göre dizilir (sahibin isteği 10:57: «beyazı beyazın altına, siyahı siyahın altına»): `renkNo` / `renkBas` / `kSiraNo` (app.js); sayım, stok listesi, sipariş ve dışa aktarma aynı sırayı kullanır, renk değişince küçük başlık. Canlıda «MARKASI YAZILACAK» 6 kalem son alış faturasına göre ürününe bağlandı (126 → 120 kalem, miktarlar aynı; kalem notunda yazar). Sınama: rnk 17/0.
+- **30.12.2026 (v297)** «Önceki vardiyadan teslim» notu penceresi, çalışan başka pencerede yazarken üstüne açılmaz; o pencere kapanınca gelir (fabrika.js teslimKontrol). Canlı sınama bu yüzden duruyordu; sınama artık durduğu anda açık pencereleri yazar. Sınama: tsl 5/0.
