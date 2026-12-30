@@ -42,7 +42,7 @@
         "durum"
       ],
       "$id": {
-        ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('sevk').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('sevk').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Sevkiyat Sorumlusu' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))) && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || root.child('kullanicilar/' + auth.uid).child('rol').val() !== 'Sevkiyat Sorumlusu') && ((newData.exists() && (data.exists() ? newData.child('ekleyenUid').val() === data.child('ekleyenUid').val() : (newData.child('ekleyenUid').val() === auth.uid || (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true && root.child('kullanicilar/' + auth.uid).child('onay').val() === true)))) || (!newData.exists() && ((root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true && root.child('kullanicilar/' + auth.uid).child('onay').val() === true) || data.child('ekleyenUid').val() === auth.uid)))",
+        ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('sevk').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('sevk').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Sevkiyat Sorumlusu' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))) && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || root.child('kullanicilar/' + auth.uid).child('rol').val() !== 'Sevkiyat Sorumlusu') && ((newData.exists() && (data.exists() ? newData.child('ekleyenUid').val() === data.child('ekleyenUid').val() : (newData.child('ekleyenUid').val() === auth.uid || (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true && root.child('kullanicilar/' + auth.uid).child('onay').val() === true)))) || (!newData.exists() && ((root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true && root.child('kullanicilar/' + auth.uid).child('onay').val() === true) || data.child('ekleyenUid').val() === auth.uid || (data.child('durum').val() === 'hazir' && data.child('isEmriId').isString() && (root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('izin').child('geriAl').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('geriAl').val() !== false && root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe')))))))",
         "foto": {
           ".validate": "newData.isString() && newData.val().length < 300000 && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+(#[A-Za-z0-9_-]{20})?$/)"
         },
@@ -482,7 +482,7 @@
             ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('a_kesim').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('a_kesim').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Kesim Operatörü'))))) && root.child('isEmirleri').child($id).child('asama').val() === 'kesim'"
           },
           "depo": {
-            ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('a_depo').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('a_depo').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))) && root.child('isEmirleri').child($id).child('asama').val() === 'depo'"
+            ".write": "(root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('a_depo').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('a_depo').val() !== false && (root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Depo Görevlisi' || root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))) && (root.child('isEmirleri').child($id).child('asama').val() === 'depo' || (root.child('isEmirleri').child($id).child('asama').val() === 'bitti' && root.child('isEmirleri').child($id).child('aktarildi').val() !== true && newData.exists() && ((root.child('kullanicilar/' + auth.uid).child('onay').val() === true && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true) || (root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('izin').child('geriAl').val() === true || (root.child('kullanicilar/' + auth.uid).child('izin').child('geriAl').val() !== false && root.child('kullanicilar/' + auth.uid).child('rol').val() === 'Muhasebe'))))))"
           }
         },
         "tik": {
@@ -2327,6 +2327,99 @@
         },
         "$other": {
           ".validate": "false"
+        }
+      }
+    },
+    "arizaKayit": {
+      ".read": "root.child('kullanicilar/' + auth.uid).child('onay').val() === true",
+      ".indexOn": [
+        "z",
+        "mk",
+        "yz"
+      ],
+      "$id": {
+        ".write": "root.child('kullanicilar/' + auth.uid).child('onay').val() === true && ((!data.exists() && newData.exists() && (newData.child('uid').val() === auth.uid || root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true)) || (data.exists() && newData.exists() && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || data.child('uid').val() === auth.uid)) || (data.exists() && !newData.exists() && root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true))",
+        ".validate": "newData.hasChildren(['t', 'uid', 'k', 'z', 'm', 'durum']) && (!data.exists() || (newData.child('uid').val() === data.child('uid').val() && newData.child('z').val() === data.child('z').val() && newData.child('t').val() === data.child('t').val()))",
+        "t": {
+          ".validate": "newData.isString() && newData.val().matches(/^(mak|urun|bakim)$/)"
+        },
+        "uid": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "k": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "z": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "m": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "durum": {
+          ".validate": "newData.val() === 'acik' || newData.val() === 'giderildi'"
+        },
+        "mk": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "mad": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "as": {
+          ".validate": "newData.isString() && newData.val().matches(/^(ekstruder|baski|kesim|depo|diger)$/)"
+        },
+        "durdu": {
+          ".validate": "newData.isBoolean()"
+        },
+        "no": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "mu": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "isId": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "gz": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "gk": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "dk": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
+        "yap": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "coz": {
+          ".validate": "newData.isString() && newData.val().length <= 1000"
+        },
+        "parca": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "fn": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+        },
+        "yz": {
+          ".validate": "newData.isBoolean()"
+        },
+        "dz": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "dk2": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "arizaFoto": {
+      "$id": {
+        ".read": "root.child('kullanicilar/' + auth.uid).child('onay').val() === true",
+        ".write": "root.child('kullanicilar/' + auth.uid).child('onay').val() === true && (root.child('kullanicilar/' + auth.uid).child('yonetici').val() === true || root.child('arizaKayit').child($id).child('uid').val() === auth.uid)",
+        "$n": {
+          ".validate": "$n.matches(/^[0-2]$/) && newData.isString() && newData.val().length < 400000 && newData.val().matches(/^data:image\\/jpeg;base64,/)"
         }
       }
     }
