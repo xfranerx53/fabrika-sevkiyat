@@ -137,6 +137,8 @@ try {
   const surum = await A.evaluate(() => { const s = document.querySelector('script[src*="teslim.js"]'); return s ? s.getAttribute("src") : "YOK"; });
   ok("Canlı sitede teslim.js yayında (" + surum + ")", /teslim\.js\?v=\d+/.test(surum));
   ok("Yönetici işleri ekranda görüyor", await isHazir(A, NO.j1));
+  /* v303: programın kendi karekod okuyucusu canlı adresten iniyor ve okuyor mu */
+  ok("Karekod okuyucusu iniyor ve okuyor (v303)", await A.evaluate(async () => { try { await QRT.zxYukle(); const q = isQrMat("ZZ-9"), n = q.getModuleCount(), m = 6, c = document.createElement("canvas"); c.width = c.height = (n + 8) * m; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#000"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * m, (r + 4) * m, m, m); return /is=ZZ-9/.test(await QRT.zxOku(x.getImageData(0, 0, c.width, c.height))); } catch (e) { return false; } }));
 
   // A1 depo + elden, KISMİ (100 → 40 kg) + foto
   await A.evaluate(n => { depoAc(window.isE.find(e => e.no === n)); return 1; }, NO.j1); await bekle(500);
