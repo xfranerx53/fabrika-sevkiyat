@@ -291,6 +291,9 @@ if (islem === "alt-adres") {
   for (let i = 0; i < 12; i++) { const t = await fetch("https://" + AD + "/").then(async x => x.status + " " + (await x.text()).slice(0, 40)).catch(e => "henüz yok"); if (/^200/.test(t)) { log("✅ Cevap veriyor:", t); break; } if (i === 11) log("⚠ Henüz cevap yok:", t); await new Promise(r => setTimeout(r, 10000)); }
 }
 
+/* ---------------- 🌐 program.magambalaj.com → programın kendisi (v301): "program-adres-bak" yalnız okur, "program-adres" açar ---------------- */
+if (islem === "program-adres" || islem === "program-adres-bak") { try { hata += await (await import("./program-adres.mjs")).default({ admin, env, log, yap: islem === "program-adres" }); } catch (e) { hata++; log("❌ Adres:", String(e.message).slice(0, 160)); } }
+
 /* ---------------- 🧪 Granül defteri: Excel aktarımı (veri ÖZEL depo mag-yonetim/aktar/'tan okunur, log'a sayıdan başka bir şey yazılmaz) ---------------- */
 if (islem === "granul-aktar") {
   const T = env("YONETIM_TOKEN"); if (!T || !env("SA")) { log("❌ YONETIM_TOKEN ya da Firebase anahtarı yok"); process.exit(1); }
