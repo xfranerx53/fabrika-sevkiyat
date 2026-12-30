@@ -1102,12 +1102,12 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 .pcR .btn{margin:0;padding:0 8px!important;min-height:40px;font-size:calc(14px*var(--k,1))!important;line-height:1.2}.pcR .badge{font-size:calc(13px*var(--k,1))!important}.pcM>div{margin-top:4px!important;gap:3px!important}.pcM span{font-size:calc(13px*var(--k,1))}
 /* sevkiyat, stok, dosyalar */
 .pcm #vApp .filter{padding:0;background:none;box-shadow:none;border:0;margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pcm #vApp .filter>label{display:none}.pcm #vApp .filter>*{margin:0!important}.pcm #vApp .filter select{width:auto;min-width:190px;flex:0 1 auto}
-.pcm #vSev>.filter{flex:1 1 420px}.pcm #vSev>#tabs{flex:1 1 440px;order:1}.pcm #vSev>#bSevMsj{order:2}.pcm #vSev>#tabs~*{order:3}.pcm #sKal>.filter{flex:1 1 700px}.pcm #vDos .filter{margin-bottom:10px!important}
+.pcm #vSev>.filter{flex:1 1 420px}.pcm #sKal>.filter{flex:1 1 700px}.pcm #vDos .filter{margin-bottom:10px!important}
 .pcm #sKal>.stK{flex:1 1 560px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pcm #sKal>#sVal:not(.hide){flex:0 1 330px}
 .pcm #vApp #iTabs{display:none}.pcm .tpBar>.btn{margin:0}.pcm.yanV #bYardim{display:none!important}
 .pcm #pUr>#fabBtn{flex:0 0 auto;display:flex!important;gap:10px!important;flex-wrap:wrap}.pcm #fabBtn .btn{width:auto;margin:0!important;padding:6px 18px!important;min-height:44px;font-size:16px!important}.pcm #fabBtn .btn small{font-size:12.5px;line-height:1.2}
 .pcm #pUr>div:empty,.pcm #iAna>div:empty,.pcm #vSev>div:empty,.pcm #sKal>div:empty,.pcm #pUr>#fabBtn:not(:has(>.btn:not(.hide):not([style*="none"]))){display:none!important}
-.pcm #pEt>#eTabs,.pcm #pEt>#eGor{flex:0 0 auto}
+.pcm #pEt>#eTabs,.pcm #pEt>#eGor{flex:0 0 auto}.pcm #pEt>#eTabs{order:-1}
 .pcm #vSev>#sum{flex:1 1 300px}.pcm #vSev>#tp_sev{flex:0 0 auto}.pcm #vSev>#tp_sev:has(.tpA){flex:1 1 100%}.pcm #sKal>div[style*="flex"]{flex:0 0 auto}.pcm #sKal>div[style*="flex"] .btn{width:auto;min-height:44px;padding:0 18px!important;font-size:16px!important}
 .pcm #vAdr .btn{width:auto}.pcm #vAdr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pcm #vAdr.hide{display:none}.pcm #vAdr>*{flex:1 1 100%;margin:0!important}.pcm #vAdr>.filter{flex:1 1 420px}.pcm #vAdr>div[style*="flex"],.pcm #vAdr>.btn,.pcm #vAdr>.grid{flex:0 0 auto}
 .pcm #aList>.item,.pcm #tList>.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:8px 14px}.pcm #aList>.item>*,.pcm #tList>.item>*{grid-column:1}.pcm #aList>.item>.acts:last-child,.pcm #tList>.item>.acts:last-child{grid-column:2;grid-row:1/span 9;display:flex;flex-wrap:nowrap;gap:6px;margin:0}.pcm #aList .acts .btn,.pcm #tList .acts .btn{flex:0 0 auto;width:auto;min-width:58px;padding:0 14px;margin:0}
