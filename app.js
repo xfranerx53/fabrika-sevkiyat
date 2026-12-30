@@ -1133,13 +1133,20 @@ function stokListele(){
   tedListele();sipListele();
 }
 /* v211: liste sırası (Excel listesindeki sıra) → ad; ekranda kategori kategori açılır-kapanır. Arama/filtre varken hepsi açık. */
-const kSirala=(a,b)=>(+a.sira||9999)-(+b.sira||9999)||(a.ad||"").localeCompare(b.ad||"","tr");
+/* v296 (sahip, 30.12.2026): «beyazı beyazın altına, siyahı siyahın altına» — mürekkep ve masterbatch markaya göre değil RENGE göre dizilir; aynı renkte markalar alt alta.
+   Sayım, stok listesi, sipariş ve dışa aktarma aynı sırayı kullanır; sonradan eklenen boya da adındaki renge göre yerini bulur. */
+const RENK=[["BEYAZ",/BEYAZ/],["SİYAH",/SİYAH/],["KIRMIZI",/KIRMIZI/],["BORDO",/BORDO/],["MAGENTA",/MAGENTA/],["TURUNCU / ORANJ",/TURUNCU|ORANJ|ORANGE/],["SARI",/SARI/],["YEŞİL",/YEŞİL/],["LACİVERT",/LACİVERT/],["MAVİ",/MAVİ/],["KAHVE",/KAHVE/],["BEJ",/BEJ/],["KREM",/KREM/],["FİLDİŞİ",/FİLDİŞİ/],["ALTIN YALDIZ / BAKIR",/YALDIZ|BAKIR/],["GÜMÜŞ YALDIZ",/GÜMÜŞ/],["VERNİK",/VERNİK/],["DİĞER",/./]];
+const RENK_ILK=[16,15,14]; /* «GÜMÜŞ YALDIZ», «ALTIN YALDIZ» başka renk adından önce tanınsın */
+function renkNo(k){if(!/mürekkep|masterbatch/i.test(k.kategori||""))return -1;const t=(k.ad||"").toLocaleUpperCase("tr");for(const i of RENK_ILK)if(RENK[i][1].test(t))return i;const n=RENK.findIndex(r=>r[1].test(t));return n<0?17:n}
+const renkBas=(k,o)=>{const n=renkNo(k);return n<0||o&&renkNo(o)===n&&(o.kategori||"")===(k.kategori||"")?"":`<div class="renkB">${RENK[n][0]}</div>`}; /* renk değişince küçük başlık */
+const kSiraNo=k=>{const n=renkNo(k);return n<0?+k.sira||9999:20000+(/mürekkep/i.test(k.kategori)?100:0)+n};
+const kSirala=(a,b)=>kSiraNo(a)-kSiraNo(b)||(a.ad||"").localeCompare(b.ad||"","tr");
 var kGrAcik=new Set();
 $("sGrs").onclick=e=>{const b=e.target.closest("[data-g]");if(!b||b.dataset.g===sGr)return;sGr=b.dataset.g;$("sc").value="";stokListele()};
 $("sGeri").onclick=()=>{modSec("uretim");window.scrollTo(0,0)};
 function kGrupHtml(L,hep){const G=new Map();L.forEach(k=>{const c=(k.kategori||"").trim()||"Kategorisiz";if(!G.has(c))G.set(c,[]);G.get(c).push(k)});
   return[...G.keys()].sort((a,b)=>a==="Kategorisiz"?1:b==="Kategorisiz"?-1:a.localeCompare(b,"tr")).map(c=>{const M=G.get(c),ac=hep||kGrAcik.has(c),nl=M.filter(k=>dur(k)==="lo").length,nn=M.filter(k=>dur(k)==="no").length,kl=M.some(k=>k.kalite);
-    return`<div class="kGr"><button type="button" class="kGrB" data-gr="${esc(c)}"><span>${ac?"▼":"▶"} <b>${esc(c.toLocaleUpperCase("tr"))}</b> (${M.length})${stokTam()&&M.some(k=>SBOLUM[sBolum(k)])?` <small class="mut">· ${[...new Set(M.map(k=>SBOLUM[sBolum(k)]).filter(Boolean))].join(" + ")} sayar</small>`:""}</span><span class="kGrS">${nl?`<i class="lo">${nl} azalan</i>`:""}${nn?`<i class="no">${nn} tükenen</i>`:""}</span></button>${ac?(kl?'<div class="kBas"><span>STOK ADI</span><span>KOD / KALİTE</span><span>EBAT</span><span>MEVCUT</span><span></span></div>':"")+M.map(kkart).join(""):""}</div>`}).join("")}
+    return`<div class="kGr"><button type="button" class="kGrB" data-gr="${esc(c)}"><span>${ac?"▼":"▶"} <b>${esc(c.toLocaleUpperCase("tr"))}</b> (${M.length})${stokTam()&&M.some(k=>SBOLUM[sBolum(k)])?` <small class="mut">· ${[...new Set(M.map(k=>SBOLUM[sBolum(k)]).filter(Boolean))].join(" + ")} sayar</small>`:""}</span><span class="kGrS">${nl?`<i class="lo">${nl} azalan</i>`:""}${nn?`<i class="no">${nn} tükenen</i>`:""}</span></button>${ac?(kl?'<div class="kBas"><span>STOK ADI</span><span>KOD / KALİTE</span><span>EBAT</span><span>MEVCUT</span><span></span></div>':"")+M.map((k,i)=>renkBas(k,M[i-1])+kkart(k)).join(""):""}</div>`}).join("")}
 function kkart(k){
   const d=dur(k),id=esc(k.id),n=norm(k),c={ok:["hazir-border","badge-hazir","YETERLİ"],lo:["sevk-border","badge-sevk","AZALIYOR"],no:["tamam-border","badge-no","TÜKENDİ"],bos:["","badge-bos","GİRİLMEDİ"]}[d];
   const canDel=isAdmin()||(k.ekleyenUid&&k.ekleyenUid===user.uid),open=kAcik.has(k.id),ph=stokFoto(k);

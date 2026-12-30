@@ -1034,3 +1034,5 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 .etF .izgK{border-color:#e2e8f0}.etF .etT,.etF .etN{margin:6px 3px 0;font-size:14px;overflow-wrap:anywhere}
 .etFb{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.etFb .btn{flex:1 1 118px;width:auto;margin:0;padding:11px 6px;font-size:15px}
 @media(min-width:901px){.etI{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* v296: mürekkep / masterbatch listesinde renk başlığı */
+.renkB{grid-column:1/-1;margin:12px 0 4px;padding:3px 2px;border-bottom:2px solid #cbd5e1;font-size:14px;font-weight:800;letter-spacing:.3px;color:#334155}
