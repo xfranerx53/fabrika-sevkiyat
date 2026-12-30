@@ -96,7 +96,7 @@ try {
     pg.hatalar = []; pg.on("pageerror", e => pg.hatalar.push(String(e.message).slice(0, 120)));
     pg.wsBayt = 0; pg.on("websocket", ws => ws.on("framereceived", f => { pg.wsBayt += Buffer.byteLength(f.payload || ""); }));
     pg.on("dialog", d => d.accept().catch(() => { }));
-    await pg.addInitScript(() => { new MutationObserver(() => { const b = document.querySelector("#dSor[open] [data-sor=evet]"); if (b) b.click(); const t = document.querySelector("#dTeslimOku[open]"); if (t) t.close(); /* v297: gerçek vardiya notu sınamayı durdurmasın; okundu yazılmaz */ }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] }); }); // v249: resimli soru (sor.js)
+    await pg.addInitScript(() => { new MutationObserver(() => { const b = !window.__sorEl && document.querySelector("#dSor[open] [data-sor=evet]"); if (b) b.click(); const t = document.querySelector("#dTeslimOku[open]"); if (t) t.close(); /* v297: gerçek vardiya notu sınamayı durdurmasın; okundu yazılmaz */ }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] }); }); // v249: resimli soru (sor.js)
     await pg.route(/workers\.dev|bildirim\.magambalaj\.com/, r => /\/(yardim|konum|vapid)$/.test(new URL(r.request().url()).pathname) ? r.continue() : r.abort()); // push sunucusu çağrılmaz (yardım/konum serbest)
     await pg.goto(SITE, { waitUntil: "domcontentloaded" });
     await pg.waitForFunction(() => window.firebase && firebase.apps && firebase.apps.length, null, { timeout: 30000 });
@@ -242,24 +242,6 @@ try {
   if (basBt) await C.evaluate(() => { const m = document.querySelector('#dMakSec[open] [data-ms="eks-kunghsing-eski"]') || document.querySelector("#dMakSec[open] [data-ms]"); if (m) m.click(); return 1; });
   const bs = await poll(async () => await get("isEmirleri/" + J.j3 + "/bas/ekstruder"), 8), mk = await get("isEmirleri/" + J.j3 + "/mak/ekstruder");
   ok("▶ Başladım → iş «çalışıyor» oldu, makine yazıldı", basBt && !!bs && bs.uid === UID.eks && !!mk, JSON.stringify([basBt, bs, mk]));
-  /* v298: malın tamamı «kısmi» yazılınca sorar; kısmi sevk kartından iptal edilir; arıza defteri (çözümü yönetici yazar) */
-  { await D.ref("isEmirleri/" + J.j7).set(IS(NO.j7, "depo")); await isHazir(A, NO.j7);
-    await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); tAks("kismi", isE.find(e => e.no === n)); return 1; }, NO.j7); await bekle(500);
-    await A.fill('#dKismi [data-f="kg"]', "98"); await A.fill('#dKismi [data-f="paket"]', "5"); await A.click("#dKismi [data-ok]");
-    const s1 = await A.waitForSelector('#dSor[open] [data-sor="yan"]', { timeout: 6000 }).then(() => true, () => false); if (s1) await A.click('#dSor [data-sor="yan"]');
-    const k1 = await poll(async () => { const t = await get("isEmirleri/" + J.j7 + "/teslimK"); return !!(t && t[0] && t[0].kg === 98); }, 10);
-    ok("Kısmi sevk: tamamı yazılınca soruyor, sonra yazıldı", s1 && k1 === true, JSON.stringify([s1, k1]));
-    await bekle(800); await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); tAks("ksiptal", isE.find(e => e.no === n)); return 1; }, NO.j7);
-    const s2 = await A.waitForSelector("#dKsIp [data-ksi]", { timeout: 6000 }).then(() => true, () => false); if (s2) await A.click("#dKsIp [data-ksi]");
-    const k2 = await poll(async () => (await get("isEmirleri/" + J.j7 + "/teslimK")) === null && !(await urunBul()).some(([, r]) => r.kg === 98), 10);
-    ok("↩ Kısmi sevk iptal edildi: sevkiyattan kalktı, miktar işe döndü", s2 && k2 === true, JSON.stringify([s2, k2]));
-    const ak = "zz-a-" + RUN, a1 = await C.evaluate(([k, u]) => { const T = firebase.database.ServerValue.TIMESTAMP; return firebase.database().ref("arizaKayit/" + k).set({ t: "mak", mk: "eks-f2-ldpe", mad: "ZZ SINAMA", as: "ekstruder", m: "ZZ sinama rezistans", durdu: false, uid: u, k: "x", z: T, durum: "giderildi", gz: T, gk: "x" }).then(() => "YAZILDI", () => "RED"); }, [ak, UID.eks]);
-    await A.evaluate(k => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); ADF.duz(k); return 1; }, ak);
-    const s3 = await A.waitForSelector("#dArzC[open] #adN", { timeout: 6000 }).then(() => true, () => false); if (s3) { await A.click("#adY button"); await A.fill("#adN", "sinama cozumu"); await A.click('#dArzC [data-adu="ok"]'); }
-    const a2 = await poll(async () => { const x = await get("arizaKayit/" + ak); return x && x.coz === "sinama cozumu" && !!x.yap; }, 10);
-    const a3 = await C.evaluate(async () => { await ADF.oku(1); return ADF.benzerleri({ t: "mak", mk: "eks-f2-ldpe", m: "rezistans", n: 9 }).some(x => x.coz === "sinama cozumu"); }).catch(() => false);
-    ok("🔧 Arıza defteri: kayıt, çözüm ve «daha önce böyle çözülmüş» çalışıyor", a1 === "YAZILDI" && s3 && a2 === true && a3, JSON.stringify([a1, s3, a2, a3]));
-    await D.ref("arizaKayit/" + ak).remove(); await A.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); return 1; }); }
   /* v271: ↩ geri al (başla → geri al → yeniden başla → bitti → geri al) */
   /* v286: geliş saati kalıcı yazılıyor mu (canlı kural), yönetici «Kim ne zaman başladı»yı açabiliyor mu */
   { const gl = await poll(async () => { const g = (await D.ref("vardiya/gelis").orderByKey().limitToLast(3).once("value")).val() || {}, z = await get("vardiya/geldi/" + UID.eks + "/z"), x = Object.values(g).map(d => d[UID.eks]).find(Boolean); return x && x.z === z ? x : null; }, 20); ok("Geliş saati kalıcı yazıldı (canlı kural)", !!gl, JSON.stringify(gl)); }
@@ -278,6 +260,24 @@ try {
   const g2 = as1 ? await ga() : false, as2 = await poll(async () => (await get("isEmirleri/" + J.j3 + "/asama")) === as0, 8);
   ok("↩ Geri al: «Bitti» geri alındı, iş yine operatörde (canlı kural)", !!as1 && g2 && as2 === true, JSON.stringify([as0, as1, g2, as2]));
   ok("Geri alınan iş «çalışıyor» görünüyor", await C.evaluate(id => !!calisiyorMu(isE.find(e => e.id === id)), J.j3));
+  /* v298: malın tamamı «kısmi» yazılınca sorar; kısmi sevk kartından iptal edilir; arıza defteri (çözümü yönetici yazar) */
+  { await D.ref("isEmirleri/" + J.j7).set(IS(NO.j7, "depo")); await isHazir(A, NO.j7);
+    await A.evaluate(n => { window.__sorEl = 1; document.querySelectorAll("dialog[open]").forEach(d => d.close()); tAks("kismi", isE.find(e => e.no === n)); return 1; }, NO.j7); await bekle(500);
+    await A.fill('#dKismi [data-f="kg"]', "98"); await A.fill('#dKismi [data-f="paket"]', "5"); await A.click("#dKismi [data-ok]");
+    const s1 = await A.waitForSelector('#dSor[open] [data-sor="yan"]', { timeout: 6000 }).then(() => true, () => false); if (s1) await A.click('#dSor [data-sor="yan"]');
+    const k1 = await poll(async () => { const t = await get("isEmirleri/" + J.j7 + "/teslimK"); return !!(t && t[0] && t[0].kg === 98); }, 10);
+    ok("Kısmi sevk: tamamı yazılınca soruyor, sonra yazıldı", s1 && k1 === true, JSON.stringify([s1, k1]));
+    await bekle(800); await A.evaluate(n => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); tAks("ksiptal", isE.find(e => e.no === n)); return 1; }, NO.j7);
+    const s2 = await A.waitForSelector("#dKsIp [data-ksi]", { timeout: 6000 }).then(() => true, () => false); if (s2) await A.click("#dKsIp [data-ksi]");
+    const k2 = await poll(async () => (await get("isEmirleri/" + J.j7 + "/teslimK")) === null && !(await urunBul()).some(([, r]) => r.kg === 98), 10);
+    ok("↩ Kısmi sevk iptal edildi: sevkiyattan kalktı, miktar işe döndü", s2 && k2 === true, JSON.stringify([s2, k2]));
+    const ak = "zz-a-" + RUN, a1 = await C.evaluate(([k, u]) => { const T = firebase.database.ServerValue.TIMESTAMP; return firebase.database().ref("arizaKayit/" + k).set({ t: "mak", mk: "eks-f2-ldpe", mad: "ZZ SINAMA", as: "ekstruder", m: "ZZ sinama rezistans", durdu: false, uid: u, k: "x", z: T, durum: "giderildi", gz: T, gk: "x" }).then(() => "YAZILDI", () => "RED"); }, [ak, UID.eks]);
+    await A.evaluate(k => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); ADF.duz(k); return 1; }, ak);
+    const s3 = await A.waitForSelector("#dArzC[open] #adN", { timeout: 6000 }).then(() => true, () => false); if (s3) { await A.click("#adY button"); await A.fill("#adN", "sinama cozumu"); await A.click('#dArzC [data-adu="ok"]'); }
+    const a2 = await poll(async () => { const x = await get("arizaKayit/" + ak); return x && x.coz === "sinama cozumu" && !!x.yap; }, 10);
+    const a3 = await C.evaluate(async () => { await ADF.oku(1); return ADF.benzerleri({ t: "mak", mk: "eks-f2-ldpe", m: "rezistans", n: 9 }).some(x => x.coz === "sinama cozumu"); }).catch(() => false);
+    ok("🔧 Arıza defteri: kayıt, çözüm ve «daha önce böyle çözülmüş» çalışıyor", a1 === "YAZILDI" && s3 && a2 === true && a3, JSON.stringify([a1, s3, a2, a3]));
+    await D.ref("arizaKayit/" + ak).remove(); await A.evaluate(() => { window.__sorEl = 0; document.querySelectorAll("dialog[open]").forEach(d => d.close()); return 1; }); }
   /* v238: ❓ yardım asistanı yöneticiye «yetkiniz yok» demez, operatöre fiyat/silme yetkisi varmış gibi anlatmaz */
   const yrd = pg => pg.evaluate(async () => { try { const t = await firebase.auth().currentUser.getIdToken(), r = await sunucuIste("/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "yanlış girilen ürünü geri alma", dil: "tr", bolum: "", ekran: "", gecmis: [] }) }); return await r.json(); } catch (e) { return { hata: String(e.message || e) }; } });
   const y1 = await yrd(A); if (y1 && y1.hata) console.log("⚠ yardım asistanı cevap vermedi: " + y1.hata);
