@@ -11,7 +11,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 
 ## Yayın akışı (kullanıcı hiçbir şey yapmaz)
 - Kod değiştiyse: `node kontrol.js --artir` → `PROJE-NOTLARI.md`'de «**GÜNCEL SÜRÜM: vNNN**» satırını güncelle + günlüğe bir satır ekle → `node kontrol.js` («SONUÇ: Sorun yok» olmalı) → commit + `git push origin main`.
-- Push'tan sonra «Siteyi yayınla» iş akışı Firebase Hosting'e (sevkiyat-fc22b.web.app) ve GitHub Pages'e (xfranerx53.github.io/fabrika-sevkiyat) kendisi yayınlar. `gh run list -L 3` ile kontrol et.
+- Push'tan sonra «Siteyi yayınla» iş akışı Firebase Hosting'e (**magambalaj.web.app** = herkese verilen adres; sevkiyat-fc22b.web.app = eski kurulumlar) ve GitHub Pages'e (xfranerx53.github.io/fabrika-sevkiyat) kendisi yayınlar. `gh run list -L 3` ile kontrol et.
 - **rules.json** değiştiyse PUSH'TAN SONRA kuralları yayınla:
   `gh api -X POST repos/xfranerx53/fabrika-sevkiyat/actions/workflows/yonetim.yml/dispatches -f ref=main -f "inputs[islem]=kural-yayinla"`
   (Push'tan ÖNCE tetiklersen eski kurallar yayınlanır.) Diğer işler: `teshis`, `cari-aktar`, `mikro-maliyet` (.github/yonetim.mjs).
@@ -28,7 +28,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (30.12.2026, v300)
+## Şu anki durum (30.12.2026, v301)
 - **SADE EKRAN DENENDİ, OLMADI (sahip, 28.12.2026):** v271'deki tek işlik operatör ekranını sahip «bu olmadı, tamamen herkesten kaldır» dedi, v274'te kaldırıldı. YENİDEN YAPMA; operatör ekranı v270'teki hâlidir. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` (geri.js) ile geri alınabilir olmalı.
 - **📘 KILAVUZ HER DEĞİŞİKLİKTE GÜNCELLENİR (sahibin KALICI isteği, 29.12.2026: «her eklemede burası da güncellensin»):** ekranda bir şey eklenir, değişir ya da kalkarsa AYNI sürümde `kilavuz.js` (📖 Nasıl? › 📘 Kılavuz: bölüm bölüm neyi, nasıl, NEDEN; yalnız ilgili görevlerin konusu) VE `yardim-kilavuz.txt` (❓ asistan) güncellenir. Yayından önce `kilavuz.js`'teki `gozden` yeni sürüme, `tarih` bugüne çekilir; `kontrol.js` sürüm tutmazsa ya da kılavuzda «…» içinde yazan düğme programda yoksa yayını durdurur. Yalnız görünmeyen bir düzeltme yaptıysan da bakıp `gozden`i çek. Düğme adı olmayan alıntıyı “…” ile yaz. Kişi/müşteri adı yazma.
 - **v288 (29.12.2026):** satış tutarı raporda `isFiyat`'tan (kg ya da koli fiyatı × teslim); pencereler iş listesine (`isE`) güveniyorsa önce `isYukle()` + yüklenmeyi bekle (menüden açılınca boş liste yanlış bilgi yazdırır; sınama `yerel/ayni.mjs`). «Vardiyaya geldim» hatırlatması sunucuda `gelZaman` (kapatma `vardiya/ayar/gelHat`), resmî tatilde gitmez.

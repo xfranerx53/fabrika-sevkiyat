@@ -18,7 +18,7 @@ jobs:
     env:
       SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       DB_URL: https://sevkiyat-fc22b-default-rtdb.firebaseio.com
-      SITE: https://sevkiyat-fc22b.web.app/
+      SITE: https://magambalaj.web.app/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

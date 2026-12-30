@@ -1,6 +1,7 @@
 /* hatakayit.js — Uygulamada çıkan hataları ve kullanıcıya gösterilen hata mesajlarını sessizce kaydeder (v131).
    Telefonda biriktirir (localStorage, en çok 40), giriş yapılmışsa 20 sn'de bir Firebase `hata/` altına gönderir.
    Amaç: kullanıcı anlatmadan Claude'un hatayı görüp çözebilmesi. Yalnız yönetici okur (rules.json). Şifre/fotoğraf yazılmaz. */
+try{window.ILKURL=location.search+location.hash}catch(e){} /* v301: adresin ilk hâli (kur.js eskiAdres; app.js sonra temizliyor) */
 (function(){
   var K="fab_hata",V=((document.currentScript&&document.currentScript.src||"").match(/v=(\d+)/)||[])[1]||"";
   function oku(){try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}}

@@ -91,6 +91,7 @@ $Port = 9187
 $Surum = 1
 $Izinli = @(
   'https://sevkiyat-fc22b.web.app',
+  'https://magambalaj.web.app',
   'https://sevkiyat-fc22b.firebaseapp.com',
   'https://xfranerx53.github.io',
   'http://localhost:8765',

@@ -1,7 +1,7 @@
 {
-  "name": "Fabrika Stok & Sevkiyat - MAG AMBALAJ",
-  "short_name": "Fabrika",
-  "description": "MAG AMBALAJ fabrika stok, sipariş ve sevkiyat takibi",
+  "name": "MAG AMBALAJ",
+  "short_name": "MAG AMBALAJ",
+  "description": "MAG AMBALAJ iş takibi",
   "lang": "tr",
   "id": "./",
   "start_url": "./",

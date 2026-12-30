@@ -137,7 +137,7 @@
       if(k==="vardiya/geldi"){ek("«Vardiyaya geldim» dedi");return}if(n==="vardiyaTeslim"){ek(sil(x)?"Vardiya notunu sildi":"Vardiya notu yazdı",v&&v.isNo);return}
       if(k==="vardiya/plan"||n==="vardiya"){ek("Vardiya düzenledi",B("kullanicilar/"+q[2]));return}if(n==="isPlan"){ek("İş planında makineye kişi seçti");return}
       if(n==="arizaKayit"){if(!g.D.some(function(y){return/^(uretimOlay|mesajKutu)\//.test(y.p)}))ek(sil(x)?"Arıza kaydını sildi":"Arızanın çözümünü yazdı",v&&v.mad);return}if(n==="uretimOlay"){ek(!a&&yeni(x)?(v&&v.tur==="urun"?"Üründe sorun bildirdi":"Arıza bildirdi"):"Arıza / sorun kaydını güncelledi");return}
-      if(n==="mesajKutu"){ek("Mesaj yazdı");return}if(/^etiket(Sablon|Gizli|Gecmis)$/.test(n)||k==="ayarlar/etiket"){yan("Etiket şablonu kaydetti");return}
+      if(n==="mesajKutu"){ek(sil(x)?"Mesaj sildi":"Mesaj yazdı");return}if(/^etiket(Sablon|Gizli|Gecmis)$/.test(n)||k==="ayarlar/etiket"){yan("Etiket şablonu kaydetti");return}
       if(n==="yoneticiListe"||n==="sevkSorumlulari"){yan("Kişi listesi güncellendi");return}if(n==="yonKarar"||n==="yonBak"){yan("«Sizden beklenenler»i cevapladı");return}
       if(n==="maliyet"){ek("Maliyet bilgisi yazdı");return}if(n==="fiyatlar"){ek("Fiyat yazdı");return}
       if(n==="ayarlar"||n==="okumaAyar"){ek("Ayar değiştirdi");return}

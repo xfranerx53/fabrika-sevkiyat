@@ -3,7 +3,7 @@
    Müşteriye gitmeyen bilgiler: formül, kalsit/granür, mikron, korona, fiyat, iç notlar. Yalnız ürün türü, malzeme, ölçü, işin adı ve iş no gider.
    İLERİDE: gelen fişten iş emri açma (window.SIPFIS.coz ile okunur); sahibi isteyince yapılacak. */
 (function(){
-  const $=i=>document.getElementById(i),E=s=>esc(s==null?"":s),ADRES="https://sevkiyat-fc22b.web.app/siparis-fisi.html",kat=s=>String(s||"").toLocaleUpperCase("tr").replace(/\s+/g," ").trim();
+  const $=i=>document.getElementById(i),E=s=>esc(s==null?"":s),ADRES="https://magambalaj.web.app/siparis-fisi.html",kat=s=>String(s||"").toLocaleUpperCase("tr").replace(/\s+/g," ").trim();
   let D=null,L=[],SEC=new Set(),kodYuk=null;
   const fisJs=()=>window.SIPFIS?Promise.resolve():kodYuk||(kodYuk=new Promise((ok,no)=>{const s=document.createElement("script");s.src="siparis-fisi.js";s.onload=ok;s.onerror=()=>{kodYuk=null;no(new Error("Bağlantı hazırlanamadı, internetinizi kontrol edin."))};document.head.appendChild(s)}));
   /* stok adından tür: «KA.HDPE BASKILI ATLET POŞET» → atlet */

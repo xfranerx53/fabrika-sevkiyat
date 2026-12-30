@@ -1,5 +1,5 @@
 /* =====================================================================================
-   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v288
+   MAG AMBALAJ — TELEFON BİLDİRİM SUNUCUSU (Cloudflare Worker, ücretsiz plan)  · v301
    -------------------------------------------------------------------------------------
    Ne yapar: Uygulama KAPALIYKEN de telefona bildirim gönderir (standart Web Push; Firebase
    Blaze / FCM gerekmez). Bu dosyanın TAMAMI Cloudflare > Worker > «Edit code» ekranına yapıştırılır.
@@ -37,7 +37,7 @@
    ===================================================================================== */
 const PROJE = "sevkiyat-fc22b";
 const DB_URL = "https://sevkiyat-fc22b-default-rtdb.firebaseio.com";
-const IZINLI_SITELER = ["https://sevkiyat-fc22b.web.app", "https://sevkiyat-fc22b.firebaseapp.com", "https://xfranerx53.github.io"];
+const IZINLI_SITELER = ["https://sevkiyat-fc22b.web.app", "https://magambalaj.web.app","https://sevkiyat-fc22b.firebaseapp.com", "https://xfranerx53.github.io"];
 const VAPID_SUB = "mailto:xfranerxx@gmail.com";
 const ASAMALAR = ["etiket", "ekstruder", "baski", "kesim", "depo"];
 /* v191: ana yönetici (ÖMER BOSTAN @mag) — şifresi sıfırlanamaz, hesabı silinemez. rules.json ve app.js ANA_UID ile AYNI. */

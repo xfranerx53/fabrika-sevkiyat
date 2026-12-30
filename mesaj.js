@@ -156,11 +156,28 @@
     if(!T.length){B.innerHTML='<p class="mut">Henüz mesaj yok.</p>';return}
     B.innerHTML=T.map(function(t){var i=t.ilk,s=t.son,ur=i.tur==="urun",ar=i.tur==="ariza"||ur,acik=ar&&i.durum==="acik";
       var kim=i.ku===me()?"Siz → "+(i.al&&i.al.genel?"Herkes":i.al&&i.al.yon?"Yönetim":Object.keys(i.al||{}).map(function(u){return e(kisiAd(u))}).join(", ")):e(i.k||"?");
-      return'<button type="button" data-kon="'+e(t.ust)+'" style="display:block;width:100%;text-align:left;cursor:pointer;border:1.5px solid '+(acik?'#fecaca':ar?'#bbf7d0':'#ddd6fe')+';border-left:5px solid '+(acik?'#dc2626':ar?'#16a34a':'#7c3aed')+';border-radius:10px;padding:9px 10px;margin-bottom:8px;background:'+(acik?'#fef2f2':ar?'#f0fdf4':'#faf5ff')+';font:inherit;color:#0f172a">'+
+      return'<div class="msR"><button type="button" data-kon="'+e(t.ust)+'" style="display:block;flex:1;min-width:0;text-align:left;cursor:pointer;border:1.5px solid '+(acik?'#fecaca':ar?'#bbf7d0':'#ddd6fe')+';border-left:5px solid '+(acik?'#dc2626':ar?'#16a34a':'#7c3aed')+';border-radius:10px;padding:9px 10px;margin:0;background:'+(acik?'#fef2f2':ar?'#f0fdf4':'#faf5ff')+';font:inherit;color:#0f172a">'+
         '<div style="display:flex;justify-content:space-between;gap:6px"><b>'+(ur?(acik?"⚠️ ÜRÜNDE SORUN · ":"✅ Çözüldü · "):ar?(acik?"🔧 AÇIK ARIZA · ":"✅ Giderildi · "):"")+e(ar&&!ur?i.mad||i.b:i.b)+'</b><small style="color:#667085;white-space:nowrap">'+e(zf(s.z))+'</small></div>'+
         '<div style="font-size:13px;color:#475569;margin-top:2px">'+kim+(t.l.length>1?' · 💬 '+(t.l.length-1)+' cevap':'')+'</div>'+
-        '<div style="font-size:14px;margin-top:3px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(s.key!==i.key?e(s.k||"")+": ":"")+e(s.m||s.b)+'</div></button>'}).join("");
+        '<div style="font-size:14px;margin-top:3px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(s.key!==i.key?e(s.k||"")+": ":"")+e(s.m||s.b)+'</div></button>'+(acik?'':'<button type="button" class="msS" data-ksil="'+e(t.ust)+'" aria-label="Sil" title="Sil">🗑️</button>')+'</div>'}).join("")
+      +(silinir(T).length>1?'<button type="button" class="btn b6 sm" id="msjTum" style="width:100%;margin:4px 0 0">🗑️ Hepsini sil ('+silinir(T).length+')</button>':'');
+    B.querySelectorAll("[data-ksil]").forEach(function(b){b.onclick=function(){sil(b.dataset.ksil)}});if(el("msjTum"))el("msjTum").onclick=tumSil;
     B.querySelectorAll("[data-kon]").forEach(function(b){b.onclick=function(){konusma(b.dataset.kon)}})}
+  /* v301 (sahip, 30.12.2026: «mesajlar silinebilir olsun»): herkes KENDİ kutusundaki kopyayı siler; yönetici isterse herkesin kutusundan siler. Açık arıza / ürün sorunu silinmez (önce kapatılır).
+     Arıza defteri (arizaKayit), duruş süresi (uretimOlay) ve ürün sorunu (urunSorun) ayrı yerde durur, bundan etkilenmez. */
+  function silinir(T){return T.filter(function(t){return t.ilk.durum!=="acik"})}
+  function konuL(ust){return liste().filter(function(x){return(x.ust||x.key)===ust})}
+  async function sil(ust){var L=konuL(ust),i=L.find(function(x){return x.key===ust})||L[0];if(!i)return;
+    if(L.some(function(x){return x.durum==="acik"})){toast("Açık arıza silinemez, önce kapatın.");return}
+    var kayit=i.tur==="ariza"||i.tur==="urun",y=adm(),c=await sor({v:'<span style="font-size:46px">🗑️</span>',b:"Bu mesaj silinsin mi?",a:(i.tur==="ariza"?i.mad||i.b:i.b)+(L.length>1?" · "+(L.length-1)+" cevabıyla":""),u:["Silinen mesaj geri gelmez."].concat(kayit?["Arıza kaydı Dosyalar › «Arıza ve sorun kayıtları»nda kalır."]:[]).concat(y?[]:["Karşı tarafta durur."]),y:y?"🗑️ Herkesten sil":"",e:y?"Yalnız benden sil":"Sil",h:"Vazgeç",kr:1});
+    if(!c)return;
+    try{var U=[me()];if(c==="yan"){var V=K;if(!Object.keys(V).length)V=(await db.ref("kullanicilar").once("value")).val()||{};U=Object.keys(V).concat(U)}
+      var up={};U.forEach(function(u){L.forEach(function(x){up["mesajKutu/"+u+"/"+x.key]=null})});await yazG(db.ref().update(up));
+      var o=el("dMsjOku");if(o&&o.open&&o.dataset.ust===ust)o.close();toast(c==="yan"?"✓ Herkesten silindi":"✓ Silindi")}
+    catch(er){toast("⚠️ Silinemedi: "+hata(er))}}
+  async function tumSil(){var T=silinir(konular());if(!T.length)return;
+    if(!await sor({v:'<span style="font-size:46px">🗑️</span>',b:T.length+" konuşmanın hepsi silinsin mi?",u:["Silinen mesajlar geri gelmez.","Yalnız sizin kutunuzdan silinir, karşı tarafta durur.","Açık arızalar silinmez."],e:"Hepsini sil",h:"Vazgeç",kr:1}))return;
+    try{var up={};T.forEach(function(t){konuL(t.ust).forEach(function(x){up["mesajKutu/"+me()+"/"+x.key]=null})});await yazG(db.ref().update(up));toast("✓ "+T.length+" konuşma silindi")}catch(er){toast("⚠️ Silinemedi: "+hata(er))}}
   async function okunduHtml(i){if(!adm()||i.ku!==me()||i.tur==="ariza")return"";
     var al=i.al&&i.al.genel?kisiler():Object.keys(i.al||{}).filter(function(u){return u!=="yon"&&u!=="genel"});if(!al.length)return"";
     var OK={};await Promise.all(al.map(function(u){return db.ref("bildirimOku/"+u+"/son").once("value").then(function(s){OK[u]=+s.val()||0},function(){OK[u]=-1})}));
@@ -174,7 +191,7 @@
     var i=L[0],ar=i.tur==="ariza",acik=ar&&i.durum==="acik",mk=ar&&MAK.find(function(x){return x.id===i.mk});
     var ur=i.tur==="urun",urA=ur&&i.durum==="acik";
     var bas=ur?(urA?"⚠️ ÜRÜNDE SORUN":"✅ Sorun çözüldü"):ar?(acik?"🔧 AÇIK ARIZA":"✅ Arıza giderildi"):"✉️ "+e(i.b),renk=ar||ur?(acik||urA?"#dc2626":"#16a34a"):"#7c3aed";
-    var h='<div style="padding:12px 16px;background:'+renk+';color:#fff;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+bas+'</b><button type="button" id="kKap" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">✕</button></div><div style="padding:12px 16px;max-height:72vh;overflow:auto">';
+    var h='<div style="padding:12px 16px;background:'+renk+';color:#fff;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">'+bas+'</b><span style="display:flex;gap:14px;flex:none">'+(acik||urA?'':'<button type="button" id="kSil" aria-label="Sil" title="Sil" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:0;width:auto">🗑️</button>')+'<button type="button" id="kKap" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer;width:auto">✕</button></span></div><div style="padding:12px 16px;max-height:72vh;overflow:auto">';
     if(ar)h+='<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">'+(mk?'<img src="makine/'+mk.id+'.jpg" alt="" style="width:110px;height:80px;object-fit:contain;background:#f8fafc;border-radius:8px;flex:none">':'')+'<div><b style="font-size:17px">'+e(i.mad||"Makine")+'</b><br>'+(i.durdu?'<span style="color:#b91c1c;font-weight:800">🛑 Makine durdu</span>':'<span style="color:#b45309;font-weight:800">⚠️ Çalışıyor, sorunlu</span>')+'<br><small style="color:#667085">'+(acik?'Açık: '+sure((Date.now()-(+i.z||0))/6e4):'Duruş: '+sure(((+i.gz||0)-(+i.z||0))/6e4)+(i.gk?' · gideren: '+e(i.gk):''))+'</small></div></div>';
     h+=L.map(function(x){var ben=x.ku===me();return'<div style="margin:6px 0;display:flex;'+(ben?'justify-content:flex-end':'')+'"><div style="max-width:88%;padding:8px 10px;border-radius:12px;background:'+(ben?'#ede9fe':'#f1f5f9')+'"><div style="font-size:12px;color:#667085">'+(ben?"Siz":e(x.k||"?"))+' · '+e(zf(x.z))+'</div><div style="white-space:pre-wrap;font-size:15px">'+e(x.m||x.b)+'</div></div></div>'}).join("");
     if(ur&&i.sk)h+='<button type="button" class="btn '+(urA?"b3":"b6")+'" id="kUs" style="width:100%;margin:6px 0;font-size:16px">📷 Fotoğrafa bak'+(urA?" · ✅ Çözüldü":"")+'</button>';
@@ -184,7 +201,7 @@
     if(acik&&(adm()||i.ku===me()))h+='<button type="button" class="btn b3" id="kGid" style="width:100%;margin:6px 0;font-size:16px">✅ Arıza giderildi</button>';
     h+='<div style="display:flex;gap:6px;margin-top:8px"><textarea id="kCv" rows="2" maxlength="600" placeholder="Cevap yazın…" style="flex:1"></textarea><button type="button" class="btn b2" id="kCvOk" style="width:auto;margin:0">↩️ Gönder</button></div><div class="err" id="kMsjE"></div></div>';
     d.innerHTML=h;d.dataset.ust=ust;el("kCv").value=tx;
-    d.querySelector("#kKap").onclick=function(){d.close()};
+    d.querySelector("#kKap").onclick=function(){d.close()};if(d.querySelector("#kSil"))d.querySelector("#kSil").onclick=function(){sil(ust)};
     if(lnk)d.querySelector("#kGit").onclick=function(){d.close();var x=el("dMsjK");if(x&&x.open)x.close();if(window.bilGit)bilGit({git:i.git,r:i.r,_ac:1})};
     var ub=d.querySelector("#kUs");if(ub)ub.onclick=function(){d.close();if(window.US)US.goster(i.sk)};
     var gb=d.querySelector("#kGid");if(gb)gb.onclick=function(){gider(i,gb)};

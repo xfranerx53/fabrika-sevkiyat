@@ -13,3 +13,10 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: sevkiyat-fc22b
           channelId: live
+      # v301: aynı dosyalar ikinci adrese de (magambalaj.web.app) — çalışanlara ve müşterilere gönderilen adres
+      - run: node -e 'const f=require("fs"),j=JSON.parse(f.readFileSync("firebase.json","utf8"));j.hosting.site="magambalaj";f.writeFileSync("firebase.json",JSON.stringify(j,null,2))'
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: sevkiyat-fc22b
+          channelId: live

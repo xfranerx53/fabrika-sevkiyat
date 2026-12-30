@@ -12,7 +12,7 @@
     const S=Object.values(D.S).filter(Boolean),m=S.filter(k=>k.min&&typeof k.min==="object"&&Object.values(k.min).some(n=>+n>0)).length;
     if(S.length&&!m)L.push({g:"krt",ik:"📦",a:"Stokta kritik seviye girilmemiş",b:"Girilmezse malzeme azalınca program haber veremez"});
     if(D.B===null)L.push({g:"bak",ik:"🛠",a:"Makinelerin bakım listesi yok",b:"Hazır listeyi tek dokunuşla ekleyin; zamanı gelince operatöre çıkar"});
-    if(D.T){const t=U.filter(u=>!D.T.has(u));if(t.length)L.push({g:"tel",ik:"📵",a:t.length+" kişinin telefonunda bildirim kapalı",b:ad(t)+" · kendi telefonunda «🔔 Aç»a basmalı"})}
+    if(D.T){const t=U.filter(u=>!D.T.has(u));if(t.length)L.push({g:"tel",ik:"📵",a:t.length+" kişinin telefonunda bildirim kapalı",b:ad(t)+" · programı açınca bildirimi açmadan devam edemez"})}
     if(D.O){const sn=u=>Math.max(0,...Object.values(D.O[u]||{}).map(x=>x&&+x.son||0)),y=U.filter(u=>Date.now()-sn(u)>5*864e5);if(y.length)L.push({g:"tel",ik:"📱",a:y.length+" kişi 5 gündür programı açmadı",b:ad(y)})}
     return L}
   function html(){const L=liste();return L.length?'<div class="pnK" data-r="tu"><div class="pnT"><span>⚙️ Ayarlanması gerekenler</span><b class="pnN">'+L.length+'</b></div>'+L.map(x=>'<button type="button" class="ekS" data-ek="'+x.g+'"><i>'+x.ik+'</i><span><b>'+E(x.a)+'</b><small>'+E(x.b)+'</small></span><em>›</em></button>').join("")+'</div>':""}

@@ -219,7 +219,7 @@ auth.onAuthStateChanged(u=>{
   if(recRef){recRef.off();recRef=null} if(uRef){uRef.off();uRef=null} if(window.sRef){sRef.off();sRef=null} if(window.tRef){tRef.off();tRef=null} if(window.oRef){oRef.off();oRef=null} if(window.aRef){aRef.off();aRef=null} if(window.dRef){dRef.off();dRef=null} if(window.dPdfRef){dPdfRef.off();window.dPdfRef=null} dosya=[]; if(window.fRef){fRef.off();fRef=null} isKapat();isE=[];qrDurdur(); /* v240: aynı cihazda kişi değişince eski kişinin dinlemeleri (fiyat, işler) kalmasın */ fyat={sevk:{},stok:{},siparis:{}};
   started=false;menuOk=false;urunler=[];rec=null;user=u;
   if(!u&&KISI){kisiBasla();return}
-  if(!u){ekHazir=false;ekSay=0;musEkran();show("vLogin");return}
+  if(!u){if(window.eskiAdres&&eskiAdres())return;ekHazir=false;ekSay=0;musEkran();show("vLogin");return}
   if(window.otrBaslat)otrBaslat(u); /* v174: cihaz oturum kaydı (oturum.js) */
   recRef=db.ref("kullanicilar/"+u.uid);
   recRef.on("value",s=>{
@@ -2287,7 +2287,7 @@ const isEkler=id=>(isAdmin()?["isHareket/"+id,"etiketGecmis/"+id]:[]).concat(isl
 function isKapat(){fiyKapat();if(iRef){iRef.off();iRef=null}iAktRef.forEach(r=>r.off());iAktRef=[];iAkt={}}
 /* Son iLimit kayıt + üretimdeki (bitmemiş) TÜM iş emirleri birleştirilir: eski ama hâlâ üretimde olan iş listeden kaybolmaz */
 function isBirles(){const m={};Object.keys(iAkt).forEach(s=>Object.assign(m,iAkt[s]));Object.assign(m,iSon);
-  isE=Object.keys(m).map(k=>Object.assign({id:k},fiyEk(k,m[k]))).sort((a,b)=>(b.eklenmeTarihi||0)-(a.eklenmeTarihi||0));isListele();izTaze();if(window.PLN)PLN.tazele()}
+  isE=Object.keys(m).map(k=>Object.assign({id:k},fiyEk(k,m[k]))).sort((a,b)=>(b.eklenmeTarihi||0)-(a.eklenmeTarihi||0));if(!iEdit&&$("iDlg").open&&!$("iNo").value)$("iNo").value=iNext(); /* v301: liste inmeden açılan formda numara boş kalmasın */isListele();izTaze();if(window.PLN)PLN.tazele()}
 function isYukle(){isKapat();fiyYukle();iRef=db.ref("isEmirleri").orderByChild("eklenmeTarihi").limitToLast(iLimit);
   iRef.on("value",s=>{iSon=s.val()||{};isBirles()},
   e=>toast("İş emirleri okunamadı: "+errText(e)+" (Firebase kurallarını güncellediniz mi?)"));
@@ -2452,15 +2452,15 @@ function isKisa(e){
 const digerHtml=h=>/<button/.test(h)?`<details class="dgr"><summary>⋯ Diğer işlemler</summary>${h}</details>`:"";
 function isKart(e){
   const id=esc(e.id),o=asOrd(e),i=o.indexOf(e.asama),nx=o[i+1],canDel=isAdmin()||(islemYap("isSil")&&e.ekleyenUid&&e.ekleyenUid===user.uid);
-  const lg=Object.entries(e.log||{}).map(([k,v])=>`<div class="who">${esc(ASL[k]||k)}: ${v.kg!=null?esc(fmt(v.kg))+" kg":""}${v.paket?(v.kg!=null?" · ":"")+esc(fmt(v.paket))+" adet":""}${v.kim||v.zaman?(v.kg!=null||v.paket?" — ":"")+esc(v.kim||"")+(v.zaman?" · "+esc(zamanTR(v.zaman)):""):""}${k==="depo"&&Array.isArray(v.kalem)?"<br>"+v.kalem.map((x,i)=>{const c=icols(e)[i]||{};return esc([i+1,c.en,c.boy].filter(v=>v!==undefined&&v!==null&&String(v).trim()!=="").join(" - ")+": "+fmt(x&&x.kg)+" kg · "+fmt(x&&x.paket)+" paket")}).join("<br>"):""}</div>`).join("");
+  const lg=window.isgHtml?isgHtml(e):isLogHtml(e); /* v301: kim, ne zaman, ne yaptı (isgecmis.js) */
   let frm="";try{frm=`<div class="isf">${isForm(e,islemYap("fiyat"),true)}</div>`}catch(er){frm=""}
   return `<div class="item sevk-border">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">${esc(e.no)}</b><span class="badge badge-sevk">${esc(ASL[e.asama]||e.asama)}</span></div>
   ${terminRozet(e)}${window.tRozet?tRozet(e):""}
   ${frm}
+  ${lg}
   ${window.makRozet?makRozet(e):""}
   ${window.ETB?ETB.durum(e):""}
-  ${lg}
   ${tikPanel(e)}
   <div class="acts">${panel==="etiket"&&asamaYap("etiket")?`<button class="btn b7 big" style="grid-column:span 2" data-a="etik" data-id="${id}">${e.etiketYapildi?"🖨️ Etiketi yeniden bas":"🏷️ Etiket hazırla"}</button>`:""}${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"📦 Depoya girişi kaydet":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}${window.ksBtn?ksBtn(e):""}
   ${opRol()?"":`<button class="btn b6" data-a="yaz" data-id="${id}">🖨️ Yazdır</button>`}${islemYap("isDuzenle")?`<button class="btn b6" data-a="edit" data-id="${id}">✏️ Düzenle</button>`:""}</div>
@@ -2664,14 +2664,7 @@ async function hrkAc(e){
   let L=[];
   try{const s=await db.ref("isHareket/"+e.id).once("value"),v=s.val()||{};L=Object.keys(v).map(k=>v[k])}
   catch(er){$("hkL").innerHTML='<p class="err">'+esc(errText(er))+' (Firebase kurallarına isHareket eklendi mi?)</p>';return}
-  /* Geçmiş özelliğinden önceki kayıtlar: mevcut verilerden tamamla */
-  if(!L.some(x=>x.tur==="olustur")&&e.eklenmeTarihi)L.push({tur:"olustur",kim:e.ekleyen,zaman:e.eklenmeTarihi,kime:"etiket",eski:1});
-  if(!L.some(x=>x.tur==="ileri")){const o=asOrd(e);Object.entries(e.log||{}).forEach(([k,v])=>{const j=o.indexOf(k);L.push({tur:"ileri",kimden:k,kime:o[j+1]||"",kg:v.kg,paket:v.paket,kim:v.kim,zaman:v.zaman,eski:1})})}
-  if(e.aktarildi&&!e.stokG&&!L.some(x=>x.tur==="aktar"))L.push({tur:"aktar",zaman:e.aktarTarih,kim:"",eski:1});
-  /* v286: kim ne zaman başladı / ara verdi (bas + calis). Devralma ve bitiş zaten hareketlerde yazar */
-  ["ekstruder","baski","kesim"].forEach(T=>{const D=Object.values((e.calis||{})[T]||{}).filter(x=>x&&+x.z0>0).map(x=>({z0:+x.z0,z1:+x.z1,k:x.k,n:x.n})),b=(e.bas||{})[T];if(b&&+b.z>0)D.push({z0:+b.z,z1:0,k:b.k});D.sort((x,y)=>x.z0-y.z0);
-    D.forEach((x,i)=>{const o=D[i-1],s=D[i+1];if(!o||x.z0-o.z1>12e4)L.push({tur:"isBas",kimden:T,kim:x.k,zaman:x.z0});if(x.n==="b"&&x.z1&&(!s||s.z0-x.z1>12e4))L.push({tur:"isAra",kimden:T,kim:x.k,zaman:x.z1})})});
-  L.sort((a,b)=>(a.zaman||0)-(b.zaman||0));
+  L=isgTopla(e,Object.assign({},L)); /* v301: fişin altındaki listeyle aynı (isgecmis.js) */
   $("hkL").innerHTML=L.length?L.map(x=>{
     const gec=x.kimden||x.kime?`<div class="sub">${x.kimden?esc(ASL[x.kimden]||x.kimden):""}${x.kimden&&x.kime?" → ":""}${x.kime?esc(ASL[x.kime]||x.kime):""}</div>`:"";
     const ek=[x.kg!=null?fmt(x.kg)+" kg":"",x.paket?fmt(x.paket)+" paket":"",x.adet?x.adet+" etiket":""].filter(Boolean).join(" · ");
@@ -2770,11 +2763,15 @@ $("dpOk").onclick=async()=>{
   $("dpOk").disabled=false;
 };
 /* Önceki iş emrinden sonraki seri no: MG-0945 -> MG-0946 */
+let iOto=""; /* programın verdiği numara: elle değiştirilmediyse ve o sırada başkası aldıysa kaydederken kendiliğinden bir artar */
 function iNext(){
   /* v227: herkes kendi serisinden devam eder (Muhasebe'de biri MG-…, diğeri AS-… kullanıyor); ilk kez açan son açılanın serisini alır */
   const ben=isE.find(x=>x.ekleyenUid===user.uid&&/\d$/.test(x.no||""))||isE[0],son=ben&&ben.no;const m=son&&String(son).match(/^(.*?)(\d+)$/);if(!m)return"";
-  let n=+m[2];const mk=x=>m[1]+String(x).padStart(m[2].length,"0");
-  while(isE.some(x=>x.no===mk(n+1)))n++;return mk(n+1);
+  /* v301: harf (MG/AS) kişiden, SAYI o serinin en büyüğünden gelir. Eskiden kişinin kendi son işinden sayılıyordu: 2,5 aydır iş açmayan kişiye MG-1053 yerine MG-0963 verildi.
+     Yanlış yazılmış uçuk numara (altındakinden 200'den fazla kopuk) sayılmaz. */
+  const N=[...new Set(isE.map(x=>String(x.no||"").match(/^(.*?)(\d+)$/)).filter(x=>x&&x[1]===m[1]).map(x=>+x[2]))].sort((a,b)=>b-a);
+  const n=N.find((x,i)=>i===N.length-1||x-N[i+1]<=200)||+m[2];
+  return iOto=m[1]+String(n+1).padStart(m[2].length,"0");
 }
 /* Aynı seri no'lu kayıt var mı? Varsa NEREDE olduğunu söyler (aşama, müşteri, tarih) — «silmiştim» şaşkınlığını çözmek için (v116) */
 function isVarMesaj(no,haric){
@@ -2934,7 +2931,7 @@ function baskiSor(w,no,mus){return new Promise(res=>{let d=$("bkSor");if(!d){d=d
     <button type="button" class="btn b6" style="width:100%" data-k="">‹ Forma dön</button>`;
   let c=null;d.onclick=ev=>{const b=ev.target.closest("[data-k]");if(!b)return;c=b.dataset.k||null;d.close()};d.onclose=()=>res(c);d.showModal()})}
 $("iOk").onclick=async()=>{let terY="";
-  const err=m=>{$("iE").textContent=m},g=id=>$(id).value.trim(),no=g("iNo").toUpperCase();
+  const err=m=>{$("iE").textContent=m},g=id=>$(id).value.trim();let no=g("iNo").toUpperCase();
   if(!no)return err("Seri no gerekli (örn: MG-0945).");
   if(!g("iMu"))return err("Müşteri adı gerekli.");
   const S=[],SL=[],br=MBR[$("iBr").value]||"";[0,1,2].forEach(n=>{const c={};document.querySelectorAll(`#iCols [data-c="${n}"]`).forEach(i=>c[i.dataset.f]=i.value.trim());c.kg=parseFloat(c.kg)||0;
@@ -2946,7 +2943,9 @@ $("iOk").onclick=async()=>{let terY="";
   const SK=SL.map(c=>c||{_bos:1}); /* v176: boş bırakılan ara sütun YERİNDE kalır (1. ve 3. doluysa 3. sütun 2.'ye kaymaz) */
   if(!S.length)return err("En az bir ebat için miktar veya en girin.");
   if(iEdit&&iEdit.teslimK){const b=Object.keys(iEdit.teslimK).find(i=>+(iEdit.teslimK[i]||{}).kg>0&&(!SK[i]||SK[i]._bos));if(b!=null)return err((+b+1)+". ölçüden sevkiyata mal verilmiş; bu sütun silinemez.")}
-  {const vm=(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id)||await isVarSunucu(no,iEdit&&iEdit.id):"";if(vm)return err(vm)}
+  {const bk=async()=>(!iEdit||iEdit.no!==no)?isVarMesaj(no,iEdit&&iEdit.id)||await isVarSunucu(no,iEdit&&iEdit.id):"";let vm=await bk();
+    if(vm&&!iEdit&&no===iOto){const e0=no;for(let i=0;i<6&&vm;i++){no=no.replace(/\d+$/,x=>String(+x+1).padStart(x.length,"0"));vm=await bk()}if(!vm){iOto=no;$("iNo").value=no;iQrGuncelle();toast(e0+" numarasını az önce başkası aldı, bu iş "+no+" oldu")}}
+    if(vm)return err(vm)}
   /* v224: ürün adı «BASKILI» ama baskı kutusu boşsa iş matbaaya uğramadan kesime geçiyordu */
   {const w=baskiSup({stok:g("iSt"),siparis:S,baskiVar:$("iBv").checked});if(w){const c=await baskiSor(w,no,g("iMu"));if(!c)return;if(c==="var")$("iBv").checked=true}}
   /* v288: «17/12/26 TERMİN» yazısı renk ya da not kutusuna yazılıyor, asıl TERMİN kutusu boş kalıyordu (gecikme uyarısı çalışmıyordu) → tarih kendiliğinden TERMİN'e de geçer */

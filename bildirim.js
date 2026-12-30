@@ -209,7 +209,7 @@
       if(PUSH)setTimeout(function(){pushKur(false)},3000);else pushDurum="";telDurum()},function(){PUSH="";telDurum()})}
 
   /* ---------------- UYARI (ekranda + telefonda) ---------------- */
-  function sesAcik(){try{return localStorage.getItem("bilSes")!=="0"}catch(e){return true}}
+  function sesAcik(){return true} /* v301: bildirim herkeste zorunlu açık (sahibin isteği); ses kapatılamaz, yalnız türü seçilir */
   /* v241: sesi kişi seçer (bu cihazda). Notalar: [frekans, başlangıç sn, süre sn, (varsa) bitiş frekansı]. Dosya indirilmez, telefon üretir.
      Uygulama kapalıyken çalan ses telefonun kendi bildirim sesidir; web uygulaması onu değiştiremez (telefon ayarlarından değişir). */
   var SESLER={ding:["Ding (normal)","sine",.25,[[880,0,.14],[1175,.12,.26]]],zil:["Zil","triangle",.45,[[1568,0,.12],[1319,.13,.12],[1568,.26,.12],[1319,.39,.3]]],
@@ -219,7 +219,7 @@
   function bip(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var a=bip.c||(bip.c=new C());if(a.state==="suspended")a.resume();
     var S=SESLER[sesSec()],t=a.currentTime+.02;S[3].forEach(function(n){var o=a.createOscillator(),g=a.createGain(),b=t+n[1],s=b+n[2];o.type=S[1];o.frequency.setValueAtTime(n[0],b);if(n[3])o.frequency.exponentialRampToValueAtTime(n[3],s);
       g.gain.setValueAtTime(.0001,b);g.gain.exponentialRampToValueAtTime(S[2],b+.015);g.gain.setValueAtTime(S[2],Math.max(b+.016,s-.06));g.gain.exponentialRampToValueAtTime(.0001,s);o.connect(g);g.connect(a.destination);o.start(b);o.stop(s+.02)})}catch(e){}}
-  function sesCiz(){var c=$("bdSes"),w=$("bdSesW"),k=$("bdSesT");if(c)c.checked=sesAcik();if(!w||!k)return;w.classList.toggle("hide",!sesAcik());
+  function sesCiz(){var w=$("bdSesW"),k=$("bdSesT");if(!w||!k)return;w.classList.toggle("hide",!sesAcik());
     k.innerHTML=Object.keys(SESLER).map(function(x){return'<option value="'+x+'"'+(x===sesSec()?" selected":"")+'>'+SESLER[x][0]+'</option>'}).join("")}
   function telBildir(x){
     try{
@@ -328,7 +328,6 @@
   $("bdTabs").onclick=function(e){var b=e.target.closest("button[data-s]");if(!b)return;sekme=b.dataset.s;ciz()};
   $("bdL").onclick=function(e){var b=e.target.closest("[data-k]");if(!b)return;var x=LISTE.find(function(y){return y.key===b.dataset.k});if(x)git(x)};
   $("bdOku").onclick=function(){acikSon=Date.now()+864e5;hepsiOku();ciz();toast("✓ Hepsi okundu")};
-  $("bdSes").onchange=function(){try{localStorage.setItem("bilSes",this.checked?"1":"0")}catch(e){}sesCiz();if(this.checked)bip()};
   $("bdSesT").onchange=function(){try{localStorage.setItem("bilSesTur",this.value)}catch(e){}bip()};$("bdSesD").onclick=function(){bip()};
   /* telefon bildirimi izni */
   function telDurum(){
@@ -370,7 +369,7 @@
       $("kimOz").textContent="✅ "+hazir+" kişide çalıştığı görüldü · 📲 "+kayitli+" kişi kayıtlı · 👥 "+U.length+" kişi";
       L.innerHTML=U.map(function(z){
         var d=z.C.length?z.C.map(function(c){return '<div class="sub">'+(c.son?"✅":"⏳")+" "+esc(cihazAd(c.cihaz))+" · kayıt "+esc(zk(c.z))+(c.son?" · <b>son ulaşan: "+esc(zk(c.son))+"</b>":" · henüz bildirim ulaştığı görülmedi")+'</div>'}).join("")
-          :'<div class="sub" style="color:#b91c1c">❌ Telefon kaydı yok — kişi kendi telefonunda 🔔 > «Telefon bildirimlerini aç» > İzin ver demeli</div>';
+          :'<div class="sub" style="color:#b91c1c">❌ Telefon kaydı yok — kişi programı açınca bildirim penceresi gelir, açmadan devam edemez</div>';
         return '<div class="item" style="padding:8px 10px;margin-bottom:6px;border-left:5px solid '+(z.ok?"#16a34a":z.C.length?"#f59e0b":"#dc2626")+'"><b>'+esc(z.ad)+'</b> <span class="mut" style="font-size:13px">'+esc(z.rol)+'</span>'+d+'</div>'}).join("")||'<p class="mut">Kullanıcı yok.</p>';
     }catch(e){L.innerHTML='<p class="err">'+esc(e.message)+' — Cloudflare\'deki kod son sürüm mü? (bildirim-worker.js v125)</p>'}}
   $("bdKim").onclick=function(){if(!isAdmin())return;$("dKim").showModal();kimCiz()};
