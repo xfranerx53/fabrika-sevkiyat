@@ -20,7 +20,7 @@
   function etiket(p){var s=p.split("/"),x;try{
     if(s[0]==="isEmirleri"||s[0]==="isFiyat"){x=(typeof isE!=="undefined"?isE:[]).find(function(j){return j.id===s[1]});return"İş emri"+(x?" "+x.no:"")}
     if(s[0]==="urunler"){x=(typeof urunler!=="undefined"?urunler:[]).find(function(u){return u.id===s[1]});return"Sevkiyat"+(x&&x.musteri?": "+x.musteri:"")}}catch(e){}
-    return{tahsilatlar:"Tahsilat",sevkTalimat:"Talimat",stokKalem:"Stok",stokHareket:"Stok",siparisler:"Sipariş",granulKayit:"Granül",mesajKutu:"Mesaj",vardiyaTeslim:"Vardiya notu",sevkAdresleri:"Adres",fotoTam:"Fotoğraf"}[s[0]]||"Kayıt"}
+    return{tahsilatlar:"Tahsilat",sevkTalimat:"Talimat",stokKalem:"Stok",stokHareket:"Stok",siparisler:"Sipariş",granulKayit:"Granül",mesajKutu:"Mesaj",vardiyaTeslim:"Vardiya notu",arizaKayit:"Arıza",arizaFoto:"Fotoğraf",sevkAdresleri:"Adres",fotoTam:"Fotoğraf"}[s[0]]||"Kayıt"}
 
   function hazirla(op,ref,args){try{
     if(typeof user==="undefined"||!user)return null;if(op==="transaction")return ATLA.test(yolu(ref))?null:{tx:1};

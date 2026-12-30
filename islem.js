@@ -14,7 +14,7 @@
 (function(){
   var RP;try{RP=firebase.database.Reference.prototype}catch(e){return}
   if(RP.__islem)return;RP.__islem=1;
-  var HARIC=/^(vardiya\/gelis|islemler|oturum|bildirim|bildirimOku|denetim|isHareket|hata|ai|aiTaslak|adresOneri|fotoTam|dosyaFoto|dosyaPdf|mikroOzet|cariler|cariBakiye)(\/|$)/;
+  var HARIC=/^(vardiya\/gelis|islemler|oturum|bildirim|bildirimOku|denetim|isHareket|hata|ai|aiTaslak|adresOneri|fotoTam|dosyaFoto|dosyaPdf|arizaFoto|mikroOzet|cariler|cariBakiye)(\/|$)/;
   var BUYUK=150000,BILINMEZ="§?";
   var oSet=RP.set,oUpd=RP.update,oRem=RP.remove,oTr=RP.transaction;
   var yolu=function(r){try{var u=r.toString(),b=r.root.toString();return decodeURIComponent(u.slice(b.length)).replace(/^\/+|\/+$/g,"")}catch(e){return ""}};
@@ -74,7 +74,7 @@
   /* ====================== YÖNETİCİ EKRANI ====================== */
   var ETK={isEmirleri:"İş emri",isFiyat:"İş emri fiyatı",urunler:"Ürün",sevkAdresleri:"Adres",stokKalem:"Stok kalemi",stokHareket:"Stok hareketi",siparisler:"Sipariş",
     tahsilatlar:"Tahsilat",sevkTalimat:"Talimat",kullanicilar:"Kullanıcı",ayarlar:"Ayar",dosyalar:"Dosya",cop:"Çöp kutusu",maliyet:"Maliyet",
-    granulKayit:"Granül kaydı",granulcular:"Granülcü",uretimOlay:"Üretim olayı",tedarikciler:"Tedarikçi",sevkSorumlulari:"Sevk sorumlusu",
+    granulKayit:"Granül kaydı",granulcular:"Granülcü",uretimOlay:"Üretim olayı",arizaKayit:"Arıza kaydı",tedarikciler:"Tedarikçi",sevkSorumlulari:"Sevk sorumlusu",
     okumaAyar:"Okuma ayarı",fiyatlar:"Fiyat",etiketSablon:"Etiket şablonu",etiketGecmis:"Etiket geçmişi",musteriler:"Müşteri",
     musteriGorusme:"Müşteri görüşmesi",adresGizle:"Adres gizleme"};
   var ALAN={asama:"aşama",musteri:"müşteri",isAdi:"işin adı",siparis:"ölçüler",kg:"kg",en:"en",boy:"boy",mikron:"mikron",fiyat:"fiyat",fiyatS:"ölçü fiyatı",
@@ -121,7 +121,7 @@
       if(n==="isEmirleri"){if(!a){if(yeni(x))ek("Yeni iş emri açtı",(v.no||"")+(v.musteri?" · "+v.musteri:""));else if(sil(x))ek("İş emri silindi",no(id));return}
         if(a==="asama"){ek((ASL[v]||DURUM[v]||(v==="bitti"?"BİTEN":v))+" aşamasına geçirdi",no(id));return}
         if(/^bas\//.test(a)||a==="bas"){ek(sil(x)?"Bekletti":"«Başladım» dedi",no(id));return}if(/^mak(\/|$)/.test(a)){ek("Makine seçti",no(id));return}if(/^tik(\/|$)/.test(a)){ek("Ölçüye tik koydu",no(id));return}
-        if(/^log\/depo/.test(a)){ek("Depoya giriş yaptı",no(id)+(v&&v.kg?" · "+v.kg+" kg":""));return}if(/^teslimK/.test(a)){ek("Kısmi sevk verdi",no(id));return}if(a==="iptalIst"){ek(sil(x)?"İptal bildirimini kapattı":"İptal bildirdi",no(id));return}if(a==="iptal"){ek(sil(x)?"İptali kaldırdı":"İşi iptal etti",no(id));return}if(ipT&&/^(aktarildi|aktarTarih|aktarKeys)/.test(a))return;if(/^stokG/.test(a)){ek(sil(x)?"Stok girişini geri aldı":"Stoğa ekledi",no(id));return}if(stG&&/^(aktarildi|aktarTarih)/.test(a))return;if(/^(aktarildi|aktarTarih|aktarKeys)/.test(a)){ek(sil(x)?"Sevkiyattan geri aldı":"Sevkiyata hazırladı",no(id));return}
+        if(/^log\/depo/.test(a)){ek(v&&v.duz?"Depo girişini düzeltti":"Depoya giriş yaptı",no(id)+(v&&v.kg?" · "+v.kg+" kg":""));return}if(/^teslimK/.test(a)){ek(sil(x)?"Kısmi sevki iptal etti":"Kısmi sevk verdi",no(id));return}if(a==="iptalIst"){ek(sil(x)?"İptal bildirimini kapattı":"İptal bildirdi",no(id));return}if(a==="iptal"){ek(sil(x)?"İptali kaldırdı":"İşi iptal etti",no(id));return}if(ipT&&/^(aktarildi|aktarTarih|aktarKeys)/.test(a))return;if(/^stokG/.test(a)){ek(sil(x)?"Stok girişini geri aldı":"Stoğa ekledi",no(id));return}if(stG&&/^(aktarildi|aktarTarih)/.test(a))return;if(/^(aktarildi|aktarTarih|aktarKeys)/.test(a)){ek(sil(x)?"Sevkiyattan geri aldı":"Sevkiyata hazırladı",no(id));return}
         if(a==="etiketYapildi"&&!g.D.some(function(y){return/\/etiket(\/k\d+)?$/.test(y.p)&&y.s!=="null"&&!/\/log\/etiket$/.test(y.p)})){ek(v===true?"Etiketi yapıldı dedi":"Etiketi yapılmadı dedi",no(id));return}if(/^(asamaT|etiketYapildi|etiketsiz|bekleAktar|duzenleyen|log)/.test(a))return;if(/^etiket/.test(a)){if(!sil(x))ek("Etiket hazırladı",no(id));return}ek("İş emrini düzenledi",no(id));return}
       if(n==="isFiyat"){ek("Fiyat yazdı",no(id));return}
       if(n==="urunler"){if(!a){if(yeni(x))ek(v&&v.stk?"Stoktan müşteriye verdi":"Sevkiyata ekledi",B(k));else if(!dos&&(J(x.o)||{}).stk)ek("Stoğa geri koydu",B(k));else if(!dos)ek("Sevkiyattan kaldırdı",B(k));return}
@@ -136,7 +136,7 @@
       /* v288: teknik klasör adı («vardiyaTeslim ekledi», «etiketGizli değiştirdi») yerine ne yapıldığı yazar */
       if(k==="vardiya/geldi"){ek("«Vardiyaya geldim» dedi");return}if(n==="vardiyaTeslim"){ek(sil(x)?"Vardiya notunu sildi":"Vardiya notu yazdı",v&&v.isNo);return}
       if(k==="vardiya/plan"||n==="vardiya"){ek("Vardiya düzenledi",B("kullanicilar/"+q[2]));return}if(n==="isPlan"){ek("İş planında makineye kişi seçti");return}
-      if(n==="uretimOlay"){ek(!a&&yeni(x)?(v&&v.tur==="urun"?"Üründe sorun bildirdi":"Arıza bildirdi"):"Arıza / sorun kaydını güncelledi");return}
+      if(n==="arizaKayit"){if(!g.D.some(function(y){return/^(uretimOlay|mesajKutu)\//.test(y.p)}))ek(sil(x)?"Arıza kaydını sildi":"Arızanın çözümünü yazdı",v&&v.mad);return}if(n==="uretimOlay"){ek(!a&&yeni(x)?(v&&v.tur==="urun"?"Üründe sorun bildirdi":"Arıza bildirdi"):"Arıza / sorun kaydını güncelledi");return}
       if(n==="mesajKutu"){ek("Mesaj yazdı");return}if(/^etiket(Sablon|Gizli|Gecmis)$/.test(n)||k==="ayarlar/etiket"){yan("Etiket şablonu kaydetti");return}
       if(n==="yoneticiListe"||n==="sevkSorumlulari"){yan("Kişi listesi güncellendi");return}if(n==="yonKarar"||n==="yonBak"){yan("«Sizden beklenenler»i cevapladı");return}
       if(n==="maliyet"){ek("Maliyet bilgisi yazdı");return}if(n==="fiyatlar"){ek("Fiyat yazdı");return}

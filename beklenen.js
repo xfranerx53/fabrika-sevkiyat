@@ -11,7 +11,7 @@
   const T={ipt:["❌","İptal isteği","iptal"],tes:["✅","Teslim onayı","teslim onayı"],arz:["🔧","Makine arızası","arıza"],urs:["📦","Üründe sorun","ürün sorunu"],gec:["⏰","Geciken iş","geciken iş"],stk:["🛒","Azalan malzeme","azalan malzeme"]},SIRA=Object.keys(T);
   const ilk=s=>String(s||"?").replace(/\s*\([^)]*\)$/,"").split(/\s+/)[0],saat=z=>{if(!+z)return"";const d=new Date(+z),b=d.toDateString()===new Date().toDateString();return(b?"":d.toLocaleDateString("tr-TR",{day:"2-digit",month:"2-digit"})+" ")+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})};
   const sureY=z=>{const s=Math.max(0,Date.now()-z);return s<SA?Math.max(1,Math.round(s/6e4))+" dk":s<GUN?Math.round(s/SA)+" saat":Math.round(s/GUN)+" gün"};
-  let kim=null,R=[],TES={},BAK={},KAR=[],BOL={},SOZ=null,SIP=null,sipZ=0,hepsi=false,ayar=false,mesgul=false;
+  let kim=null,R=[],YAZ={},defter=0,TES={},BAK={},KAR=[],BOL={},SOZ=null,SIP=null,sipZ=0,hepsi=false,ayar=false,mesgul=false;
   const V=()=>window.panoVeri?panoVeri():{},isl=()=>V().is||[],bolumAd=a=>String(ASL[a]||a).replace(/^\S+\s/,"");
   const isOz=e=>[e.musteri,e.isAdi&&e.isAdi!=="-"?e.isAdi:""].filter(Boolean).join(" · ");
   const anah=s=>String(s).replace(/[^\w-]/g,"_").slice(0,60)||"x";
@@ -26,7 +26,11 @@
   function topla(){if(!kim)return[];const L=[];
     if(window.IPT)IPT.liste().forEach(e=>L.push({t:"ipt",id:e.id,z:+e.iptalIst.z||0,no:e.no,b:e.no+" iptal edilsin mi?",a:isOz(e)+" · "+bolumAd(e.asama),n2:["Neden: "+[e.iptalIst.neden,e.iptalIst.not].filter(Boolean).join(" · "),IPT.mal(e)].filter(Boolean).join("\n"),kim:e.iptalIst.k||e.iptalIst.kim,ip:1}));
     Object.keys(TES).forEach(id=>{const u=TES[id];if(!u||u.durum!=="sevk_edildi")return;const g=u.geri&&!u.geri.tam;L.push({t:"tes",id,z:+u.irsaliyeTarihi||0,no:u.isEmriNo,b:(u.musteri||"-")+" · "+fmt(u.kg)+" kg teslim edildi",a:String(u.urunAd||u.urun||"").split("\n")[0].slice(0,60),n2:g?"↩️ "+fmt(u.geri.kg)+" kg geri gelmiş; Hazır ürünler'e alınır":safeImg(u.irsaliye)?"":"⚠️ İrsaliye fotoğrafı yok",kim:u.teslimEden,dug:[["tes","✅ Onayla","b3"],safeImg(u.irsaliye)?["irs","📄 İrsaliyeyi gör","b6"]:["tesg","🚚 Sevkiyatta gör","b6"]]})});
-    if(window.mesajAcik)mesajAcik().forEach(x=>L.push({t:"arz",id:x.key,z:+x.z||0,b:(x.mad||"Makine")+(x.durdu?" DURDU":" sorunlu çalışıyor"),a:x.m||"",kr:!!x.durdu,kim:x.k,dug:[["arzb","👍 İlgileniyorum","b2"],["arzg","✅ Giderildi","b3"],["msj","✉️ Yaz","b6"]]}));
+    /* v298: açık arızada aynı makinenin eski çözümü; kapatılmış ama çözümü yazılmamış kayıt da burada bekler */
+    const acA=window.mesajAcik?mesajAcik():[],esk=x=>{const l=window.ADF?ADF.benzerleri({t:"mak",mk:x.mk,m:x.m,key:x.key,n:1}):[];return l.length?"💡 Daha önce böyle çözülmüş: "+ADF.cozum(l[0]).slice(0,160):""};
+    if(acA.length&&!defter&&window.ADF){defter=1;ADF.oku().then(ciz).catch(()=>{})}
+    acA.forEach(x=>L.push({t:"arz",id:x.key,z:+x.z||0,b:(x.mad||"Makine")+(x.durdu?" DURDU":" sorunlu çalışıyor"),a:x.m||"",n2:esk(x),kr:!!x.durdu,kim:x.k,dug:[["arzb","👍 İlgileniyorum","b2"],["arzg","✅ Giderildi","b3"],["msj","✉️ Yaz","b6"]]}));
+    Object.keys(YAZ).forEach(k=>{const x=YAZ[k];if(x&&x.yz&&x.durum==="giderildi")L.push({t:"arz",id:"c_"+k,z:+x.gz||0,b:(x.mad||[x.no,x.mu].filter(Boolean).join(" · ")||"Arıza")+": nasıl çözüldü?",a:x.m||"",n2:"📝 Kapatılmış ama ne yapıldığı yazılmamış. Yazın ki aynısı olunca bulunsun.",kim:x.gk,dug:[["arcy","📝 Yaz","b3"],["arcg","Gerek yok","b6"]]})});
     isl().forEach(e=>{if(window.US&&US.var(e))L.push({t:"urs",id:e.sorun.s,is:e.id,z:+e.sorun.z||0,no:e.no,b:e.no+": "+e.sorun.tip,a:isOz(e)+" · "+bolumAd(e.asama),kr:!!e.sorun.durdu,n2:e.sorun.durdu?"🛑 İş durduruldu, cevabınızı bekliyor":"",kim:e.sorun.k,dug:[["urs","📷 Gör","b6"],["ursd","▶ Devam edin","b3"],["ursx","🛑 Durdurun","b5"],["ursc","✅ Çözüldü","b2"]]})});
     /* geciken: teslim tarihi geçmiş ya da GECG iş günüdür aynı bölümde kıpırdamamış; o an çalışan iş gecikmiş sayılmaz */
     const g=[];isl().forEach(e=>{if(e.aktarildi||e.iptal||(window.calisiyorMu&&["ekstruder","baski","kesim"].includes(e.asama)&&calisiyorMu(e,e.asama)))return;const tg=terminGun(e),bg=bekGun(e)||0;if(!(tg>0)&&bg<GECG)return;g.push({s:(tg>0?1e3+tg:0)+bg,t:"gec",id:e.id,z:0,no:e.no,b:e.no+" · "+(tg>0?"teslim tarihi "+tg+" gün geçti":bg+" gündür "+bolumAd(e.asama)+" bölümünde bekliyor"),a:isOz(e),dug:[[ONC&&ONC.var(e)?"":"onc","🔴 Önce bu","b5"],["sor","📣 Bölüme sor","b2"],["ert3","😴 3 gün sonra","b6"]].filter(x=>x[0])})});
@@ -87,6 +91,8 @@
     if(a==="tesg"){$("dBek").close();return void bilGit({git:"sev:sevk_edildi"})}
     if(a==="msj"){return void mesajGoster({git:"msj",r:x.id})}
     if(a==="arzg")return void await arizaGider(x.id,b);
+    if(a==="arcy")return void await ADF.duz(x.id.slice(2));
+    if(a==="arcg"){await yazG(db.ref("arizaKayit/"+x.id.slice(2)+"/yz").remove());return toast("✓ Listeden kalktı")}
     if(a==="arzb"){await mesajHizli(x.id,"👍 Gördüm, ilgileniyorum.");await bakYaz(x.key,"İlgileniyorum",8*SA);yaz("arz","arızayla ilgileniyor","",x.b);return toast("✓ "+ilk(x.kim)+"’e «ilgileniyorum» yazıldı")}
     if(a==="urs")return void US.goster(x.id);
     if(a==="ursc"){const v=(await db.ref("urunSorun/"+x.id).once("value")).val();if(!v)throw new Error("Kayıt bulunamadı.");await US.coz(x.id,v);return void(window.panoTaze&&panoTaze())}
@@ -106,9 +112,9 @@
     catch(x){toast("⚠️ "+errText(x))}finally{mesgul=false;t.disabled=false;ciz()}},true);
 
   /* ====================== CANLI DİNLEME ====================== */
-  function dinle(){const u=typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&isAdmin()?user.uid:null;if(u===kim)return u?ciz():undefined;R.forEach(r=>r.off());R=[];kim=u;TES={};BAK={};KAR=[];BOL={};SOZ=null;SIP=null;sipZ=0;const d=$("dBek");if(d&&d.open)d.close();ciz();if(!u)return;
+  function dinle(){const u=typeof user!=="undefined"&&user&&typeof rec!=="undefined"&&rec&&rec.onay===true&&isAdmin()?user.uid:null;if(u===kim)return u?ciz():undefined;R.forEach(r=>r.off());R=[];kim=u;YAZ={};defter=0;TES={};BAK={};KAR=[];BOL={};SOZ=null;SIP=null;sipZ=0;const d=$("dBek");if(d&&d.open)d.close();ciz();if(!u)return;
     const on=(r,f)=>{R.push(r);r.on("value",s=>{f(s.val()||{});ciz()},()=>{})};
-    on(db.ref("urunler").orderByChild("durum").equalTo("sevk_edildi"),v=>TES=v);on(db.ref("yonBak"),v=>BAK=v);on(db.ref("ayarlar/isBolumu"),v=>BOL=v);
+    on(db.ref("urunler").orderByChild("durum").equalTo("sevk_edildi"),v=>TES=v);on(db.ref("yonBak"),v=>BAK=v);on(db.ref("arizaKayit").orderByChild("yz").equalTo(true),v=>YAZ=v);on(db.ref("ayarlar/isBolumu"),v=>BOL=v);
     on(db.ref("yonKarar").orderByChild("z").limitToLast(25),v=>KAR=Object.values(v).sort((a,b)=>(+b.z||0)-(+a.z||0)))}
   (window.menuIs=window.menuIs||[]).push(dinle);setInterval(dinle,3000);
   window.BKL={ac,ciz,yaz,kimdi,say:()=>kim?ayir().ust.length:0,_:()=>ayir()};
