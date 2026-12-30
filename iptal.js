@@ -11,6 +11,7 @@
   const bekler=e=>!!(e&&e.iptalIst&&!e.iptal&&!e.aktarildi);
   /* bildirebilir mi: yöneticinin kendi iptal düğmesi var; operatör yalnız kendi aşamasındaki işi bildirir */
   const olur=e=>!!e&&!isAdmin()&&!e.iptal&&!e.aktarildi&&!e.iptalIst&&isVeriGor()&&(!opRol()||asamaYap(e.asama));
+  const ozetH=e=>'<span data-ham>'+E([e.musteri,e.isAdi&&e.isAdi!=="-"?e.isAdi:""].filter(Boolean).join(" · "))+"</span> · "+E([eMik(e),String(ASL[e.asama]||e.asama).replace(/^\S+\s/,"")].filter(Boolean).join(" · ")); /* v306: isim kısmı çevrilmez */
   const ozet=e=>[e.musteri,e.isAdi&&e.isAdi!=="-"?e.isAdi:"",eMik(e),String(ASL[e.asama]||e.asama).replace(/^\S+\s/,"")].filter(Boolean).join(" · ");
   const nedenYaz=i=>[i.neden,i.not].filter(Boolean).join(" · ");
   const mal=e=>{const d=e.asama==="bitti"&&e.bekleAktar?depoKalem(e).reduce((a,x)=>a+x.kg,0):+(e.iptalIst&&e.iptalIst.elde)||0;return d>0?"📦 Üretilmiş "+fmt(Math.round(d*10)/10)+" kg mal Sevkiyat › Hazır ürünler'e stok olarak alınır.":""};
@@ -21,7 +22,7 @@
   function ac(e,not){if(!olur(e))return toast(e&&e.iptalIst?"Bu iş için iptal zaten bildirilmiş, yönetici cevabı bekleniyor.":"Bu iş için iptal bildirilemez.");F={e,n:-1};
     let d=$("dIpt");if(!d){d=document.createElement("dialog");d.id="dIpt";d.style.cssText="width:94vw;max-width:440px;max-height:92vh;overflow:auto;margin:auto";document.body.appendChild(d);d.addEventListener("click",tik)}
     const el=["ekstruder","baski","kesim","depo"].includes(e.asama);
-    d.innerHTML='<h3 style="margin-bottom:4px">❌ '+E(e.no)+' iptal mi oldu?</h3><div class="note" style="margin-bottom:10px">'+E(ozet(e))+'</div><b>Neden?</b><div class="ipN">'+NED.map((x,i)=>'<button type="button" data-ipn="'+i+'"><i>'+x[0]+'</i>'+E(x[1])+'</button>').join("")+'</div>'
+    d.innerHTML='<h3 style="margin-bottom:4px">❌ '+E(e.no)+' iptal mi oldu?</h3><div class="note" style="margin-bottom:10px">'+ozetH(e)+'</div><b>Neden?</b><div class="ipN">'+NED.map((x,i)=>'<button type="button" data-ipn="'+i+'"><i>'+x[0]+'</i>'+E(x[1])+'</button>').join("")+'</div>'
       +(el?'<label class="s">Üretilmiş, elde kalan mal varsa kg</label><input id="ipK" type="number" inputmode="decimal" min="0" step="any" placeholder="Yoksa boş bırakın">':"")+'<label class="s">Not (isteğe bağlı)</label><input id="ipT" maxlength="120" value="'+E(not||"")+'"><div class="err" id="ipE"></div>'
       +'<p class="mut" style="font-size:14px;margin:6px 0">Yöneticiye haber gider. Onaylayana kadar iş listede kalır.</p><div style="display:flex;gap:8px"><button type="button" class="btn b6" data-ipx>Vazgeç</button><button type="button" class="btn b5" data-ipok>❌ Yöneticiye bildir</button></div>';
     if(!d.open)d.showModal()}
@@ -54,7 +55,7 @@
     if(k==="bak"){const d=$("dPano");if(d&&d.open)d.close();return void qrIsle(b.dataset.no,1)}b.disabled=true;karar(k,id).finally(()=>{b.disabled=false})},true);
 
   /* ====================== EKRAN PARÇALARI ====================== */
-  const kutu=(e,bak)=>{const i=e.iptalIst;return'<div class="ipK"><b>❌ '+E(e.no)+' iptal edilsin mi?</b><div>'+E(ozet(e))+'</div><div>Neden: <b>'+E(nedenYaz(i))+'</b></div><small>'+E(kisi(i.kim)+" bildirdi · "+saat(i.z))+(mal(e)?"<br>"+E(mal(e)):"")+'</small>'
+  const kutu=(e,bak)=>{const i=e.iptalIst;return'<div class="ipK"><b>❌ '+E(e.no)+' iptal edilsin mi?</b><div>'+ozetH(e)+'</div><div>Neden: <b>'+E(nedenYaz(i))+'</b></div><small>'+E(kisi(i.kim)+" bildirdi · "+saat(i.z))+(mal(e)?"<br>"+E(mal(e)):"")+'</small>'
       +(isAdmin()?'<div class="ipB">'+dug("onay",e.id,"✓ Onayla, iptal et","b5")+dug("red",e.id,"✕ Reddet, iş sürsün","b6")+'</div>'+(bak?'<button type="button" class="ipL" data-ip="bak" data-id="'+E(e.id)+'" data-no="'+E(e.no)+'">İş emrini aç ›</button>':"")
         :'<div class="mut" style="margin-top:4px">Yönetici onayı bekleniyor.</div>'+(i.uid===user.uid?'<div class="ipB">'+dug("cek",e.id,"↩ Yanlış bildirdim, geri al","b6")+'</div>':""))+'</div>'};
   window.IPT={ac,bekler,mal,kart:e=>bekler(e)?kutu(e):"",btn:e=>olur(e)?dug("ac",e.id,"❌ İptal bildir","b5"):"",etiket:e=>bekler(e)?'<span class="ipR">❌ İptal onayı bekliyor</span>':"",say:()=>Object.keys(IS).length,liste:()=>Object.keys(IS).map(k=>IS[k]).sort((a,b)=>(+a.iptalIst.z||0)-(+b.iptalIst.z||0)),

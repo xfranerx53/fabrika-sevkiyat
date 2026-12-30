@@ -8,7 +8,7 @@
   const dur=()=>{const t=T;T=null;id="";tazele();if(t)try{t.stop()}catch(e){}};
   function klavye(i){const k=$(i);if(k)k.focus();toast("Bu telefonda klavyedeki 🎤 tuşuna basıp konuşun.")}
   function ekle(i,m){const k=$(i);m=String(m||"").trim();if(!k||!m)return;const e=k.value.trim(),mx=+k.maxLength>0?+k.maxLength:600;k.value=((e?e+(/[.,!?]$/.test(e)||i==="talMetin"?" ":", "):"")+(e?m:m.charAt(0).toLocaleUpperCase("tr-TR")+m.slice(1))).slice(0,mx);k.dispatchEvent(new Event("input",{bubbles:true}))}
-  function dinle(i){const S=SR();if(!S)return klavye(i);dur();const r=new S();r.lang="tr-TR";r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
+  function dinle(i){const S=SR();if(!S)return klavye(i);dur();const r=new S();r.lang={ar:"ar-LB",fa:"fa-IR",en:"en-US"}[window.DIL?DIL.dil():"tr"]||"tr-TR";r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
     r.onresult=ev=>{for(let n=ev.resultIndex||0;n<ev.results.length;n++)if(ev.results[n].isFinal!==false)ekle(i,ev.results[n][0].transcript)};
     r.onerror=ev=>{const h=ev.error;if(T===r)dur();if(h==="not-allowed")toast("Mikrofon izni verilmedi. Telefon ayarından bu programa mikrofon izni verin.");else if(h==="service-not-allowed"||h==="language-not-supported")klavye(i);else if(h==="no-speech")toast("Ses duyulmadı, yeniden deneyin.");else if(h==="network")toast("Konuşarak yazmak için internet gerekir.")};
     r.onend=()=>{if(T===r)dur()};T=r;id=i;tazele();try{r.start()}catch(e){dur();klavye(i)}}

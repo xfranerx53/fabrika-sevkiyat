@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=305,tarih="30.12.2026";
+const gozden=306,tarih="30.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -17,6 +17,8 @@ const H={
   net:{i:"📴",b:"İnternet kesilirse",n:"Üretim internet yüzünden durmasın.",y:["Üstte kırmızı şerit çıkar. İşinize normal devam edin.","Yaptığınız kayıtlar ve çektiğiniz fotoğraflar telefonda saklanır, internet gelince kendiliğinden gider.","Programı kapattıysanız internet varken bir kez açmanız yeter."],d:["Şeritte «Uygulamayı KAPATMAYIN» yazıyorsa o kayıt gidene kadar kapatmayın."]},
   bil:{i:"🔔",b:"Bildirimler",n:"Size iş gelince, işiniz öne alınınca ya da cevap yazılınca hemen haberiniz olsun.",y:["Üstteki 🔔 size gelenleri gösterir; kırmızı sayı okumadıklarınızdır. Bildirime dokununca ilgili ekran açılır.","Bildirim zorunludur. Program açılınca «🔔 Bildirimleri açın» çıkarsa «✓ Bildirimleri aç» deyin, telefon sorunca «İzin ver». Açılmadan programa girilmez.","Daha önce engellediyseniz pencerede yazan adımları telefonun ayarlarında yapın; açılınca pencere kendiliğinden gider.","Ses seçmek için: ⚙️ Ayarlar › 🔔 Bildirimler."],d:["Vardiyanız yazılıysa telefonunuz vardiya dışında iş bildirimiyle çalmaz; bildirim 🔔 listesinde bekler."]},
   mesaj:{i:"✉️",b:"Yönetime yazmak",n:"Söz unutulur; yazılan mesaj ve cevabı kayıtta kalır.",y:["Üstteki ✉️ › «✏️ Yaz» → yazın → «📨 Gönder». Bütün yöneticilere gider.","Cevap «📥 Mesajlarım»da ve 🔔'de görünür; konuşmaya dokunup «↩️ Gönder» ile cevap verirsiniz.","Eski mesajı silmek için yanındaki 🗑️'ya dokunun."],d:["Çalışanlar birbirine yazamaz, mesaj yalnız yönetime gider."]},
+  dil:{i:"🌐",b:"Programı kendi dilinizde kullanın",n:"Türkçe okumakta zorlanan arkadaşınız düğmeleri kendi dilinde görsün.",y:["Saatin yanındaki 🌐 düğmesine dokunun, dilinizi seçin. Aynı seçim ⚙️ Ayarlar › «👤 Hesabım»da da var.","Yalnız programın kendi yazıları değişir. İş takip formu, müşteri adı, ölçü, not ve mesajlar yazıldığı gibi kalır.","Türkçeye dönmek için 🌐 › Türkçe."]},
+  dilY:{i:"🌐",b:"Operatörlerin dili",n:"Türkçe bilmeyen operatör programı kendi dilinde kullanır; siz her şeyi Türkçe görürsünüz.",y:["Ekstruder, matbaa ve kesim operatörü ekranının üstündeki 🌐 düğmesinden Arapça, Darice (Afganistan) ya da İngilizce seçer. Diğer bölümler hep Türkçedir.","Yalnız düğmeler, uyarılar ve açıklamalar çevrilir. İş takip formu, müşteri adı, ölçü, sizin yazdığınız not ve mesajlar Türkçe kalır.","Çalışan mesajını hangi dilde yazarsa size öyle gelir."]},
   ayar:{i:"⚙️",b:"Şifre, yazı boyutu, yarım kalan yazı",y:["Şifre: ⚙️ Ayarlar › «👤 Hesabım» › «🔑 Şifremi değiştir». Şu anki şifrenizi, sonra yenisini iki kez yazın.","Yazılar küçükse: ⚙️ Ayarlar › «👤 Hesabım» › Yazı boyutu.","Şifrenizi unuttuysanız giriş ekranında kullanıcı adınızı yazıp «🔑 Şifremi unuttum»a basın; yöneticiniz yeni şifre verir.","Bir formu doldururken pencere kapanırsa yazdıklarınız durur; aynı formu açınca geri gelir. Baştan başlamak için «🗑 Temizle»."],d:["Şifrenizi kimseye vermeyin: yapılan her iş, giriş yapan kişinin adına yazılır."]},
   yard:{i:"❓",b:"Takıldım, kime sorayım?",y:["Sağ alttaki ❓ düğmesine sorunuzu yazın ya da klavyedeki 🎤 ile söyleyin; program adım adım anlatır.","Cevap yetmezse aynı yerde «✉️ Yönetime sor»."]}
 };
@@ -166,10 +168,12 @@ const yon={ne:"Her şeyi görür, kararı verirsiniz. Günlük işiniz üç yerd
     {i:"📘",b:"Öteki bölümler ne yapıyor?",y:["Bu pencerenin üstündeki listeden görevi seçin; o bölümün gördüğü kılavuz açılır. Yazdırıp makinenin yanına asabilirsiniz."]}]};
 
 const ortak=[H.bil,H.mesaj,H.net,H.ayar,H.yard],opr=/Operatörü$/,R={"Muhasebe":muh,"Ekstruder Operatörü":op("ekstruder"),"Matbaa Operatörü":op("baski"),"Kesim Operatörü":op("kesim"),"Sevkiyat Sorumlusu":sfr,"Depo Görevlisi":depo,"Yönetici":yon};
-Object.keys(R).forEach(k=>{R[k].K=R[k].K.concat(k==="Yönetici"?[G("OFİS İŞLERİ (gerekince siz de yapabilirsiniz)"),O.ac,O.form,O.yol,O.etiket,O.depo,O.sevk,O.stoktan,G("HERKES İÇİN"),H.qr,H.ekran,H.bil,H.net,H.ayar,H.yard]:[G("HERKES İÇİN")].concat(opr.test(k)?[H.geri]:[],k==="Sevkiyat Sorumlusu"?[]:[H.qr],opr.test(k)||k==="Sevkiyat Sorumlusu"?[]:[H.ekran],ortak))});
+Object.keys(R).forEach(k=>{R[k].K=R[k].K.concat(k==="Yönetici"?[G("OFİS İŞLERİ (gerekince siz de yapabilirsiniz)"),O.ac,O.form,O.yol,O.etiket,O.depo,O.sevk,O.stoktan,G("HERKES İÇİN"),H.qr,H.ekran,H.dilY,H.bil,H.net,H.ayar,H.yard]:[G("HERKES İÇİN")].concat(opr.test(k)?[H.dil,H.geri]:[],k==="Sevkiyat Sorumlusu"?[]:[H.qr],opr.test(k)||k==="Sevkiyat Sorumlusu"?[]:[H.ekran],ortak))});
 
 /* ---------- çizim ---------- */
-const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),Y=s=>E(s).replace(/«[^»]+»/g,m=>"<b>"+m+"</b>");
+/* v306: operatör başka dil seçtiyse cümle bütün hâlde çevrilir (dil.js) */
+const Ç=s=>window.DIL&&DIL.acik()?DIL.c(String(s==null?"":s)):s;
+const E=s=>String(s==null?"":Ç(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),Y=s=>E(s).replace(/«[^»]+»/g,m=>"<b>"+m+"</b>");
 const AKIS=[["📋","İş emri"],["🏭","Ekstruder"],["🖨️","Matbaa"],["✂️","Kesim"],["📦","Depo"],["🚚","Sevkiyat"]];
 const konu=(k,ac)=>'<details class="kvK"'+(ac?" open":"")+'><summary><i>'+k.i+'</i><span>'+Y(k.b)+'</span></summary><div class="kvD">'+(k.n?'<p class="kvN"><b>Neden?</b> '+Y(k.n)+'</p>':"")
   +(k.f?'<dl>'+k.f.map(x=>'<div><dt>'+Y(x[0])+'</dt><dd>'+Y(x[1])+'</dd></div>').join("")+'</dl>':"")+(k.y?(k.y.length>1?'<ol>'+k.y.map(x=>'<li>'+Y(x)+'</li>').join("")+'</ol>':'<p>'+Y(k.y[0])+'</p>'):"")+(k.d||[]).map(x=>'<p class="kvU">⚠️ '+Y(x)+'</p>').join("")+'</div></details>';

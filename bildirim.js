@@ -224,6 +224,7 @@
   function telBildir(x){
     try{
       if(!("Notification" in window)||Notification.permission!=="granted")return false;
+      if(window.DIL&&DIL.acik()&&!ham(x))x=Object.assign({},x,{b:DIL.c(x.b),m:hamM(x)?x.m:DIL.c(x.m||"")});
       var opt={body:x.m||"",icon:"icon-192.png",badge:"icon-192.png",tag:x.key||"fabrika",renotify:true,data:{k:x.key||""},vibrate:[200,100,200]};
       if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
         navigator.serviceWorker.getRegistration().then(function(r){
@@ -238,7 +239,7 @@
     if(!popEl){popEl=document.createElement("div");popEl.id="bilPop";if("showPopover" in HTMLElement.prototype)popEl.setAttribute("popover","manual");document.body.appendChild(popEl);
       popEl.onclick=function(){var k=popEl.dataset.k;kapatPop();if(k)bilAcKey(k);else panelAc()}}
     popEl.dataset.k=x.key||"";
-    popEl.innerHTML='<span class="bpi">'+esc(x.ik||"🔔")+'</span><span class="bpm"><b>'+esc(sade(x.b))+'</b>'+(x.m?'<small>'+esc(x.m)+'</small>':"")+'</span><span class="bpx">✕</span>';
+    popEl.innerHTML='<span class="bpi">'+esc(x.ik||"🔔")+'</span><span class="bpm"'+ham(x)+'><b>'+esc(sade(x.b))+'</b>'+(x.m?'<small'+hamM(x)+'>'+esc(x.m)+'</small>':"")+'</span><span class="bpx">✕</span>';
     try{if(popEl.showPopover){if(popEl.matches(":popover-open"))popEl.hidePopover();popEl.showPopover()}}catch(e){}
     popEl.classList.add("on");clearTimeout(popTm);popTm=setTimeout(kapatPop,7000)}
   function kapatPop(){if(!popEl)return;popEl.classList.remove("on");try{if(popEl.hidePopover&&popEl.matches(":popover-open"))popEl.hidePopover()}catch(e){}}
@@ -293,7 +294,7 @@
     if(g<1)return"az önce";if(g<60)return g+" dk önce";if(d.toDateString()===n.toDateString())return"bugün "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
     var y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return"dün "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
     return d.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
-  var sekme="tum";
+  var sekme="tum",ham=function(x){return x.t==="mesaj"||x.t==="duyuru"?" data-ham":""},hamM=function(x){return /^📋 İş planınız/u.test(x.b||"")?" data-ham":""}; /* yönetimin yazdığı mesaj ve duyuru çevrilmez (dil.js); iş planı bildiriminin içi hep veridir */
   function ciz(){
     var d=$("bdL");if(!d)return;
     var V=LISTE,yeni=V.filter(function(x){return +x.z>acikSon});
@@ -305,7 +306,7 @@
     if(okHata)uy.push('<div class="note" style="margin:0 0 8px">⚠️ Okundu bilgisi kaydedilemiyor: '+esc(okHata)+'</div>');
     $("bdUy").innerHTML=uy.join("");
     d.innerHTML=G.length?G.map(function(x){var y=+x.z>acikSon;
-      return '<button type="button" class="bli'+(y?" yeni":"")+(x.t==="mesaj"?" msj":"")+'" data-k="'+esc(x.key)+'"><span class="bik">'+esc(x.ik||"🔔")+'</span><span class="bim"><b>'+esc(sade(x.b))+'</b>'+(x.m?'<span class="sub">'+esc(x.m)+'</span>':"")+'<span class="who">'+esc(x.k||"")+(x.k?" · ":"")+esc(zmn(x.z))+'</span></span>'+(y?'<span class="bnk"></span>':"")+'</button>'}).join("")
+      return '<button type="button" class="bli'+(y?" yeni":"")+(x.t==="mesaj"?" msj":"")+'" data-k="'+esc(x.key)+'"><span class="bik">'+esc(x.ik||"🔔")+'</span><span class="bim"'+ham(x)+'><b>'+esc(sade(x.b))+'</b>'+(x.m?'<span class="sub"'+hamM(x)+'>'+esc(x.m)+'</span>':"")+'<span class="who">'+esc(x.k||"")+(x.k?" · ":"")+esc(zmn(x.z))+'</span></span>'+(y?'<span class="bnk"></span>':"")+'</button>'}).join("")
       :'<p class="mut" style="margin:6px 0 10px">'+(sekme==="yeni"?"Okunmamış bildirim yok.":"Henüz bildirim yok. Sizi ilgilendiren bir şey olduğunda burada görünür.")+'</p>';
     telDurum();
   }

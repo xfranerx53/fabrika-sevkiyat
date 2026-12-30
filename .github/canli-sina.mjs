@@ -348,7 +348,11 @@ try {
   const ham = await C.evaluate(async () => { try { const u = String((await firebase.database().ref("ayarlar/push/url").once("value")).val() || "").replace(/\/+$/, ""); const t = await firebase.auth().currentUser.getIdToken();
     const r = await fetch(u + "/yardim", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ soru: "Fire nasıl kaydedilir?", dil: "tr" }) }); return r.status + " " + (await r.text()).slice(0, 300); } catch (e) { return "HATA " + e.message; } });
   log("   sunucu ham cevap: " + String(ham).replace(/\s+/g, " ").slice(0, 300));
-  for (const [dl, soru, harf] of [["tr", "Vardiya teslim notunu nasıl yazarım?", /[a-zçğıöşü]/i]]) {
+  for (const [dl, soru, harf] of [["tr", "Vardiya teslim notunu nasıl yazarım?", /[a-zçğıöşü]/i], ["ar", "كيف أكتب ملاحظة تسليم الوردية؟", /[\u0600-\u06FF]{3}/]]) {
+    if (dl !== "tr") { /* v306: 🌐 dil — operatör Arapça seçer; ekran çevrilir, fiş ve veri Türkçe kalır, sonra geri dönülür */
+      await C.evaluate(d => { DIL.sec(d); return 1; }, dl);
+      const v = await poll(() => C.evaluate(() => document.documentElement.dir === "rtl" && DIL.dil() === "ar" ? { yazi: (document.body.innerText.match(/[\u0600-\u06FF]+/g) || []).length, fis: [...document.querySelectorAll(".isf")].some(f => /[\u0600-\u06FF]/.test(f.innerText)) } : null), 15);
+      ok("🌐 Operatör Arapça seçince ekran çevriliyor, fiş Türkçe kalıyor", !!v && v.yazi > 20 && !v.fis, JSON.stringify(v)); }
     await C.evaluate(d => { localStorage.removeItem("yardimGecmis_" + firebase.auth().currentUser.uid); return 1; }, dl);
     await C.evaluate(q => { yardimAc(); document.getElementById("ydS").value = q; document.getElementById("ydOk").click(); return 1; }, soru);
     const cev = await poll(() => C.evaluate(() => { const b = [...document.querySelectorAll("#ydL [data-noi18n]")]; return b.length >= 2 && !/⏳/.test(document.getElementById("ydL").innerText) ? b[b.length - 1].innerText : null; }), 45);
@@ -357,6 +361,7 @@ try {
     log(`   ${dl}: ${String(cev || "").replace(/\s+/g, " ").slice(0, 220)}`);
     await C.evaluate(() => { document.getElementById("dYardim").close(); return 1; });
   }
+  { await C.evaluate(() => { DIL.sec("tr"); return 1; }); await bekle(800); const v = await C.evaluate(() => ({ d: document.documentElement.dir, n: (document.body.innerText.replace(document.getElementById("bDil").innerText, "").match(/[\u0600-\u06FF]+/g) || []).length })); ok("🌐 Türkçeye dönünce ekran yeniden Türkçe", v.d !== "rtl" && !v.n, JSON.stringify(v)); }
   }
 } catch (e) {
   bad++; log("❌ Sınama durdu: " + String(e.message).split("\n")[0].slice(0, 200));

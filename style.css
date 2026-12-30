@@ -1117,3 +1117,18 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 @media(min-width:1000px){.pcm #uList,.pcm #iList,.pcm #liste{gap:12px}.pcm #liste{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
 @media(max-width:1240px){.pcm.yanV body{padding-left:216px}.pcm.yanV #yan{width:200px}.pcm.yanV .head .u .btn{font-size:14px;padding:0 9px}.pcR{grid-template-columns:calc(84px*var(--k,1)) minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1.1fr) calc(100px*var(--k,1)) 124px;gap:10px;padding:10px}}
 @media print{.pcm.yanV #yan{display:none}.pcm.yanV body{padding:0}}
+/* ===== v306: 🌐 dil seçimi (dil.js) ===== */
+#bDil{position:absolute;left:12px;top:4px;border:1.5px solid #94a3b8;background:#fff;color:#1e293b;border-radius:9px;font:inherit;font-size:14px;font-weight:800;line-height:1.3;padding:5px 11px;margin:0;cursor:pointer;direction:ltr}
+#dDil{width:min(380px,93vw);border:0;border-radius:16px;padding:16px;direction:ltr}#dDil>b{display:block;font-size:19px;text-align:center;margin-bottom:12px}#dDil .btn{margin:12px 0 0}
+.dilL{display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr}.dilL button{border:2px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:12px;min-height:60px;font:inherit;font-size:21px;font-weight:800;margin:0;cursor:pointer}.dilL button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+#dilAyar label{text-transform:none}#dilAyar .dilL{grid-template-columns:repeat(4,1fr)}#dilAyar .dilL button{min-height:48px;font-size:16px;padding:0 4px}
+/* sağdan sola diller: çerçeve döner; veri (müşteri, ölçü, kg) ve fiş soldan sağa kalır */
+html[dir=rtl] body{font-family:"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,"Segoe UI",sans-serif;text-align:right}
+html[dir=rtl] body :not(svg):not(svg *):not(.isf *):not(#prn *){unicode-bidi:plaintext}
+html[dir=rtl] .isf,html[dir=rtl] #prn,html[dir=rtl] svg,html[dir=rtl] #clk{direction:ltr}html[dir=rtl] .isf{text-align:left}
+html[dir=rtl] input[type=number],html[dir=rtl] input[inputmode=decimal],html[dir=rtl] input[inputmode=numeric]{direction:ltr;text-align:right}
+html[dir=rtl] #clk{text-align:right}
+html[dir=rtl] body [data-ham]{direction:ltr;unicode-bidi:isolate}html[dir=rtl] div[data-ham],html[dir=rtl] small[data-ham]{text-align:right}
+html[dir=rtl] :is(.bli,.dosya,.dfile,.srt,.yolda button,.ynS button,.ynKs button,.kGrB,#dSor .soL,#dSor .soU,.plAr span,.plS span,.usI button,.msR button,[style*="text-align:left"]){text-align:right!important}
+html[dir=rtl] #dAyar .ayB>summary::after{float:left}
+html[dir=rtl] :is(.kv ul,.kv ol){padding-left:0;padding-right:24px}html[dir=rtl] .erR small bdi{display:inline-block}

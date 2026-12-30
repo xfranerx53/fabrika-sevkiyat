@@ -28,7 +28,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (30.12.2026, v305)
+## Şu anki durum (30.12.2026, v306)
 - **SADE EKRAN DENENDİ, OLMADI (sahip, 28.12.2026):** v271'deki tek işlik operatör ekranını sahip «bu olmadı, tamamen herkesten kaldır» dedi, v274'te kaldırıldı. YENİDEN YAPMA; operatör ekranı v270'teki hâlidir. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` (geri.js) ile geri alınabilir olmalı.
 - **📘 KILAVUZ HER DEĞİŞİKLİKTE GÜNCELLENİR (sahibin KALICI isteği, 29.12.2026: «her eklemede burası da güncellensin»):** ekranda bir şey eklenir, değişir ya da kalkarsa AYNI sürümde `kilavuz.js` (📖 Nasıl? › 📘 Kılavuz: bölüm bölüm neyi, nasıl, NEDEN; yalnız ilgili görevlerin konusu) VE `yardim-kilavuz.txt` (❓ asistan) güncellenir. Yayından önce `kilavuz.js`'teki `gozden` yeni sürüme, `tarih` bugüne çekilir; `kontrol.js` sürüm tutmazsa ya da kılavuzda «…» içinde yazan düğme programda yoksa yayını durdurur. Yalnız görünmeyen bir düzeltme yaptıysan da bakıp `gozden`i çek. Düğme adı olmayan alıntıyı “…” ile yaz. Kişi/müşteri adı yazma.
 - **v288 (29.12.2026):** satış tutarı raporda `isFiyat`'tan (kg ya da koli fiyatı × teslim); pencereler iş listesine (`isE`) güveniyorsa önce `isYukle()` + yüklenmeyi bekle (menüden açılınca boş liste yanlış bilgi yazdırır; sınama `yerel/ayni.mjs`). «Vardiyaya geldim» hatırlatması sunucuda `gelZaman` (kapatma `vardiya/ayar/gelHat`), resmî tatilde gitmez.
@@ -46,7 +46,7 @@ Son eklenenler (ayrıntı PROJE-NOTLARI sonunda):
 - v229 **PDF yedeği**: Dosyalar'daki her kaydın PDF'i (fotoğraflarıyla) teşhis işinde yapılır → `yedek-YYYY-AA/pdf-*.zip`; durum `ayarlar/yedekDurum {pdf, pc}` (Yönetici Paneli › Yedek durumu). Ofis PC betiğinin aslı `mag-yonetim/araclar/pc-yedek/yedek-indir.ps1`; değişince önce `pc-yedek-sina.yml` (gerçek Windows) geçmeli, sonra PC'deki `_program` klasörüne kopyalanır. Silinen PDF kendiliğinden geri iner.
 - v208 Gemini model adları Google'dan dinamik seçiliyor (sunucu + gemini-model.js); yardım asistanı canlıda çalışıyor.
 - v207 **❓ Yardım asistanı** (yardim.js, yardim-kilavuz.txt, bildirim sunucusu /yardim). Çalışan ekranında bir şey değişince **yardim-kilavuz.txt** de güncellenir.
-- v206 dil seçeneği 22.12.2026 kaldırıldı (yalnız Türkçe).
+- v306 dil seçeneği (30.12.2026, sahip istedi): YALNIZ üç operatör rolü; arayüz Arapça/Darice/İngilizce (`dil-cekirdek.js` + `dil.js` + `dil-sozluk.txt`). Fiş, sahibin yazdıkları, müşteri, ölçü, mesaj çevrilmez (`data-ham`); veritabanına çeviri yazılmaz. Operatör ekranına yeni yazı → sözlüğe satır; sınama `mag-yonetim/test-duzenegi/yerel/dilgez.mjs`, `dilakis.mjs`, `v306.mjs`. (v206'daki eski dil modülü 22.12.2026'da kaldırılmıştı.)
 - v205 **Fabrika işleyişi** (fabrika.js): makine planı, vardiya teslimi, 🏭 MAKİNELER (verim, bakım, fire hedefi, hammadde, vardiya notları, kalite), depo girişinde kalite kontrol.
 - v204 **Mesajlar herkese + cevap + 🔧 makine arızası (fotoğraftan seçilir)**; fire.js'te artık yalnız fire. Makine listesi mesaj.js MAK, fotoğraflar makine/.
 - v203 **✉️ Yönetici mesajları** (mesaj.js): kişiye/herkese mesaj, program içi bağlantı (sekme, rota, iş emri, web), gönderilenlerde kim okudu.

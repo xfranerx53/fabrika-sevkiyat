@@ -1,0 +1,1221 @@
+// dil-sozluk.txt — operatör ekranlarının sözlüğü (v306). Satır: Türkçe|English|العربية|دری
+// #: sayı  {*}: veri, çevrilmez  {+}: çevrilen parça  {1} {2}: parça sırası  ~: birleşik yazıda parça olabilir. Ayrıntı: dil-cekirdek.js
+// ---- genel düğmeler ----
+Vazgeç|Cancel|إلغاء|لغو
+İptal|Cancel|إلغاء|لغو
+Kapat|Close|إغلاق|بستن
+Kaydet|Save|حفظ|ذخیره
+Kaydedildi|Saved|تم الحفظ|ذخیره شد
+Gönder|Send|إرسال|ارسال
+Değiştir|Change|تغيير|تغییر
+Sil|Delete|حذف|حذف
+Silindi|Deleted|تم الحذف|حذف شد
+Kaldır|Remove|إزالة|برداشتن
+Aç|Open|فتح|باز کردن
+Kur|Install|تثبيت|نصب
+Devam|Continue|متابعة|ادامه
+Tamam|OK|حسناً|درست است
+Evet|Yes|نعم|بلی
+Hayır|No|لا|نخیر
+Dikkat|Attention|انتباه|توجه
+Sonra|Later|لاحقاً|بعداً
+Şimdi değil|Not now|ليس الآن|حالا نه
+Geri al|Undo|تراجع|برگردان
+Geri alındı|Undone|تم التراجع|برگردانده شد
+Hepsi|All|الكل|همه
+Tümü|All|الكل|همه
+Diğer|Other|غير ذلك|دیگر
+Yeniden dene|Try again|أعد المحاولة|دوباره کوشش کنید
+Şimdi yenile|Refresh now|تحديث الآن|حالا تازه کنید
+Sayfayı yenile|Refresh the page|تحديث الصفحة|صفحه را تازه کنید
+Yükleniyor|Loading|جارٍ التحميل|در حال بار شدن
+Yükleniyor...|Loading...|جارٍ التحميل...|در حال بار شدن...
+Gönderiliyor|Sending|جارٍ الإرسال|در حال ارسال
+Kontrol ediliyor|Checking|جارٍ التحقق|در حال بررسی
+Açılıyor|Opening|جارٍ الفتح|در حال باز شدن
+Kaydedilemedi: {+}|Could not save: {+}|تعذّر الحفظ: {+}|ذخیره نشد: {+}
+Kaydedilemedi: {*}|Could not save: {*}|تعذّر الحفظ: {*}|ذخیره نشد: {*}
+Gönderilemedi: {*}|Could not send: {*}|تعذّر الإرسال: {*}|ارسال نشد: {*}
+Okunamadı: {*}|Could not read: {*}|تعذّرت القراءة: {*}|خوانده نشد: {*}
+Tarih|Date|التاريخ|تاریخ
+Not|Note|ملاحظة|یادداشت
+Başlangıç|From|من|از
+Bitiş|To|إلى|تا
+~bugün|today|اليوم|امروز
+~dün|yesterday|أمس|دیروز
+~bugün #|today #|اليوم #|امروز #
+~dün #|yesterday #|أمس #|دیروز #
+# gün önce|# days ago|قبل # يوم|# روز پیش
+# gün önce ({*})|# days ago ({*})|قبل # يوم ({*})|# روز پیش ({*})
+bugün ({*})|today ({*})|اليوم ({*})|امروز ({*})
+dün ({*})|yesterday ({*})|أمس ({*})|دیروز ({*})
+~# kg|# kg|# كغ|# کیلو
+~# KG|# kg|# كغ|# کیلو
+~# Kg|# kg|# كغ|# کیلو
+(# kg)|(# kg)|(# كغ)|(# کیلو)
+~# adet|# pcs|# قطعة|# دانه
+~# Adet|# pcs|# قطعة|# دانه
+~# koli|# boxes|# كرتونة|# کارتن
+~# Koli|# boxes|# كرتونة|# کارتن
+~# Paket|# packs|# رزمة|# بسته
+~# paket|# packs|# رزمة|# بسته
+Kg|kg|كغ|کیلو
+Adet|pcs|قطعة|دانه
+Koli|boxes|كرتونة|کارتن
+Paket|packs|رزمة|بسته
+~# sa|# h|# س|# ساعت
+~# dk|# min|# د|# دقیقه
+~# sa # dk|# h # min|# س # د|# ساعت # دقیقه
+~# gün|# days|# يوم|# روز
+~# gün # sa|# days # h|# يوم # س|# روز # ساعت
+~şimdi başladı|just started|بدأ الآن|همین حالا شروع شد
+Bağlantı yok|No connection|لا يوجد اتصال|ارتباط نیست
+İnternet yok; bağlanınca yeniden deneyin.|No internet; try again when connected.|لا يوجد إنترنت؛ أعد المحاولة عند الاتصال.|انترنت نیست؛ وقتی وصل شد دوباره کوشش کنید.
+// ---- üst çubuk, giriş, roller ----
+Nasıl?|How to?|كيف؟|چطور؟
+QR okut|Scan QR|مسح QR|سکن QR
+QR OKUT|SCAN QR|مسح رمز QR|سکن کردن QR
+Etiketteki QR ile iş emrini aç|Open the job with the QR on the label|افتح أمر العمل برمز QR على الملصق|فرمایش کار را با QR روی برچسب باز کنید
+Mesaj|Message|رسالة|پیام
+Mesajlar|Messages|الرسائل|پیام‌ها
+Bildirim|Alerts|إشعارات|اعلان‌ها
+Bildirimler|Notifications|الإشعارات|اعلان‌ها
+Menü|Menu|القائمة|منو
+Ayarlar|Settings|الإعدادات|تنظیمات
+Yardım|Help|مساعدة|کمک
+Program nasıl kullanılır?|How to use the program?|كيف تستعمل البرنامج؟|برنامه چطور استفاده می‌شود؟
+Program nasıl kullanılır? (kısa anlatım)|How to use the program? (short guide)|كيف تستعمل البرنامج؟ (شرح قصير)|برنامه چطور استفاده می‌شود؟ (شرح کوتاه)
+Mesajlar · Arıza bildir|Messages · Report breakdown|الرسائل · الإبلاغ عن عطل|پیام‌ها · خبر دادن خرابی
+Bildirimleri göster|Show notifications|عرض الإشعارات|نشان دادن اعلان‌ها
+Çevrimiçi|Online|متصل|آنلاین
+ÜRETİM|PRODUCTION|الإنتاج|تولید
+STOK & SİPARİŞ|STOCK & ORDERS|المخزون والطلبيات|موجودی و سفارش
+MAG AMBALAJ - ÜRETİM|MAG AMBALAJ - PRODUCTION|MAG AMBALAJ - الإنتاج|MAG AMBALAJ - تولید
+Sarf malzeme, satış ürünleri, sipariş, tedarikçi|Consumables, sales products, orders, suppliers|المواد المستهلكة، منتجات البيع، الطلبيات، الموردون|مواد مصرفی، محصولات فروش، سفارش، تأمین‌کننده
+# açık iş|# open jobs|# عمل مفتوح|# کار باز
+YAPAY ZEKÂ|AI|الذكاء الاصطناعي|هوش مصنوعی
+Bugünkü iş sırası, sevkiyat rotası, stok uyarıları|Today's job order, delivery route, stock alerts|ترتيب أعمال اليوم، طريق التوصيل، تنبيهات المخزون|ترتیب کارهای امروز، مسیر ارسال، هشدار موجودی
+Hoş geldiniz,|Welcome,|أهلاً وسهلاً،|خوش آمدید،
+Girmek istediğiniz bölümü seçin|Choose the section you want|اختر القسم الذي تريده|بخشی را که می‌خواهید انتخاب کنید
+Ayarlar (hesabım, bildirimler, yönetim)|Settings (my account, notifications)|الإعدادات (حسابي، الإشعارات)|تنظیمات (حساب من، اعلان‌ها)
+Yardım — programı nasıl kullanırım?|Help — how do I use the program?|مساعدة — كيف أستعمل البرنامج؟|کمک — برنامه را چطور استفاده کنم؟
+Çıkış|Log out|خروج|خروج
+Çıkış yap|Log out|تسجيل الخروج|خروج از حساب
+~Ekstruder Operatörü|Extruder Operator|عامل إكسترودر|اپراتور اکسترودر
+~Matbaa Operatörü|Printing Operator|عامل طباعة|اپراتور چاپ
+~Kesim Operatörü|Cutting Operator|عامل قص|اپراتور برش
+~Depo Görevlisi|Warehouse|مسؤول المستودع|مسئول گدام
+~Sevkiyat Sorumlusu|Delivery|مسؤول التوصيل|مسئول ارسال
+~Muhasebe|Accounting|المحاسبة|حسابداری
+~Yönetici|Manager|المدير|مدیر
+{*} ({+})|{*} ({+})|{*} ({+})|{*} ({+})
+Giriş yap|Log in|تسجيل الدخول|داخل شدن
+Giriş Yap|Log in|تسجيل الدخول|داخل شدن
+GİRİŞ YAP|LOG IN|تسجيل الدخول|داخل شدن
+Giriş|Log in|دخول|داخل شدن
+Kullanıcı adı|Username|اسم المستخدم|نام کاربری
+Şifre|Password|كلمة السر|رمز
+Şifremi unuttum|I forgot my password|نسيت كلمة السر|رمز خود را فراموش کردم
+Şifreyi göster|Show password|إظهار كلمة السر|رمز را نشان بده
+Şifreyi gizle|Hide password|إخفاء كلمة السر|رمز را پنهان کن
+Kullanıcı adı ve şifre girin.|Enter username and password.|أدخل اسم المستخدم وكلمة السر.|نام کاربری و رمز را وارد کنید.
+Önce yukarıya kullanıcı adınızı yazın, sonra buna basın.|First type your username above, then press this.|اكتب اسم المستخدم في الأعلى أولاً، ثم اضغط هنا.|اول نام کاربری خود را در بالا بنویسید، بعد این را فشار دهید.
+Yöneticinize haber verildi. Size yeni bir şifre söyleyecek; o şifreyle buradan girin.|Your manager was informed. They will tell you a new password; log in here with it.|تم إبلاغ مديرك. سيعطيك كلمة سر جديدة؛ ادخل بها من هنا.|به مدیر شما خبر داده شد. او رمز نو می‌گوید؛ با همان رمز از اینجا داخل شوید.
+Haber gönderilemedi. İnternetinizi kontrol edin ya da yöneticinizi arayın.|Could not notify. Check your internet or call your manager.|تعذّر إرسال الخبر. تحقق من الإنترنت أو اتصل بمديرك.|خبر فرستاده نشد. انترنت خود را بررسی کنید یا به مدیر زنگ بزنید.
+Bu hesap için kayıt bulunamadı. Hesapları yönetici açar; lütfen yöneticinizle görüşün.|No record for this account. Managers open accounts; please talk to your manager.|لا يوجد سجل لهذا الحساب. المدير هو من يفتح الحسابات؛ تحدث مع مديرك.|برای این حساب ثبت پیدا نشد. حساب را مدیر باز می‌کند؛ با مدیر خود صحبت کنید.
+Şifreniz kolay tahmin edilir|Your password is easy to guess|كلمة سرك سهلة التخمين|رمز شما آسان حدس زده می‌شود
+Başkası sizin adınıza girebilir. Şimdi değiştirmek ister misiniz?|Someone else could log in as you. Change it now?|قد يدخل شخص آخر باسمك. هل تريد تغييرها الآن؟|کس دیگری می‌تواند به نام شما داخل شود. حالا تغییر می‌دهید؟
+// ---- bölümler, aşamalar ----
+~EKSTRUDER|EXTRUDER|إكسترودر|اکسترودر
+~BASKI|PRINTING|الطباعة|چاپ
+~KESİM|CUTTING|القص|برش
+~KG ALINMAMIŞ|NOT WEIGHED|لم يوزن|وزن نشده
+~HAZIR ÜRÜN|READY GOODS|بضاعة جاهزة|مال آماده
+~ETİKET|LABEL|الملصق|برچسب
+~DEPO|WAREHOUSE|المستودع|گدام
+~BİTTİ|DONE|انتهى|تمام شد
+Ekstruder|Extruder|إكسترودر|اکسترودر
+Baskı|Printing|الطباعة|چاپ
+Matbaa|Printing|الطباعة|چاپ
+Kesim|Cutting|القص|برش
+Depo|Warehouse|المستودع|گدام
+Sevkiyat|Delivery|التوصيل|ارسال
+{+} (#)|{+} (#)|{+} (#)|{+} (#)
+~→ {+}|→ {+}|← {+}|← {+}
+// ---- üretim listesi ----
+Seri no, müşteri, stok adı ara...|Search job no, customer, stock name...|ابحث: رقم العمل، الزبون، اسم الصنف...|جستجو: شماره کار، مشتری، نام مال...
+Süz|Filter|تصفية|فلتر
+Tarihe ve makineye göre süz|Filter by date and machine|تصفية حسب التاريخ والماكينة|فلتر بر اساس تاریخ و ماشین
+Tarihe göre süz|Filter by date|تصفية حسب التاريخ|فلتر بر اساس تاریخ
+Başlangıç · sipariş tarihi|From · order date|من · تاريخ الطلب|از · تاریخ سفارش
+Başlangıç · eklenme tarihi|From · date added|من · تاريخ الإضافة|از · تاریخ اضافه شدن
+Filtreleri temizle|Clear filters|مسح التصفية|پاک کردن فلتر
+Makinem|My machine|ماكينتي|ماشین من
+Makine|Machine|الماكينة|ماشین
+Liste|List|قائمة|لیست
+Fişler|Job sheets|أوراق العمل|ورق‌های کار
+Tüm fişler|All sheets|كل الأوراق|همه ورق‌ها
+Sizi bekleyen|Waiting for you:|بانتظارك:|منتظر شما:
+iş|jobs|عمل|کار
+İşler|Jobs|الأعمال|کارها
+Bu bölümün fişleri|This section's sheets|أوراق هذا القسم|ورق‌های این بخش
+Bütün bölümlerin açık fişleri|Open sheets of all sections|الأوراق المفتوحة لكل الأقسام|ورق‌های باز همه بخش‌ها
+· büyütmek için dokunun|· tap to enlarge|· المس للتكبير|· برای بزرگ شدن لمس کنید
+Bu aşamada iş emri yok.|No jobs at this stage.|لا يوجد أعمال في هذه المرحلة.|در این مرحله کاری نیست.
+Aramaya uygun iş emri yok.|No jobs match your search.|لا يوجد عمل مطابق للبحث.|کاری مطابق جستجو نیست.
+Kilosu alınacak iş yok.|No jobs waiting to be weighed.|لا يوجد عمل بانتظار الوزن.|کاری برای وزن کردن نیست.
+Açık iş emri yok.|No open jobs.|لا يوجد أعمال مفتوحة.|کار باز نیست.
+Açık fiş yok.|No open sheets.|لا يوجد أوراق مفتوحة.|ورق باز نیست.
+Arama/filtre açık:|Search/filter on:|البحث/التصفية مفعّل:|جستجو/فلتر روشن است:
+Arama/filtre açık: tüm üretim aşamalarında {+} gösteriliyor|Search/filter on: showing {+} across all production stages|البحث/التصفية مفعّل: عرض {+} في كل مراحل الإنتاج|جستجو/فلتر روشن است: {+} در همه مراحل نشان داده می‌شود
+~# iş emri|# jobs|# عمل|# کار
+... ve # iş daha|... and # more jobs|... و# عمل آخر|... و # کار دیگر
+… ve # iş daha|… and # more jobs|… و# عمل آخر|… و # کار دیگر
+~# gündür bekliyor|waiting # days|ينتظر منذ # يوم|# روز است منتظر است
+~bugün geldi|arrived today|وصل اليوم|امروز آمد
+~#. sıra|no. # in line|الدور #|نوبت #
+Termin: #|Due: #|موعد التسليم: #|تاریخ تحویل: #
+TERMİN GEÇTİ: # (# gün gecikti)|OVERDUE: # (# days late)|فات الموعد: # (متأخر # يوم)|تاریخ گذشته: # (# روز دیر)
+Termin BUGÜN: #|Due TODAY: #|الموعد اليوم: #|تحویل امروز: #
+Termin # (# gün kaldı)|Due # (# days left)|الموعد # (باقي # يوم)|تحویل # (# روز مانده)
+Etiketi hazır ✅|Label ready ✅|الملصق جاهز ✅|برچسب آماده است ✅
+Etiketi hazır|Label ready|الملصق جاهز|برچسب آماده است
+Etiketi henüz yapılmadı|Label not made yet|الملصق لم يُجهَّز بعد|برچسب هنوز ساخته نشده
+Etiketi henüz yapılmadı (etiketsiz devam edildi · {*})|Label not made yet (continued without label · {*})|الملصق لم يُجهَّز بعد (استمر بدون ملصق · {*})|برچسب هنوز ساخته نشده (بدون برچسب ادامه یافت · {*})
+~ÇALIŞIYOR|RUNNING|يعمل|در حال کار
+~Çalışıyor|Running|يعمل|در حال کار
+Makine seçilmemiş|No machine selected|لم تُحدَّد ماكينة|ماشین انتخاب نشده
+Makine seç|Choose machine|اختر الماكينة|ماشین را انتخاب کنید
+Makinesiz|No machine|بدون ماكينة|بدون ماشین
+Beklet|Pause|إيقاف مؤقت|توقف
+Başladım|I started|بدأت|شروع کردم
+Başladım (makineyi seç)|I started (choose machine)|بدأت (اختر الماكينة)|شروع کردم (ماشین را انتخاب کنید)
+İlk mal geldi, başladım|First goods arrived, I started|وصلت أول بضاعة، بدأت|مال اول رسید، شروع کردم
+İlk mal geldi|First goods arrived|وصلت أول بضاعة|مال اول رسید
+Bu işi devral|Take over this job|استلم هذا العمل|این کار را تحویل بگیر
+Devral|Take over|استلم|تحویل بگیر
+Bitti → 🖨️ BASKI|Done → 🖨️ PRINTING|انتهى ← 🖨️ الطباعة|تمام شد ← 🖨️ چاپ
+Bitti → ✂️ KESİM|Done → ✂️ CUTTING|انتهى ← ✂️ القص|تمام شد ← ✂️ برش
+Bitti → ⚖️ KG ALINMAMIŞ|Done → ⚖️ TO WEIGHING|انتهى ← ⚖️ للوزن|تمام شد ← ⚖️ برای وزن
+Bitti → {+}|Done → {+}|انتهى ← {+}|تمام شد ← {+}
+Formu aç (tik, yazdır, düzenle)|Open the job sheet (tick)|افتح ورقة العمل (علامة صح)|باز کردن ورق کار (تیک)
+Formu aç|Open the job sheet|افتح ورقة العمل|باز کردن ورق کار
+Kısa görünüme dön|Back to short view|العودة إلى العرض المختصر|برگشت به نمای کوتاه
+Yanlış bastım|Wrong tap, undo|ضغطت بالخطأ|اشتباه فشار دادم
+Önceki bölümde şu an çalışıyor|Running now in the previous section|يعمل الآن في القسم السابق|حالا در بخش قبلی کار می‌شود
+İki bölüm aynı anda|Two sections at the same time|قسمان في نفس الوقت|دو بخش همزمان
+Biz bitirdik|We finished|نحن انتهينا|ما تمام کردیم
+henüz «Bitti» demedi|has not pressed «Done» yet|لم يضغط «انتهى» بعد|هنوز «تمام شد» را فشار نداده
+{+} henüz «Bitti» demedi. Haber verilsin mi?|{+} has not pressed «Done» yet. Notify them?|{+} لم يضغط «انتهى» بعد. هل نبلغهم؟|{+} هنوز «تمام شد» را فشار نداده. خبر داده شود؟
+{+} bölümüne haber verildi. Onlar «Bitti» deyince iş size geçer, siz de «Bitti» dersiniz.|{+} was notified. When they press «Done» the job passes to you, then you press «Done».|تم إبلاغ قسم {+}. عندما يضغطون «انتهى» ينتقل العمل إليكم، ثم تضغطون «انتهى».|به بخش {+} خبر داده شد. وقتی آنها «تمام شد» بزنند کار به شما می‌آید، بعد شما «تمام شد» بزنید.
+Bu iş zaten bölümünüze geçti.|This job has already passed to your section.|هذا العمل انتقل إلى قسمك بالفعل.|این کار از قبل به بخش شما آمده.
+Size gelecek işler (#)|Jobs coming to you (#)|أعمال قادمة إليك (#)|کارهایی که به شما می‌آید (#)
+🧵 Ekstruder|🧵 Extruder|🧵 إكسترودر|🧵 اکسترودر
+{*}'e al|Put on {*}|ضعه على {*}|بگذار روی {*}
+{*}'a al|Put on {*}|ضعه على {*}|بگذار روی {*}
+{*}'ye al|Put on {*}|ضعه على {*}|بگذار روی {*}
+{*}'ya al|Put on {*}|ضعه على {*}|بگذار روی {*}
+{*} — makine seç|{*} — choose machine|{*} — اختر الماكينة|{*} — ماشین را انتخاب کنید
+{*} — hangi makinede?|{*} — on which machine?|{*} — على أي ماكينة؟|{*} — روی کدام ماشین؟
+Makineyi kaldır|Remove machine|إزالة الماكينة|برداشتن ماشین
+Makine kaldırıldı|Machine removed|أُزيلت الماكينة|ماشین برداشته شد
+{*} makinesine alındı|Put on {*}|وُضع على {*}|روی {*} گذاشته شد
+{*} makinesinde {*} çalışıyor görünüyor. Bu iş beklesin mi?|{*} seems to be running {*}. Pause that job?|يبدو أن {*} تعمل على {*}. هل نوقف ذلك العمل؟|روی {*} کار {*} در جریان است. آن کار متوقف شود؟
+Birlikte çalışıyor|They run together|يعملان معاً|با هم کار می‌کند
+{*} başlasın mı?|Start {*}?|هل نبدأ {*}؟|{*} شروع شود؟
+{*} başladı|{*} started|بدأ {*}|{*} شروع شد
+{*} başladı · {*}|{*} started · {*}|بدأ {*} · {*}|{*} شروع شد · {*}
+{*} birlikte başladı · {*}|{*} started together · {*}|بدأ {*} معاً · {*}|{*} با هم شروع شد · {*}
+{*} beklemeye alındı|{*} paused|أُوقف {*} مؤقتاً|{*} متوقف شد
+{*} artık sizde|{*} is yours now|{*} أصبح عندك|{*} حالا با شماست
+{*} peşine alındı|{*} will run next|{*} سيأتي بعده|{*} پشت سر آن گذاشته شد
+# iş peşine alındı|# jobs will run next|# عمل سيأتي بعده|# کار پشت سر آن گذاشته شد
+{*} → {+}|{*} → {+}|{*} ← {+}|{*} ← {+}
+{*} geri alındı, iş yine sizde|{*} undone, the job is yours again|تم التراجع عن {*}، العمل عندك مجدداً|{*} برگردانده شد، کار باز با شماست
+Bu iş az önce değişti, geri alınamadı.|This job just changed, could not undo.|تغيّر هذا العمل قبل قليل، تعذّر التراجع.|این کار همین حالا تغییر کرد، برگردانده نشد.
+Bu iş az önce değişti, geri alınamadı. Yöneticinize söyleyin.|This job just changed, could not undo. Tell your manager.|تغيّر هذا العمل قبل قليل، تعذّر التراجع. أخبر مديرك.|این کار همین حالا تغییر کرد، برگردانده نشد. به مدیر بگویید.
+Bu iş az önce başka biri tarafından değiştirildi. Listeye yeniden bakın.|Someone else just changed this job. Look at the list again.|غيّر شخص آخر هذا العمل قبل قليل. انظر إلى القائمة مجدداً.|همین حالا کس دیگری این کار را تغییر داد. لیست را دوباره ببینید.
+Bu iş emri artık listede değil.|This job is no longer in the list.|هذا العمل لم يعد في القائمة.|این کار دیگر در لیست نیست.
+Daha eski kayıtlar yükleniyor…|Loading older records…|جارٍ تحميل السجلات الأقدم…|ثبت‌های قدیمی‌تر بار می‌شود…
+// ---- bitti sorusu, tik ----
+bitti mi?|finished?|هل انتهى؟|تمام شد؟
+{*} bitti mi?|Is {*} finished?|هل انتهى {*}؟|{*} تمام شد؟
+İş bitti mi?|Is the job finished?|هل انتهى العمل؟|کار تمام شد؟
+Tik konmamış|No tick|بدون علامة|تیک نخورده
+Tik kaldırıldı|Tick removed|أُزيلت العلامة|تیک برداشته شد
+Ürün tamamlandı olarak işaretlendi|Marked as finished|تم وضع علامة «منتهٍ»|به عنوان تمام شده نشانی شد
+İş artık başka aşamada; tik konulmadı.|The job is at another stage; no tick was put.|العمل في مرحلة أخرى؛ لم توضع العلامة.|کار در مرحله دیگر است؛ تیک زده نشد.
+Bu aşamada tik koyma yetkiniz yok.|You cannot tick at this stage.|لا يحق لك وضع علامة في هذه المرحلة.|در این مرحله اجازه تیک زدن ندارید.
+Tik kaldırılsın mı?|Remove the tick?|هل نزيل العلامة؟|تیک برداشته شود؟
+Ürün bitti mi?|Is this product finished?|هل انتهى المنتج؟|این محصول تمام شد؟
+Onaylarsanız bu ürünün tiki kaldırılır.|If you confirm, the tick is removed.|إذا وافقت تُزال علامة هذا المنتج.|اگر تأیید کنید تیک این محصول برداشته می‌شود.
+Onaylarsanız bu ürün tamamlandı olarak işaretlenir; adınız ve saat kaydedilir.|If you confirm, this product is marked as finished; your name and the time are saved.|إذا وافقت يُعلَّم المنتج كمنتهٍ؛ ويُحفظ اسمك والوقت.|اگر تأیید کنید این محصول تمام شده نشانی می‌شود؛ نام شما و ساعت ثبت می‌شود.
+ONAYLA|CONFIRM|موافق|تأیید
+ONAYLA (tiki kaldır)|CONFIRM (remove tick)|موافق (إزالة العلامة)|تأیید (برداشتن تیک)
+Bitti ise tik koy|Tick when finished|ضع علامة عند الانتهاء|اگر تمام شد تیک بزنید
+Biten ürünün kg kutusuna (formda) dokunup tik koyun.|Tap the kg box of the finished product (on the sheet) to tick it.|المس خانة الكيلو للمنتج المنتهي (في الورقة) لوضع علامة.|روی خانه کیلوی محصول تمام شده (در ورق) بزنید تا تیک بخورد.
+~{+}: # / # ürün tamam|{1}: {2} / {3} products done|{1}: اكتمل {2} / {3}|{1}: {2} / {3} تمام شد
+~{+}: #/# ürün tamam|{1}: {2}/{3} products done|{1}: اكتمل {2}/{3}|{1}: {2}/{3} تمام شد
+{+}: #/# ürün tamamlandı|{1}: {2}/{3} products finished|{1}: اكتمل {2}/{3}|{1}: {2}/{3} تکمیل شد
+{+}: #/# ürün tamamlandı ✓|{1}: {2}/{3} products finished ✓|{1}: اكتمل {2}/{3} ✓|{1}: {2}/{3} تکمیل شد ✓
+{+}: #/# ürün tamamlandı ⚠️|{1}: {2}/{3} products finished ⚠️|{1}: اكتمل {2}/{3} ⚠️|{1}: {2}/{3} تکمیل شد ⚠️
+Hayır, vazgeç|No, cancel|لا، إلغاء|نخیر، لغو
+Diğer işlemler|Other actions|إجراءات أخرى|کارهای دیگر
+Başka aşamaya gönder|Send to another stage|إرسال إلى مرحلة أخرى|فرستادن به مرحله دیگر
+Üründe sorun var|Problem with the product|مشكلة في المنتج|محصول مشکل دارد
+Fasona gönder|Send to outside workshop|إرسال إلى ورشة خارجية|فرستادن به کارگاه بیرونی
+Fasondan geldi|Back from outside workshop|عاد من الورشة الخارجية|از کارگاه بیرونی برگشت
+İptal bildir|Report cancellation|الإبلاغ عن إلغاء|خبر دادن لغو
+Bu iş emrini başka aşamaya gönderme yetkiniz yok.|You cannot send this job to another stage.|لا يحق لك إرسال هذا العمل إلى مرحلة أخرى.|اجازه فرستادن این کار به مرحله دیگر را ندارید.
+Bu aşamayı ilerletme yetkiniz yok.|You cannot move this stage forward.|لا يحق لك نقل هذه المرحلة.|اجازه پیش بردن این مرحله را ندارید.
+{*} artık {+} aşamasında (başka biri değiştirmiş). İşlem yapılmadı.|{*} is now at {+} (someone else changed it). Nothing was done.|{*} الآن في مرحلة {+} (غيّره شخص آخر). لم يتم شيء.|{*} حالا در مرحله {+} است (کس دیگر تغییر داده). کاری انجام نشد.
+Bu bölüm için yetkiniz yok.|You have no access to this section.|ليس لديك صلاحية لهذا القسم.|اجازه این بخش را ندارید.
+Bu bölüme erişim yetkiniz yok.|You have no access to this section.|ليس لديك صلاحية لهذا القسم.|اجازه این بخش را ندارید.
+İş emirlerine erişim yetkiniz yok.|You have no access to jobs.|ليس لديك صلاحية لأوامر العمل.|اجازه دیدن فرمایش‌ها را ندارید.
+Stok bölümüne erişim yetkiniz yok.|You have no access to stock.|ليس لديك صلاحية للمخزون.|اجازه بخش موجودی را ندارید.
+// ---- kim ne zaman ne yaptı ----
+Kim, ne zaman, ne yaptı|Who did what, and when|من فعل ماذا ومتى|کی، چه وقت، چه کرد
+Üretim iş takip formunu yazdı|Wrote the job sheet|كتب ورقة العمل|ورق کار را نوشت
+Başka aşamaya gönderdi → {+}|Sent to another stage → {+}|أرسله إلى مرحلة أخرى ← {+}|به مرحله دیگر فرستاد ← {+}
+Formu düzeltti|Corrected the sheet|صحّح الورقة|ورق را اصلاح کرد
+baskı aşaması eklendi|printing stage added|أُضيفت مرحلة الطباعة|مرحله چاپ اضافه شد
+Sırasını değiştirdi|Changed its order|غيّر ترتيبه|نوبت آن را تغییر داد
+Makinedeki işle birlikte başlattı|Started it together with the running job|بدأه مع العمل الموجود على الماكينة|همراه با کار روی ماشین شروع کرد
+{+} başladı|{+} started|بدأ {+}|{+} شروع شد
+{+} ara verdi|{+} paused|توقف مؤقت: {+}|{+} توقف کرد
+{+} bitti → {+}|{+} done → {+}|انتهى {+} ← {+}|{+} تمام شد ← {+}
+Etiketsiz ilerletti → {+}|Moved on without label → {+}|نقله بدون ملصق ← {+}|بدون برچسب پیش برد ← {+}
+Etiket bastı|Printed the label|طبع الملصق|برچسب چاپ کرد
+Etiketi yapıldı dedi|Marked the label as made|قال إن الملصق جاهز|گفت برچسب ساخته شد
+Etiketi yapılmadı dedi|Marked the label as not made|قال إن الملصق غير جاهز|گفت برچسب ساخته نشده
+~# etiket|# labels|# ملصق|# برچسب
+Önceki bölüm bitmeden başladı → {+}|Started before the previous section finished → {+}|بدأ قبل انتهاء القسم السابق ← {+}|پیش از تمام شدن بخش قبلی شروع کرد ← {+}
+Geri aldı → {+}|Undone → {+}|تراجع ← {+}|برگرداند ← {+}
+Vardiyada devraldı|Took over in the shift|استلمه في الوردية|در نوبت تحویل گرفت
+Kilosunu yazdı|Wrote the weight|كتب الوزن|وزن را نوشت
+Kiloyu düzeltti|Corrected the weight|صحّح الوزن|وزن را اصلاح کرد
+İptal bildirdi|Reported cancellation|أبلغ عن إلغاء|خبر لغو داد
+{*} makinesini seçti|Chose machine {*}|اختار الماكينة {*}|ماشین {*} را انتخاب کرد
+Önce bu yapılacak|Do this first|هذا أولاً|اول همین انجام شود
+ÖNCE BU YAPILACAK|DO THIS FIRST|هذا أولاً|اول همین انجام شود
+// ---- sıradaki işleriniz (iş planı) ----
+Sıradaki işleriniz|Your next jobs|أعمالك التالية|کارهای بعدی شما
+Size verilen işler|Jobs given to you|الأعمال المعطاة لك|کارهای داده شده به شما
+Bu makinede sıradaki işler|Next jobs on this machine|الأعمال التالية على هذه الماكينة|کارهای بعدی این ماشین
+Bu makineye iş konmamış. Yöneticinize sorun ya da listeden seçin.|No jobs planned on this machine. Ask your manager or choose from the list.|لا يوجد عمل مخطط لهذه الماكينة. اسأل مديرك أو اختر من القائمة.|برای این ماشین کاری گذاشته نشده. از مدیر بپرسید یا از لیست انتخاب کنید.
+İş planında size makine verilmemiş. Yöneticinize sorun ya da listeden işinizi seçin.|No machine is assigned to you in the plan. Ask your manager or choose your job from the list.|لم تُعطَ لك ماكينة في الخطة. اسأل مديرك أو اختر عملك من القائمة.|در برنامه کار ماشینی به شما داده نشده. از مدیر بپرسید یا کار خود را از لیست انتخاب کنید.
+~Sizde çalışıyor|You are running it|يعمل عندك|نزد شما در حال کار
+~{*} çalışıyor|{*} is running it|{*} يشغّله|{*} در حال کار است
+~{*} yapacak|{*} will do it|سيقوم به {*}|{*} انجام می‌دهد
+~size verildi|given to you|أُعطي لك|به شما داده شد
+~Hazır|Ready|جاهز|آماده
+{+} bölümünde çalışıyor|Running in {+}|يعمل في قسم {+}|در بخش {+} کار می‌شود
+{+} bölümünde bekliyor|Waiting in {+}|ينتظر في قسم {+}|در بخش {+} منتظر است
+~sırada, peşinde|next in line|التالي في الدور|در نوبت، پشت سر
+Öne al|Move up|قدّمه|پیش بیاور
+Peşine al|Run it next|اجعله بعده|پشت سر بگذار
+Hepsini peşine al|Run all of them next|اجعل الكل بعده|همه را پشت سر بگذار
+Birlikte başlat|Start together|ابدأ معاً|با هم شروع کن
+Kısalt|Show less|عرض أقل|کمتر نشان بده
+# iş daha göster|show # more jobs|عرض # عمل آخر|# کار دیگر نشان بده
+~# iş daha var|# more jobs|يوجد # عمل آخر|# کار دیگر هست
+~# iş daha|# more jobs|# عمل آخر|# کار دیگر
+Aynı en|Same width|نفس العرض|همان عرض
+Aynı kazan|Same cylinder|نفس السلندر|همان سلندر
+Makine ayarlıyken bunları da yapabilirsiniz.|You can also do these while the machine is set.|يمكنك عمل هذه أيضاً والماكينة مضبوطة.|تا ماشین تنظیم است این‌ها را هم می‌توانید انجام دهید.
+İlk işle aynı ölçüde; peş peşe yapılabilir.|Same size as the first job; can be done one after another.|نفس قياس العمل الأول؛ يمكن عملها بالتتابع.|هم‌اندازه کار اول است؛ می‌شود پشت سر هم انجام داد.
+Bu işte başka en de var: {*}|This job also has another width: {*}|في هذا العمل عرض آخر أيضاً: {*}|این کار عرض دیگر هم دارد: {*}
+Bu işte başka kazan da var: {*}|This job also has another cylinder: {*}|في هذا العمل سلندر آخر أيضاً: {*}|این کار سلندر دیگر هم دارد: {*}
+Sıra zaten böyle.|The order is already like this.|الترتيب هكذا بالفعل.|ترتیب از قبل همین است.
+Bu iş az önce değişti.|This job just changed.|تغيّر هذا العمل قبل قليل.|این کار همین حالا تغییر کرد.
+Bu iş şu an çalışıyor.|This job is running now.|هذا العمل يعمل الآن.|این کار حالا در جریان است.
+{*} öne alındı|{*} moved up|تم تقديم {*}|{*} پیش آورده شد
+Teslim: #|Delivery: #|التسليم: #|تحویل: #
+~teslim #|delivery #|التسليم #|تحویل #
+// ---- vardiya ----
+Vardiyanız:|Your shift:|ورديتك:|نوبت شما:
+~Vardiyanız: {+}|Your shift: {+}|ورديتك: {+}|نوبت شما: {+}
+~Gündüz #–#|Day #–#|نهار #–#|روز #–#
+~Gece #–#|Night #–#|ليل #–#|شب #–#
+~Gündüz|Day|نهار|روز
+~Gece|Night|ليل|شب
+Vardiyaya geldim|I'm here for my shift|حضرت إلى ورديتي|به نوبت آمدم
+Vardiyaya gelince bir kez dokunun.|Tap once when you arrive.|المس مرة واحدة عند وصولك.|وقتی آمدید یک بار لمس کنید.
+çalışıyor ({*}). Dokunun, iş sizin üzerinize geçsin.|is running ({*}). Tap and the job passes to you.|يعمل ({*}). المس لينتقل العمل إليك.|در حال کار است ({*}). لمس کنید تا کار به نام شما شود.
+çalışıyor. Dokunun, bu vardiyada hangi makinede olduğunuzu seçin.|running. Tap and choose your machine for this shift.|تعمل. المس واختر ماكينتك في هذه الوردية.|در حال کار است. لمس کنید و ماشین خود را در این نوبت انتخاب کنید.
+~# makine|# machines|# ماكينة|# ماشین
+Hoş geldiniz. Sıradaki işiniz: {*}|Welcome. Your next job: {*}|أهلاً. عملك التالي: {*}|خوش آمدید. کار بعدی شما: {*}
+Hoş geldiniz. İşinizi seçip «▶ Başladım» deyin.|Welcome. Choose your job and press «▶ I started».|أهلاً. اختر عملك واضغط «▶ بدأت».|خوش آمدید. کار خود را انتخاب کنید و «▶ شروع کردم» را بزنید.
+Bu vardiyada hangi makinedesiniz?|Which machine are you on in this shift?|على أي ماكينة أنت في هذه الوردية؟|در این نوبت روی کدام ماشین هستید؟
+Çalışacağınız makineye dokunun. Birden çok seçebilirsiniz.|Tap the machine you will work on. You can choose more than one.|المس الماكينة التي ستعمل عليها. يمكنك اختيار أكثر من واحدة.|ماشینی را که با آن کار می‌کنید لمس کنید. می‌توانید بیشتر از یکی انتخاب کنید.
+{*} bu makinede|{*} is on this machine|{*} على هذه الماكينة|{*} روی این ماشین است
+{*} çalıştırıyordu|{*} was running it|كان {*} يشغّلها|{*} با آن کار می‌کرد
+{*} · {*} çalıştırıyordu|{*} · {*} was running it|{*} · كان {*} يشغّلها|{*} · {*} با آن کار می‌کرد
+Devam (# makine)|Continue (# machines)|متابعة (# ماكينة)|ادامه (# ماشین)
+Şu an çalışmıyor|Not running now|لا تعمل الآن|حالا کار نمی‌کند
+Henüz belli değil|Not known yet|غير معروف بعد|هنوز معلوم نیست
+Şu makine ne durumda?|What is the state of this machine?|ما حالة هذه الماكينة؟|این ماشین در چه حال است؟
+Şu makineler ne durumda?|What is the state of these machines?|ما حالة هذه الماكينات؟|این ماشین‌ها در چه حال اند؟
+Kapalıysa iş beklemeye alınır, önceki arkadaşınızın çalışması kaydedilir. Bilmiyorsanız boş bırakın.|If it is off, the job is paused and your colleague's work is saved. If you don't know, leave it empty.|إذا كانت متوقفة يُوقف العمل مؤقتاً ويُحفظ عمل زميلك السابق. إن كنت لا تعرف اتركها فارغة.|اگر خاموش است کار متوقف می‌شود و کار همکار قبلی ثبت می‌شود. اگر نمی‌دانید خالی بگذارید.
+Bu işi az önce başkası aldı ya da iş bitti.|Someone else just took this job, or it finished.|أخذ شخص آخر هذا العمل قبل قليل أو انتهى.|همین حالا کس دیگری این کار را گرفت یا کار تمام شد.
+Seçtiğiniz işi az önce başkası aldı ya da iş bitti.|Someone else just took the job you chose, or it finished.|أخذ شخص آخر العمل الذي اخترته أو انتهى.|کاری را که انتخاب کردید کس دیگری گرفت یا تمام شد.
+Vardiya saatiniz geçti|Your shift time is over|انتهى وقت ورديتك|وقت نوبت شما تمام شد
+Oturumunuz saat|Your session will close automatically around|ستُغلق جلستك تلقائياً حوالي الساعة|حساب شما حدود ساعت
+civarında otomatik kapanacak. Çalışmaya devam ediyor musunuz?|. Are you still working?|. هل ما زلت تعمل؟|خودکار بسته می‌شود. آیا هنوز کار می‌کنید؟
+Devam ediyorum (+# saat)|Still working (+# hour)|ما زلت أعمل (+# ساعة)|ادامه می‌دهم (+# ساعت)
+# saat uzatıldı|Extended by # hour|تم التمديد # ساعة|# ساعت تمدید شد
+Vardiya süresi doldu — çıkış yapıldı. Çalışıyorsanız yeniden giriş yapın.|Shift time ended — logged out. If you are working, log in again.|انتهى وقت الوردية — تم الخروج. إن كنت تعمل سجّل الدخول مجدداً.|وقت نوبت تمام شد — خارج شدید. اگر کار می‌کنید دوباره داخل شوید.
+Vardiyanız bitti ve ekran boşta kaldı — çıkış yapıldı.|Your shift ended and the screen was idle — logged out.|انتهت ورديتك والشاشة بدون استعمال — تم الخروج.|نوبت شما تمام شد و صفحه بیکار ماند — خارج شدید.
+Uzun süre kullanılmadığı için çıkış yapıldı.|Logged out because it was not used for a long time.|تم الخروج لعدم الاستعمال مدة طويلة.|به خاطر استفاده نشدن برای مدت طولانی خارج شدید.
+Vardiya notu|Shift note|ملاحظة الوردية|یادداشت نوبت
+Vardiya teslim notu|Shift handover note|ملاحظة تسليم الوردية|یادداشت تحویل نوبت
+Makinede şu an hangi iş var?|Which job is on the machine now?|أي عمل على الماكينة الآن؟|حالا کدام کار روی ماشین است؟
+— Makine boş / iş yok —|— Machine empty / no job —|— الماكينة فارغة / لا يوجد عمل —|— ماشین خالی / کاری نیست —
+Bu işten kalan yaklaşık kg|About how many kg are left of this job|كم كيلو بقي تقريباً من هذا العمل|تقریباً چند کیلو از این کار مانده
+Makine durumu|Machine state|حالة الماكينة|وضعیت ماشین
+Sorunsuz|No problem|بدون مشاكل|بدون مشکل
+Dikkat edilecek var|Needs attention|يوجد ما يجب الانتباه له|چیزی برای توجه هست
+(ayar, malzeme, yarım kalan iş…)|(settings, material, unfinished job…)|(الضبط، المواد، عمل غير مكتمل…)|(تنظیم، مواد، کار نیمه‌تمام…)
+Sonraki vardiyanın bilmesi gerekenler|What the next shift needs to know|ما يجب أن تعرفه الوردية التالية|چیزهایی که نوبت بعدی باید بداند
+Örn. #|e.g. #|مثال: #|مثلاً #
+Teslim notunu kaydet|Save the handover note|احفظ ملاحظة التسليم|یادداشت تحویل را ذخیره کنید
+Makineyi seçin.|Choose the machine.|اختر الماكينة.|ماشین را انتخاب کنید.
+Makine durumunu seçin.|Choose the machine state.|اختر حالة الماكينة.|وضعیت ماشین را انتخاب کنید.
+Dikkat edilecek şeyi nota yazın.|Write what needs attention in the note.|اكتب ما يجب الانتباه له في الملاحظة.|چیزی را که باید توجه شود در یادداشت بنویسید.
+Vardiya teslim notu kaydedildi|Shift handover note saved|تم حفظ ملاحظة التسليم|یادداشت تحویل ذخیره شد
+Önceki vardiyadan teslim|Handover from the previous shift|تسليم من الوردية السابقة|تحویل از نوبت قبلی
+İşe başlamadan önce okuyun|Read before you start|اقرأ قبل أن تبدأ|پیش از شروع کار بخوانید
+Okudum, işe başlıyorum|I read it, starting work|قرأت، سأبدأ العمل|خواندم، کار را شروع می‌کنم
+İş:|Job:|العمل:|کار:
+Makine boş|Machine empty|الماكينة فارغة|ماشین خالی
+~kalan ≈|left ≈|الباقي ≈|باقی ≈
+~şu an|now|الآن|حالا
+bakımın zamanı geldi|maintenance is due|حان وقت الصيانة|وقت سرویس رسیده
+Bakım|Maintenance|الصيانة|سرویس
+Yapıldı|Done|تم|انجام شد
+Bakım yapıldı olarak kaydedildi|Maintenance saved as done|سُجّلت الصيانة كمنفّذة|سرویس انجام شده ثبت شد
+hiç yapılmadı|never done|لم تتم أبداً|هیچ انجام نشده
+# gün geçti|# days overdue|متأخر # يوم|# روز گذشته
+Rezistans ve termokupl kontrolü|Heater and thermocouple check|فحص السخان والحساس الحراري|بررسی هیتر و ترموکوپل
+Vida / kovan / kalıp temizliği|Screw / barrel / die cleaning|تنظيف البرغي / الأسطوانة / القالب|پاک‌کاری پیچ / سیلندر / قالب
+Hava halkası ve fan temizliği|Air ring and fan cleaning|تنظيف حلقة الهواء والمروحة|پاک‌کاری حلقه هوا و پکه
+Yağlama (rulman, zincir)|Lubrication (bearing, chain)|تشحيم (رولمان، جنزير)|روغن‌کاری (بیرینگ، زنجیر)
+Anilox ve klişe silindiri temizliği|Anilox and plate cylinder cleaning|تنظيف الأنيلوكس وسلندر الكليشيه|پاک‌کاری انیلوکس و سلندر کلیشه
+Mürekkep pompası ve hortum kontrolü|Ink pump and hose check|فحص مضخة الحبر والخرطوم|بررسی پمپ رنگ و پیپ
+Rakle (doktor bıçağı) kontrolü|Doctor blade check|فحص شفرة الدكتور (راكل)|بررسی تیغه داکتر (راکل)
+Yağlama (rulman, dişli)|Lubrication (bearing, gear)|تشحيم (رولمان، مسننات)|روغن‌کاری (بیرینگ، گیر)
+Bıçak bileme / değişimi|Blade sharpening / change|سنّ السكين / تبديلها|تیز کردن / تبدیل تیغ
+Kaynak teflonu ve rezistans kontrolü|Sealing teflon and heater check|فحص تفلون اللحام والسخان|بررسی تفلون جوش و هیتر
+Fotosel ve sensör temizliği|Photocell and sensor cleaning|تنظيف الفوتوسيل والحساسات|پاک‌کاری فوتوسل و سنسور
+Yağlama (zincir, rulman)|Lubrication (chain, bearing)|تشحيم (جنزير، رولمان)|روغن‌کاری (زنجیر، بیرینگ)
+// ---- sorun bildir, arıza, mesaj ----
+Sorun bildir|Report a problem|الإبلاغ عن مشكلة|خبر دادن مشکل
+Makinede sorun|Machine problem|مشكلة في الماكينة|مشکل ماشین
+Üründe sorun|Product problem|مشكلة في المنتج|مشکل محصول
+Yaz|Write|اكتب|بنویس
+Arıza bildir|Report breakdown|الإبلاغ عن عطل|خبر دادن خرابی
+Mesajlarım|My messages|رسائلي|پیام‌های من
+Kime: 🛡 Yönetim ({*})|To: 🛡 Management ({*})|إلى: 🛡 الإدارة ({*})|به: 🛡 مدیریت ({*})
+Kime: 🛡 Yönetim|To: 🛡 Management|إلى: 🛡 الإدارة|به: 🛡 مدیریت
+Yönetim|Management|الإدارة|مدیریت
+Ne yazmak istiyorsunuz?|What do you want to write?|ماذا تريد أن تكتب؟|چه می‌خواهید بنویسید؟
+Mesajınızı yazın (ilk satır başlık olur)|Write your message (first line is the title)|اكتب رسالتك (السطر الأول هو العنوان)|پیام خود را بنویسید (خط اول عنوان می‌شود)
+Dokununca açılsın (isteğe bağlı)|Open when tapped (optional)|يفتح عند اللمس (اختياري)|با لمس باز شود (اختیاری)
+Makine arızası için «🔧 Arıza bildir» sekmesini kullanın.|For a machine breakdown use the «🔧 Report breakdown» tab.|لعطل الماكينة استعمل تبويب «🔧 الإبلاغ عن عطل».|برای خرابی ماشین از بخش «🔧 خبر دادن خرابی» استفاده کنید.
+# / # · klavyedeki 🎤 ile sesle de yazabilirsiniz|# / # · you can also speak with 🎤 on the keyboard|# / # · يمكنك الكتابة بالصوت من 🎤 في لوحة المفاتيح|# / # · با 🎤 روی کیبورد می‌توانید با صدا هم بنویسید
+Mesaj yazın.|Write a message.|اكتب رسالة.|پیام بنویسید.
+Yönetime gönderildi|Sent to management|أُرسلت إلى الإدارة|به مدیریت فرستاده شد
+Yönetici listesi henüz yok; birazdan tekrar deneyin.|Manager list is not ready; try again soon.|قائمة المدراء غير جاهزة بعد؛ أعد المحاولة بعد قليل.|لیست مدیران هنوز آماده نیست؛ کمی بعد دوباره کوشش کنید.
+Yönetici listesi henüz yok; bir yönetici programı açınca dolar. Biraz sonra tekrar deneyin.|Manager list is not ready; try again a little later.|قائمة المدراء غير جاهزة بعد؛ أعد المحاولة لاحقاً.|لیست مدیران هنوز آماده نیست؛ کمی بعد دوباره کوشش کنید.
+Henüz mesaj yok.|No messages yet.|لا توجد رسائل بعد.|هنوز پیامی نیست.
+~# cevap|# replies|# رد|# جواب
+Siz · {+}|You · {+}|أنت · {+}|شما · {+}
+Siz|You|أنت|شما
+Hepsini sil (#)|Delete all (#)|حذف الكل (#)|حذف همه (#)
+Hepsini sil|Delete all|حذف الكل|حذف همه
+Bu mesaj silinsin mi?|Delete this message?|هل تُحذف هذه الرسالة؟|این پیام حذف شود؟
+Herkesten sil|Delete for everyone|حذف عند الجميع|حذف برای همه
+Yalnız benden sil|Delete only for me|حذف عندي فقط|حذف فقط برای من
+Herkesten silindi|Deleted for everyone|حُذفت عند الجميع|برای همه حذف شد
+Silinen mesaj geri gelmez.|A deleted message cannot come back.|الرسالة المحذوفة لا تعود.|پیام حذف شده برنمی‌گردد.
+Silinen mesajlar geri gelmez.|Deleted messages cannot come back.|الرسائل المحذوفة لا تعود.|پیام‌های حذف شده برنمی‌گردد.
+Karşı tarafta durur.|It stays on the other side.|تبقى عند الطرف الآخر.|نزد طرف مقابل می‌ماند.
+Yalnız sizin kutunuzdan silinir, karşı tarafta durur.|Deleted only from your box, stays on the other side.|تُحذف من صندوقك فقط وتبقى عند الطرف الآخر.|فقط از صندوق شما حذف می‌شود، نزد طرف مقابل می‌ماند.
+# konuşmanın hepsi silinsin mi?|Delete all # conversations?|هل تُحذف كل المحادثات (#)؟|همه # گفتگو حذف شود؟
+# konuşma silindi|# conversations deleted|حُذفت # محادثة|# گفتگو حذف شد
+Açık arızalar silinmez.|Open breakdowns are not deleted.|الأعطال المفتوحة لا تُحذف.|خرابی‌های باز حذف نمی‌شود.
+Açık arıza silinemez, önce kapatın.|An open breakdown cannot be deleted, close it first.|لا يمكن حذف عطل مفتوح، أغلقه أولاً.|خرابی باز حذف نمی‌شود، اول آن را ببندید.
+Mesaj bulunamadı (silinmiş olabilir).|Message not found (may be deleted).|الرسالة غير موجودة (ربما حُذفت).|پیام پیدا نشد (شاید حذف شده).
+Cevap yazın|Write a reply|اكتب رداً|جواب بنویسید
+Cevap yazın.|Write a reply.|اكتب رداً.|جواب بنویسید.
+Cevap gönderildi|Reply sent|أُرسل الرد|جواب فرستاده شد
+Cevap gidecek kimse yok.|There is no one to reply to.|لا يوجد من يُرسل إليه الرد.|کسی برای جواب دادن نیست.
+Okudu|Read by|قرأها|خواند
+Okumadı|Not read by|لم يقرأها|نخواند
+~✓ Okudu: {*}|✓ Read by: {*}|✓ قرأها: {*}|✓ خواند: {*}
+Hangi makine?|Which machine?|أي ماكينة؟|کدام ماشین؟
+Makine DURDU|Machine STOPPED|الماكينة توقفت|ماشین ایستاد
+Makine durdu|Machine stopped|الماكينة توقفت|ماشین ایستاد
+Çalışıyor, sorunlu|Running, with a problem|تعمل لكن فيها مشكلة|کار می‌کند ولی مشکل دارد
+Ne oldu?|What happened?|ماذا حدث؟|چه شد؟
+(dokunun, konuşun ya da yazın)|(tap, speak or write)|(المس أو تكلم أو اكتب)|(لمس کنید، گپ بزنید یا بنویسید)
+Mekanik arıza|Mechanical fault|عطل ميكانيكي|خرابی مکانیکی
+Elektrik arızası|Electrical fault|عطل كهربائي|خرابی برقی
+Isıtıcı / rezistans|Heater / resistance|السخان / المقاومة|هیتر / مقاومت
+Bıçak / kaynak|Blade / sealing|السكين / اللحام|تیغ / جوش
+Motor / redüktör|Motor / gearbox|المحرك / علبة التروس|موتور / گیربکس
+Hava / pnömatik|Air / pneumatic|الهواء / البنوماتيك|هوا / پنوماتیک
+Elektrik kesintisi|Power cut|انقطاع الكهرباء|برق رفته
+Hammadde yok|No raw material|لا توجد مادة خام|مواد خام نیست
+Ayar sorunu|Adjustment problem|مشكلة ضبط|مشکل تنظیم
+Konuşarak yaz|Write by speaking|اكتب بالكلام|با صدا بنویسید
+Dinliyorum… bitince dokunun|Listening… tap when finished|أستمع… المس عند الانتهاء|می‌شنوم… وقتی تمام شد لمس کنید
+Kısaca açıklayın|Explain briefly|اشرح باختصار|کوتاه توضیح دهید
+Arızayı bildir|Send breakdown report|أرسل بلاغ العطل|خرابی را خبر بدهید
+Eski arızalar ve çözümleri|Old breakdowns and solutions|الأعطال السابقة وحلولها|خرابی‌های قبلی و راه حل‌ها
+Önce arızalı makineye dokunun.|First tap the broken machine.|المس الماكينة المعطلة أولاً.|اول ماشین خراب را لمس کنید.
+Ne olduğunu kısaca yazın ya da bir nedene dokunun.|Write briefly what happened or tap a reason.|اكتب باختصار ماذا حدث أو المس سبباً.|کوتاه بنویسید چه شد یا یک دلیل را لمس کنید.
+Makine durdu mu, çalışıyor mu? Birine dokunun.|Did the machine stop or is it running? Tap one.|هل توقفت الماكينة أم تعمل؟ المس أحدهما.|ماشین ایستاده یا کار می‌کند؟ یکی را لمس کنید.
+Arıza bildirildi — yönetime iletildi|Breakdown reported — sent to management|تم الإبلاغ عن العطل — وصل إلى الإدارة|خرابی خبر داده شد — به مدیریت رسید
+Açık arıza: {*}|Open breakdown: {*}|عطل مفتوح: {*}|خرابی باز: {*}
+AÇIK ARIZA · {+}|OPEN BREAKDOWN · {+}|عطل مفتوح · {+}|خرابی باز · {+}
+Giderildi · {+}|Fixed · {+}|تم الإصلاح · {+}|رفع شد · {+}
+Çözüldü · {+}|Solved · {+}|تم الحل · {+}|حل شد · {+}
+ÜRÜNDE SORUN · {+}|PRODUCT PROBLEM · {+}|مشكلة في المنتج · {+}|مشکل محصول · {+}
+Arıza giderildi|Breakdown fixed|تم إصلاح العطل|خرابی رفع شد
+Sorun çözüldü|Problem solved|حُلّت المشكلة|مشکل حل شد
+Bu arıza az önce kapatılmış.|This breakdown was just closed.|أُغلق هذا العطل قبل قليل.|این خرابی همین حالا بسته شد.
+Açık:|Open:|مفتوح:|باز:
+Duruş:|Downtime:|مدة التوقف:|مدت توقف:
+Yapılan:|Done:|ما تم عمله:|کار انجام شده:
+Fotoğrafa bak|See photo|انظر الصورة|دیدن عکس
+Daha önce böyle çözülmüş|It was solved like this before|حُلّ هكذا من قبل|قبلاً این طور حل شده
+Kaydet ve kapat|Save and close|احفظ وأغلق|ذخیره کنید و ببندید
+sonra yazacağım|I will write later|سأكتب لاحقاً|بعداً می‌نویسم
+Ne yapıldığına dokunun ya da kısaca yazın.|Tap what was done or write briefly.|المس ما تم عمله أو اكتب باختصار.|کاری را که انجام شد لمس کنید یا کوتاه بنویسید.
+Ne yapıldı?|What was done?|ماذا تم عمله؟|چه کار شد؟
+Nasıl çözüldü?|How was it solved?|كيف تم الحل؟|چطور حل شد؟
+Parça değişti|Part replaced|تم تبديل قطعة|پرزه تبدیل شد
+Temizlendi|Cleaned|تم التنظيف|پاک شد
+Ayar yapıldı|Adjusted|تم الضبط|تنظیم شد
+Yağlandı|Lubricated|تم التشحيم|روغن داده شد
+Kablo / bağlantı|Cable / connection|كابل / توصيلة|کیبل / اتصال
+Dışarıdan usta geldi|Outside technician came|جاء فني من الخارج|استاد از بیرون آمد
+Hangi iş?|Which job?|أي عمل؟|کدام کار؟
+Başka iş seç… (#)|Choose another job… (#)|اختر عملاً آخر… (#)|کار دیگر انتخاب کنید… (#)
+Bölümünüzde açık iş yok.|No open jobs in your section.|لا يوجد عمل مفتوح في قسمك.|در بخش شما کار باز نیست.
+~çalışıyor|running|يعمل|در حال کار
+Sorun ne?|What is the problem?|ما المشكلة؟|مشکل چیست؟
+Yırtık / delik|Tear / hole|تمزق / ثقب|پاره / سوراخ
+Mikron tutmuyor|Wrong thickness (micron)|السماكة (الميكرون) غير صحيحة|ضخامت (میکرون) درست نیست
+En / ölçü tutmuyor|Wrong width / size|العرض / القياس غير صحيح|عرض / اندازه درست نیست
+Boy / ölçü tutmuyor|Wrong length / size|الطول / القياس غير صحيح|طول / اندازه درست نیست
+Renk farklı|Different colour|اللون مختلف|رنگ فرق دارد
+Renk tutmuyor|Colour does not match|اللون غير مطابق|رنگ برابر نیست
+Kırışık / körük kayık|Wrinkle / gusset shifted|تجعد / الثنية منحرفة|چروک / چین کج
+Leke / kir|Stain / dirt|بقعة / وسخ|لکه / کثیفی
+Korona tutmuyor|Corona not holding|معالجة الكورونا ضعيفة|کورونا نمی‌گیرد
+Kaynak açılıyor|Seal opens|اللحام يفتح|جوش باز می‌شود
+Baskı ortada değil|Print not centred|الطباعة ليست في الوسط|چاپ در وسط نیست
+Baskı kayık|Print shifted|الطباعة منحرفة|چاپ کج است
+Baskı siliniyor|Print rubs off|الطباعة تنمسح|چاپ پاک می‌شود
+Yazı / klişe hatalı|Text / plate is wrong|الكتابة / الكليشيه خطأ|نوشته / کلیشه غلط است
+Ağzı açılmıyor|Mouth does not open|الفم لا يفتح|دهانه باز نمی‌شود
+Film bozuk geldi|Film came defective|الفيلم وصل معيباً|فیلم خراب آمد
+Baskı bozuk geldi|Print came defective|الطباعة وصلت معيبة|چاپ خراب آمد
+Baskı bozuk|Bad print|طباعة معيبة|چاپ خراب
+Kesim / kaynak bozuk|Bad cut / seal|قص / لحام معيب|برش / جوش خراب
+Miktar tutmuyor|Quantity is wrong|الكمية غير صحيحة|مقدار درست نیست
+Paket / koli hatalı|Pack / box is wrong|الرزمة / الكرتونة خطأ|بسته / کارتن غلط است
+Etiket yanlış|Label is wrong|الملصق خطأ|برچسب غلط است
+Fotoğraf|Photo|صورة|عکس
+(en çok #)|(max #)|(الحد الأقصى #)|(حداکثر #)
+~# fotoğraf|# photos|# صورة|# عکس
+Çek|Take|التقط|بگیر
+Galeriden|From gallery|من المعرض|از گالری
+Fotoğrafı sil|Delete photo|حذف الصورة|حذف عکس
+İş ne durumda?|What is the state of the job?|ما حالة العمل؟|کار در چه حال است؟
+Devam ediyor|Continuing|مستمر|ادامه دارد
+İşi durdurdum|I stopped the job|أوقفت العمل|کار را متوقف کردم
+İş durduruldu|Job stopped|أُوقف العمل|کار متوقف شد
+~iş durduruldu|job stopped|أُوقف العمل|کار متوقف شد
+Üretim devam ediyor|Production continues|الإنتاج مستمر|تولید ادامه دارد
+~üretim devam ediyor|production continues|الإنتاج مستمر|تولید ادامه دارد
+Sorunu bildir|Send problem report|أرسل بلاغ المشكلة|مشکل را خبر بدهید
+Bu fotoğraf okunamadı, yeniden deneyin.|This photo could not be read, try again.|تعذّرت قراءة الصورة، أعد المحاولة.|این عکس خوانده نشد، دوباره کوشش کنید.
+Sorunun ne olduğuna dokunun.|Tap what the problem is.|المس نوع المشكلة.|نوع مشکل را لمس کنید.
+Sorunu kısaca nota yazın.|Write the problem briefly in the note.|اكتب المشكلة باختصار في الملاحظة.|مشکل را کوتاه در یادداشت بنویسید.
+İş devam ediyor mu, durdu mu? Birine dokunun.|Is the job continuing or stopped? Tap one.|هل العمل مستمر أم توقف؟ المس أحدهما.|کار ادامه دارد یا متوقف شد؟ یکی را لمس کنید.
+Yöneticiye bildirildi: {*}|Reported to the manager: {*}|تم إبلاغ المدير: {*}|به مدیر خبر داده شد: {*}
+Yazışmayı aç / cevap yaz|Open conversation / reply|افتح المحادثة / اكتب رداً|گفتگو را باز کنید / جواب بنویسید
+Gör|See|عرض|دیدن
+Kayıt bulunamadı.|Record not found.|السجل غير موجود.|ثبت پیدا نشد.
+Not (isteğe bağlı)|Note (optional)|ملاحظة (اختياري)|یادداشت (اختیاری)
+// ---- iptal ----
+Müşteri vazgeçti|Customer gave up|الزبون تراجع|مشتری منصرف شد
+Yanlış / mükerrer sipariş|Wrong / duplicate order|طلب خاطئ / مكرر|سفارش غلط / تکراری
+Üretim sorunu|Production problem|مشكلة إنتاج|مشکل تولید
+{*} iptal mi oldu?|Was {*} cancelled?|هل أُلغي {*}؟|آیا {*} لغو شد؟
+Üretilmiş, elde kalan mal varsa kg|kg of goods already produced, if any|كيلو البضاعة المنتجة الباقية إن وجدت|اگر مال تولید شده باقی مانده، چند کیلو
+Yoksa boş bırakın|Leave empty if none|اتركه فارغاً إن لم يوجد|اگر نیست خالی بگذارید
+Yöneticiye haber gider. Onaylayana kadar iş listede kalır.|The manager is notified. The job stays in the list until approved.|يصل الخبر إلى المدير. يبقى العمل في القائمة حتى يوافق.|به مدیر خبر می‌رود. تا تأیید کند کار در لیست می‌ماند.
+Yöneticiye bildir|Report to manager|أبلغ المدير|به مدیر خبر بدهید
+Önce nedenini seçin.|First choose the reason.|اختر السبب أولاً.|اول دلیل را انتخاب کنید.
+Kg eksi olamaz.|Kg cannot be negative.|الكيلو لا يمكن أن يكون سالباً.|کیلو منفی نمی‌شود.
+Bu iş için iptal zaten bildirilmiş, yönetici cevabı bekleniyor.|Cancellation already reported, waiting for the manager.|تم الإبلاغ عن الإلغاء مسبقاً، بانتظار رد المدير.|لغو این کار قبلاً خبر داده شده، منتظر جواب مدیر.
+Bu iş için iptal bildirilemez.|Cancellation cannot be reported for this job.|لا يمكن الإبلاغ عن إلغاء لهذا العمل.|برای این کار لغو خبر داده نمی‌شود.
+İptal onayı bekliyor|Waiting for cancel approval|بانتظار الموافقة على الإلغاء|منتظر تأیید لغو
+Yönetici onayı bekleniyor.|Waiting for manager approval.|بانتظار موافقة المدير.|منتظر تأیید مدیر.
+Yanlış bildirdim, geri al|Reported by mistake, undo|أبلغت بالخطأ، تراجع|اشتباه خبر دادم، برگردان
+İptal bildirimi geri alındı|Cancellation report undone|تم التراجع عن بلاغ الإلغاء|خبر لغو برگردانده شد
+İş emrini aç|Open the job|افتح أمر العمل|باز کردن کار
+Az önce başka biri bildirmiş, yönetici cevabı bekleniyor.|Someone else just reported it, waiting for the manager.|أبلغ شخص آخر قبل قليل، بانتظار رد المدير.|همین حالا کس دیگری خبر داد، منتظر جواب مدیر.
+// ---- stok ve sayım ----
+Stok ve sayım|Stock and count|المخزون والجرد|موجودی و شمارش
+Stok sayımı|Stock count|جرد المخزون|شمارش موجودی
+Stok sayımı — {+}|Stock count — {+}|جرد المخزون — {+}|شمارش موجودی — {+}
+Son sayım: {+}|Last count: {+}|آخر جرد: {+}|آخرین شمارش: {+}
+Son sayım — {+}|Last count — {+}|آخر جرد — {+}|آخرین شمارش — {+}
+Üretime dön|Back to production|العودة إلى الإنتاج|برگشت به تولید
+Kalem ara (poşet, bant, koli, masura...)|Search item (bag, tape, box, core...)|ابحث عن صنف (كيس، شريط، كرتونة، ماسورة...)|جستجوی مال (خریطه، تیپ، کارتن، ماسوره...)
+KALEM|ITEMS|الأصناف|اقلام
+AZALAN|LOW|ناقص|کم مانده
+TÜKENEN|OUT|نفد|تمام شده
+SİPARİŞTE|ORDERED|مطلوب|سفارش شده
+~GİRİLMEDİ|NOT ENTERED|لم يُدخل|وارد نشده
+~YETERLİ|ENOUGH|كافٍ|کافی
+~AZALDI|LOW|ناقص|کم شده
+~TÜKENDİ|OUT|نفد|تمام شد
+Tüm kategoriler|All categories|كل الفئات|همه دسته‌ها
+Tüm durumlar|All states|كل الحالات|همه وضعیت‌ها
+Azalan|Low|ناقص|کم مانده
+Tükenen|Out|نفد|تمام شده
+Miktarı girilmemiş|Amount not entered|الكمية غير مدخلة|مقدار وارد نشده
+Kalem bulunamadı.|No items found.|لا توجد أصناف.|چیزی پیدا نشد.
+Cuma günkü stok sayımı yapılmadı|Friday's stock count is not done|لم يتم جرد يوم الجمعة|شمارش روز جمعه انجام نشده
+Cuma gecesi stok sayımı yapılmadı|Friday night's stock count is not done|لم يتم جرد ليلة الجمعة|شمارش شب جمعه انجام نشده
+{+} günkü stok sayımı yapılmadı|{+}: stock count is not done|لم يتم جرد يوم {+}|شمارش روز {+} انجام نشده
+{+} gecesi stok sayımı yapılmadı|{+} night: stock count is not done|لم يتم جرد ليلة {+}|شمارش شب {+} انجام نشده
+Bugün stok sayımı günü|Today is stock count day|اليوم يوم الجرد|امروز روز شمارش است
+{+} malzemelerini sayıp yazın.|Count and write the materials of {+}.|اجرد مواد قسم {+} واكتبها.|مواد بخش {+} را بشمارید و بنویسید.
+Şimdi say|Count now|اجرد الآن|حالا بشمار
+Saydığınız miktarı yazın ya da + ya basın. Boş bıraktığınız değişmez. Resme dokununca büyür.|Write the amount you counted or press +. Empty ones do not change. Tap a picture to enlarge.|اكتب الكمية التي عددتها أو اضغط +. ما تتركه فارغاً لا يتغير. المس الصورة لتكبيرها.|مقدار شمرده شده را بنویسید یا + را بزنید. خالی مانده‌ها تغییر نمی‌کند. با لمس، عکس بزرگ می‌شود.
+Bölümümün hepsi (# kalem)|All of my section (# items)|كل أصناف قسمي (#)|همه اقلام بخش من (#)
+# / # kalem|# / # items|# / # صنف|# / # قلم
+~# kalem|# items|# صنف|# قلم
+şu an #|now #|الآن #|حالا #
+Azalt|Less|أنقص|کم کن
+Artır|More|زِد|زیاد کن
+Önce miktar yazın.|Write an amount first.|اكتب كمية أولاً.|اول مقدار را بنویسید.
+Sayım bitti|Count finished|انتهى الجرد|شمارش تمام شد
+Sayım kaydedildi|Count saved|تم حفظ الجرد|شمارش ذخیره شد
+Sayım kaydedildi ({+})|Count saved ({+})|تم حفظ الجرد ({+})|شمارش ذخیره شد ({+})
+~# kalem kaydedildi|# items saved|حُفظ # صنف|# قلم ذخیره شد
+Pazartesi|Monday|الاثنين|دوشنبه
+Salı|Tuesday|الثلاثاء|سه‌شنبه
+Çarşamba|Wednesday|الأربعاء|چهارشنبه
+Perşembe|Thursday|الخميس|پنجشنبه
+Cuma|Friday|الجمعة|جمعه
+Cumartesi|Saturday|السبت|شنبه
+Pazar|Sunday|الأحد|یکشنبه
+// ---- bildirimler ----
+Okunmamış (#)|Unread (#)|غير مقروء (#)|نخوانده (#)
+Okunmamış|Unread|غير مقروء|نخوانده
+# okunmamış bildiriminiz var|You have # unread notifications|لديك # إشعار غير مقروء|# اعلان نخوانده دارید
+Görmek için dokunun|Tap to see|المس للعرض|برای دیدن لمس کنید
+Okunmamış bildirim yok.|No unread notifications.|لا توجد إشعارات غير مقروءة.|اعلان نخوانده نیست.
+Henüz bildirim yok. Sizi ilgilendiren bir şey olduğunda burada görünür.|No notifications yet. They will appear here.|لا توجد إشعارات بعد. ستظهر هنا.|هنوز اعلانی نیست. اینجا نشان داده می‌شود.
+Tümü okundu|Mark all read|قراءة الكل|همه خوانده شد
+Hepsi okundu|All read|تمت قراءة الكل|همه خوانده شد
+Son # saatin özetini WhatsApp'a gönder|Send the last # hours' summary to WhatsApp|أرسل ملخص آخر # ساعة إلى واتساب|خلاصه # ساعت اخیر را به واتساپ بفرست
+Gönderilecek bildirim yok (son # saat).|No notifications to send (last # hours).|لا توجد إشعارات للإرسال (آخر # ساعة).|اعلانی برای فرستادن نیست (# ساعت اخیر).
+Bildirim ayarları (Ayarlar'da)|Notification settings (in Settings)|إعدادات الإشعارات (في الإعدادات)|تنظیمات اعلان (در تنظیمات)
+{*} iş emri düzenlendi|Job {*} was edited|تم تعديل أمر العمل {*}|کار {*} اصلاح شد
+{*} → {+} aşamasına geldi|{*} → arrived at {+}|{*} ← وصل إلى {+}|{*} ← به {+} رسید
+{*} → {+} aşamasına gönderildi|{*} → sent to {+}|{*} ← أُرسل إلى {+}|{*} ← به {+} فرستاده شد
+~{+} aşamasına geldi|arrived at {+}|وصل إلى {+}|به {+} رسید
+~{+} aşamasına gönderildi|sent to {+}|أُرسل إلى {+}|به {+} فرستاده شد
+{*} geri alındı: {+} → {+}|{*} moved back: {+} → {+}|أُعيد {*}: {+} ← {+}|{*} برگردانده شد: {+} ← {+}
+İş emri silindi: {*}|Job deleted: {*}|حُذف أمر العمل: {*}|کار حذف شد: {*}
+~şu an: {+}|now: {+}|الآن: {+}|حالا: {+}
+~aşama: {+}|stage: {+}|المرحلة: {+}|مرحله: {+}
+~{+} tamamlandı|{+} finished|اكتمل {+}|{+} تکمیل شد
+~⚠️ etiketsiz geçti|⚠️ passed without label|⚠️ مرّ بدون ملصق|⚠️ بدون برچسب گذشت
+~🖨️ Baskılı|🖨️ Printed|🖨️ مع طباعة|🖨️ با چاپ
+~Baskısız|No print|بدون طباعة|بدون چاپ
+~Termin #|Due #|الموعد #|تحویل #
+~{*} (Fason)|{*} (outside)|{*} (خارجي)|{*} (بیرونی)
+Stok sayımı bekleniyor|Stock count is waiting|الجرد بانتظارك|شمارش منتظر شماست
+Bu gece stok sayımı var|Stock count tonight|يوجد جرد الليلة|امشب شمارش موجودی است
+Bugün stok sayımı var|Stock count today|يوجد جرد اليوم|امروز شمارش موجودی است
+{+} bölümünün bu geceki sayımı henüz yapılmadı. Buraya dokununca sayım açılır.|Tonight's count of {+} is not done yet. Tap here to open it.|لم يتم جرد قسم {+} لهذه الليلة بعد. المس هنا لفتح الجرد.|شمارش امشب بخش {+} هنوز انجام نشده. اینجا را لمس کنید تا باز شود.
+{+} bölümünün bugünkü sayımı henüz yapılmadı. Buraya dokununca sayım açılır.|Today's count of {+} is not done yet. Tap here to open it.|لم يتم جرد قسم {+} اليوم بعد. المس هنا لفتح الجرد.|شمارش امروز بخش {+} هنوز انجام نشده. اینجا را لمس کنید تا باز شود.
+{+} bölümünün malzemelerini sayıp programa yazın. Buraya dokununca sayım açılır.|Count the materials of {+} and write them. Tap here to open the count.|اجرد مواد قسم {+} واكتبها في البرنامج. المس هنا لفتح الجرد.|مواد بخش {+} را بشمارید و در برنامه بنویسید. اینجا را لمس کنید.
+~Otomatik hatırlatma|Automatic reminder|تذكير تلقائي|یادآوری خودکار
+Vardiyanız başladı|Your shift has started|بدأت ورديتك|نوبت شما شروع شد
+Geldiyseniz programı açıp en üstteki yeşil «Vardiyaya geldim» düğmesine bir kez dokunun.|If you have arrived, open the program and tap the green «I'm here for my shift» button at the top once.|إذا وصلت افتح البرنامج والمس مرة واحدة الزر الأخضر «حضرت إلى ورديتي» في الأعلى.|اگر آمده‌اید برنامه را باز کنید و یک بار دکمه سبز «به نوبت آمدم» را در بالا لمس کنید.
+İş planınız|Your job plan|خطة عملك|برنامه کار شما
+~{*}: sırada iş yok|{*}: no job in line|{*}: لا يوجد عمل في الدور|{*}: کاری در نوبت نیست
+Hesap yetkileriniz güncellendi|Your account permissions were updated|تم تحديث صلاحيات حسابك|اجازه‌های حساب شما تازه شد
+Hesabınız onaylandı — değişiklik ekranınıza hemen yansır.|Your account was approved — the change shows right away.|تمت الموافقة على حسابك — يظهر التغيير فوراً.|حساب شما تأیید شد — تغییر فوراً دیده می‌شود.
+{*} henüz bitirmedi|{*} has not finished yet|{*} لم ينتهِ بعد|{*} هنوز تمام نکرده
+{*} işi bitirdi, siz de «Bitti»ye basın|{*} finished the job, press «Done» too|{*} أنهى العمل، اضغط أنت أيضاً «انتهى»|{*} کار را تمام کرد، شما هم «تمام شد» را بزنید
+Sizin bölümünüzde bitmediyse bir şey yapmayın.|If it is not finished in your section, do nothing.|إن لم ينتهِ في قسمك فلا تفعل شيئاً.|اگر در بخش شما تمام نشده کاری نکنید.
+ÖNCE BU: {*}|DO FIRST: {*}|هذا أولاً: {*}|اول این: {*}
+Sıradaki iş bu olsun.|Do this job next.|ليكن هذا العمل التالي.|کار بعدی همین باشد.
+{*} iptal edildi|{*} was cancelled|أُلغي {*}|{*} لغو شد
+{*} iptal edilmedi, iş sürüyor|{*} was not cancelled, continue|لم يُلغَ {*}، العمل مستمر|{*} لغو نشد، کار ادامه دارد
+{*} iptal EDİLMEDİ, işe devam|{*} was NOT cancelled, continue|لم يُلغَ {*}، تابع العمل|{*} لغو نشد، ادامه دهید
+İşe devam edilebilir.|Work can continue.|يمكن متابعة العمل.|کار می‌تواند ادامه یابد.
+{*}: sorun çözüldü|{*}: problem solved|{*}: حُلّت المشكلة|{*}: مشکل حل شد
+// ---- bildirim izni ----
+Bildirimleri açın|Turn on notifications|شغّل الإشعارات|اعلان‌ها را روشن کنید
+Bildirimleri aç|Turn on notifications|تشغيل الإشعارات|روشن کردن اعلان‌ها
+Bildirimler kapalı|Notifications are off|الإشعارات متوقفة|اعلان‌ها خاموش است
+Programı kullanmak için bildirim açık olmalı.|Notifications must be on to use the program.|يجب تشغيل الإشعارات لاستعمال البرنامج.|برای استفاده از برنامه اعلان باید روشن باشد.
+Size iş, mesaj ya da görev gelince telefonunuz haber verir. Program kapalıyken de gelir.|Your phone tells you when a job or message arrives, even when the program is closed.|هاتفك يخبرك عند وصول عمل أو رسالة، حتى لو كان البرنامج مغلقاً.|وقتی کار یا پیام می‌آید تیلفون خبر می‌دهد، حتی وقتی برنامه بسته است.
+Sonra çıkan soruda|In the question that appears, tap|في السؤال الذي يظهر المس|در سوالی که می‌آید
+«İzin ver»|«Allow»|«السماح»|«اجازه دادن»
+e dokunun.|.|.|را لمس کنید.
+Açtım|I turned it on|شغّلتها|روشن کردم
+İzin verilmedi. Yeniden deneyin ve çıkan soruda «İzin ver»e dokunun.|Not allowed. Try again and tap «Allow».|لم يُسمح. أعد المحاولة والمس «السماح».|اجازه داده نشد. دوباره کوشش کنید و «اجازه دادن» را لمس کنید.
+Hâlâ kapalı görünüyor. Adımları yeniden yapın, sonra programı kapatıp açın.|Still off. Repeat the steps, then close and reopen the program.|ما زالت متوقفة. أعد الخطوات ثم أغلق البرنامج وافتحه.|هنوز خاموش است. قدم‌ها را دوباره انجام دهید، بعد برنامه را ببندید و باز کنید.
+// ---- ayarlar ----
+Hesabım — ad, şifre, yazı boyutu, ekran|My account — name, password, text size|حسابي — الاسم، كلمة السر، حجم الخط|حساب من — نام، رمز، اندازه خط
+Hesabım|My account|حسابي|حساب من
+Adımı değiştir|Change my name|تغيير اسمي|تغییر نام من
+Ad soyad|Full name|الاسم الكامل|نام و تخلص
+Ad soyad yazın.|Write your full name.|اكتب اسمك الكامل.|نام و تخلص خود را بنویسید.
+Şifremi değiştir|Change my password|تغيير كلمة السر|تغییر رمز من
+Mevcut şifre|Current password|كلمة السر الحالية|رمز فعلی
+Yeni şifre|New password|كلمة السر الجديدة|رمز نو
+Yeni şifre (tekrar)|New password (again)|كلمة السر الجديدة (مرة أخرى)|رمز نو (دوباره)
+Yazdığım şifreyi göster|Show the password I typed|أظهر كلمة السر التي كتبتها|رمزی را که نوشتم نشان بده
+Mevcut şifrenizi yazın.|Write your current password.|اكتب كلمة السر الحالية.|رمز فعلی خود را بنویسید.
+Yeni şifre yazın.|Write a new password.|اكتب كلمة سر جديدة.|رمز نو بنویسید.
+Yeni şifreler aynı değil.|The new passwords are not the same.|كلمتا السر غير متطابقتين.|رمزهای نو یکسان نیست.
+Şifreniz değiştirildi|Your password was changed|تم تغيير كلمة السر|رمز شما تغییر کرد
+Şifre en az # karakter olmalı.|Password must have at least # characters.|كلمة السر # أحرف على الأقل.|رمز باید دست کم # حرف باشد.
+Bu şifre kolay tahmin edilir. Başka bir şifre yazın (örn. iki kelime ve bir sayı).|This password is easy to guess. Write another one (e.g. two words and a number).|كلمة السر هذه سهلة التخمين. اكتب غيرها (مثلاً كلمتين ورقم).|این رمز آسان حدس زده می‌شود. رمز دیگر بنویسید (مثلاً دو کلمه و یک عدد).
+Yazı boyutu (yalnız bu cihazda)|Text size (only on this phone)|حجم الخط (على هذا الهاتف فقط)|اندازه خط (فقط در این تیلفون)
+Normal|Normal|عادي|عادی
+Büyük|Large|كبير|بزرگ
+Çok büyük|Very large|كبير جداً|بسیار بزرگ
+Bildirimler — telefon bildirimi, ses, WhatsApp|Notifications — phone, sound, WhatsApp|الإشعارات — الهاتف، الصوت، واتساب|اعلان‌ها — تیلفون، صدا، واتساپ
+Telefon bildirimi|Phone notification|إشعار الهاتف|اعلان تیلفون
+~Açık (bu cihazda)|On (on this phone)|يعمل (على هذا الهاتف)|روشن (در این تیلفون)
+~Kapalı|Off|متوقف|خاموش
+Engellenmiş|Blocked|محظور|مسدود
+Bu tarayıcı desteklemiyor|This browser does not support it|هذا المتصفح لا يدعمه|این مرورگر پشتیبانی نمی‌کند
+Bildirim sesi (bu cihazda)|Notification sound (on this phone)|صوت الإشعار (على هذا الهاتف)|صدای اعلان (در این تیلفون)
+Bildirim sesi|Notification sound|صوت الإشعار|صدای اعلان
+Ding (normal)|Ding (normal)|رنة عادية|دینگ (عادی)
+Zil|Bell|جرس|زنگ
+Çift bip|Double beep|صفير مزدوج|بیپ دوتایی
+Melodi|Melody|لحن|آهنگ
+Damla|Drop|قطرة|قطره
+Alarm (yüksek, uzun)|Alarm (loud, long)|إنذار (عالٍ، طويل)|زنگ خطر (بلند، طولانی)
+Dinle|Listen|استمع|بشنو
+Uygulama kapalıyken telefonun kendi bildirim sesi çalar. Onu telefondan değiştirebilirsiniz: Android'de gelen bildirime basılı tutun › ⚙️ Ayarlar › Ses. iPhone'da değiştirilemez.|When the program is closed, the phone's own sound plays. You can change it on the phone: on Android hold the notification › ⚙️ Settings › Sound. It cannot be changed on iPhone.|عندما يكون البرنامج مغلقاً يعمل صوت الهاتف نفسه. يمكنك تغييره من الهاتف: في أندرويد اضغط مطولاً على الإشعار › ⚙️ الإعدادات › الصوت. لا يمكن تغييره في آيفون.|وقتی برنامه بسته است صدای خود تیلفون می‌آید. می‌توانید از تیلفون تغییر دهید: در اندروید روی اعلان فشار طولانی دهید › ⚙️ تنظیمات › صدا. در آیفون تغییر نمی‌کند.
+WhatsApp numarası (boş bırakırsanız kişiyi/grubu WhatsApp'ta seçersiniz)|WhatsApp number (if empty, you choose the person/group in WhatsApp)|رقم واتساب (إن تركته فارغاً تختار الشخص/المجموعة في واتساب)|شماره واتساپ (اگر خالی بماند، شخص/گروه را در واتساپ انتخاب می‌کنید)
+İşlem sonrası WhatsApp önerisi göster|Suggest WhatsApp after an action|اقترح واتساب بعد كل إجراء|بعد از کار پیشنهاد واتساپ نشان بده
+WhatsApp ayarları sadece bu cihazda saklanır.|WhatsApp settings are kept only on this phone.|إعدادات واتساب تُحفظ على هذا الهاتف فقط.|تنظیمات واتساپ فقط در این تیلفون می‌ماند.
+Sunucuya kaydediliyor|Saving to the server|جارٍ الحفظ على الخادم|در حال ثبت در سرور
+Programı başka telefona kur|Install the program on another phone|تثبيت البرنامج على هاتف آخر|نصب برنامه در تیلفون دیگر
+Arkadaşınız karekodu telefonuyla okutsun|Let your friend scan the QR with their phone|ليمسح زميلك رمز QR بهاتفه|دوست شما QR را با تیلفون خود سکن کند
+Programı telefonunuza kurun|Install the program on your phone|ثبّت البرنامج على هاتفك|برنامه را در تیلفون خود نصب کنید
+Ana ekrandan tek dokunuşla açılır, iş gelince telefon haber verir.|Opens with one tap from the home screen; the phone tells you when a job arrives.|يفتح بلمسة واحدة من الشاشة الرئيسية، والهاتف يخبرك عند وصول عمل.|از صفحه اصلی با یک لمس باز می‌شود، وقتی کار بیاید تیلفون خبر می‌دهد.
+// ---- karekod ----
+Karekodu çerçeveye alın. Telefonu|Put the QR in the frame. Hold the phone|ضع رمز QR داخل الإطار. أمسك الهاتف|QR را در چوکات بگیرید. تیلفون را
+bir karış uzakta|a hand span away|على بعد شبر|یک وجب دورتر
+tutun.|.|.|نگه دارید.
+Yazı bulanıksa telefonu|If it is blurry, move the phone|إذا كانت الصورة غير واضحة|اگر تار است تیلفون را
+biraz uzaklaştırın|a little further|أبعد الهاتف قليلاً|کمی دورتر ببرید
+, görüntüye bir kez dokunun.|and tap the picture once.|والمس الصورة مرة واحدة.|و یک بار تصویر را لمس کنید.
+Okumadıysa aşağıdaki|If it did not read, press|إذا لم يقرأ اضغط في الأسفل|اگر نخواند در پایین
+a basın.|below.|.|را فشار دهید.
+Fotoğraf çekip okut|Take a photo to scan|التقط صورة للمسح|عکس بگیرید و سکن کنید
+Kamera açılıyor|Opening camera|جارٍ فتح الكاميرا|کمره باز می‌شود
+Okuyucu hazırlanıyor|Preparing the reader|جارٍ تجهيز القارئ|خواننده آماده می‌شود
+Fotoğraf okunuyor|Reading the photo|جارٍ قراءة الصورة|عکس خوانده می‌شود
+Işık|Light|ضوء|چراغ
+Öteki kamera|Other camera|الكاميرا الأخرى|کمره دیگر
+Ya da numarayı yazın (el tipi okuyucu da buraya okutur)|Or write the number|أو اكتب الرقم|یا شماره را بنویسید
+Örn: MG-#|e.g. MG-#|مثال: MG-#|مثلاً MG-#
+Seri no yazın.|Write the job number.|اكتب رقم العمل.|شماره کار را بنویسید.
+Kamera izni verilmemiş. «📸 Fotoğraf çekip okut» izin istemeden çalışır.|Camera is not allowed. «📸 Take a photo to scan» works without permission.|لا يوجد إذن للكاميرا. «📸 التقط صورة للمسح» يعمل بدون إذن.|اجازه کمره داده نشده. «📸 عکس بگیرید و سکن کنید» بدون اجازه کار می‌کند.
+Kamera burada açılamadı. «📸 Fotoğraf çekip okut»a basın ya da numarayı yazın.|The camera could not open. Press «📸 Take a photo to scan» or write the number.|تعذّر فتح الكاميرا. اضغط «📸 التقط صورة للمسح» أو اكتب الرقم.|کمره باز نشد. «📸 عکس بگیرید و سکن کنید» را بزنید یا شماره را بنویسید.
+Fotoğrafta karekod okunamadı. Karekod net ve tamamı görünecek şekilde, bir karış uzaktan yeniden çekin.|No QR found in the photo. Take it again from a hand span away, sharp and complete.|لم يُقرأ الرمز في الصورة. التقطها مجدداً من بعد شبر، واضحة وكاملة.|QR در عکس خوانده نشد. از یک وجب دورتر، واضح و کامل دوباره بگیرید.
+QR içinde iş emri numarası bulunamadı.|No job number in the QR.|لا يوجد رقم عمل في الرمز.|در QR شماره کار پیدا نشد.
+{*} aranıyor...|Searching {*}...|جارٍ البحث عن {*}...|جستجوی {*}...
+İş emri bulunamadı: {*}|Job not found: {*}|أمر العمل غير موجود: {*}|کار پیدا نشد: {*}
+QR ile açılan iş emri|Job opened by QR|عمل فُتح برمز QR|کاری که با QR باز شد
+Şu an: {+}|Now: {+}|الآن: {+}|حالا: {+}
+Bu iş emri henüz «{+}» aşamasında.|This job is still at «{+}».|هذا العمل ما زال في مرحلة «{+}».|این کار هنوز در مرحله «{+}» است.
+Kilo almak ya da sevk için hazır değil. Yanlış etiket ya da erken gelen ürün olabilir, kontrol edin.|Not ready for weighing or delivery. It may be the wrong label or goods that came early; check it.|ليس جاهزاً للوزن أو التوصيل. قد يكون الملصق خطأ أو البضاعة وصلت مبكراً، تحقق.|برای وزن یا ارسال آماده نیست. شاید برچسب غلط باشد یا مال زود آمده، بررسی کنید.
+Kilosu alınmamış.|Not weighed.|لم يوزن.|وزن نشده.
+Kilosu yazılmış.|Weight is written.|كُتب الوزن.|وزن نوشته شده.
+Kilosunu yaz|Write the weight|اكتب الوزن|وزن را بنویسید
+Sevkiyata verilmeyi bekliyor.|Waiting for delivery.|بانتظار التوصيل.|منتظر ارسال است.
+Geçmiş|History|السجل|تاریخچه
+Henüz hareket yok.|No activity yet.|لا يوجد سجل بعد.|هنوز ثبتی نیست.
+// ---- internet, sürüm ----
+Uygulamanın yeni sürümü hazır (v#)|A new version is ready (v#)|نسخة جديدة جاهزة (v#)|نسخه نو آماده است (v#)
+İnternet yok. Yaptıklarınız telefonda saklandı; internet gelince kendiliğinden gönderilir.|No internet. Your work is saved on the phone and sent when the internet returns.|لا يوجد إنترنت. حُفظ عملك على الهاتف وسيُرسل تلقائياً عند عودة الإنترنت.|انترنت نیست. کارهای شما در تیلفون ماند؛ وقتی انترنت بیاید خودش فرستاده می‌شود.
+İnternet yok. Kaydınız telefonda saklandı; internet gelince kendiliğinden gönderilir.|No internet. Your record is saved on the phone and sent when the internet returns.|لا يوجد إنترنت. حُفظ سجلك على الهاتف وسيُرسل تلقائياً عند عودة الإنترنت.|انترنت نیست. ثبت شما در تیلفون ماند؛ وقتی انترنت بیاید خودش فرستاده می‌شود.
+İnternet yok. # kayıt telefonda bekliyor; internet gelince otomatik gönderilir. Uygulamayı KAPATMAYIN.|No internet. # records are waiting on the phone and will be sent automatically. DO NOT CLOSE the program.|لا يوجد إنترنت. # سجل ينتظر على الهاتف وسيُرسل تلقائياً. لا تغلق البرنامج.|انترنت نیست. # ثبت در تیلفون منتظر است و خودکار فرستاده می‌شود. برنامه را نبندید.
+İnternet yok. Ekrandaki bilgiler güncel olmayabilir. Yaptığınız kayıtlar telefonda saklanır, internet gelince gönderilir.|No internet. The screen may be out of date. Your records are kept on the phone and sent later.|لا يوجد إنترنت. قد لا تكون المعلومات محدثة. تُحفظ سجلاتك على الهاتف وتُرسل لاحقاً.|انترنت نیست. شاید معلومات صفحه تازه نباشد. ثبت‌ها در تیلفون می‌ماند و بعداً فرستاده می‌شود.
+Kayıt gönderiliyor (#)… bağlantı yavaş.|Sending records (#)… slow connection.|جارٍ إرسال السجلات (#)… الاتصال بطيء.|در حال ارسال ثبت (#)… ارتباط آهسته است.
+Sayfayı kapatmayın.|Do not close the page.|لا تغلق الصفحة.|صفحه را نبندید.
+Bağlantı geri geldi, kayıtlar gönderiliyor…|Connection is back, sending records…|عاد الاتصال، جارٍ إرسال السجلات…|ارتباط برگشت، ثبت‌ها فرستاده می‌شود…
+Bağlantı geri geldi|Connection is back|عاد الاتصال|ارتباط برگشت
+Bekleyen kayıtlar gönderildi|Waiting records were sent|أُرسلت السجلات المنتظرة|ثبت‌های منتظر فرستاده شد
+İnternet yokken yaptığınız # kayıt şimdi gönderildi.|The # records you made offline were sent now.|أُرسلت الآن السجلات (#) التي عملتها بدون إنترنت.|# ثبتی که بدون انترنت کردید حالا فرستاده شد.
+Yeniden bağlanılıyor|Reconnecting|جارٍ إعادة الاتصال|دوباره وصل می‌شود
+Bağlantı yeniden kuruluyor|Reconnecting|جارٍ إعادة الاتصال|دوباره وصل می‌شود
+Sunucuya ulaşılamıyor. İnternetinizi kontrol edin.|Cannot reach the server. Check your internet.|تعذّر الوصول إلى الخادم. تحقق من الإنترنت.|به سرور نمی‌رسد. انترنت خود را بررسی کنید.
+İnternet bağlantısı yok|No internet connection|لا يوجد اتصال بالإنترنت|ارتباط انترنت نیست
+Tanı|Test|فحص|بررسی
+Mikrofon izni verilmedi. Telefon ayarından bu programa mikrofon izni verin.|Microphone is not allowed. Allow it for this program in the phone settings.|لا يوجد إذن للميكروفون. اسمح به لهذا البرنامج من إعدادات الهاتف.|اجازه میکروفون داده نشد. از تنظیمات تیلفون به این برنامه اجازه دهید.
+Bu telefonda klavyedeki 🎤 tuşuna basıp konuşun.|On this phone press 🎤 on the keyboard and speak.|على هذا الهاتف اضغط 🎤 في لوحة المفاتيح وتكلم.|در این تیلفون 🎤 روی کیبورد را بزنید و گپ بزنید.
+Ses duyulmadı, yeniden deneyin.|Nothing heard, try again.|لم يُسمع صوت، أعد المحاولة.|صدا شنیده نشد، دوباره کوشش کنید.
+Konuşarak yazmak için internet gerekir.|Writing by voice needs internet.|الكتابة بالصوت تحتاج إلى إنترنت.|نوشتن با صدا انترنت می‌خواهد.
+// ---- yapay zekâ sırası ----
+Yapay Zekâ — bugünkü iş|AI — today's work|الذكاء الاصطناعي — عمل اليوم|هوش مصنوعی — کار امروز
+Son güncelleme: {*}|Last update: {*}|آخر تحديث: {*}|آخرین تازه‌سازی: {*}
+Ekstruder sırası|Extruder order|ترتيب الإكسترودر|ترتیب اکسترودر
+Baskı sırası|Printing order|ترتيب الطباعة|ترتیب چاپ
+Kesim sırası|Cutting order|ترتيب القص|ترتیب برش
+Sıra, aynı formül ve renkteki işler art arda gelecek şekilde dizildi (daha az geçiş).|Jobs with the same formula and colour are placed one after another (fewer changes).|رُتبت الأعمال ذات نفس التركيبة واللون بالتتابع (تبديل أقل).|کارهای هم‌فرمول و هم‌رنگ پشت سر هم گذاشته شد (تغییر کمتر).
+// ---- yardım ----
+Yardım asistanı|Help assistant|مساعد البرنامج|دستیار کمک
+Sorunuzu yazın (klavyedeki 🎤 ile söyleyebilirsiniz)|Write your question (or speak with 🎤 on the keyboard)|اكتب سؤالك (أو تكلم من 🎤 في لوحة المفاتيح)|سوال خود را بنویسید (یا با 🎤 روی کیبورد بگویید)
+Programla ilgili her şeyi sorabilirsiniz. Örnek sorular:|You can ask anything about the program. Examples:|يمكنك أن تسأل أي شيء عن البرنامج. أمثلة:|هر چیزی درباره برنامه می‌توانید بپرسید. نمونه سوال‌ها:
+İşi nasıl bitirip sonraki aşamaya geçiririm?|How do I finish a job and pass it on?|كيف أنهي العمل وأنقله إلى المرحلة التالية؟|چطور کار را تمام کنم و به مرحله بعد بفرستم؟
+İşe başladığımı nasıl işaretlerim?|How do I mark that I started a job?|كيف أسجل أنني بدأت العمل؟|چطور نشان دهم که کار را شروع کردم؟
+Makine arızasını nasıl bildiririm?|How do I report a machine breakdown?|كيف أبلغ عن عطل في الماكينة؟|خرابی ماشین را چطور خبر بدهم؟
+Vardiya teslim notunu nasıl yazarım?|How do I write the shift handover note?|كيف أكتب ملاحظة تسليم الوردية؟|یادداشت تحویل نوبت را چطور بنویسم؟
+Stok sayımını nasıl yaparım?|How do I do the stock count?|كيف أعمل جرد المخزون؟|شمارش موجودی را چطور انجام دهم؟
+Bildirimler telefona gelmiyor, ne yapmalıyım?|Notifications don't come to my phone, what should I do?|الإشعارات لا تصل إلى هاتفي، ماذا أفعل؟|اعلان‌ها به تیلفونم نمی‌آید، چه کنم؟
+Yönetime nasıl mesaj yazarım?|How do I write to management?|كيف أكتب رسالة إلى الإدارة؟|چطور به مدیریت پیام بنویسم؟
+Yazılar küçük, nasıl büyütürüm?|The text is small, how do I enlarge it?|الخط صغير، كيف أكبّره؟|خط کوچک است، چطور بزرگ کنم؟
+Formda tik nasıl konur?|How do I tick on the sheet?|كيف أضع علامة في الورقة؟|در ورق چطور تیک بزنم؟
+Bakım «Yapıldı» nasıl işaretlenir?|How do I mark maintenance as «Done»?|كيف أضع «تم» للصيانة؟|سرویس را چطور «انجام شد» نشانی کنم؟
+Kullanım kılavuzu: benim işim bu programda nasıl yapılır?|User guide: how do I do my work in this program?|دليل الاستعمال: كيف أقوم بعملي في هذا البرنامج؟|راهنما: کار من در این برنامه چطور انجام می‌شود؟
+Sor|Ask|اسأل|بپرس
+Temizle|Clear|مسح|پاک کن
+Cevap hazırlanıyor|Preparing the answer|جارٍ تحضير الجواب|جواب آماده می‌شود
+Yönetime sor|Ask management|اسأل الإدارة|از مدیریت بپرسید
+Cevap gecikti. Soruyu yeniden sorun, olmazsa yönetime gönderin.|The answer is late. Ask again, or send it to management.|تأخر الجواب. اسأل مجدداً أو أرسل السؤال إلى الإدارة.|جواب دیر شد. دوباره بپرسید یا به مدیریت بفرستید.
+Asistan şu an cevap veremiyor (internet ya da sunucu). Sorunuzu yönetime gönderebilirsiniz.|The assistant cannot answer now. You can send your question to management.|المساعد لا يستطيع الجواب الآن. يمكنك إرسال سؤالك إلى الإدارة.|دستیار حالا جواب داده نمی‌تواند. سوال را به مدیریت بفرستید.
+Bugün çok soru soruldu; asistan yarın yine cevap verir. Sorunuzu yönetime gönderebilirsiniz.|Too many questions today; the assistant will answer again tomorrow. You can send it to management.|أسئلة كثيرة اليوم؛ سيجيب المساعد غداً. يمكنك إرسال سؤالك إلى الإدارة.|امروز سوال زیاد شد؛ دستیار فردا جواب می‌دهد. می‌توانید به مدیریت بفرستید.
+Sorunuz yönetime gönderildi. Cevap gelince 🔔 ve ✉️ Mesajlarım'da görünür.|Your question was sent to management. The answer will appear in 🔔 and ✉️ My messages.|أُرسل سؤالك إلى الإدارة. سيظهر الجواب في 🔔 و✉️ رسائلي.|سوال شما به مدیریت فرستاده شد. جواب در 🔔 و ✉️ پیام‌های من دیده می‌شود.
+Kılavuz yüklenemedi. İnternet gelince yeniden deneyin.|The guide could not load. Try again when online.|تعذّر تحميل الدليل. أعد المحاولة عند عودة الإنترنت.|راهنما بار نشد. وقتی انترنت آمد دوباره کوشش کنید.
+Resimli|With pictures|بالصور|تصویری
+Kılavuz|Guide|الدليل|راهنما
+İş|Job|العمل|کار
+Arıza|Breakdown|عطل|خرابی
+Sayım|Count|الجرد|شمارش
+#. adım|step #|الخطوة #|قدم #
+Mesajlar · 🔧 Arıza bildir|Messages · 🔧 Report breakdown|الرسائل · 🔧 الإبلاغ عن عطل|پیام‌ها · 🔧 خبر دادن خرابی
+Belirli bir iş emri (numara yazın) {*}|Open job {*}|افتح العمل {*}|باز کردن کار {*}
+{*} ne durumda?|What is the state of {*}?|ما وضع {*}؟|{*} در چه حال است؟
+Neden beklediğini kısaca yazar mısınız?|Please write briefly why it is waiting.|اكتب باختصار لماذا ينتظر من فضلك.|لطفاً کوتاه بنویسید چرا منتظر است.
+koli içi # rulo|# rolls per box|# رول في الكرتونة|# رول در هر کارتن
+// ---- soru pencereleri, fason, arıza çözümü ----
+Bu iş beklesin mi?|Pause this job?|هل نوقف هذا العمل مؤقتاً؟|این کار متوقف شود؟
+{*} beklesin, {*} başlasın mı?|Pause {1} and start {2}?|هل نوقف {1} ونبدأ {2}؟|{1} متوقف و {2} شروع شود؟
+{*} beklesin|Pause {*}|أوقف {*}|{*} متوقف شود
+aynı en|the same width|بنفس العرض|هم‌عرض
+aynı kazan|the same cylinder|بنفس السلندر|هم‌سلندر
+aynı ende|the same width|بنفس العرض|هم‌عرض
+aynı kazanda|the same cylinder|بنفس السلندر|هم‌سلندر
+{+} bitirdi|{+} finished|انتهى قسم {+}|{+} تمام کرد
+{+} «Bitti» desin|{+} should press «Done»|ليضغط قسم {+} «انتهى»|{+} «تمام شد» بزند
+~# cevabıyla|with # replies|مع # رد|با # جواب
+{*} — fasona gönder|{*} — send to outside workshop|{*} — إرسال إلى ورشة خارجية|{*} — فرستادن به کارگاه بیرونی
+~şu an {+} aşamasında; iş dışarıda yapılacak.|now at {+}; the job will be done outside.|الآن في مرحلة {+}؛ سيُنجز العمل في الخارج.|حالا در مرحله {+}؛ کار بیرون انجام می‌شود.
+Fason firma|Outside company|الشركة الخارجية|شرکت بیرونی
+Örn: ABC Matbaa|e.g. ABC Matbaa|مثال: ABC Matbaa|مثلاً ABC Matbaa
+Tahmini dönüş tarihi (isteğe bağlı)|Expected return date (optional)|تاريخ العودة المتوقع (اختياري)|تاریخ برگشت تقریبی (اختیاری)
+Fasona gönderildi|Sent to outside workshop|أُرسل إلى ورشة خارجية|به کارگاه بیرونی فرستاده شد
+{*} fasona gönderildi: {*}|{1} sent outside: {2}|أُرسل {1} إلى الخارج: {2}|{1} به بیرون فرستاده شد: {2}
+{*} fasondan geldi|{*} came back from outside|عاد {*} من الخارج|{*} از بیرون برگشت
+{*} fasondan ({*}) geldi mi?|Did {1} come back from outside ({2})?|هل عاد {1} من الخارج ({2})؟|آیا {1} از بیرون ({2}) برگشت؟
+İş {+} aşamasında kalır; «Bitti» denebilir.|The job stays at {+}; you can press «Done».|يبقى العمل في مرحلة {+}؛ يمكنك الضغط على «انتهى».|کار در مرحله {+} می‌ماند؛ می‌توانید «تمام شد» بزنید.
+FASONDA: {*}|OUTSIDE: {*}|في الخارج: {*}|بیرون: {*}
+Fasonda: {*}|Outside: {*}|في الخارج: {*}|بیرون: {*}
+Başka aşamaya gönder: {*}|Send to another stage: {*}|إرسال إلى مرحلة أخرى: {*}|فرستادن به مرحله دیگر: {*}
+Hangi aşamaya?|To which stage?|إلى أي مرحلة؟|به کدام مرحله؟
+Hangi aşamaya gönderilsin?|Send to which stage?|إلى أي مرحلة يُرسل؟|به کدام مرحله فرستاده شود؟
+Şu an|Now|الآن|حالا
+Başladı|Started|بدأ|شروع شد
+Ara verdi|Paused|توقف مؤقت|توقف کرد
+Oluşturdu|Created|أنشأه|ساخت
+İlerletti|Moved forward|نقله إلى الأمام|پیش برد
+Geri aldı|Undone|تراجع|برگرداند
+Düzenledi|Edited|عدّله|اصلاح کرد
+Fasona gönderdi|Sent outside|أرسله إلى الخارج|به بیرون فرستاد
+Aşamaya taşıdı (toplu)|Moved to a stage|نقله إلى مرحلة|به مرحله برد
+Tamir edildi|Repaired|تم الإصلاح|ترمیم شد
+Elektrik onarıldı|Electrics repaired|أُصلحت الكهرباء|برق ترمیم شد
+Kapatıp açıldı|Turned off and on|أُطفئت وشُغّلت|خاموش و روشن شد
+Malzeme geldi|Material arrived|وصلت المواد|مواد رسید
+Makine düzeltildi|Machine fixed|أُصلحت الماكينة|ماشین درست شد
+Yeniden üretildi|Produced again|أُعيد الإنتاج|دوباره تولید شد
+Hatalı kısım ayrıldı|Bad part separated|فُصل الجزء المعيب|قسمت خراب جدا شد
+Renk / boya düzeltildi|Colour / ink corrected|صُحّح اللون / الحبر|رنگ درست شد
+Önceki bölüm düzeltti|Previous section fixed it|أصلحه القسم السابق|بخش قبلی درست کرد
+Müşteri kabul etti|Customer accepted it|قبله الزبون|مشتری قبول کرد
+Ne olmuştu?|What had happened?|ماذا حدث؟|چه شده بود؟
+(dokunun, birden çok olabilir)|(tap, can be more than one)|(المس، يمكن أكثر من واحد)|(لمس کنید، بیشتر از یکی هم می‌شود)
+Değişen parça|Replaced part|القطعة المبدلة|پرزه تبدیل شده
+(adı, ölçüsü, kodu)|(name, size, code)|(الاسم، القياس، الرمز)|(نام، اندازه، کد)
+Örn. 220V 1500W rezistans|e.g. 220V 1500W heater|مثال: سخان 220V 1500W|مثلاً هیتر 220V 1500W
+(aynı arıza yine olursa bu yazı bulunacak)|(this will be found if it happens again)|(سيُعثر على هذا النص إذا تكرر العطل)|(اگر دوباره شد همین نوشته پیدا می‌شود)
+(isteğe bağlı, en çok #)|(optional, max #)|(اختياري، الحد الأقصى #)|(اختیاری، حداکثر #)
+(isteğe bağlı)|(optional)|(اختياري)|(اختیاری)
+Çözüldü, bunu sonra yazacağım|Solved, I will write this later|حُلّ، سأكتب هذا لاحقاً|حل شد، این را بعداً می‌نویسم
+Makine çalışıyor, bunu sonra yazacağım|Machine is running, I will write this later|الماكينة تعمل، سأكتب هذا لاحقاً|ماشین کار می‌کند، این را بعداً می‌نویسم
+Makine arızası|Machine breakdown|عطل ماكينة|خرابی ماشین
+AÇIK|OPEN|مفتوح|باز
+henüz çözülmedi|not solved yet|لم يُحل بعد|هنوز حل نشده
+· henüz çözülmedi|· not solved yet|· لم يُحل بعد|· هنوز حل نشده
+Nasıl çözüldüğü yazılmadı|How it was solved is not written|لم يُكتب كيف تم الحل|نوشته نشده چطور حل شد
+Arıza kapatıldı ({+}). Nasıl çözüldüğünü yazmayı unutmayın.|Breakdown closed ({+}). Don't forget to write how it was solved.|أُغلق العطل ({+}). لا تنسَ كتابة كيف تم الحل.|خرابی بسته شد ({+}). نوشتن راه حل را فراموش نکنید.
+Arıza kapatıldı ({+}), çözümü deftere yazıldı|Breakdown closed ({+}), the solution was recorded|أُغلق العطل ({+}) وكُتب الحل في السجل|خرابی بسته شد ({+})، راه حل ثبت شد
+~# kayıt|# records|# سجل|# ثبت
+~# açık|# open|# مفتوح|# باز
+Ne oldu, ne yapıldı, parça, makine…|What happened, what was done, part, machine…|ماذا حدث، ماذا تم، القطعة، الماكينة…|چه شد، چه کار شد، پرزه، ماشین…
+Bütün makineler|All machines|كل الماكينات|همه ماشین‌ها
+Fotoğraflar yükleniyor|Loading photos|جارٍ تحميل الصور|عکس‌ها بار می‌شود
+Fotoğraf bulunamadı.|Photo not found.|الصورة غير موجودة.|عکس پیدا نشد.
+İkisi de en {*}. Nasıl çalışacak?|Both have width {*}. How will they run?|كلاهما بعرض {*}. كيف سيعملان؟|هر دو عرض {*}. چطور کار کند؟
+İkisi de {*} kazan. Nasıl çalışacak?|Both have cylinder {*}. How will they run?|كلاهما بسلندر {*}. كيف سيعملان؟|هر دو سلندر {*}. چطور کار کند؟
+{*} nereye gönderilsin?|Send {*} where?|إلى أين يُرسل {*}؟|{*} به کجا فرستاده شود؟
+(baskı eklenir)|(printing is added)|(تُضاف الطباعة)|(چاپ اضافه می‌شود)
+İptal etti (müşteri vazgeçti)|Cancelled (customer gave up)|ألغاه (الزبون تراجع)|لغو کرد (مشتری منصرف شد)
+İptali kaldırdı|Removed the cancellation|ألغى الإلغاء|لغو را برداشت
+İptal bildirdi (onay bekliyor)|Reported cancellation (waiting for approval)|أبلغ عن إلغاء (بانتظار الموافقة)|خبر لغو داد (منتظر تأیید)
+İptali reddetti, iş sürüyor|Rejected the cancellation, job continues|رفض الإلغاء، العمل مستمر|لغو را رد کرد، کار ادامه دارد
+Devralmayı geri aldı|Undid the takeover|تراجع عن الاستلام|تحویل را برگرداند
+«Önce bu» dedi|Said «do this first»|قال «هذا أولاً»|گفت «اول این»
+«Önce bu» kaldırıldı|«Do this first» removed|أُزيل «هذا أولاً»|«اول این» برداشته شد
+Teslim tarihini değiştirdi|Changed the delivery date|غيّر موعد التسليم|تاریخ تحویل را تغییر داد
+Yanlış basmayı geri aldı|Undid a wrong tap|تراجع عن ضغطة خاطئة|لمس اشتباه را برگرداند
+Vardiya değişiminde makine kapalıydı, beklemeye alındı|Machine was off at shift change, job paused|كانت الماكينة متوقفة عند تبديل الوردية فأُوقف مؤقتاً|وقت تبدیل نوبت ماشین خاموش بود، متوقف شد
+Önceki bölüm bitmeden başladı|Started before the previous section finished|بدأ قبل انتهاء القسم السابق|پیش از تمام شدن بخش قبلی شروع کرد
+Üründe sorun bildirdi|Reported a product problem|أبلغ عن مشكلة في المنتج|مشکل محصول را خبر داد
+Makine seçti|Chose the machine|اختار الماكينة|ماشین را انتخاب کرد
+Bölüm bitince haber verdi|Told the previous section|أبلغ القسم السابق|به بخش قبلی خبر داد
+Yeni iş emri açtı|Opened a new job|فتح أمر عمل جديد|کار نو باز کرد
+Kullanıcı adı veya şifre hatalı.|Wrong user name or password.|اسم المستخدم أو كلمة السر غير صحيحة.|نام کاربری یا رمز اشتباه است.
+Çok fazla deneme. Biraz bekleyin.|Too many attempts. Please wait a little.|محاولات كثيرة. انتظر قليلاً.|تلاش زیاد شد. کمی صبر کنید.
+İnternet bağlantısı yok.|No internet connection.|لا يوجد اتصال بالإنترنت.|اینترنت وصل نیست.
+Bu işlem için yetkiniz yok.|You are not allowed to do this.|ليس لديك صلاحية لهذا.|شما اجازهٔ این کار را ندارید.
+Kameraya erişilemedi. İzin ayarlarını kontrol edin.|Camera not available. Check the permission settings.|تعذّر فتح الكاميرا. تحقق من إعدادات الإذن.|کمره باز نشد. تنظیمات اجازه را ببینید.
+Canlı kamera açılamadı, telefon kamerası açılıyor.|Live camera did not open, opening the phone camera.|لم تُفتح الكاميرا المباشرة، نفتح كاميرا الهاتف.|کمرهٔ زنده باز نشد، کمرهٔ تلفون باز می‌شود.
+Fotoğraf kaydediliyor...|Saving the photo...|يتم حفظ الصورة...|عکس ذخیره می‌شود...
+Fotoğraf yükleniyor...|Loading the photo...|يتم تحميل الصورة...|عکس بارگیری می‌شود...
+Fotoğraf çok büyük veya okunamadı, tekrar deneyin.|The photo is too big or could not be read, try again.|الصورة كبيرة جداً أو لم تُقرأ، حاول مرة أخرى.|عکس خیلی کلان است یا خوانده نشد، دوباره کوشش کنید.
+Bu fotoğraf kaldırılsın mı?|Remove this photo?|هل نزيل هذه الصورة؟|این عکس برداشته شود؟
+Fotoğraf kaldırıldı.|Photo removed.|أُزيلت الصورة.|عکس برداشته شد.
+Bu iş emri silinmiş. Kaydedilmedi; pencereyi kapatın.|This job was deleted. Not saved; close the window.|حُذف أمر العمل هذا. لم يُحفظ؛ أغلق النافذة.|این کار حذف شده است. ذخیره نشد؛ پنجره را ببندید.
+Bu iş emri silinmiş ya da yetkiniz yok.|This job was deleted or you are not allowed to see it.|حُذف أمر العمل أو ليس لديك صلاحية.|این کار حذف شده یا شما اجازه ندارید.
+Bildirim modülü yüklenmedi, sayfayı yenileyin.|Notifications did not load, refresh the page.|لم تُحمّل الإشعارات، حدّث الصفحة.|اعلان‌ها بار نشد، صفحه را تازه کنید.
+Fonksiyon bileşeni yüklenemedi.|A part of the program did not load.|لم يُحمّل جزء من البرنامج.|یک بخش برنامه بار نشد.
+Stok güncellendi|Stock updated|تم تحديث المخزون|موجودی تازه شد
+Geçersiz seçim|Invalid choice|اختيار غير صالح|انتخاب نادرست
+Etiket işlemi için yetkiniz yok.|You are not allowed to do label work.|ليس لديك صلاحية للملصقات.|شما اجازهٔ کار برچسپ را ندارید.
+Etiket hazırlama yetkiniz yok.|You are not allowed to prepare labels.|ليس لديك صلاحية لتحضير الملصقات.|شما اجازهٔ آماده کردن برچسپ را ندارید.
+Hazır ürünlere aktarma yetkiniz yok.|You are not allowed to move it to ready products.|ليس لديك صلاحية للنقل إلى المنتجات الجاهزة.|شما اجازهٔ انتقال به محصول آماده را ندارید.
+Bu iş emri zaten aktarılmış / teslim edilmiş.|This job was already moved / delivered.|أمر العمل هذا نُقل أو سُلّم من قبل.|این کار پیش از این انتقال یا تحویل شده است.
+İş emrini düzenleme yetkiniz yok.|You are not allowed to edit the job.|ليس لديك صلاحية لتعديل أمر العمل.|شما اجازهٔ تغییر کار را ندارید.
+Geri alma yetkiniz yok.|You are not allowed to undo.|ليس لديك صلاحية للتراجع.|شما اجازهٔ برگرداندن را ندارید.
+Silme yetkiniz yok.|You are not allowed to delete.|ليس لديك صلاحية للحذف.|شما اجازهٔ حذف را ندارید.
+İş planını yalnız yönetici yapar.|Only the manager makes the work plan.|خطة العمل يضعها المدير فقط.|پلان کار را فقط مدیر می‌سازد.
+Makine seçimi kaydedildi|Machine choice saved|حُفظ اختيار الماكينة|انتخاب ماشین ذخیره شد
+Bu bölüm yönetici ve depo içindir.|This section is for managers and the warehouse.|هذا القسم للمدير والمستودع.|این بخش برای مدیر و گدام است.
+Bu kaydın yazışması sizde yok.|You do not have the messages of this record.|ليست لديك رسائل هذا السجل.|پیام‌های این ثبت نزد شما نیست.
+Yönetici listesi henüz yok|The manager list is not ready yet|قائمة المدراء غير جاهزة بعد|لیست مدیران هنوز آماده نیست
+Bu bölümde kayıtlı çalışan yok.|No registered workers in this section.|لا يوجد عمال مسجلون في هذا القسم.|در این بخش کارگر ثبت‌شده نیست.
+Sevkiyat bölümüne erişim yetkiniz yok.|You have no access to the Shipping section.|ليس لديك صلاحية لقسم الشحن.|شما به بخش ارسال دسترسی ندارید.
+Granül bölümüne erişim yetkiniz yok.|You have no access to the Granule section.|ليس لديك صلاحية لقسم الحبيبات.|شما به بخش گرانول دسترسی ندارید.
+Dosyalar bölümüne erişim yetkiniz yok.|You have no access to the Files section.|ليس لديك صلاحية لقسم الملفات.|شما به بخش فایل‌ها دسترسی ندارید.
+Bu tarayıcı bildirim desteklemiyor.|This browser does not support notifications.|هذا المتصفح لا يدعم الإشعارات.|این مرورگر اعلان را پشتیبانی نمی‌کند.
+Telefon bildirimleri açıldı|Phone notifications are on|تم تشغيل إشعارات الهاتف|اعلان‌های تلفون روشن شد
+Bildirim izni verilmedi.|Notification permission was not given.|لم يُعطَ إذن الإشعارات.|اجازهٔ اعلان داده نشد.
+Bu iş emri silinmiş.|This job was deleted.|حُذف أمر العمل هذا.|این کار حذف شده است.
+Bu iş zaten kapanmış.|This job is already closed.|هذا العمل مغلق من قبل.|این کار پیش از این بسته شده است.
+İptal zaten kaldırılmış.|The cancellation was already removed.|أُزيل الإلغاء من قبل.|لغو پیش از این برداشته شده است.
+Bildirimi yalnız bildiren kişi geri alabilir.|Only the person who reported it can take it back.|لا يسحب البلاغ إلا من أرسله.|خبر را فقط کسی که داده می‌تواند پس بگیرد.
+İptali yalnız yönetici onaylar.|Only the manager approves a cancellation.|الإلغاء يوافق عليه المدير فقط.|لغو را فقط مدیر تأیید می‌کند.
+Bu iptal bildirimine az önce karar verilmiş.|This cancellation was just decided.|اتُّخذ القرار بشأن هذا الإلغاء للتو.|دربارهٔ این لغو همین حالا تصمیم گرفته شد.
+İş emri bulunamadı (silinmiş olabilir).|Job not found (it may have been deleted).|لم يُعثر على أمر العمل (ربما حُذف).|کار پیدا نشد (شاید حذف شده).
+İş emrinin durumu değişmiş. Pencereyi kapatıp tekrar deneyin.|The job has changed. Close the window and try again.|تغيّرت حالة أمر العمل. أغلق النافذة وحاول مرة أخرى.|حالت کار تغییر کرده. پنجره را ببندید و دوباره کوشش کنید.
+Bu iş kapanmış, geri alınamadı.|This job is closed, could not undo.|هذا العمل مغلق، تعذّر التراجع.|این کار بسته شده، برگردانده نشد.
+Bu iş az önce kapatılmış ya da iptal edilmiş.|This job was just closed or cancelled.|أُغلق هذا العمل أو أُلغي للتو.|این کار همین حالا بسته یا لغو شد.
+Bütün bölümler saymış.|All sections have counted.|كل الأقسام أنهت الجرد.|همهٔ بخش‌ها شمار کرده‌اند.
+Sıra değişmedi|The order did not change|لم يتغير الترتيب|نوبت تغییر نکرد
+Hesap okunamadı: {+}|Account could not be read: {+}|تعذّرت قراءة الحساب: {+}|حساب خوانده نشد: {+}
+Veri okunamadı: {+}|Data could not be read: {+}|تعذّرت قراءة البيانات: {+}|معلومات خوانده نشد: {+}
+En fazla # fotoğraf eklenebilir.|You can add at most # photos.|يمكن إضافة # صور على الأكثر.|حداکثر # عکس می‌شود افزود.
+İş emirleri okunamadı: {+} (Firebase kurallarını güncellediniz mi?)|Jobs could not be read: {+}|تعذّرت قراءة أوامر العمل: {+}|کارها خوانده نشد: {+}
+Arama hatası: {+}|Search error: {+}|خطأ في البحث: {+}|خطای جستجو: {+}
+İş emri okunamadı: {+}|Job could not be read: {+}|تعذّرت قراءة أمر العمل: {+}|کار خوانده نشد: {+}
+Silinemedi: {+}|Could not delete: {+}|تعذّر الحذف: {+}|حذف نشد: {+}
+Çözüldü: {*}|Solved: {*}|حُلّت: {*}|حل شد: {*}
+Mesaj gönderildi (herkese)|Message sent (to everyone)|أُرسلت الرسالة (للجميع)|پیام فرستاده شد (به همه)
+Mesaj gönderildi (# kişiye)|Message sent (to # people)|أُرسلت الرسالة (إلى # شخص)|پیام فرستاده شد (به # نفر)
+«{*}» bir firma değil; iş fasona gönderilmedi.|«{*}» is not a company; the job was not sent out.|«{*}» ليست شركة؛ لم يُرسل العمل إلى الخارج.|«{*}» شرکت نیست؛ کار بیرون فرستاده نشد.
+{*} iptal mi edilecek?|Should {*} be cancelled?|هل سيُلغى {*}؟|{*} لغو شود؟
+{*} için iptal bildirilmiş, yönetici onayı bekleniyor.|A cancellation was reported for {*}, waiting for the manager.|أُبلغ عن إلغاء {*}، بانتظار موافقة المدير.|برای {*} خبر لغو داده شده، منتظر تأیید مدیر.
+Yine de devam edilsin mi?|Continue anyway?|هل نتابع رغم ذلك؟|باز هم ادامه داده شود؟
+Bu iş şu an FASONDA ({*}). Önce «📥 Fasondan geldi» deyin.|This job is OUTSIDE now ({*}). First press [[📥 Fasondan geldi]].|هذا العمل الآن عند ورشة خارجية ({*}). اضغط أولاً [[📥 Fasondan geldi]].|این کار حالا بیرون است ({*}). اول [[📥 Fasondan geldi]] را بزنید.
+Kullanıcı Adı|User name|اسم المستخدم|نام کاربری
+Kullanıcı adı ve şifreyi hatırla|Remember user name and password|تذكّر اسم المستخدم وكلمة السر|نام کاربری و رمز را به یاد بسپار
+Sisteme Giriş Yap|Log in|تسجيل الدخول|ورود به برنامه
+Hesabınız yoksa yöneticinizden hesap isteyin.|If you have no account, ask your manager for one.|إذا لم يكن لديك حساب، اطلبه من مديرك.|اگر حساب ندارید، از مدیر تان بخواهید.
+Kullanıcı adı veya şifre hatalı (ya da bu kullanıcı kayıtlı değil).|Wrong user name or password (or this user is not registered).|اسم المستخدم أو كلمة السر غير صحيحة (أو المستخدم غير مسجل).|نام کاربری یا رمز اشتباه است (یا این کاربر ثبت نیست).
+Çok fazla yanlış deneme oldu; telefon bir süre kilitlendi. 10-15 dakika bekleyin. Şifrenizi hatırlamıyorsanız «Şifremi unuttum»a basın, yöneticinize haber gider.|Too many wrong tries; the phone is locked for a while. Wait 10-15 minutes. If you forgot your password press [[Şifremi unuttum]], your manager will be told.|محاولات خاطئة كثيرة؛ قُفل الهاتف لفترة. انتظر 10-15 دقيقة. إن نسيت كلمة السر اضغط [[Şifremi unuttum]] فيصل الخبر لمديرك.|تلاش اشتباه زیاد شد؛ تلفون برای مدتی قفل شد. ۱۰-۱۵ دقیقه صبر کنید. اگر رمز یاد تان رفته [[Şifremi unuttum]] را بزنید، به مدیر خبر می‌رسد.
+Bu karekod fabrikamızın iç takibi içindir.|This QR code is for our factory's own use.|هذا الرمز للاستخدام الداخلي في مصنعنا.|این کیوآر برای استفادهٔ داخلی فابریکهٔ ماست.
+Ürününüzle ilgili sorular için bize ulaşın:|For questions about your product contact us:|للأسئلة عن منتجك تواصل معنا:|برای سؤال دربارهٔ محصول تان با ما تماس بگیرید:
+Fabrika çalışanıyım|I work at the factory|أنا أعمل في المصنع|من کارگر فابریکه هستم
+Onay bekleniyor|Waiting for approval|بانتظار الموافقة|در انتظار تأیید
+Hesabınız yönetici onayı bekliyor. Onaylandığında bu ekran kendiliğinden açılır.|Your account is waiting for the manager's approval. This screen opens by itself when approved.|حسابك بانتظار موافقة المدير. تُفتح هذه الشاشة تلقائياً عند الموافقة.|حساب شما منتظر تأیید مدیر است. پس از تأیید این صفحه خودش باز می‌شود.
+// ---- 📘 dil konusu
+Programı kendi dilinizde kullanın|Use the program in your own language|استخدم البرنامج بلغتك|برنامه را به زبان خود استفاده کنید
+Türkçe okumakta zorlanan arkadaşınız düğmeleri kendi dilinde görsün.|A friend who has trouble reading Turkish can see the buttons in his own language.|من يصعب عليه قراءة التركية يرى الأزرار بلغته.|دوستی که خواندن ترکی برایش سخت است دکمه‌ها را به زبان خود ببیند.
+Saatin yanındaki 🌐 düğmesine dokunun, dilinizi seçin. Aynı seçim ⚙️ Ayarlar › «👤 Hesabım»da da var.|Tap the 🌐 button next to the clock and choose your language. The same choice is in ⚙️ Settings › [[👤 Hesabım]].|المس زر 🌐 بجانب الساعة واختر لغتك. الخيار نفسه موجود في ⚙️ الإعدادات › [[👤 Hesabım]].|دکمهٔ 🌐 کنار ساعت را لمس کنید و زبان تان را انتخاب کنید. همین انتخاب در ⚙️ تنظیمات › [[👤 Hesabım]] هم هست.
+Yalnız programın kendi yazıları değişir. İş takip formu, müşteri adı, ölçü, not ve mesajlar yazıldığı gibi kalır.|Only the program's own texts change. The job form, customer names, sizes, notes and messages stay as written.|تتغير نصوص البرنامج فقط. ورقة العمل واسم الزبون والمقاسات والملاحظات والرسائل تبقى كما كُتبت.|فقط نوشته‌های خود برنامه تغییر می‌کند. فورم کار، نام مشتری، اندازه، یادداشت و پیام‌ها همان‌طور که نوشته شده می‌ماند.
+Türkçeye dönmek için 🌐 › Türkçe.|To go back to Turkish: 🌐 › Türkçe.|للعودة إلى التركية: 🌐 › Türkçe.|برای برگشت به ترکی: 🌐 › Türkçe.
+// ---- 📘 kılavuz (kilavuz.js; cümle bütün çevrilir). [[düğme adı]] = o düğmenin bu sözlükteki çevirisi, «» içinde yazılır. Fiş hep Türkçe olduğu için kutu adı Türkçe + anlamı ----
+Neden?|Why?|لماذا؟|چرا؟
+✅ Her gün yapmanız gerekenler|✅ What you must do every day|✅ ما يجب عمله كل يوم|✅ کارهایی که هر روز باید بکنید
+Yapabildikleriniz|What you can do|ما يمكنك عمله|کارهایی که می‌توانید بکنید
+dokununca açılır|tap to open|المس للفتح|لمس کنید تا باز شود
+Kılavuzda ara (örn. etiket, iptal, sayım)|Search the guide (e.g. label, cancel, count)|ابحث في الدليل (مثلاً: ملصق، إلغاء، جرد)|جستجو در راهنما (مثلاً برچسب، لغو، شمارش)
+Kılavuzda ara|Search the guide|ابحث في الدليل|جستجو در راهنما
+Bulunamadı. Sağ alttaki ❓ düğmesine sorun.|Not found. Ask with the ❓ button at the bottom.|لم يوجد. اسأل من زر ❓ في الأسفل.|پیدا نشد. از دکمه ❓ در پایین بپرسید.
+🚫 Sizde olmayanlar|🚫 What you cannot do|🚫 ما ليس من صلاحيتك|🚫 کارهایی که در اختیار شما نیست
+İş emri|Job order|أمر العمل|فرمایش کار
+Filmi siz çekersiniz. Ofis iş emrini açınca iş hemen size düşer; bitirince baskılıysa matbaaya, değilse kesime gider.|You make the film. When the office opens a job it comes straight to you; when you finish, it goes to printing if printed, otherwise to cutting.|أنت من يسحب الفيلم. عندما يفتح المكتب أمر العمل يصل إليك فوراً؛ وعند الانتهاء يذهب إلى الطباعة إن كان مطبوعاً، وإلا إلى القص.|فیلم را شما می‌کشید. وقتی دفتر کار را باز کند فوراً به شما می‌آید؛ بعد از تمام شدن اگر چاپ دارد به چاپ می‌رود، اگر نه به برش.
+Baskılı işlerin baskısını siz yaparsınız. Film ekstruderden gelir, bitirince kesime gider. Baskısız işler size hiç uğramaz.|You print the printed jobs. The film comes from the extruder and goes to cutting when you finish. Jobs without print never come to you.|أنت من يطبع الأعمال المطبوعة. يأتي الفيلم من الإكسترودر، وعند الانتهاء يذهب إلى القص. الأعمال بدون طباعة لا تأتي إليك.|چاپ کارهای چاپی را شما می‌کنید. فیلم از اکسترودر می‌آید و بعد از تمام شدن به برش می‌رود. کارهای بدون چاپ به شما نمی‌آید.
+Filmi keser, poşet hâline getirir, paketlersiniz. İş ekstruderden (baskısız) ya da matbaadan (baskılı) gelir, bitirince depoya gider.|You cut the film, make bags and pack them. The job comes from the extruder (no print) or from printing, and goes to the warehouse when you finish.|تقص الفيلم وتصنع الأكياس وتغلفها. يأتي العمل من الإكسترودر (بدون طباعة) أو من الطباعة، وعند الانتهاء يذهب إلى المستودع.|فیلم را برش می‌کنید، خریطه می‌سازید و بسته می‌کنید. کار از اکسترودر (بدون چاپ) یا از چاپ می‌آید و بعد از تمام شدن به گدام می‌رود.
+Gelince «🙋 Vardiyaya geldim»|When you arrive: [[🙋 Vardiyaya geldim]]|عند الوصول: [[🙋 Vardiyaya geldim]]|وقتی آمدید: [[🙋 Vardiyaya geldim]]
+Önceki vardiyanın notunu okuyun|Read the previous shift's note|اقرأ ملاحظة الوردية السابقة|یادداشت نوبت قبلی را بخوانید
+Sıradaki işin fişini ve notunu okuyup «▶ Başladım»|Read the next job's sheet and note, then [[▶ Başladım]]|اقرأ ورقة العمل التالي وملاحظتها ثم [[▶ Başladım]]|ورق و یادداشت کار بعدی را بخوانید، بعد [[▶ Başladım]]
+Ara verince «⏸ Beklet», iş bitince «✓ Bitti»|When you stop: [[⏸ Beklet]], when finished: [[✓ Bitti]]|عند التوقف: [[⏸ Beklet]]، وعند الانتهاء: [[✓ Bitti]]|وقت توقف: [[⏸ Beklet]]، وقتی تمام شد: [[✓ Bitti]]
+Sorun çıkarsa hemen «⚠️ Sorun bildir»|If there is a problem, right away: [[⚠️ Sorun bildir]]|عند حدوث مشكلة فوراً: [[⚠️ Sorun bildir]]|اگر مشکلی شد فوراً: [[⚠️ Sorun bildir]]
+Çıkmadan «🔁 Vardiya notu»|Before leaving: [[🔁 Vardiya notu]]|قبل المغادرة: [[🔁 Vardiya notu]]|پیش از رفتن: [[🔁 Vardiya notu]]
+Sayım günü «Şimdi say»|On count day: [[Şimdi say]]|في يوم الجرد: [[Şimdi say]]|روز شمارش: [[Şimdi say]]
+Bitti|Done|انتهى|تمام شد
+VARDİYA VE İŞ SIRASI|SHIFT AND JOB ORDER|الوردية وترتيب العمل|نوبت و ترتیب کار
+Yarım kalan iş üzerinize geçer, kilolar doğru kişiye yazılır, yönetici kimin kaçta başladığını görür. Basmazsanız «gelmedi» görünürsünüz.|The unfinished job passes to you, the kilos go to the right person, and the manager sees who started when. If you don't press it, you appear as «did not come».|ينتقل العمل غير المكتمل إليك، وتُكتب الكيلوات للشخص الصحيح، ويرى المدير من بدأ ومتى. إن لم تضغط تظهر «لم يحضر».|کار نیمه‌تمام به نام شما می‌شود، کیلوها به نام شخص درست نوشته می‌شود و مدیر می‌بیند کی چه وقت شروع کرد. اگر نزنید «نیامده» نشان داده می‌شوید.
+Vardiyaya gelince, işe dokunmadan önce, Üretim ekranının en üstündeki yeşil «🙋 Vardiyaya geldim» düğmesine bir kez dokunun.|When you arrive, before touching any job, tap the green [[🙋 Vardiyaya geldim]] button at the top once.|عند وصولك وقبل لمس أي عمل، المس مرة واحدة الزر الأخضر [[🙋 Vardiyaya geldim]] في أعلى الشاشة.|وقتی آمدید، پیش از دست زدن به کار، یک بار دکمه سبز [[🙋 Vardiyaya geldim]] را در بالای صفحه لمس کنید.
+Tek makine çalışıyorsa iş tek dokunuşla size geçer. Birden çok makine çalışıyorsa hangisinde olduğunuzu sorar; fotoğrafına dokunup «✓ Devam».|If one machine is running, the job passes to you with one tap. If several are running, it asks which one you are on; tap its photo, then [[✓ Devam]].|إذا كانت ماكينة واحدة تعمل ينتقل العمل إليك بلمسة واحدة. وإذا كانت عدة ماكينات تعمل يسألك على أيها أنت؛ المس صورتها ثم [[✓ Devam]].|اگر یک ماشین کار کند، کار با یک لمس به شما می‌آید. اگر چند ماشین کار کند می‌پرسد روی کدام هستید؛ عکس آن را لمس کنید و [[✓ Devam]].
+Vardiyadan çıkan kişi hiçbir düğmeye basmaz; işi, gelen devralır.|The person leaving presses nothing; the one arriving takes over.|من ينهي ورديته لا يضغط شيئاً؛ القادم يستلم العمل.|کسی که از نوبت می‌رود هیچ دکمه‌ای نمی‌زند؛ کار را کسی که می‌آید تحویل می‌گیرد.
+Vardiya başladıktan 15 dakika sonra hâlâ basmadıysanız telefonunuza bir kez hatırlatma gelir.|If you have not pressed it 15 minutes after the shift starts, one reminder comes to your phone.|إن لم تضغط بعد 15 دقيقة من بدء الوردية يصل تذكير واحد إلى هاتفك.|اگر 15 دقیقه بعد از شروع نوبت هنوز نزده باشید، یک یادآوری به تیلفون شما می‌آید.
+Unuttuysanız sonradan basın. Tek bir işi almak için kartında «🙋 Bu işi devral».|If you forgot, press it later. To take just one job: [[🙋 Bu işi devral]] on its card.|إن نسيت فاضغط لاحقاً. لاستلام عمل واحد فقط: [[🙋 Bu işi devral]] على بطاقته.|اگر فراموش کردید بعداً بزنید. برای گرفتن فقط یک کار: [[🙋 Bu işi devral]] روی کارت آن.
+Sıradaki işleriniz (iş planı)|Your next jobs (job plan)|أعمالك التالية (خطة العمل)|کارهای بعدی شما (برنامه کار)
+Hangi işi, hangi sırayla, hangi makinede yapacağınızı aramadan görün.|See which job, in what order, on which machine, without searching.|ترى أي عمل وبأي ترتيب وعلى أي ماكينة دون بحث.|بدون جستجو ببینید کدام کار، به کدام ترتیب، روی کدام ماشین.
+Yönetici planı yaptıysa ekranın üstünde makinenizin fotoğrafı ve 1, 2, 3… diye işleriniz durur.|If the manager made the plan, your machine's photo and your jobs 1, 2, 3… are at the top.|إذا وضع المدير الخطة تظهر في أعلى الشاشة صورة ماكينتك وأعمالك 1، 2، 3…|اگر مدیر برنامه را ساخته باشد، عکس ماشین و کارهای شما 1، 2، 3… در بالا دیده می‌شود.
+Her satırda müşteri, ürün, kg ve işin nerede olduğu yazar: hazır mı, önceki bölümde mi.|Each line shows customer, product, kg and where the job is: ready, or still in the previous section.|في كل سطر: الزبون، المنتج، الكيلو ومكان العمل: جاهز أم في القسم السابق.|در هر خط مشتری، محصول، کیلو و جای کار نوشته است: آماده است یا در بخش قبلی.
+Sıradaki işte «▶ Başladım»a dokunun; makine sorulmaz.|Tap [[▶ Başladım]] on the next job; it does not ask the machine.|المس [[▶ Başladım]] على العمل التالي؛ لا يسألك عن الماكينة.|روی کار بعدی [[▶ Başladım]] را لمس کنید؛ ماشین پرسیده نمی‌شود.
+Yanında başka birinin adı ve «yapacak» yazan iş sizin değildir.|A job with another person's name and «will do it» is not yours.|العمل الذي بجانبه اسم شخص آخر و«سيقوم به» ليس لك.|کاری که کنار آن نام کس دیگر و «انجام می‌دهد» نوشته باشد از شما نیست.
+İki makineye birden bakıyorsanız ikincisinin sırası da, orada işe başlayınca altına eklenir.|If you run two machines, the second one's list appears below once you start a job on it.|إن كنت على ماكينتين يظهر ترتيب الثانية في الأسفل عندما تبدأ عملاً عليها.|اگر روی دو ماشین کار می‌کنید، ترتیب ماشین دوم هم بعد از شروع کار روی آن در پایین می‌آید.
+«🔴 Önce bu» işareti olan iş hep en üsttedir, önce o yapılır.|A job marked «🔴 First this» is always on top; do it first.|العمل الذي عليه «🔴 هذا أولاً» يكون دائماً في الأعلى ويُعمل أولاً.|کاری که نشان «🔴 اول این» دارد همیشه در بالاست، اول همان انجام شود.
+Vardiyanız için makineye kişi yazılmamışsa o makinelerin sırasını «Bu makinede sıradaki işler» diye görürsünüz. «Size makine verilmemiş» yazıyorsa yöneticinize sorun ya da listeden iş seçin.|If nobody is assigned to a machine for your shift, you see its list as [[Bu makinede sıradaki işler]]. If no machine is given to you, ask your manager or choose a job from the list.|إذا لم يُحدَّد شخص للماكينة في ورديتك ترى ترتيبها باسم [[Bu makinede sıradaki işler]]. إن لم تُعطَ لك ماكينة فاسأل مديرك أو اختر عملاً من القائمة.|اگر برای نوبت شما کسی به ماشین نوشته نشده باشد، ترتیب آن را به نام [[Bu makinede sıradaki işler]] می‌بینید. اگر ماشینی به شما داده نشده از مدیر بپرسید یا از لیست کار انتخاب کنید.
+Sırayı düzeltmek|Changing the order|تعديل الترتيب|درست کردن ترتیب
+Makinenin o anki durumunu en iyi siz bilirsiniz. Bu yetki yalnız ekstruder ve matbaadadır.|You know the machine's state best. Only extruder and printing can do this.|أنت أعلم بحالة الماكينة. هذه الصلاحية للإكسترودر والطباعة فقط.|وضعیت ماشین را شما بهتر می‌دانید. این اجازه فقط برای اکسترودر و چاپ است.
+«📋 Sıradaki işleriniz»de işin yanındaki «⬆ Öne al»a dokunun; iş, çalışan işin hemen arkasına geçer.|In [[📋 Sıradaki işleriniz]] tap [[⬆ Öne al]] next to the job; it goes right behind the running job.|في [[📋 Sıradaki işleriniz]] المس [[⬆ Öne al]] بجانب العمل؛ ينتقل مباشرة خلف العمل الجاري.|در [[📋 Sıradaki işleriniz]] کنار کار [[⬆ Öne al]] را لمس کنید؛ کار درست پشت کار جاری می‌آید.
+Yanlışsa 15 saniye içinde «↩ Geri al».|If wrong, [[↩ Geri al]] within 15 seconds.|إن أخطأت: [[↩ Geri al]] خلال 15 ثانية.|اگر اشتباه شد تا 15 ثانیه [[↩ Geri al]].
+«🔴 Önce bu» denen işin önüne iş alınamaz.|No job can be put before one marked «🔴 First this».|لا يمكن وضع عمل قبل العمل الذي عليه «🔴 هذا أولاً».|پیش از کاری که «🔴 اول این» دارد کاری گذاشته نمی‌شود.
+Yönetici planda sırayı kimin değiştirdiğini görür; ayrıca haber vermeniz gerekmez.|The manager sees who changed the order; you don't need to tell them.|يرى المدير من غيّر الترتيب؛ لا حاجة لإبلاغه.|مدیر می‌بیند کی ترتیب را تغییر داده؛ خبر دادن جدا لازم نیست.
+Aynı endeki işler|Jobs with the same width|أعمال بنفس العرض|کارهای هم‌عرض
+Makine bir ene ayarlanınca aynı endeki işler peş peşe çekilir, ayar ve fire azalır.|Once the machine is set to a width, run jobs of the same width one after another: less setup, less scrap.|عند ضبط الماكينة على عرض تُسحب الأعمال بنفس العرض بالتتابع، فيقل الضبط والهدر.|وقتی ماشین به یک عرض تنظیم شد کارهای هم‌عرض پشت سر هم کشیده می‌شود، تنظیم و ضایعات کم می‌شود.
+Çalışan işin altında mor satır çıkar: Aynı en: 30*10*10 · 2 iş daha var. Dokununca açılır.|A purple line appears under the running job: Same width: 30*10*10 · 2 more jobs. Tap to open.|يظهر سطر بنفسجي تحت العمل الجاري: نفس العرض · يوجد 2 عمل آخر. المس لفتحه.|زیر کار جاری یک خط بنفش می‌آید: همان عرض · 2 کار دیگر هست. لمس کنید تا باز شود.
+«⬇ Peşine al»: o iş, çalışanın hemen arkasına girer. «⬇ Hepsini peşine al»: hepsi.|[[⬇ Peşine al]]: that job goes right behind the running one. [[⬇ Hepsini peşine al]]: all of them.|[[⬇ Peşine al]]: يدخل ذلك العمل خلف الجاري مباشرة. [[⬇ Hepsini peşine al]]: الكل.|[[⬇ Peşine al]]: آن کار درست پشت کار جاری می‌آید. [[⬇ Hepsini peşine al]]: همه.
+«⏩ Birlikte başlat»: iki iş aynı anda çalışıyor görünür. Her biri bitince ayrı ayrı «✓ Bitti» deyin.|[[⏩ Birlikte başlat]]: two jobs show as running together. Press [[✓ Bitti]] for each one separately.|[[⏩ Birlikte başlat]]: يظهر العملان يعملان معاً. عند انتهاء كل واحد اضغط [[✓ Bitti]] على حدة.|[[⏩ Birlikte başlat]]: دو کار همزمان نشان داده می‌شود. هر کدام تمام شد جدا [[✓ Bitti]] بزنید.
+“Bu işte başka en de var” yazıyorsa o işin yalnız bir kısmı aynı endir.|If it says «also has another width», only part of that job has the same width.|إذا كُتب «في هذا العمل عرض آخر أيضاً» فجزء منه فقط بنفس العرض.|اگر نوشته «عرض دیگر هم دارد»، فقط یک قسمت آن کار هم‌عرض است.
+İŞ YAPARKEN|WHILE WORKING|أثناء العمل|هنگام کار
+İşe başlamak|Starting a job|بدء العمل|شروع کار
+Kim, hangi makinede, ne zamandır çalışıyor görünür. Süre ve kg bu dokunuşla sizin adınıza yazılır.|It shows who is working, on which machine, and for how long. Time and kg are written to your name with this tap.|يظهر من يعمل وعلى أي ماكينة ومنذ متى. بهذه اللمسة يُكتب الوقت والكيلو باسمك.|دیده می‌شود کی روی کدام ماشین و از چه وقت کار می‌کند. با این لمس وقت و کیلو به نام شما نوشته می‌شود.
+İşin kartında «▶ Başladım»a dokunun, ekstruderinizi fotoğrafından seçin.|Tap [[▶ Başladım]] on the job's card and choose your extruder by its photo.|المس [[▶ Başladım]] على بطاقة العمل واختر الإكسترودر من صورته.|روی کارت کار [[▶ Başladım]] را لمس کنید و اکسترودر خود را از عکس انتخاب کنید.
+İşin kartında «▶ Başladım»a dokunun, matbaanızı fotoğrafından seçin.|Tap [[▶ Başladım]] on the job's card and choose your printing machine by its photo.|المس [[▶ Başladım]] على بطاقة العمل واختر ماكينة الطباعة من صورتها.|روی کارت کار [[▶ Başladım]] را لمس کنید و ماشین چاپ خود را از عکس انتخاب کنید.
+İşin kartında «▶ Başladım»a dokunun, kesim makinenizi fotoğrafından seçin.|Tap [[▶ Başladım]] on the job's card and choose your cutting machine by its photo.|المس [[▶ Başladım]] على بطاقة العمل واختر ماكينة القص من صورتها.|روی کارت کار [[▶ Başladım]] را لمس کنید و ماشین برش خود را از عکس انتخاب کنید.
+Kartta yeşil «⚙️ ÇALIŞIYOR» yazar ve iş listenin en üstüne çıkar.|The card shows green [[⚙️ ÇALIŞIYOR]] and the job moves to the top of the list.|يظهر على البطاقة بالأخضر [[⚙️ ÇALIŞIYOR]] وينتقل العمل إلى أعلى القائمة.|روی کارت به رنگ سبز [[⚙️ ÇALIŞIYOR]] می‌آید و کار به بالای لیست می‌رود.
+Aynı makinede başka iş çalışıyor görünüyorsa program sorar: önceki iş beklesin mi, birlikte mi çalışıyor?|If another job is running on the same machine, the program asks: pause the earlier job, or do they run together?|إذا كان عمل آخر جارياً على نفس الماكينة يسأل البرنامج: هل يُوقف السابق أم يعملان معاً؟|اگر کار دیگری روی همان ماشین در جریان باشد برنامه می‌پرسد: کار قبلی متوقف شود یا با هم کار می‌کند؟
+Makineyi yanlış seçtiyseniz karttaki «Değiştir»e dokunun.|If you chose the wrong machine, tap [[Değiştir]] on the card.|إذا اخترت ماكينة خاطئة المس [[Değiştir]] على البطاقة.|اگر ماشین را اشتباه انتخاب کردید روی کارت [[Değiştir]] را لمس کنید.
+Basmadan da «✓ Bitti» denebilir ama o zaman çalıştığınız süre görünmez.|You can press [[✓ Bitti]] without it, but then your working time is not shown.|يمكن الضغط على [[✓ Bitti]] بدونه، لكن عندها لا يظهر وقت عملك.|بدون آن هم می‌شود [[✓ Bitti]] زد، ولی وقت کار شما دیده نمی‌شود.
+Ara vermek|Pausing|التوقف المؤقت|توقف کردن
+Makine değişince, malzeme beklerken ya da iş yarım kalınca boş geçen süre size yazılmasın.|So that idle time (machine change, waiting for material, unfinished job) is not written to you.|حتى لا يُكتب عليك الوقت الضائع عند تبديل الماكينة أو انتظار المواد أو بقاء العمل ناقصاً.|تا وقت بیکاری (تبدیل ماشین، انتظار مواد، کار نیمه‌تمام) به نام شما نوشته نشود.
+Kartta «⏸ Beklet»e dokunun. Yeniden başlarken yine «▶ Başladım».|Tap [[⏸ Beklet]] on the card. When you start again: [[▶ Başladım]].|المس [[⏸ Beklet]] على البطاقة. وعند البدء من جديد [[▶ Başladım]].|روی کارت [[⏸ Beklet]] را لمس کنید. وقتی دوباره شروع کردید باز [[▶ Başladım]].
+Fişi okumak: hangi kutu ne demek?|Reading the job sheet: what does each box mean?|قراءة ورقة العمل: ماذا تعني كل خانة؟|خواندن ورق کار: هر خانه چه معنی دارد؟
+Yanlış ölçü ya da yanlış renk bütün işi hurdaya çıkarır; başlamadan önce okuyun.|A wrong size or colour turns the whole job into scrap; read before you start.|قياس أو لون خاطئ يتلف العمل كله؛ اقرأ قبل البدء.|اندازه یا رنگ غلط همه کار را ضایع می‌کند؛ پیش از شروع بخوانید.
+Kartta «🧾 Formu aç (tik, yazdır, düzenle)» işin tam fişini gösterir. «▲ Kısa görünüme dön» ile kapanır.|[[🧾 Formu aç (tik, yazdır, düzenle)]] on the card shows the full sheet. Close it with [[▲ Kısa görünüme dön]].|[[🧾 Formu aç (tik, yazdır, düzenle)]] على البطاقة يعرض الورقة كاملة. أغلقها بـ [[▲ Kısa görünüme dön]].|[[🧾 Formu aç (tik, yazdır, düzenle)]] روی کارت، ورق کامل را نشان می‌دهد. با [[▲ Kısa görünüme dön]] بسته می‌شود.
+ÜRÜN FORMÜLÜ|ÜRÜN FORMÜLÜ = product formula|ÜRÜN FORMÜLÜ = تركيبة المنتج|ÜRÜN FORMÜLÜ = فرمول محصول
+Hammadde ve renk (örneğin şeffaf orijinal linerli). Karışımı buna göre hazırlayın.|Raw material and colour (e.g. «şeffaf orijinal linerli» = clear, original, with linear). Prepare the mix accordingly.|المادة الخام واللون (مثلاً «şeffaf» = شفاف، «orijinal» = أصلي، «linerli» = مع لينير). حضّر الخلطة حسب ذلك.|مواد خام و رنگ (مثلاً «şeffaf» = شفاف، «orijinal» = اصلی، «linerli» = با لینیر). مخلوط را مطابق آن آماده کنید.
+EN|EN = width|EN = العرض|EN = عرض
+Filmin eni ve körüğü. 42*14*14: en 42, iki yanda 14'er körük. “Kapalı” ya da “T. açık” yazabilir.|Film width and gusset. 42*14*14: width 42, gusset 14 on each side. It may say «Kapalı» (closed) or «T. açık» (one side open).|عرض الفيلم والثنية. 42*14*14: العرض 42 وثنية 14 من كل جانب. قد يُكتب «Kapalı» (مغلق) أو «T. açık» (مفتوح من جهة واحدة).|عرض فیلم و چین. 42*14*14: عرض 42، از هر دو طرف 14 چین. شاید «Kapalı» (بسته) یا «T. açık» (یک طرف باز) نوشته باشد.
+Gelen filmin eni ve körüğü.|Width and gusset of the incoming film.|عرض الفيلم القادم وثنيته.|عرض و چین فیلمی که می‌آید.
+MİKRON|MİKRON = thickness|MİKRON = السماكة|MİKRON = ضخامت
+Filmin kalınlığı.|Thickness of the film.|سماكة الفيلم.|ضخامت فیلم.
+KORONA|KORONA = corona treatment|KORONA = معالجة الكورونا|KORONA = کورونا (برای چاپ)
+Bomlu: korona açık çekilir, boya filme böyle tutunur. Bomsuz: korona kapalı.|«Bomlu»: run with corona ON, so ink sticks to the film. «Bomsuz»: corona OFF.|«Bomlu»: الكورونا شغّالة، هكذا يثبت الحبر على الفيلم. «Bomsuz»: الكورونا مطفأة.|«Bomlu»: کورونا روشن، تا رنگ به فیلم بچسبد. «Bomsuz»: کورونا خاموش.
+SİPARİŞ MİKTARI|SİPARİŞ MİKTARI = order amount|SİPARİŞ MİKTARI = كمية الطلب|SİPARİŞ MİKTARI = مقدار سفارش
+Kaç kg çekileceği. Yan yana sütun varsa her sütun ayrı ölçüdür.|How many kg to make. If there are columns side by side, each column is a separate size.|كم كيلو ستُنتج. إذا وُجدت أعمدة متجاورة فكل عمود قياس منفصل.|چند کیلو کشیده شود. اگر ستون‌ها کنار هم باشد هر ستون یک اندازه جداست.
+Kaç kg isteniyor; her sütun ayrı ölçüdür.|How many kg are wanted; each column is a separate size.|كم كيلو مطلوب؛ كل عمود قياس منفصل.|چند کیلو خواسته شده؛ هر ستون یک اندازه جداست.
+NOT|NOT = note|NOT = ملاحظة|NOT = یادداشت
+Ofisin size yazdığı not. İşe başlamadan mutlaka okuyun.|The office's note to you. Always read it before you start.|ملاحظة المكتب لك. اقرأها دائماً قبل البدء.|یادداشت دفتر برای شما. حتماً پیش از شروع بخوانید.
+Birden çok ölçülü işte tik koymak|Ticking when a job has several sizes|وضع علامة عندما يكون للعمل عدة قياسات|تیک زدن وقتی کار چند اندازه دارد
+Hangi ölçünün bittiği görünsün, unutulan ölçü kalmasın.|So everyone sees which size is finished and none is forgotten.|ليظهر أي قياس انتهى ولا يُنسى أي قياس.|تا معلوم شود کدام اندازه تمام شده و هیچ اندازه فراموش نشود.
+İşte 2 ya da 3 sütun (ölçü) varsa «🧾 Formu aç (tik, yazdır, düzenle)».|If the job has 2 or 3 columns (sizes): [[🧾 Formu aç (tik, yazdır, düzenle)]].|إذا كان في العمل 2 أو 3 أعمدة (قياسات): [[🧾 Formu aç (tik, yazdır, düzenle)]].|اگر کار 2 یا 3 ستون (اندازه) دارد: [[🧾 Formu aç (tik, yazdır, düzenle)]].
+Biten ölçünün kg kutusuna dokunun → «✓ ONAYLA». Adınız ve saat yazılır.|Tap the kg box of the finished size → [[✓ ONAYLA]]. Your name and the time are saved.|المس خانة الكيلو للقياس المنتهي ← [[✓ ONAYLA]]. يُكتب اسمك والوقت.|خانه کیلوی اندازه تمام شده را لمس کنید ← [[✓ ONAYLA]]. نام شما و ساعت نوشته می‌شود.
+Yanlışsa aynı kutuya yeniden dokunup tiki kaldırın.|If wrong, tap the same box again to remove the tick.|إن أخطأت المس نفس الخانة مرة أخرى لإزالة العلامة.|اگر اشتباه شد همان خانه را دوباره لمس کنید تا تیک برداشته شود.
+Tik eksikken «✓ Bitti» derseniz program hangi ölçünün eksik olduğunu yazar.|If you press [[✓ Bitti]] while a tick is missing, the program shows which size is missing.|إذا ضغطت [[✓ Bitti]] وهناك علامة ناقصة يكتب البرنامج أي قياس ناقص.|اگر تیک کم باشد و [[✓ Bitti]] بزنید، برنامه می‌نویسد کدام اندازه مانده.
+İşi bitirmek|Finishing a job|إنهاء العمل|تمام کردن کار
+Siz «Bitti» demeden sonraki bölüm işin geldiğini bilmez.|Until you press [[Bitti]], the next section does not know the job has arrived.|حتى تضغط [[Bitti]] لا يعلم القسم التالي أن العمل وصل.|تا [[Bitti]] را نزنید بخش بعدی نمی‌داند که کار آمده.
+İşin tamamı bitince karttaki yeşil «✓ Bitti» düğmesine dokunun (yanında işin nereye gideceği yazar).|When the whole job is finished tap the green [[✓ Bitti]] button (it shows where the job will go).|عند انتهاء العمل كله المس الزر الأخضر [[✓ Bitti]] (يُكتب بجانبه إلى أين يذهب العمل).|وقتی همه کار تمام شد دکمه سبز [[✓ Bitti]] را لمس کنید (کنار آن نوشته کار کجا می‌رود).
+Resimli soruda yeşil «✓ Evet» gönderir, gri «✕ Hayır» vazgeçirir.|In the question with pictures, green [[✓ Evet]] sends it, grey [[✕ Hayır]] cancels.|في السؤال المصوّر: الأخضر [[✓ Evet]] يرسل، والرمادي [[✕ Hayır]] يلغي.|در سوال تصویری، سبز [[✓ Evet]] می‌فرستد، خاکستری [[✕ Hayır]] لغو می‌کند.
+Bitince baskılı iş matbaaya, baskısız iş kesime geçer ve o bölüme bildirim gider.|Then a printed job goes to printing, others to cutting, and that section is notified.|بعدها ينتقل العمل المطبوع إلى الطباعة وغير المطبوع إلى القص، ويصل إشعار لذلك القسم.|بعد از آن کار چاپی به چاپ و کار بدون چاپ به برش می‌رود و به آن بخش اعلان می‌رود.
+Bitince iş kesime (kesimsiz işte depoya) geçer ve o bölüme bildirim gider.|Then the job goes to cutting (or to the warehouse if no cutting) and that section is notified.|بعدها ينتقل العمل إلى القص (أو إلى المستودع إن كان بدون قص) ويصل إشعار لذلك القسم.|بعد از آن کار به برش (اگر برش ندارد به گدام) می‌رود و به آن بخش اعلان می‌رود.
+Bitince iş depoya geçer ve o bölüme bildirim gider.|Then the job goes to the warehouse and that section is notified.|بعدها ينتقل العمل إلى المستودع ويصل إشعار لذلك القسم.|بعد از آن کار به گدام می‌رود و به آن بخش اعلان می‌رود.
+Yarım işte «Bitti» demeyin; ara veriyorsanız «⏸ Beklet».|Don't press [[Bitti]] on an unfinished job; if you are pausing: [[⏸ Beklet]].|لا تضغط [[Bitti]] والعمل ناقص؛ إن كنت تتوقف: [[⏸ Beklet]].|در کار نیمه‌تمام [[Bitti]] نزنید؛ اگر توقف می‌کنید: [[⏸ Beklet]].
+Arkadaşınızın işini devralmak|Taking over a colleague's job|استلام عمل زميلك|تحویل گرفتن کار همکار
+Kg, çalışılan süreye göre paylaştırılır; kimsenin emeği ötekine yazılmaz.|Kg are shared by working time; nobody's work is written to another.|يُقسَّم الكيلو حسب وقت العمل؛ لا يُكتب تعب أحد لغيره.|کیلو مطابق وقت کار تقسیم می‌شود؛ زحمت کسی به نام دیگری نوشته نمی‌شود.
+Çalışan işin kartında «🙋 Bu işi devral».|On the running job's card: [[🙋 Bu işi devral]].|على بطاقة العمل الجاري: [[🙋 Bu işi devral]].|روی کارت کار جاری: [[🙋 Bu işi devral]].
+SORUN ÇIKARSA|IF THERE IS A PROBLEM|عند حدوث مشكلة|اگر مشکلی پیش آمد
+Makine arızalandı|The machine broke down|تعطلت الماكينة|ماشین خراب شد
+Duruş süresi buradan ölçülür ve bütün yöneticilere anında haber gider.|Downtime is measured from here and all managers are told at once.|تُحسب مدة التوقف من هنا ويصل الخبر فوراً إلى كل المدراء.|مدت توقف از همین‌جا حساب می‌شود و فوراً به همه مدیران خبر می‌رود.
+Kırmızı «⚠️ Sorun bildir» → «🏭 Makinede sorun».|Red [[⚠️ Sorun bildir]] → [[🏭 Makinede sorun]].|الزر الأحمر [[⚠️ Sorun bildir]] ← [[🏭 Makinede sorun]].|دکمه سرخ [[⚠️ Sorun bildir]] ← [[🏭 Makinede sorun]].
+Makinenin fotoğrafına dokunun.|Tap the photo of the machine.|المس صورة الماكينة.|عکس ماشین را لمس کنید.
+«🛑 Makine DURDU» ya da «⚠️ Çalışıyor, sorunlu».|[[🛑 Makine DURDU]] or [[⚠️ Çalışıyor, sorunlu]].|[[🛑 Makine DURDU]] أو [[⚠️ Çalışıyor, sorunlu]].|[[🛑 Makine DURDU]] یا [[⚠️ Çalışıyor, sorunlu]].
+Nedenine dokunun ya da «🎤 Konuşarak yaz». Bu makine daha önce de bozulduysa «💡 Daha önce böyle çözülmüş» kutusunda ne yapıldığı yazar.|Tap the reason or [[🎤 Konuşarak yaz]]. If this machine broke before, the box [[💡 Daha önce böyle çözülmüş]] shows what was done.|المس السبب أو [[🎤 Konuşarak yaz]]. إذا تعطلت هذه الماكينة من قبل يُكتب ما تم عمله في مربع [[💡 Daha önce böyle çözülmüş]].|دلیل را لمس کنید یا [[🎤 Konuşarak yaz]]. اگر این ماشین قبلاً هم خراب شده باشد در خانه [[💡 Daha önce böyle çözülmüş]] نوشته که چه کار شد.
+«🔧 Arızayı bildir».|[[🔧 Arızayı bildir]].|[[🔧 Arızayı bildir]].|[[🔧 Arızayı bildir]].
+Düzelince arıza kartında «✅ Arıza giderildi» → ne yapıldığına dokunun, isterseniz yazın ve fotoğraf ekleyin → «✅ Kaydet ve kapat».|When fixed: [[✅ Arıza giderildi]] on the breakdown card → tap what was done, write and add a photo if you like → [[✅ Kaydet ve kapat]].|بعد الإصلاح: [[✅ Arıza giderildi]] على بطاقة العطل ← المس ما تم عمله، واكتب وأضف صورة إن أردت ← [[✅ Kaydet ve kapat]].|وقتی درست شد: [[✅ Arıza giderildi]] روی کارت خرابی ← کار انجام شده را لمس کنید، اگر خواستید بنویسید و عکس بگذارید ← [[✅ Kaydet ve kapat]].
+Telefonla haber verseniz bile buradan da bildirin; yoksa duruş kayda geçmez.|Even if you phone, report it here too; otherwise the downtime is not recorded.|حتى لو أخبرتهم بالهاتف أبلغ من هنا أيضاً؛ وإلا لا يُسجل التوقف.|حتی اگر با تیلفون خبر دادید از اینجا هم خبر بدهید؛ وگرنه توقف ثبت نمی‌شود.
+Eski arızalar ve çözümleri: ✉️ › «🔧 Arıza bildir» › «📖 Eski arızalar ve çözümleri». Arama kutusuna yazın, örneğin rezistans.|Old breakdowns and solutions: ✉️ › [[🔧 Arıza bildir]] › [[📖 Eski arızalar ve çözümleri]]. Type in the search box, e.g. rezistans (heater).|الأعطال السابقة وحلولها: ✉️ › [[🔧 Arıza bildir]] › [[📖 Eski arızalar ve çözümleri]]. اكتب في مربع البحث بالتركية، مثلاً rezistans (سخان).|خرابی‌های قبلی و راه حل‌ها: ✉️ › [[🔧 Arıza bildir]] › [[📖 Eski arızalar ve çözümleri]]. در جستجو به ترکی بنویسید، مثلاً rezistans (هیتر).
+Bozuk mal sonraki bölüme, oradan müşteriye gitmesin.|So that bad goods don't go to the next section and then to the customer.|حتى لا تذهب بضاعة معيبة إلى القسم التالي ثم إلى الزبون.|تا مال خراب به بخش بعدی و از آنجا به مشتری نرود.
+«⚠️ Sorun bildir» → «📦 Üründe sorun» → işi seçin (çalışan işiniz hazır seçilidir).|[[⚠️ Sorun bildir]] → [[📦 Üründe sorun]] → choose the job (your running job is already selected).|[[⚠️ Sorun bildir]] ← [[📦 Üründe sorun]] ← اختر العمل (عملك الجاري محدد مسبقاً).|[[⚠️ Sorun bildir]] ← [[📦 Üründe sorun]] ← کار را انتخاب کنید (کار جاری شما از قبل انتخاب شده).
+Sorunun resmine dokunun, isterseniz en çok 3 fotoğraf çekin.|Tap the picture of the problem; take up to 3 photos if you like.|المس صورة المشكلة، والتقط حتى 3 صور إن أردت.|عکس مشکل را لمس کنید، اگر خواستید تا 3 عکس بگیرید.
+Devam ediyorsa öyle, durdurduysanız «🛑 İşi durdurdum» → «📦 Sorunu bildir».|Choose whether it continues, or [[🛑 İşi durdurdum]] if you stopped → [[📦 Sorunu bildir]].|اختر إن كان مستمراً، أو [[🛑 İşi durdurdum]] إن أوقفته ← [[📦 Sorunu bildir]].|اگر ادامه دارد همان، اگر متوقف کردید [[🛑 İşi durdurdum]] ← [[📦 Sorunu bildir]].
+İş iptal olduysa|If the job was cancelled|إذا أُلغي العمل|اگر کار لغو شد
+İşi silmek yalnız yöneticidedir; siz haber verirsiniz, boşa üretim olmaz.|Only the manager can delete a job; you report it so nothing is produced for nothing.|حذف العمل للمدير فقط؛ أنت تُبلغ حتى لا يُنتج شيء بلا فائدة.|حذف کار فقط به دست مدیر است؛ شما خبر می‌دهید تا تولید بیهوده نشود.
+Kartta «⋯ Diğer işlemler» → «❌ İptal bildir» → nedenine dokunun.|On the card [[⋯ Diğer işlemler]] → [[❌ İptal bildir]] → tap the reason.|على البطاقة [[⋯ Diğer işlemler]] ← [[❌ İptal bildir]] ← المس السبب.|روی کارت [[⋯ Diğer işlemler]] ← [[❌ İptal bildir]] ← دلیل را لمس کنید.
+Üretilmiş mal varsa kg'sini yazın → «❌ Yöneticiye bildir».|If goods were already made, write the kg → [[❌ Yöneticiye bildir]].|إن وُجدت بضاعة منتجة اكتب كم كيلو ← [[❌ Yöneticiye bildir]].|اگر مال تولید شده هست کیلوی آن را بنویسید ← [[❌ Yöneticiye bildir]].
+Yönetici cevap verince size bildirim gelir. Yanlış bildirdiyseniz «↩ Yanlış bildirdim, geri al».|You get a notification when the manager answers. If you reported by mistake: [[↩ Yanlış bildirdim, geri al]].|يصلك إشعار عندما يرد المدير. إن أبلغت بالخطأ: [[↩ Yanlış bildirdim, geri al]].|وقتی مدیر جواب داد به شما اعلان می‌آید. اگر اشتباه خبر دادید: [[↩ Yanlış bildirdim, geri al]].
+VARDİYA SONU, BAKIM, SAYIM|END OF SHIFT, MAINTENANCE, COUNT|نهاية الوردية، الصيانة، الجرد|پایان نوبت، سرویس، شمارش
+Vardiya notu bırakmak|Leaving a shift note|ترك ملاحظة الوردية|گذاشتن یادداشت نوبت
+Sonraki arkadaşınız makinenin ayarını, eksik malzemeyi, yarım işi sizden öğrensin.|So the next colleague learns the machine settings, missing material and unfinished job from you.|ليعرف زميلك التالي منك ضبط الماكينة والمواد الناقصة والعمل غير المكتمل.|تا همکار بعدی تنظیم ماشین، مواد کم و کار نیمه‌تمام را از شما بداند.
+Vardiya biterken «🔁 Vardiya notu» → makineyi seçin.|At the end of the shift [[🔁 Vardiya notu]] → choose the machine.|عند نهاية الوردية [[🔁 Vardiya notu]] ← اختر الماكينة.|در پایان نوبت [[🔁 Vardiya notu]] ← ماشین را انتخاب کنید.
+Makinede kalan işi ve kalan kg'yi yazın.|Write the job left on the machine and the kg left.|اكتب العمل الباقي على الماكينة والكيلو الباقي.|کار مانده روی ماشین و کیلوی مانده را بنویسید.
+«✅ Sorunsuz» ya da «⚠️ Dikkat edilecek var» → notunuzu yazın → «💾 Teslim notunu kaydet».|[[✅ Sorunsuz]] or [[⚠️ Dikkat edilecek var]] → write your note → [[💾 Teslim notunu kaydet]].|[[✅ Sorunsuz]] أو [[⚠️ Dikkat edilecek var]] ← اكتب ملاحظتك ← [[💾 Teslim notunu kaydet]].|[[✅ Sorunsuz]] یا [[⚠️ Dikkat edilecek var]] ← یادداشت خود را بنویسید ← [[💾 Teslim notunu kaydet]].
+Siz gelince önceki vardiyanın notu açılır; okuyup «✓ Okudum, işe başlıyorum».|When you arrive the previous shift's note opens; read it and press [[✓ Okudum, işe başlıyorum]].|عند وصولك تُفتح ملاحظة الوردية السابقة؛ اقرأها ثم [[✓ Okudum, işe başlıyorum]].|وقتی آمدید یادداشت نوبت قبلی باز می‌شود؛ بخوانید و [[✓ Okudum, işe başlıyorum]].
+«Dikkat» seçerseniz not yazmak zorunludur.|If you choose «needs attention» you must write a note.|إذا اخترت «يوجد ما يجب الانتباه له» فكتابة الملاحظة إلزامية.|اگر «توجه» را انتخاب کنید نوشتن یادداشت لازم است.
+Zamanında yapılan bakım arızayı önler.|Maintenance on time prevents breakdowns.|الصيانة في وقتها تمنع الأعطال.|سرویس به وقت، جلو خرابی را می‌گیرد.
+Bakım günü gelen makine ekranın üstünde sarı kutuda yazar. Bakımı yapınca «✓ Yapıldı»ya dokunun.|A machine due for maintenance is shown in a yellow box at the top. When done tap [[✓ Yapıldı]].|الماكينة التي حان موعد صيانتها تظهر في مربع أصفر في الأعلى. بعد الصيانة المس [[✓ Yapıldı]].|ماشینی که وقت سرویس آن رسیده در خانه زرد در بالا نوشته می‌شود. بعد از سرویس [[✓ Yapıldı]] را لمس کنید.
+Stok sayımı: masterbatch (boya)|Stock count: masterbatch (colour)|جرد المخزون: ماستر باتش (اللون)|شمارش موجودی: مسترباچ (رنگ)
+Stok sayımı: mürekkep, vernik ve alkol|Stock count: ink, varnish and alcohol|جرد المخزون: الحبر والورنيش والكحول|شمارش موجودی: رنگ چاپ، ورنیس و الکول
+Stok sayımı: koliler, masuralar, palet ve dolu rulo poşet kolileri|Stock count: boxes, cores, pallets and full boxes of roll bags|جرد المخزون: الكراتين، المواسير، البالتات وكراتين أكياس الرول الممتلئة|شمارش موجودی: کارتن، ماسوره، پالت و کارتن‌های پر خریطه رول
+Malzeme bitmeden sipariş verilir; saymazsanız makine malzemesiz kalabilir.|Material is ordered before it runs out; if you don't count, the machine may be left without material.|تُطلب المواد قبل نفادها؛ إن لم تجرد قد تبقى الماكينة بلا مواد.|مواد پیش از تمام شدن سفارش داده می‌شود؛ اگر نشمارید شاید ماشین بی مواد بماند.
+Sayım günü (normalde cuma) bildirim gelir ve ekranın üstünde şerit çıkar → «Şimdi say».|On count day (normally Friday) you get a notification and a strip at the top → [[Şimdi say]].|في يوم الجرد (عادة الجمعة) يصل إشعار ويظهر شريط في الأعلى ← [[Şimdi say]].|روز شمارش (معمولاً جمعه) اعلان می‌آید و نواری در بالا دیده می‌شود ← [[Şimdi say]].
+Başka zaman: «📦 Stok ve sayım» → «📋 Stok sayımı».|At other times: [[📦 Stok ve sayım]] → [[📋 Stok sayımı]].|في وقت آخر: [[📦 Stok ve sayım]] ← [[📋 Stok sayımı]].|وقت دیگر: [[📦 Stok ve sayım]] ← [[📋 Stok sayımı]].
+Her kaleme kaç tane olduğunu yazın, hiç yoksa 0 → «💾 Kaydet». Kalanlar değişmediyse «✓ Sayım bitti».|Write how many of each item, 0 if none → [[💾 Kaydet]]. If the rest did not change: [[✓ Sayım bitti]].|اكتب عدد كل صنف، و0 إن لم يوجد ← [[💾 Kaydet]]. إن لم يتغير الباقي: [[✓ Sayım bitti]].|برای هر چیز بنویسید چند دانه است، اگر نیست 0 ← [[💾 Kaydet]]. اگر باقی تغییر نکرده: [[✓ Sayım bitti]].
+Liste renk renk dizilir: beyazlar alt alta, siyahlar alt alta; aynı rengin markaları yan yanadır.|The list is ordered by colour: whites together, blacks together; brands of the same colour are next to each other.|القائمة مرتبة حسب اللون: الأبيض معاً والأسود معاً؛ وماركات اللون الواحد متجاورة.|لیست به ترتیب رنگ است: سفیدها با هم، سیاه‌ها با هم؛ مارک‌های یک رنگ کنار هم است.
+Boyanın adı marka ile başlar (MASKOM, RENKPLAST, SÖZAL), sonunda çuvalın üstündeki kod yazar; koda bakıp doğru satıra yazın.|The name starts with the brand (MASKOM, RENKPLAST, SÖZAL) and ends with the code on the sack; check the code and write on the right line.|الاسم يبدأ بالماركة (MASKOM, RENKPLAST, SÖZAL) وينتهي بالرمز المكتوب على الكيس؛ انظر الرمز واكتب في السطر الصحيح.|نام با مارک شروع می‌شود (MASKOM, RENKPLAST, SÖZAL) و در آخر کد روی بوری نوشته است؛ کد را ببینید و در خط درست بنویسید.
+Boyayı PAKET değil KG yazın. Dolu paket 25 kg'dır: 2 dolu + yarım paket = 62,5.|Write KG, not packs. A full pack is 25 kg: 2 full + half a pack = 62.5.|اكتب بالكيلو وليس بالكيس. الكيس الممتلئ 25 كغ: 2 ممتلئ + نصف كيس = 62,5.|رنگ را به کیلو بنویسید نه بسته. بسته پر 25 کیلو است: 2 پر + نیم بسته = 62,5.
+Yalnız kendi bölümünüzün kalemlerini görürsünüz. Boş bırakılan kalem değişmez.|You see only your own section's items. Items left empty do not change.|ترى أصناف قسمك فقط. الصنف الذي تتركه فارغاً لا يتغير.|فقط اقلام بخش خود را می‌بینید. چیزی که خالی بماند تغییر نمی‌کند.
+Fasona giden iş|Job sent to an outside workshop|عمل أُرسل إلى ورشة خارجية|کاری که به کارگاه بیرونی رفته
+İş dışarıdaki atölyedeyse kimse fabrikada aramasın.|If the job is outside, nobody should look for it in the factory.|إذا كان العمل في ورشة خارجية فلا يبحث عنه أحد في المصنع.|اگر کار بیرون است کسی در فابریکه دنبال آن نگردد.
+Yöneticiniz isterse kartta «⋯ Diğer işlemler» → «🏭 Fasona gönder» → firmayı yazın.|If your manager asks: on the card [[⋯ Diğer işlemler]] → [[🏭 Fasona gönder]] → write the company.|إذا طلب مديرك: على البطاقة [[⋯ Diğer işlemler]] ← [[🏭 Fasona gönder]] ← اكتب اسم الشركة.|اگر مدیر گفت: روی کارت [[⋯ Diğer işlemler]] ← [[🏭 Fasona gönder]] ← نام شرکت را بنویسید.
+Mal dönünce «📥 Fasondan geldi». İş bölümünüzde kalır, sonra normal bitirirsiniz.|When the goods return: [[📥 Fasondan geldi]]. The job stays in your section, then you finish it normally.|عند عودة البضاعة: [[📥 Fasondan geldi]]. يبقى العمل في قسمك ثم تنهيه كالمعتاد.|وقتی مال برگشت: [[📥 Fasondan geldi]]. کار در بخش شما می‌ماند، بعد عادی تمام می‌کنید.
+İş aramak, görünüm değiştirmek|Searching jobs, changing the view|البحث عن عمل وتغيير العرض|جستجوی کار، تغییر نما
+Arama kutusuna seri no, müşteri ya da stok adı yazın. Tarihe göre: yanındaki «⚙️ Süz».|Type the job number, customer or stock name in the search box. By date: [[⚙️ Süz]] next to it.|اكتب رقم العمل أو الزبون أو اسم الصنف في مربع البحث. حسب التاريخ: [[⚙️ Süz]] بجانبه.|در خانه جستجو شماره کار، مشتری یا نام مال را بنویسید. بر اساس تاریخ: [[⚙️ Süz]] کنار آن.
+Üstteki sekmeler (Ekstruder, Baskı, Kesim, Depo, Biten) işin nerede olduğunu gösterir. Öteki bölümleri görürsünüz ama değiştiremezsiniz.|The tabs at the top (extruder, printing, cutting, not weighed) show where a job is. You can see other sections but not change them.|التبويبات في الأعلى (إكسترودر، الطباعة، القص، لم يوزن) تبين مكان العمل. ترى الأقسام الأخرى لكن لا يمكنك تغييرها.|بخش‌های بالا (اکسترودر، چاپ، برش، وزن نشده) جای کار را نشان می‌دهد. بخش‌های دیگر را می‌بینید ولی تغییر داده نمی‌توانید.
+«Liste» kısa satırlar, «Fişler» bu bölümün fişleri, «Tüm fişler» bütün bölümlerin fişleridir.|[[Liste]]: short lines. [[Fişler]]: this section's sheets. [[Tüm fişler]]: sheets of all sections.|[[Liste]]: أسطر مختصرة. [[Fişler]]: أوراق هذا القسم. [[Tüm fişler]]: أوراق كل الأقسام.|[[Liste]]: خط‌های کوتاه. [[Fişler]]: ورق‌های این بخش. [[Tüm fişler]]: ورق‌های همه بخش‌ها.
+«🏭 Makinem»den makinenizi seçerseniz onun işleri üste gelir.|If you choose your machine in [[🏭 Makinem]], its jobs come to the top.|إذا اخترت ماكينتك من [[🏭 Makinem]] تظهر أعمالها في الأعلى.|اگر از [[🏭 Makinem]] ماشین خود را انتخاب کنید کارهای آن بالا می‌آید.
+HERKES İÇİN|FOR EVERYONE|للجميع|برای همه
+Yanlış dokunuş kimseyi uğraştırmadan düzelsin.|So a wrong tap can be fixed without bothering anyone.|ليُصحَّح الضغط الخاطئ دون إزعاج أحد.|تا لمس اشتباه بدون زحمت کسی درست شود.
+Başladım, Beklet, Bitti, Devral, Vardiyaya geldim gibi her dokunuştan sonra ekranın altında 15 saniye sarı «↩ Geri al» durur. Dokunun, iş eski hâline döner.|After every tap (start, pause, done, take over, arrival) a yellow [[↩ Geri al]] stays at the bottom for 15 seconds. Tap it and the job goes back.|بعد كل ضغطة (بدأت، إيقاف، انتهى، استلام، حضور) يبقى [[↩ Geri al]] أصفر في أسفل الشاشة 15 ثانية. المسه فيعود العمل كما كان.|بعد از هر لمس (شروع، توقف، تمام، تحویل، آمدن) تا 15 ثانیه [[↩ Geri al]] زرد در پایین می‌ماند. لمس کنید، کار به حال قبلی برمی‌گردد.
+Yanlış işte «✓ Bitti» dediyseniz ve 15 saniye geçtiyse: Üretim ekranının üstünde 10 dakika yeşil satır durur, «↩ Yanlış bastım» deyin.|If you pressed [[✓ Bitti]] on the wrong job and 15 seconds passed: a green line stays at the top for 10 minutes, press [[↩ Yanlış bastım]].|إذا ضغطت [[✓ Bitti]] على عمل خاطئ ومرت 15 ثانية: يبقى سطر أخضر في الأعلى 10 دقائق، اضغط [[↩ Yanlış bastım]].|اگر روی کار اشتباه [[✓ Bitti]] زدید و 15 ثانیه گذشت: تا 10 دقیقه یک خط سبز در بالا می‌ماند، [[↩ Yanlış bastım]] را بزنید.
+Daha geç fark ettiyseniz ✉️ ile yönetime yazın; onlar geri alır.|If you notice later, write to management with ✉️; they will undo it.|إن انتبهت لاحقاً اكتب إلى الإدارة من ✉️ وهم يعيدونه.|اگر دیرتر فهمیدید با ✉️ به مدیریت بنویسید؛ آنها برمی‌گردانند.
+Seçtiğiniz bir makineye, işe ya da nedene YENİDEN dokununca seçim kalkar.|Tap a chosen machine, job or reason AGAIN to unselect it.|المس الماكينة أو العمل أو السبب المختار مرة ثانية لإلغاء اختياره.|ماشین، کار یا دلیلی را که انتخاب کردید دوباره لمس کنید، انتخاب برداشته می‌شود.
+Karekodu okutmak|Scanning the QR|مسح رمز QR|سکن کردن QR
+Etiketteki karekodu okutunca o iş kendiliğinden açılır; aramaya gerek kalmaz.|Scan the QR on the label and the job opens by itself; no need to search.|عند مسح الرمز على الملصق يُفتح العمل تلقائياً دون بحث.|وقتی QR روی برچسب را سکن کنید کار خودش باز می‌شود؛ جستجو لازم نیست.
+Üst çubukta «📖 Nasıl?»ın yanındaki «📷 QR okut»a basın.|Press [[📷 QR okut]] at the top, next to [[📖 Nasıl?]].|اضغط [[📷 QR okut]] في الأعلى بجانب [[📖 Nasıl?]].|در بالا کنار [[📖 Nasıl?]]، [[📷 QR okut]] را بزنید.
+Telefonu bir karış (20 cm) uzakta tutun, karekodu sarı çerçeveye alın. Kendiliğinden okur.|Hold the phone a hand span (20 cm) away with the QR in the yellow frame. It reads by itself.|أمسك الهاتف على بعد شبر (20 سم) وضع الرمز داخل الإطار الأصفر. يقرأ تلقائياً.|تیلفون را یک وجب (20 سانتی) دورتر بگیرید و QR را در چوکات زرد بیاورید. خودش می‌خواند.
+Bulanıksa yaklaştırmayın, biraz uzaklaştırın ve görüntüye bir kez dokunun. Küçük kalıyorsa 2x ya da 3x'e basın.|If blurry don't go closer; move a little away and tap the picture once. If it looks small press 2x or 3x.|إن كانت الصورة غير واضحة لا تقترب؛ ابتعد قليلاً والمس الصورة مرة. إن بدا صغيراً اضغط 2x أو 3x.|اگر تار بود نزدیک نبرید، کمی دور کنید و یک بار تصویر را لمس کنید. اگر کوچک ماند 2x یا 3x را بزنید.
+Karanlıksa «🔦 Işık», görüntü hiç netleşmiyorsa «🔄 Öteki kamera». (Bu düğmeler telefonun izin verdiği kadar çıkar.)|If dark: [[🔦 Işık]]; if it never gets sharp: [[🔄 Öteki kamera]]. (These buttons appear only if the phone allows.)|في الظلام: [[🔦 Işık]]، وإن لم تتضح الصورة: [[🔄 Öteki kamera]]. (تظهر هذه الأزرار حسب ما يسمح به الهاتف.)|اگر تاریک است [[🔦 Işık]]، اگر تصویر واضح نمی‌شود [[🔄 Öteki kamera]]. (این دکمه‌ها اگر تیلفون اجازه دهد دیده می‌شود.)
+Yine okumazsa «📸 Fotoğraf çekip okut»: her telefonda çalışır. Ya da numarayı yazıp «Aç» deyin.|If it still doesn't read: [[📸 Fotoğraf çekip okut]] works on every phone. Or write the number and press [[Aç]].|إن لم يقرأ: [[📸 Fotoğraf çekip okut]] يعمل على كل هاتف. أو اكتب الرقم واضغط [[Aç]].|اگر باز هم نخواند: [[📸 Fotoğraf çekip okut]] در هر تیلفون کار می‌کند. یا شماره را بنویسید و [[Aç]] را بزنید.
+Karekoda çok yaklaşmayın: iyi telefonların büyük merceği yakını netleyemez, bu yüzden okumaz.|Don't go too close: the big lens of good phones cannot focus close, so it won't read.|لا تقترب كثيراً: عدسة الهواتف الجيدة الكبيرة لا توضح القريب، لذلك لا تقرأ.|زیاد نزدیک نشوید: لنز بزرگ تیلفون‌های خوب نزدیک را واضح نمی‌کند، برای همین نمی‌خواند.
+Size iş gelince, işiniz öne alınınca ya da cevap yazılınca hemen haberiniz olsun.|Know at once when a job arrives, your job is moved up, or someone replies.|لتعرف فوراً عند وصول عمل أو تقديم عملك أو كتابة رد لك.|تا فوراً خبر شوید وقتی کار می‌آید، کار شما پیش می‌شود یا جواب نوشته می‌شود.
+Üstteki 🔔 size gelenleri gösterir; kırmızı sayı okumadıklarınızdır. Bildirime dokununca ilgili ekran açılır.|🔔 at the top shows what came to you; the red number is unread. Tap a notification to open its screen.|🔔 في الأعلى يعرض ما وصلك؛ والرقم الأحمر هو غير المقروء. المس الإشعار لتُفتح شاشته.|🔔 در بالا چیزهای رسیده را نشان می‌دهد؛ عدد سرخ نخوانده‌هاست. با لمس اعلان صفحه آن باز می‌شود.
+Bildirim zorunludur. Program açılınca «🔔 Bildirimleri açın» çıkarsa «✓ Bildirimleri aç» deyin, telefon sorunca «İzin ver». Açılmadan programa girilmez.|Notifications are required. If [[🔔 Bildirimleri açın]] appears press [[✓ Bildirimleri aç]], and «Allow» when the phone asks. You cannot enter without it.|الإشعارات إلزامية. إذا ظهر [[🔔 Bildirimleri açın]] اضغط [[✓ Bildirimleri aç]]، وعندما يسأل الهاتف «السماح». لا يمكن الدخول بدونها.|اعلان لازمی است. اگر [[🔔 Bildirimleri açın]] آمد [[✓ Bildirimleri aç]] را بزنید، وقتی تیلفون پرسید «اجازه دادن». بدون آن داخل برنامه نمی‌شوید.
+Daha önce engellediyseniz pencerede yazan adımları telefonun ayarlarında yapın; açılınca pencere kendiliğinden gider.|If you blocked it before, follow the steps in the window in the phone settings; the window closes by itself.|إن كنت قد حظرتها فاتبع الخطوات المكتوبة في إعدادات الهاتف؛ عند تشغيلها تختفي النافذة.|اگر قبلاً مسدود کرده‌اید قدم‌های نوشته شده را در تنظیمات تیلفون انجام دهید؛ وقتی روشن شد پنجره خودش می‌رود.
+Ses seçmek için: ⚙️ Ayarlar › 🔔 Bildirimler.|To choose the sound: ⚙️ Settings › 🔔 Notifications.|لاختيار الصوت: ⚙️ الإعدادات › 🔔 الإشعارات.|برای انتخاب صدا: ⚙️ تنظیمات › 🔔 اعلان‌ها.
+Vardiyanız yazılıysa telefonunuz vardiya dışında iş bildirimiyle çalmaz; bildirim 🔔 listesinde bekler.|If your shift is set, your phone does not ring with job alerts outside the shift; they wait in the 🔔 list.|إذا كانت ورديتك مسجلة لا يرن هاتفك بإشعارات العمل خارج الوردية؛ تنتظر في قائمة 🔔.|اگر نوبت شما نوشته باشد، بیرون از نوبت تیلفون با اعلان کار زنگ نمی‌زند؛ اعلان در لیست 🔔 می‌ماند.
+Yönetime yazmak|Writing to management|الكتابة إلى الإدارة|نوشتن به مدیریت
+Söz unutulur; yazılan mesaj ve cevabı kayıtta kalır.|Words are forgotten; a written message and its reply stay on record.|الكلام يُنسى؛ أما الرسالة المكتوبة وجوابها فيبقيان محفوظين.|حرف فراموش می‌شود؛ پیام نوشته شده و جواب آن می‌ماند.
+Üstteki ✉️ › «✏️ Yaz» → yazın → «📨 Gönder». Bütün yöneticilere gider.|✉️ at the top › [[✏️ Yaz]] → write → [[📨 Gönder]]. It goes to all managers.|✉️ في الأعلى › [[✏️ Yaz]] ← اكتب ← [[📨 Gönder]]. تصل إلى كل المدراء.|✉️ در بالا › [[✏️ Yaz]] ← بنویسید ← [[📨 Gönder]]. به همه مدیران می‌رود.
+Cevap «📥 Mesajlarım»da ve 🔔'de görünür; konuşmaya dokunup «↩️ Gönder» ile cevap verirsiniz.|The reply appears in [[📥 Mesajlarım]] and 🔔; tap the conversation and answer with [[↩️ Gönder]].|يظهر الرد في [[📥 Mesajlarım]] و🔔؛ المس المحادثة وأجب بـ [[↩️ Gönder]].|جواب در [[📥 Mesajlarım]] و 🔔 دیده می‌شود؛ گفتگو را لمس کنید و با [[↩️ Gönder]] جواب بدهید.
+Eski mesajı silmek için yanındaki 🗑️'ya dokunun.|To delete an old message tap 🗑️ next to it.|لحذف رسالة قديمة المس 🗑️ بجانبها.|برای حذف پیام قدیمی 🗑️ کنار آن را لمس کنید.
+Çalışanlar birbirine yazamaz, mesaj yalnız yönetime gider.|Workers cannot write to each other; messages go only to management.|لا يمكن للعمال مراسلة بعضهم؛ الرسائل تصل إلى الإدارة فقط.|کارگران به یکدیگر نوشته نمی‌توانند؛ پیام فقط به مدیریت می‌رود.
+İnternet kesilirse|If the internet goes off|إذا انقطع الإنترنت|اگر انترنت قطع شد
+Üretim internet yüzünden durmasın.|Production should not stop because of the internet.|حتى لا يتوقف الإنتاج بسبب الإنترنت.|تا تولید به خاطر انترنت نایستد.
+Üstte kırmızı şerit çıkar. İşinize normal devam edin.|A red strip appears at the top. Continue your work as normal.|يظهر شريط أحمر في الأعلى. تابع عملك كالمعتاد.|یک نوار سرخ در بالا می‌آید. کار خود را عادی ادامه دهید.
+Yaptığınız kayıtlar ve çektiğiniz fotoğraflar telefonda saklanır, internet gelince kendiliğinden gider.|Your records and photos are kept on the phone and sent by themselves when the internet returns.|تُحفظ سجلاتك وصورك على الهاتف وتُرسل تلقائياً عند عودة الإنترنت.|ثبت‌ها و عکس‌های شما در تیلفون می‌ماند و وقتی انترنت بیاید خودش می‌رود.
+Programı kapattıysanız internet varken bir kez açmanız yeter.|If you closed the program, just open it once when online.|إن أغلقت البرنامج يكفي أن تفتحه مرة عند وجود الإنترنت.|اگر برنامه را بستید، یک بار با انترنت باز کردن کافی است.
+Şeritte «Uygulamayı KAPATMAYIN» yazıyorsa o kayıt gidene kadar kapatmayın.|If the strip says «DO NOT CLOSE», don't close until the record is sent.|إذا كُتب في الشريط «لا تغلق البرنامج» فلا تغلقه حتى يُرسل السجل.|اگر در نوار نوشته «برنامه را نبندید» تا رفتن ثبت نبندید.
+Şifre, yazı boyutu, yarım kalan yazı|Password, text size, unfinished text|كلمة السر، حجم الخط، الكتابة غير المكتملة|رمز، اندازه خط، نوشته نیمه‌تمام
+Şifre: ⚙️ Ayarlar › «👤 Hesabım» › «🔑 Şifremi değiştir». Şu anki şifrenizi, sonra yenisini iki kez yazın.|Password: ⚙️ Settings › [[👤 Hesabım]] › [[🔑 Şifremi değiştir]]. Write your current password, then the new one twice.|كلمة السر: ⚙️ الإعدادات › [[👤 Hesabım]] › [[🔑 Şifremi değiştir]]. اكتب كلمة السر الحالية ثم الجديدة مرتين.|رمز: ⚙️ تنظیمات › [[👤 Hesabım]] › [[🔑 Şifremi değiştir]]. رمز فعلی و بعد رمز نو را دو بار بنویسید.
+Yazılar küçükse: ⚙️ Ayarlar › «👤 Hesabım» › Yazı boyutu.|If the text is small: ⚙️ Settings › [[👤 Hesabım]] › text size.|إذا كان الخط صغيراً: ⚙️ الإعدادات › [[👤 Hesabım]] › حجم الخط.|اگر خط کوچک است: ⚙️ تنظیمات › [[👤 Hesabım]] › اندازه خط.
+Şifrenizi unuttuysanız giriş ekranında kullanıcı adınızı yazıp «🔑 Şifremi unuttum»a basın; yöneticiniz yeni şifre verir.|If you forgot your password, type your username on the login screen and press [[🔑 Şifremi unuttum]]; your manager gives you a new one.|إن نسيت كلمة السر اكتب اسم المستخدم في شاشة الدخول واضغط [[🔑 Şifremi unuttum]]؛ يعطيك مديرك كلمة جديدة.|اگر رمز را فراموش کردید در صفحه ورود نام کاربری را بنویسید و [[🔑 Şifremi unuttum]] را بزنید؛ مدیر رمز نو می‌دهد.
+Bir formu doldururken pencere kapanırsa yazdıklarınız durur; aynı formu açınca geri gelir. Baştan başlamak için «🗑 Temizle».|If a form closes while you fill it, your text is kept and returns when you open it again. To start over: [[🗑 Temizle]].|إذا أُغلقت النافذة أثناء الكتابة يبقى ما كتبته ويعود عند فتحها. للبدء من جديد: [[🗑 Temizle]].|اگر هنگام پر کردن پنجره بسته شد نوشته‌ها می‌ماند و با باز کردن برمی‌گردد. برای شروع از اول: [[🗑 Temizle]].
+Şifrenizi kimseye vermeyin: yapılan her iş, giriş yapan kişinin adına yazılır.|Give your password to nobody: everything is recorded in the name of the person logged in.|لا تعطِ كلمة سرك لأحد: كل عمل يُكتب باسم من سجّل الدخول.|رمز خود را به کسی ندهید: هر کار به نام کسی نوشته می‌شود که داخل شده.
+Takıldım, kime sorayım?|I'm stuck, whom do I ask?|لم أعرف، من أسأل؟|بند ماندم، از کی بپرسم؟
+Sağ alttaki ❓ düğmesine sorunuzu yazın ya da klavyedeki 🎤 ile söyleyin; program adım adım anlatır.|Write your question with the ❓ button at the bottom, or say it with 🎤 on the keyboard; the program explains step by step.|اكتب سؤالك من زر ❓ في الأسفل أو قله من 🎤 في لوحة المفاتيح؛ يشرح لك البرنامج خطوة بخطوة.|سوال خود را با دکمه ❓ در پایین بنویسید یا با 🎤 روی کیبورد بگویید؛ برنامه قدم به قدم توضیح می‌دهد.
+Cevap yetmezse aynı yerde «✉️ Yönetime sor».|If the answer is not enough: [[✉️ Yönetime sor]] in the same place.|إن لم يكفِ الجواب: [[✉️ Yönetime sor]] في نفس المكان.|اگر جواب کافی نبود در همان‌جا [[✉️ Yönetime sor]].
+İş emri açmak, ölçü ya da miktar değiştirmek: ofis yapar.|Opening jobs, changing size or amount: the office does it.|فتح أمر عمل أو تغيير القياس أو الكمية: يقوم به المكتب.|باز کردن کار، تغییر اندازه یا مقدار: دفتر می‌کند.
+İş iptal etmek ya da silmek: siz bildirirsiniz, yönetici onaylar.|Cancelling or deleting a job: you report it, the manager approves.|إلغاء عمل أو حذفه: أنت تُبلغ والمدير يوافق.|لغو یا حذف کار: شما خبر می‌دهید، مدیر تأیید می‌کند.
+İş sırasını değiştirmek: kesimde yalnız yönetici yapar.|Changing the job order: in cutting only the manager does it.|تغيير ترتيب العمل: في القص للمدير فقط.|تغییر ترتیب کار: در برش فقط مدیر می‌کند.
+Aynı kazandaki işler|Jobs with the same cylinder|أعمال بنفس السلندر|کارهای هم‌سلندر
+Kazan bir kez bağlanınca aynı kazandaki işler peş peşe basılır, ayar için zaman kaybolmaz.|Once the cylinder is mounted, print jobs with the same cylinder one after another; no time lost on setup.|عند تركيب السلندر تُطبع الأعمال بنفس السلندر بالتتابع، فلا يضيع وقت الضبط.|وقتی سلندر بسته شد کارهای هم‌سلندر پشت سر هم چاپ می‌شود و وقت تنظیم ضایع نمی‌شود.
+Çalışan işin altında mor satır çıkar: Aynı kazan: 45 · 3 iş daha var. Dokununca açılır.|A purple line appears under the running job: Same cylinder: 45 · 3 more jobs. Tap to open.|يظهر سطر بنفسجي تحت العمل الجاري: نفس السلندر · يوجد 3 أعمال أخرى. المس لفتحه.|زیر کار جاری یک خط بنفش می‌آید: همان سلندر · 3 کار دیگر هست. لمس کنید تا باز شود.
+“Bu işte başka kazan da var” yazıyorsa o işin yalnız bir kısmı aynı kazandır.|If it says «also has another cylinder», only part of that job uses the same cylinder.|إذا كُتب «في هذا العمل سلندر آخر أيضاً» فجزء منه فقط بنفس السلندر.|اگر نوشته «سلندر دیگر هم دارد»، فقط یک قسمت آن کار هم‌سلندر است.
+İŞİN ADI|İŞİN ADI = job name|İŞİN ADI = اسم العمل|İŞİN ADI = نام کار
+Baskıdaki isim. Klişeyi bununla bulun.|The name on the print. Find the plate with it.|الاسم المطبوع. ابحث عن الكليشيه به.|نامی که چاپ می‌شود. کلیشه را با آن پیدا کنید.
+KLİŞE|KLİŞE = printing plate|KLİŞE = الكليشيه|KLİŞE = کلیشه
+Klişe bilgisi. Yeni klişe ya da «aynısı» gibi notlar burada ya da NOT'ta yazar.|Plate information. Notes such as «yeni klişe» (new plate) or «aynısı» (the same) are here or in NOT.|معلومات الكليشيه. ملاحظات مثل «yeni klişe» (كليشيه جديد) أو «aynısı» (نفسه) تُكتب هنا أو في NOT.|معلومات کلیشه. یادداشت‌هایی مثل «yeni klişe» (کلیشه نو) یا «aynısı» (همان) اینجا یا در NOT نوشته می‌شود.
+BASKI RENGİ|BASKI RENGİ = print colour|BASKI RENGİ = لون الطباعة|BASKI RENGİ = رنگ چاپ
+Hangi renk basılacağı; her sütun ayrı ölçüdür.|Which colour to print; each column is a separate size.|أي لون يُطبع؛ كل عمود قياس منفصل.|کدام رنگ چاپ شود؛ هر ستون یک اندازه جداست.
+BOY / KAZAN|BOY / KAZAN = length / cylinder|BOY / KAZAN = الطول / السلندر|BOY / KAZAN = طول / سلندر
+Baskı boyu ve kazan ölçüsü. Aynı kazandaki işleri peş peşe almak kazan değiştirmeyi azaltır.|Print length and cylinder size. Running jobs with the same cylinder together means fewer changes.|طول الطباعة وقياس السلندر. تشغيل الأعمال بنفس السلندر بالتتابع يقلل التبديل.|طول چاپ و اندازه سلندر. انجام کارهای هم‌سلندر پشت سر هم تبدیل سلندر را کم می‌کند.
+Kesim boyu.|Cutting length.|طول القص.|طول برش.
+Bomlu yazmalı. Baskılı işte bomsuz yazıyorsa ya da boya tutmuyorsa basmadan ekstrudere ve yönetime haber verin.|It must say «Bomlu». If a printed job says «Bomsuz» or the ink does not stick, tell the extruder and management before printing.|يجب أن يُكتب «Bomlu». إذا كُتب «Bomsuz» في عمل مطبوع أو لم يثبت الحبر فأخبر الإكسترودر والإدارة قبل الطباعة.|باید «Bomlu» نوشته باشد. اگر در کار چاپی «Bomsuz» نوشته یا رنگ نمی‌چسبد پیش از چاپ به اکسترودر و مدیریت خبر بدهید.
+Alt bölümdeki not size ve kesimedir. Başlamadan okuyun.|The note in the lower part is for you and cutting. Read it before you start.|الملاحظة في الجزء السفلي لك وللقص. اقرأها قبل البدء.|یادداشت قسمت پایین برای شما و برش است. پیش از شروع بخوانید.
+Alt bölümdeki not matbaaya ve sizedir. Başlamadan okuyun.|The note in the lower part is for printing and you. Read it before you start.|الملاحظة في الجزء السفلي للطباعة ولك. اقرأها قبل البدء.|یادداشت قسمت پایین برای چاپ و شماست. پیش از شروع بخوانید.
+Önceki bölüm bitmeden başlamak|Starting before the previous section finishes|البدء قبل انتهاء القسم السابق|شروع پیش از تمام شدن بخش قبلی
+Önceki bölüm hâlâ çalışırken ilk mal size geldiyse beklemeyin, makineniz boş durmasın.|If the first goods reached you while the previous section is still working, don't wait; don't leave your machine idle.|إذا وصلتك أول بضاعة والقسم السابق ما زال يعمل فلا تنتظر، لا تترك ماكينتك فارغة.|اگر مال اول رسید و بخش قبلی هنوز کار می‌کند منتظر نمانید، ماشین شما بیکار نماند.
+Listenin üstünde ya da en alttaki gelecek işlerde «▶ İlk mal geldi, başladım» → makinenizi seçin.|At the top of the list or in the coming jobs at the bottom: [[▶ İlk mal geldi, başladım]] → choose your machine.|في أعلى القائمة أو في الأعمال القادمة أسفلها: [[▶ İlk mal geldi, başladım]] ← اختر ماكينتك.|در بالای لیست یا در کارهای آینده در پایین: [[▶ İlk mal geldi, başladım]] ← ماشین خود را انتخاب کنید.
+İş iki bölümde birden çalışıyor görünür. Önceki bölüm «Bitti» deyince iş çalışır hâlde size geçer; sonra siz bitirirsiniz.|The job shows as running in both sections. When the previous section presses [[Bitti]] it passes to you still running; then you finish it.|يظهر العمل جارياً في القسمين. عندما يضغط القسم السابق [[Bitti]] ينتقل إليك وهو يعمل، ثم تنهيه أنت.|کار در هر دو بخش در جریان دیده می‌شود. وقتی بخش قبلی [[Bitti]] زد کار در حال اجرا به شما می‌آید؛ بعد شما تمام می‌کنید.
+Siz önce bitirdiyseniz «✓ Biz bitirdik» önceki bölüme haber verir.|If you finish first, [[✓ Biz bitirdik]] tells the previous section.|إن انتهيتم أولاً فزر [[✓ Biz bitirdik]] يخبر القسم السابق.|اگر شما زودتر تمام کردید [[✓ Biz bitirdik]] به بخش قبلی خبر می‌دهد.
+Size gelecek işler|Jobs coming to you|أعمال قادمة إليك|کارهایی که به شما می‌آید
+Klişe ve boya önceden hazırlanırsa iş gelince bekleme olmaz.|If plate and ink are prepared early, there is no waiting when the job arrives.|إذا جُهّز الكليشيه والحبر مسبقاً فلا انتظار عند وصول العمل.|اگر کلیشه و رنگ از پیش آماده باشد وقتی کار آمد انتظار نیست.
+Koli, masura ve makine ayarı önceden hazırlanırsa iş gelince bekleme olmaz.|If boxes, cores and machine setup are prepared early, there is no waiting when the job arrives.|إذا جُهّزت الكراتين والمواسير وضبط الماكينة مسبقاً فلا انتظار عند وصول العمل.|اگر کارتن، ماسوره و تنظیم ماشین از پیش آماده باشد وقتی کار آمد انتظار نیست.
+Listenin altındaki «⏭ Size gelecek işler»: henüz önceki bölümde olan işler. Dokununca fişi açılır.|[[⏭ Size gelecek işler]] below the list: jobs still in the previous section. Tap to open the sheet.|[[⏭ Size gelecek işler]] أسفل القائمة: أعمال ما زالت في القسم السابق. المس لتُفتح الورقة.|[[⏭ Size gelecek işler]] زیر لیست: کارهایی که هنوز در بخش قبلی است. با لمس ورق آن باز می‌شود.
+«Film bozuk geldi» seçerseniz o bölüme de haber gider.|If you choose [[Film bozuk geldi]], that section is told too.|إذا اخترت [[Film bozuk geldi]] يصل الخبر إلى ذلك القسم أيضاً.|اگر [[Film bozuk geldi]] را انتخاب کنید به آن بخش هم خبر می‌رود.
+«Film bozuk geldi» ya da «Baskı bozuk geldi» seçerseniz o bölüme de haber gider.|If you choose [[Film bozuk geldi]] or [[Baskı bozuk geldi]], that section is told too.|إذا اخترت [[Film bozuk geldi]] أو [[Baskı bozuk geldi]] يصل الخبر إلى ذلك القسم أيضاً.|اگر [[Film bozuk geldi]] یا [[Baskı bozuk geldi]] را انتخاب کنید به آن بخش هم خبر می‌رود.
+Mürekkebin adı marka ile başlar (TOYO, SUNC.), sonunda tenekenin üstündeki kod yazar. Aynı rengin iki markası ayrı satırdır; koda bakıp doğru satıra yazın.|The ink name starts with the brand (TOYO, SUNC.) and ends with the code on the can. Two brands of one colour are separate lines; check the code and write on the right line.|اسم الحبر يبدأ بالماركة (TOYO, SUNC.) وينتهي بالرمز المكتوب على التنكة. ماركتا اللون الواحد في سطرين منفصلين؛ انظر الرمز واكتب في السطر الصحيح.|نام رنگ با مارک شروع می‌شود (TOYO, SUNC.) و در آخر کد روی قطی نوشته است. دو مارک یک رنگ در دو خط جداست؛ کد را ببینید و در خط درست بنویسید.
+Mürekkebi TENEKE olarak yazın (1 teneke çoğunlukla 20 kg, kg'yi program hesaplar). Yarım teneke 0,5: 2 dolu 1 yarım = 2,5.|Write ink in CANS (1 can is mostly 20 kg, the program calculates kg). Half a can is 0.5: 2 full and 1 half = 2.5.|اكتب الحبر بعدد التنكات (التنكة غالباً 20 كغ والبرنامج يحسب الكيلو). نصف تنكة 0,5: 2 ممتلئة ونصف = 2,5.|رنگ را به تعداد قطی بنویسید (1 قطی بیشتر 20 کیلو است، کیلو را برنامه حساب می‌کند). نیم قطی 0,5: 2 پر و 1 نیم = 2,5.
+Vernik ve alkol (karışım solvent, PM glikol) KG yazılır.|Varnish and alcohol (karışım solvent, PM glikol) are written in KG.|الورنيش والكحول (karışım solvent, PM glikol) يُكتبان بالكيلو.|ورنیس و الکول (karışım solvent, PM glikol) به کیلو نوشته می‌شود.
+1. soru: «Bu vardiyada hangi makinedesiniz?» Çalışacağınız makinenin fotoğrafına dokunun (birden çok olabilir) → «✓ Devam».|Question 1: [[Bu vardiyada hangi makinedesiniz?]] Tap the photo of your machine (can be more than one) → [[✓ Devam]].|السؤال 1: [[Bu vardiyada hangi makinedesiniz?]] المس صورة ماكينتك (يمكن أكثر من واحدة) ← [[✓ Devam]].|سوال 1: [[Bu vardiyada hangi makinedesiniz?]] عکس ماشین خود را لمس کنید (می‌تواند بیشتر از یکی باشد) ← [[✓ Devam]].
+2. soru: seçmediğiniz ama çalışır görünen makineler. Duruyorsa «⏸ Kapalı», başında başka arkadaşınız varsa «⚙️ Çalışıyor». Bilmiyorsanız boş bırakıp «✓ Tamam».|Question 2: machines you did not choose but that look running. If stopped [[⏸ Kapalı]], if a colleague is on it [[⚙️ Çalışıyor]]. If you don't know leave it empty and [[✓ Tamam]].|السؤال 2: ماكينات لم تخترها لكنها تظهر تعمل. إن كانت متوقفة [[⏸ Kapalı]]، وإن كان عليها زميل [[⚙️ Çalışıyor]]. إن كنت لا تعرف اتركها فارغة ثم [[✓ Tamam]].|سوال 2: ماشین‌هایی که انتخاب نکردید ولی در حال کار دیده می‌شود. اگر ایستاده [[⏸ Kapalı]]، اگر همکار دیگر روی آن است [[⚙️ Çalışıyor]]. اگر نمی‌دانید خالی بگذارید و [[✓ Tamam]].
+Kesimde sırayı yalnız yönetici değiştirir. İşleri yazılan sırayla yapın; sıra uymuyorsa ✉️ ile yönetime yazın.|In cutting only the manager changes the order. Do the jobs in the written order; if it doesn't suit, write to management with ✉️.|في القص المدير فقط يغيّر الترتيب. اعمل حسب الترتيب المكتوب؛ وإن لم يناسب فاكتب إلى الإدارة من ✉️.|در برش فقط مدیر ترتیب را تغییر می‌دهد. کارها را به ترتیب نوشته شده انجام دهید؛ اگر مناسب نیست با ✉️ به مدیریت بنویسید.
+ÜRÜN ADI|ÜRÜN ADI = product name|ÜRÜN ADI = اسم المنتج|ÜRÜN ADI = نام محصول
+Atlet, kulplu, takviyeli, torba, rulo… Hangi makinede ve nasıl kesileceğini söyler.|Atlet (T-shirt bag), kulplu (with handle), takviyeli (reinforced), torba (sack), rulo (roll)… It tells on which machine and how to cut.|Atlet (كيس شيّال)، kulplu (بيد)، takviyeli (مقوّى)، torba (كيس)، rulo (رول)… يبين على أي ماكينة وكيف يُقص.|Atlet (خریطه دسته‌دار)، kulplu (با دسته)، takviyeli (تقویت شده)، torba (خریطه)، rulo (رول)… می‌گوید روی کدام ماشین و چطور برش شود.
+PAKET / KG|PAKET / KG = kg per pack|PAKET / KG = كيلو في كل رزمة|PAKET / KG = کیلوی هر بسته
+Bir pakete kaç kg konacağı. Müşteri böyle istediği için buna uyun.|How many kg go into one pack. The customer wants it like this, so follow it.|كم كيلو يوضع في كل رزمة. الزبون يريده هكذا فالتزم به.|در هر بسته چند کیلو گذاشته شود. مشتری این‌طور خواسته، رعایت کنید.
+Koli, masura ve paleti ADET sayın (30'luk markasız kraft koli dahil).|Count boxes, cores and pallets in PIECES (including the plain kraft box of 30).|اعدد الكراتين والمواسير والبالتات بالقطعة (بما فيها كرتونة الكرافت 30 بدون ماركة).|کارتن، ماسوره و پالت را به دانه بشمارید (کارتن کرافت 30 بدون مارک هم).
+Rulo poşette DOLU koli sayısını yazın; adedi program hesaplar. Yarım koli 0,5.|For roll bags write the number of FULL boxes; the program calculates the pieces. Half a box is 0.5.|لأكياس الرول اكتب عدد الكراتين الممتلئة؛ البرنامج يحسب القطع. نصف كرتونة 0,5.|برای خریطه رول تعداد کارتن‌های پر را بنویسید؛ دانه را برنامه حساب می‌کند. نیم کارتن 0,5.
+Resminde «BOŞ KOLİ» yazan kalem içi boş kolidir, doluyla karıştırmayın.|An item whose picture says «BOŞ KOLİ» is an empty box; don't mix it with full ones.|الصنف المكتوب على صورته «BOŞ KOLİ» هو كرتونة فارغة؛ لا تخلطه بالممتلئ.|چیزی که روی عکس آن «BOŞ KOLİ» نوشته کارتن خالی است؛ با پر اشتباه نکنید.

@@ -6,16 +6,16 @@
 (function(){
   window.sor=function(o){return new Promise(function(res){var d=document.createElement("dialog"),c=false;d.id="dSor";
     if(!d.showModal)return res(confirm([o.b,o.a].concat(o.u||[]).filter(Boolean).join("\n")));
-    d.innerHTML=(o.v?'<div class="soV">'+o.v+'</div>':'')+(o.b?'<div class="soB">'+esc(o.b)+'</div>':'')+(o.a?'<div class="soA">'+esc(o.a)+'</div>':'')
-      +(o.u&&o.u.length?'<div class="soU"><b>⚠️ '+esc(o.ub||"Dikkat")+'</b>'+o.u.map(function(x){return'<span>☐ '+esc(x)+'</span>'}).join("")+'</div>':'')
+    d.innerHTML=(o.v?'<div class="soV">'+o.v+'</div>':'')+(o.b?'<div class="soB">'+esc(o.b)+'</div>':'')+(o.a?'<div class="soA"'+(o.ham?" data-ham":"")+'>'+esc(o.a)+'</div>':'')
+      +(o.u&&o.u.length?'<div class="soU"><b>⚠️ '+esc(o.ub||"Dikkat")+'</b>'+o.u.map(function(x){return'<span'+(o.ham?" data-ham":"")+'>☐ '+esc(x)+'</span>'}).join("")+'</div>':'')
       +(o.y?'<button type="button" class="btn b2 soY" data-sor="yan">'+esc(o.y)+'</button>':'') /* v284: üçüncü seçenek → "yan" döner */
       +'<div class="soD"><button type="button" class="btn b6" data-sor="hayir"><i>✕</i>'+esc(o.h||"Hayır")+'</button><button type="button" class="btn '+(o.kr?"b5":"soE")+'" data-sor="evet"><i>✓</i>'+esc(o.e||"Evet")+'</button></div>';
     d.onclick=function(ev){var b=ev.target.closest&&ev.target.closest("[data-sor]");if(!b)return;c=b.dataset.sor==="yan"?"yan":b.dataset.sor==="evet";d.close()};
     d.addEventListener("close",function(){d.remove();res(c)});document.body.appendChild(d);d.showModal()})};
   var par=function(k){var t=String((typeof ASL!=="undefined"&&ASL[k])||k),i=t.indexOf(" ");return i>0?[t.slice(0,i),t.slice(i+1)]:["📋",t]};
   var kutu=function(k,s){var p=par(k);return'<div class="soK'+(s?" "+s:"")+'"><i>'+p[0]+'</i><b>'+esc(p[1])+'</b></div>'};
-  window.sorAsama=function(e,k1,k2,o){o=o||{};return sor({v:kutu(k1)+'<span class="soOk'+(o.geri?" gr":"")+'">'+(o.geri?"↩":"➜")+'</span>'+kutu(k2,"he"),b:e.no,a:e.musteri||"",u:o.u,ub:"Tik konmamış",e:o.e,h:o.h})};
-  window.sorResim=function(foto,L){return(foto?'<img class="soF" src="'+foto+'" alt="">':'')+(L&&L.length?'<div class="soL">'+L.map(function(x){return'<div class="'+(x[3]||"")+'"><i>'+x[0]+'</i><span><b>'+esc(x[1])+'</b><small>'+esc(x[2]||"")+'</small></span></div>'}).join("")+'</div>':'')};
+  window.sorAsama=function(e,k1,k2,o){o=o||{};return sor({v:kutu(k1)+'<span class="soOk'+(o.geri?" gr":"")+'">'+(o.geri?"↩":"➜")+'</span>'+kutu(k2,"he"),b:e.no,a:e.musteri||"",ham:1,u:o.u,ub:"Tik konmamış",e:o.e,h:o.h})};
+  window.sorResim=function(foto,L){return(foto?'<img class="soF" src="'+foto+'" alt="">':'')+(L&&L.length?'<div class="soL">'+L.map(function(x){return'<div class="'+(x[3]||"")+'"><i>'+x[0]+'</i><span><b>'+esc(x[1])+'</b><small data-ham>'+esc(x[2]||"")+'</small></span></div>'}).join("")+'</div>':'')};
 
   /* ---------- 📋 sayımda kalemin resmi ---------- */
   var RENK=[[/ALTIN/,"linear-gradient(135deg,#8a6414,#f6dd8c 45%,#b8861b 70%,#f3d57a)"],[/GÜMÜŞ/,"linear-gradient(135deg,#7b838c,#f3f5f7 45%,#9aa2ab 70%,#e3e6ea)"],[/BAKIR/,"linear-gradient(135deg,#7a3b16,#e9a878 45%,#a3542a 70%,#dd9562)"],

@@ -124,7 +124,7 @@ let urunler=[],limit=60,tab="hazir",editId="",fotos=[],stream=null,irsHedef=null
    menuSon (kolay.js) düzeni kurar: hepsi ekrana çizilmeden ÖNCE, aynı anda çalışır. */
 let ekHazir=false,ekBek=null,ekSay=0;
 const menuDuzen=()=>[...(window.menuIs||[]),window.menuSon].forEach(f=>{try{if(f)f()}catch(e){}});
-const goster=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v));navDurum(v);if(v==="vMenu"||v==="vApp")menuDuzen();if(window.EKR)EKR.guncelle()};
+const goster=v=>{$("boot").classList.add("hide");["vLogin","vWait","vMenu","vApp"].forEach(x=>$(x).classList.toggle("hide",x!==v));navDurum(v);if(v==="vMenu"||v==="vApp")menuDuzen();if(window.EKR)EKR.guncelle();if(window.DIL)DIL.guncelle()};
 const ekAc=()=>{ekHazir=true;if(ekBek){const v=ekBek;ekBek=null;goster(v)}};
 const ekDene=()=>{if(ekHazir||!ekBek)return;ekSay++;
   if(document.readyState==="loading"&&ekSay<600)return setTimeout(ekDene,50);
@@ -1153,7 +1153,7 @@ function kkart(k){
   <div class="kh" data-id="${id}" style="display:flex;gap:8px;align-items:center;cursor:pointer">
     ${ph?`<img class="th" loading="lazy" src="${ph}" alt="">`:""}
     <div class="kRow">
-      <b class="nm">${esc(k.ad)}</b><span class="kK">${esc(k.kalite||"")}</span><span class="kE">${esc(k.ebat||"")}</span>
+      <b class="nm" data-ham>${esc(k.ad)}</b><span class="kK">${esc(k.kalite||"")}</span><span class="kE">${esc(k.ebat||"")}</span>
       <span class="kM">${chips||"-"}${bek.length?' <span title="Siparişte">🧾</span>':""}</span><span class="badge ${c[1]}">${c[2]}</span>
     </div><span class="chev">${open?"▲":"▼"}</span>
   </div>
@@ -2250,7 +2250,7 @@ function gonderHedef(e){if(!e||e.asama==="bitti"||e.aktarildi)return[];
 function gonderBtn(e){return gonderHedef(e).length?`<button type="button" class="btn b6" style="grid-column:span 2" data-a="gonder" data-id="${esc(e.id)}">⤴ Başka aşamaya gönder…</button>`:""}
 function gonderSec(e){return new Promise(res=>{let d=$("gnDlg");if(!d){d=document.createElement("dialog");d.id="gnDlg";d.style.cssText="width:92vw;max-width:420px;border:0;border-radius:14px;padding:14px;margin:auto;inset:0";document.body.appendChild(d)}
   const H=gonderHedef(e),o=asOrd(e),ci=o.indexOf(e.asama);
-  d.innerHTML=`<h3 style="margin:0 0 4px">⤴ ${esc(e.no)} nereye gönderilsin?</h3><div style="color:#64748b;font-size:14px;margin-bottom:10px">${esc(e.musteri||"-")} · şu an <b>${esc(ASL[e.asama]||e.asama)}</b></div>`
+  d.innerHTML=`<h3 style="margin:0 0 4px">⤴ ${esc(e.no)} nereye gönderilsin?</h3><div style="color:#64748b;font-size:14px;margin-bottom:10px"><span data-ham>${esc(e.musteri||"-")}</span> · şu an <b>${esc(ASL[e.asama]||e.asama)}</b></div>`
     +H.map(k=>{const j=["etiket","ekstruder","baski","kesim","depo"].indexOf(k),geri=j<["etiket","ekstruder","baski","kesim","depo"].indexOf(e.asama);return `<button type="button" class="btn ${geri?"b2":"b3"}" style="width:100%;margin:0 0 8px;padding:13px;font-size:17px" data-k="${k}">${geri?"↩ ":"→ "}${esc(ASL[k]||k)}${k==="baski"&&!e.baskiVar?" <small>(baskı eklenir)</small>":""}</button>`}).join("")
     +`<button type="button" class="btn b6" style="width:100%" data-k="">Vazgeç</button>`;
   d.onclick=ev=>{const b=ev.target.closest("[data-k]");if(!b&&ev.target!==d)return;d.close();res(b?b.dataset.k||null:null)};
@@ -2432,10 +2432,10 @@ function isKisa(e){
   const gun=window.calisiyorMu&&calisiyorMu(e,e.asama)?null:bekGun(e); /* v288: çalışan işte «N gündür bekliyor» yazmaz */
   const baskiAsama=["baski","kesim","depo"].includes(e.asama);
   const sat=C.map((c,j)=>{const p=[c.urunAdi||e.urunAdi||"",c.en?"en "+c.en:"",c.mikron?c.mikron+" µ":"",c.boy?"boy "+c.boy:"",c.korona||"",c.renk||(j===0?e.renk:"")||""].filter(Boolean).join(" · "),nt=String((baskiAsama?c.notB:c.notU)||"").trim();
-    return `<div style="padding:4px 0;border-top:1px dashed #e5e7eb;font-weight:400"><b style="font-size:17px">${C.length>1?(j+1)+") ":""}${esc(cMik(c))}</b> ${[c.urunAdi||e.urunAdi||"",c.en?"<b>en "+esc(c.en)+"</b>":"",c.mikron?"<b>"+esc(c.mikron)+" µ</b>":"",c.boy?"boy "+esc(c.boy):"",c.korona||"",c.renk||(j===0?e.renk:"")||""].filter(Boolean).map(x=>/^<b>/.test(x)?x:esc(x)).join(" · ")}${c.paketKg?` · paket ${esc(c.paketKg)} kg`:""}${nt&&nt!=="-"?`<div style="color:#b45309;font-weight:800">📝 ${esc(nt)}</div>`:""}</div>`}).join("");
+    return `<div data-ham style="padding:4px 0;border-top:1px dashed #e5e7eb;font-weight:400"><b style="font-size:17px">${C.length>1?(j+1)+") ":""}${esc(cMik(c))}</b> ${[c.urunAdi||e.urunAdi||"",c.en?"<b>en "+esc(c.en)+"</b>":"",c.mikron?"<b>"+esc(c.mikron)+" µ</b>":"",c.boy?"boy "+esc(c.boy):"",c.korona||"",c.renk||(j===0?e.renk:"")||""].filter(Boolean).map(x=>/^<b>/.test(x)?x:esc(x)).join(" · ")}${c.paketKg?` · paket ${esc(c.paketKg)} kg`:""}${nt&&nt!=="-"?`<div style="color:#b45309;font-weight:800">📝 ${esc(nt)}</div>`:""}</div>`}).join("");
   return `<div class="item sevk-border" style="padding:10px 12px">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div><b style="font-size:19px">${esc(e.no)}</b> <span style="font-size:16px">${esc(e.musteri||"-")}</span></div><div><span class="badge badge-sevk">${esc(ASL[e.asama]||e.asama)}</span>${window.malYeriRozet?malYeriRozet(e):""}${gun!=null&&!e.aktarildi?` <span class="badge" style="background:${gun>=3?"#dc2626":"#64748b"}">${gun===0?"bugün geldi":gun+" gündür bekliyor"}</span>`:""}</div></div>
-  ${e.formul?`<div style="margin-top:4px"><b>${esc(e.formul)}</b>${e.stok?` <span style="color:#667085">· ${esc(e.stok)}</span>`:""}</div>`:e.stok?`<div style="margin-top:4px">${esc(e.stok)}</div>`:""}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div data-ham><b style="font-size:19px">${esc(e.no)}</b> <span style="font-size:16px">${esc(e.musteri||"-")}</span></div><div><span class="badge badge-sevk">${esc(ASL[e.asama]||e.asama)}</span>${window.malYeriRozet?malYeriRozet(e):""}${gun!=null&&!e.aktarildi?` <span class="badge" style="background:${gun>=3?"#dc2626":"#64748b"}">${gun===0?"bugün geldi":gun+" gündür bekliyor"}</span>`:""}</div></div>
+  ${e.formul?`<div data-ham style="margin-top:4px"><b>${esc(e.formul)}</b>${e.stok?` <span style="color:#667085">· ${esc(e.stok)}</span>`:""}</div>`:e.stok?`<div data-ham style="margin-top:4px">${esc(e.stok)}</div>`:""}
   ${sat}${terminRozet(e)}${window.tRozet?tRozet(e):""}${window.makRozet?makRozet(e,!opRol()):""}${["kesim","depo"].includes(e.asama)&&window.ETB?ETB.durum(e):""}
   ${window.SU&&SU.stokMu(e)&&SU.yetki()?SU.btn(e):bitenBtn(e,id)}${malGitBtn(e)}
   <div class="acts" style="margin-top:6px">${nx&&asamaYap(e.asama)?`<button class="btn b3" style="grid-column:span 2;padding:14px;font-size:18px" data-a="ileri" data-id="${id}">${e.asama==="depo"?"⚖️ Kilosunu yaz":"✓ Bitti → "+esc(ASL[nx])}</button>`:""}${window.ksBtn?ksBtn(e):""}<button type="button" class="btn b6" data-ac="${id}" style="grid-column:span 2">🧾 Formu aç (tik, yazdır, düzenle)</button></div></div>`;
@@ -2477,7 +2477,7 @@ const isAksiyon=async ev=>{
     const ix=+b.dataset.i,var_=!!((e.tik||{})[e.asama]||{})[ix],c=icolsTum(e)[ix]||{};
     tikBek={id:e.id,asama:e.asama,ix,sil:var_};
     $("tikH").textContent=var_?"↩️ Tik kaldırılsın mı?":"✓ Ürün bitti mi?";
-    $("tikMetin").textContent=e.no+" · "+(ASL[e.asama]||e.asama)+"\n"+tikEt(c,ix);$("tikMetin").style.whiteSpace="pre-line";
+    $("tikMetin").textContent=e.no+" · "+(ASL[e.asama]||e.asama)+"\n"+tikEt(c,ix);$("tikMetin").style.whiteSpace="pre-line";$("tikMetin").dataset.ham="";
     $("tikAlt").textContent=var_?"Onaylarsanız bu ürünün tiki kaldırılır.":"Onaylarsanız bu ürün tamamlandı olarak işaretlenir; adınız ve saat kaydedilir.";
     $("tikOk").textContent=var_?"✓ ONAYLA (tiki kaldır)":"✓ ONAYLA";
     $("dTik").showModal();return}

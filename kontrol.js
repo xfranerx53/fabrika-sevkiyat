@@ -148,6 +148,15 @@ if (rules) {
   else iyi("İzin anahtarları rules.json ile uyumlu (" + rulesIzin.length + " anahtar)");
 }
 
+// ---------- 8b. Dil sözlüğü (v306): her satır «Türkçe|English|العربية|دری» dört sütun, aynı yazı iki kez yok ----------
+{
+  const L = oku("dil-sozluk.txt").split("\n").filter((l) => l.trim() && !l.startsWith("//")), G = new Set();
+  const bozuk = L.filter((l) => l.split("|").length !== 4 || l.split("|").some((x) => !x.trim())), cift = L.map((l) => l.split("|")[0].replace(/^~/, "")).filter((k) => G.has(k) || !G.add(k));
+  if (bozuk.length) hata("dil-sozluk.txt: dört sütunu tam olmayan satır: " + bozuk.slice(0, 3).join("  //  ").slice(0, 200));
+  if (cift.length) hata("dil-sozluk.txt: aynı yazı birden çok kez: " + cift.slice(0, 5).join(", "));
+  if (!bozuk.length && !cift.length) iyi("Dil sözlüğü düzgün (" + L.length + " satır)");
+}
+
 // ---------- 9. Ad çakışması (v241): bir dosyanın üst düzey fonksiyonunu başka dosya window.X ile ezmesin ----------
 {
   const SARAN = new Set(["errText", "iAc", "waOner"]); // bilerek saran/geçici değiştirenler (eskisini de çağırır)
