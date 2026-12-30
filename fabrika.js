@@ -26,7 +26,7 @@
   var yonDepo=function(){return adm()||R().rol==="Depo Görevlisi"};
   function atayabilir(as){var r=R(),iz=r.izin||{};return adm()||r.rol==="Depo Görevlisi"||(r.rol==="Muhasebe"&&planYetki())||ROLAS[r.rol]===as||iz["a_"+as]===true}
   var isMak=function(j,as){return(j&&j.mak&&j.mak[as])||""};
-  var kgIs=function(j){var s=j&&j.siparis||{};return Object.keys(s).reduce(function(t,k){var c=s[k];return t+(c&&!c._bos?(+c.kg||0):0)},0)};
+  var kgIs=function(j){var s=j&&j.siparis||{};return Object.keys(s).reduce(function(t,k){var c=s[k];return t+(c&&!c._bos?cKg(c):0)},0)};
   var gunOnce=function(t){return t?Math.floor((Date.now()-(+t))/864e5):null};
   function dlg(id,w){var d=el(id);if(d)return d;d=document.createElement("dialog");d.id=id;d.style.cssText="width:"+(w||"min(560px,96vw)")+";border:0;border-radius:14px;padding:0";document.body.appendChild(d);return d}
   function baslik(t,kap){return'<div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;position:sticky;top:0;background:#fff;z-index:1"><b style="font-size:18px">'+t+'</b><button type="button" data-kapat="'+kap+'" style="font-size:20px;background:none;border:0;cursor:pointer">✕</button></div>'}
@@ -114,7 +114,7 @@
   /* ⏩ T bölümünün listesinin üstü: önceki bölüm bitmeden başlanan işler + önceki bölümde şu an çalışan (hemen başlanabilecek) işler */
   window.erkenDugme=function(j,T){return erkenOlur(j,T)&&atayabilir(T)?'<button type="button" class="btn b7 sm" data-er="'+e(j.id)+'" data-t="'+T+'">▶ İlk mal geldi</button>':""};
   window.erkenHtml=function(T){if(URAS.indexOf(T)<0)return"";var op=typeof opRol==="function"&&opRol(),can=op&&atayabilir(T),L=(window.isE||[]).filter(function(j){return j.asama!==T&&window.calisiyorMu(j,T)}), /* v271: başlatma / bekletme düğmeleri yalnız operatörde; yönetici bilgiyi görür, düzeltmesi fişin içinde */N=can?(window.isE||[]).filter(function(j){return erkenOlur(j,T)&&calAs(j).length}):[],
-      oz=function(j){return[kgIs(j)?nf(kgIs(j))+" kg":"",j.isAdi&&j.isAdi!=="-"?j.isAdi:j.urunAdi].filter(Boolean).join(" · ")},onc=function(j){var o=asOrd(j);return o[o.indexOf(T)-1]},
+      oz=function(j){return[eMik(j),j.isAdi&&j.isAdi!=="-"?j.isAdi:j.urunAdi].filter(Boolean).join(" · ")},onc=function(j){var o=asOrd(j);return o[o.indexOf(T)-1]},
       bol=function(j,a){var b=window.calisiyorMu(j,a),x=mBul(isMak(j,a));return'<span class="mkCal'+(b?'':' yok')+'">'+ASAD[a]+': '+(b?'⚙️ '+e(gecen(b.ilk||b.z))+' · '+e(b.k||"")+(x?' · '+e(x.ad):''):'henüz «Bitti» demedi')+'</span>'},
       B=function(c,d,t){return'<button type="button" class="btn '+c+' sm" '+d+' style="width:auto;margin:0;padding:8px 11px">'+t+'</button>'};
     return L.map(function(j){var b=basl(j,T),o=onc(j);return'<div class="erK"><div class="erB">⏩ İki bölüm aynı anda</div><b class="erN">'+e(j.no)+' <span>'+e(j.musteri||"-")+'</span></b><small>'+e(oz(j))+'</small><div class="erS">'+bol(j,o)+bol(j,T)+'</div><div class="erS">'
@@ -223,7 +223,7 @@
     V.J.forEach(function(j){if(j.aktarildi||!j.baskiVar||["etiket","ekstruder","baski"].indexOf(j.asama)<0)return;
       /* v288: renk kutusuna «N.AYNISI», «Y.KLİŞE», «17/12 TERMİN», «BÜYÜK BOY» gibi not yazılıyor; mürekkep rengi sanılmasın. Her ölçü kendi rengine kendi kg’siyle eklenir */
       var C=(typeof icols==="function"?icols(j):[]);(C.length?C:[{kg:kgIs(j),renk:j.renk}]).forEach(function(c,i){var r=String(c.renk||(i===0?j.renk:"")||"").toLocaleUpperCase("tr").replace(/^[NY]\.?\s*(AYN[IİŞS]+[IİŞS]*|KL[İI]ŞE)\s*[-:\/]*\s*/,"").trim();
-        if(!r||/^-+$|TERM[İI]N|\bBOY\b|NUMUNE|AYNI|KL[İI]ŞE|\d/.test(r))r="Renk yazılmamış (numunenin aynısı ya da yeni klişe)";if(+c.kg)B[r]=(B[r]||0)+(+c.kg)})});
+        if(!r||/^-+$|TERM[İI]N|\bBOY\b|NUMUNE|AYNI|KL[İI]ŞE|\d/.test(r))r="Renk yazılmamış (numunenin aynısı ya da yeni klişe)";if(cKg(c))B[r]=(B[r]||0)+cKg(c)})});
     return{G:G,B:B}}
   var stokEsle={HDPE:/HDPE|HIŞIR|HISIR/i,F2:/F2/i,LLDPE:/LLDPE/i,KALSIT:/KALS/i,MDPE:/MDPE|MIDYUM/i,BOREALIS:/BOREAL/i};
   async function hamStok(){var v=(await db.ref("stokKalem").once("value")).val()||{},o={};Object.keys(v).forEach(function(k){var x=v[k];if(!x||!/Hammadde|Granül/i.test(x.kategori||""))return;Object.keys(stokEsle).forEach(function(t){if(stokEsle[t].test(x.ad||""))o[t]=(o[t]||0)+(+(x.mik&&x.mik.kg)||0)})});return o}

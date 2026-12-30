@@ -53,8 +53,8 @@
       if(q&&p&&typeof p.then==="function"){BEK.delete(v);p.then(function(){q.forEach(function(f){try{f()}catch(e){}})},function(){})}
       return p};
   }catch(e){}
-  function isOzet(e){var kg=0;try{kg=icols(e).reduce(function(a,c){return a+(+c.kg||0)},0)}catch(x){}
-    return [e.musteri,e.isAdi,kg?fmt(kg)+" kg":""].filter(Boolean).join(" · ")}
+  function isOzet(e){var m="";try{m=eMik(e)}catch(x){}
+    return [e.musteri,e.isAdi,m].filter(Boolean).join(" · ")}
   window.bilHrk=function(up,id,o){
     try{
       if(!o||!o.tur)return;

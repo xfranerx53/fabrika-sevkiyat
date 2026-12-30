@@ -2,14 +2,14 @@
   var g=function(i){return document.getElementById(i)};
   var low=function(x){return String(x==null?"":x).toLocaleLowerCase("tr-TR")};
   var done=function(e){return e.asama==="bitti"||e.aktarildi};
-  function hay(e){var c="";try{c=icols(e).map(function(x){x=x&&typeof x==="object"?x:{};return[x.en,x.boy,x.mikron,x.korona,x.kg].join(" ")}).join(" ")}catch(z){}
+  function hay(e){var c="";try{c=icols(e).map(function(x){x=x&&typeof x==="object"?x:{};return[x.en,x.boy,x.mikron,x.korona,x.kg,x.mik].join(" ")}).join(" ")}catch(z){}
     return low([e.no,e.musteri,e.isAdi,e.stok,e.urunAdi,e.fx,e.formul,e.renk,c].join(" "))}
   /* v173: Getir — müşterinin geçmişteki HER AYRI EBADI ayrı satır; tikleyerek (en çok 3) seçilenler yeni iş emrine sütun olarak gelir */
   var SEC=[],EB=[],TUM=null,TZ=0; /* TUM: geçmişin tamamı (ekran yalnız son 300 iş emrini tutar) — Getir açılınca bir kez okunur, 10 dk saklanır */
   var T=function(v){return v==null||typeof v==="object"?"":String(v)};
   var nk=function(v){return low(T(v)).replace(/\s+/g,"").replace(/[×x]/g,"*")};
   function ebatlar(L){var M={};
-    L.forEach(function(e){var C=[];try{C=icols(e)}catch(z){}C.forEach(function(c){c=c&&typeof c==="object"?c:{};if(!T(c.en)&&!(+c.kg>0))return;
+    L.forEach(function(e){var C=[];try{C=icols(e)}catch(z){}C.forEach(function(c){c=c&&typeof c==="object"?c:{};if(!T(c.en)&&!(+c.kg>0)&&!(+c.mik>0))return;
       var k=[nk(e.musteri),nk(c.en),nk(c.boy),nk(c.mikron),nk(c.korona),nk(c.urunAdi||e.urunAdi),nk(e.formul),nk(c.renk||e.renk),nk(e.stok)].join("|");
       var t=e.spTarih||"",z=+e.eklenmeTarihi||0,o=M[k];
       if(!o)M[k]=o={k:k,n:0,e:e,c:c,t:t,z:z};o.n++;if(t>o.t||(t===o.t&&z>o.z)){o.e=e;o.c=c;o.t=t;o.z=z}})});
@@ -21,7 +21,7 @@
       '<input type="checkbox" data-k="'+esc(o.k)+'"'+(on?" checked":"")+' style="width:24px;height:24px;margin-top:2px;flex:0 0 auto">'+
       '<div style="min-width:0"><b style="font-size:17px">'+esc(eb||"(ebat yok)")+'</b>'+(ek?' <span style="font-weight:700">· '+esc(ek)+'</span>':'')+
       '<div style="font-size:13px;color:#475569;margin-top:2px">'+esc(T(e.musteri)||"-")+(T(e.formul)?" · "+esc(T(e.formul)):"")+(T(e.stok)?" · "+esc(T(e.stok)):"")+'</div>'+
-      '<div style="font-size:12px;color:#64748b">son: '+esc(T(e.no))+(o.t?" · "+esc(o.t.split("-").reverse().join(".")):"")+(+c.kg>0?" · "+fmt(c.kg)+" kg":"")+(o.n>1?" · <b>"+o.n+" kez</b> yazılmış":"")+'</div></div></label>'}
+      '<div style="font-size:12px;color:#64748b">son: '+esc(T(e.no))+(o.t?" · "+esc(o.t.split("-").reverse().join(".")):"")+(cMik(c)?" · "+cMik(c):"")+(o.n>1?" · <b>"+o.n+" kez</b> yazılmış":"")+'</div></div></label>'}
   function liste(){
     var w=low(g("gQ").value).split(/\s+/).filter(Boolean),a=g("gD1").value,b=g("gD2").value;
     var L=(TUM||window.isE||[]).filter(function(e){var h=hay(e),t=e.spTarih||"";return w.every(function(k){return h.indexOf(k)>-1})&&(!a||t>=a)&&(!b||t<=b)});

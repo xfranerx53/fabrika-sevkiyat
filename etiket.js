@@ -136,19 +136,21 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     t.textContent=c.sm?"🖨️ Yazıcıya giden sayfa: "+N(c.w)+" × "+N(c.h)+" mm  (3 etiket yan yana, her biri "+N(c.kw)+" × "+N(c.h)+" mm)":"🖨️ Yazıcıya giden sayfa: "+N(c.w)+" × "+N(c.h)+" mm  (tek etiket)"}
   g("lbSm").addEventListener("change",function(){smUi();prevAll();ortGuncelle();pgBilgi()});
   /* ---- Adet: sipariş kg ÷ koli kg (yukarı yuvarlanır); elle değiştirilebilir ---- */
-  function sipKg(x){var v=parseFloat(String(x&&x.kg!=null?x.kg:"").replace(",","."));return v>0?v:0}
+  function sipKg(x){var v=parseFloat(String(x&&(+x.kg>0?x.kg:x.tkg)||"").replace(",","."));return v>0?v:0}
+  function sipKol(x){return x&&x.br==="koli"&&+x.mik>0?Math.min(999,Math.ceil(+x.mik)):0} /* v300: koli siparişinde her koliye bir etiket */
   function adetOto(sip,kg){return sip>0&&kg>0?Math.min(999,Math.max(1,Math.ceil(sip/kg-1e-9))):1}
   function rowKg(r){return parseFloat(String(r.querySelector('[data-f="kg"]').value).replace(",","."))||0}
   function rowAdet(r){var a=parseInt(r.querySelector('[data-f="adet"]').value,10);return a>0?Math.min(999,a):1}
   function adetHint(r){var h=r.querySelector(".lbAh");if(!h)return;
-    var sip=parseFloat(r.dataset.sip)||0,kg=rowKg(r),a=rowAdet(r),sm=g("lbSm").value==="1",t=[],o=adetOto(sip,kg);
-    if(sip>0&&kg>0)t.push("Sipariş "+N(sip)+" kg ÷ "+N(kg)+" kg = "+o+" etiket"+(r.dataset.am==="1"&&a!==o?" (siz "+a+" yaptınız)":" (otomatik)"));
+    var sip=parseFloat(r.dataset.sip)||0,kg=rowKg(r),a=rowAdet(r),sm=g("lbSm").value==="1",t=[],kol=+r.dataset.kol||0,o=kol||adetOto(sip,kg);
+    if(kol)t.push("Sipariş "+N(kol)+" koli = "+kol+" etiket"+(r.dataset.am==="1"&&a!==o?" (siz "+a+" yaptınız)":" (otomatik)"));
+    else if(sip>0&&kg>0)t.push("Sipariş "+N(sip)+" kg ÷ "+N(kg)+" kg = "+o+" etiket"+(r.dataset.am==="1"&&a!==o?" (siz "+a+" yaptınız)":" (otomatik)"));
     else t.push("Sipariş miktarı yok: adedi kendiniz yazın.");
     if(sm)t.push(Math.ceil(a/3)+" sayfa × 3'lü"+(a%3?" (son sayfada "+(a%3)+" etiket)":""));
     if(a>100)t.unshift("⚠️ "+a+" etiket basılacak!");
     h.textContent=t.join(" · ");h.style.color=a>100?"#dc2626":"";h.style.fontWeight=a>100?"800":""}
   /* elle yazılmadıysa adedi kg'a göre yeniden hesapla */
-  function adetGuncelle(r){if(r.dataset.am!=="1")r.querySelector('[data-f="adet"]').value=adetOto(parseFloat(r.dataset.sip)||0,rowKg(r));adetHint(r)}
+  function adetGuncelle(r){if(r.dataset.am!=="1")r.querySelector('[data-f="adet"]').value=+r.dataset.kol||adetOto(parseFloat(r.dataset.sip)||0,rowKg(r));adetHint(r)}
   g("lbRows").addEventListener("input",function(ev){var t=ev.target,r=t.closest&&t.closest(".lbrow");if(!r||!t.dataset)return;
     if(t.dataset.f==="adet"){if(String(t.value).trim()==="")delete r.dataset.am;else r.dataset.am="1";adetHint(r)}
     else if(t.dataset.f==="kg")adetGuncelle(r)});
@@ -156,8 +158,8 @@ var LG_A="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAB/CAAAAADXg0GWAAAB
     if(String(t.value).trim()===""||!(parseInt(t.value,10)>0)){delete r.dataset.am;adetGuncelle(r)}else{t.value=rowAdet(r);adetHint(r)}});
   function rowHtml(e,i,C){var h="";
 
-        var d=defs(e,i),x=C[i]||{},sipv=sipKg(x),ad0=(d.yapildi&&d.adet>1)?d.adet:adetOto(sipv,d.kg),lab=e.id==="__serbest"?"Etiket "+(i+1):[i+1+". sütun",x.en,x.boy].filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!==""}).join(" · ");
-        h+='<div class="lbrow" data-i="'+i+'" data-y="'+(d.yapildi?1:0)+'" data-sip="'+sipv+'"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">'+X(lab)+(x.kg?' · sipariş '+X(N(x.kg))+' kg':'')+'</b><span class="ok" style="font-size:13px;font-weight:800;color:#16a34a">'+(d.yapildi?"✅ hazırlandı":"")+'</span></div>'+
+        var d=defs(e,i),x=C[i]||{},sipv=sipKg(x),ad0=(d.yapildi&&d.adet>1)?d.adet:sipKol(x)||adetOto(sipv,d.kg),lab=e.id==="__serbest"?"Etiket "+(i+1):[i+1+". sütun",x.en,x.boy].filter(function(v){return v!==undefined&&v!==null&&String(v).trim()!==""}).join(" · ");
+        h+='<div class="lbrow" data-i="'+i+'" data-y="'+(d.yapildi?1:0)+'" data-sip="'+sipv+'" data-kol="'+(sipKol(x)||"")+'"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">'+X(lab)+(cMik(x)?' · sipariş '+X(cMik(x)):'')+'</b><span class="ok" style="font-size:13px;font-weight:800;color:#16a34a">'+(d.yapildi?"✅ hazırlandı":"")+'</span></div>'+
         '<div class="lbGK"><button type="button" class="btn b7" data-gt>📋 Getir</button><button type="button" class="btn b6" data-sk>💾 Kaydet</button></div>'+
         '<label class="s">İşin adı</label><input data-f="isAdi" maxlength="60" value="'+X(d.isAdi)+'">'+
         '<label class="s">Ürün</label><input data-f="urun" maxlength="60" value="'+X(d.urun)+'">'+

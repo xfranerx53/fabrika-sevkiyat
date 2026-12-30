@@ -82,7 +82,7 @@
 
   /* v243: üstte sayı kutuları + üretim akışı, altında yalnız DİKKAT isteyenler; sorunsuz konular tek satırda («✓ Yolunda») */
   var ASM=["etiket","ekstruder","baski","kesim","depo"],BEK=3; /* aynı aşamada bu kadar gün bekleyen iş dikkat listesine girer */
-  var isKg=function(e){return icols(e).reduce(function(t,c){return t+(+c.kg||0)},0)};
+  var isKg=function(e){return icols(e).reduce(function(t,c){return t+cKg(c)},0)};
   var topKg=function(L,f){return fmt(Math.round(L.reduce(function(t,x){return t+(f?f(x):+x.kg||0)},0)))};
   function kutu(o){return '<button type="button" class="pnS'+(o.n&&o.dik?" dik":"")+'" data-g="'+o.g+'"><b>'+(o.n===null?"…":o.n)+(o.u?'<i>'+o.u+'</i>':"")+'</b><span>'+esc(o.b)+'</span><small>'+esc(o.a||"")+'</small></button>'}
   function akis(isl){var A=ASM.map(function(a){var L=isl.filter(function(e){return a==="etiket"?window.ETB&&ETB.bekler(e):e.asama===a});return{a:a,L:L,kg:L.reduce(function(t,e){return t+isKg(e)},0),g:a==="etiket"?0:L.reduce(function(m,e){return Math.max(m,bekGun(e)||0)},0)}}),mx=Math.max.apply(null,A.map(function(x){return x.a==="etiket"?0:x.kg}).concat(1));
@@ -128,7 +128,7 @@
     D+=K({ik:"🔎",baslik:"Kontrol edilecek fişler",hata:S.hata.is,n:S.is?sup.length:null,renk:"kr",git:"is",gitTxt:"İş emirlerine git",
       satir:sup.map(function(x){return{r:x.e.no,a:(x.e.no||"-")+" · "+(x.e.musteri||"-"),b:String(ASL[x.e.asama]||x.e.asama)+" · "+x.m}})});
     D+=K({ik:"⏳",baslik:BEK+" günden uzun aynı aşamada bekleyenler",kisa:"Uzun süre bekleyen iş",hata:S.hata.is,n:S.is?bek.length:null,renk:"tu",git:"is",gitTxt:"İş emirlerine git",
-      satir:bek.map(function(x){return{r:x.e.no,a:(x.e.no||"-")+" · "+(x.e.musteri||"-"),b:x.g+" gündür "+String(ASL[x.e.asama]||x.e.asama)+" aşamasında · "+fmt(isKg(x.e))+" kg"}})});
+      satir:bek.map(function(x){return{r:x.e.no,a:(x.e.no||"-")+" · "+(x.e.musteri||"-"),b:x.g+" gündür "+String(ASL[x.e.asama]||x.e.asama)+" aşamasında · "+(eMik(x.e)||"miktar yok")}})});
     D+=K({ik:"💰",baslik:"Bekleyen tahsilat",n:tah?tah.length:null,renk:"tu",git:"tah",gitTxt:"Tahsilata git",
       satir:(tah||[]).map(function(x){return{a:x.cari||"-",b:(x.not?kes(x.not,50)+" · ":"")+zm(x.zaman)}})});
     D+=K({ik:"📋",baslik:"Bekleyen talimat",n:tal?tal.length:null,renk:"tu",git:"tal",gitTxt:"Talimatlara git",

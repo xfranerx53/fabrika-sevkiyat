@@ -232,11 +232,11 @@
         if(fark)uy.push("Kalemlerin fiyatları farklı, yalnız 1. kalemin fiyatı yazıldı")}
       else{fyE.value="";if(fiy)uy.push("1. kalemin birimi kg değil, fiyat yazılmadı")}}
     /* sütunlar: her kalem bir sütun */
-    var notlar=[];
+    var notlar=[],brK=function(b){b=temiz(b);return/^(ad|adet|pcs|tane)\b/i.test(b)?"adet":/^kol[iİ]/i.test(b)?"koli":""},br1=brK(K1.birim);if(window.iBrSec)iBrSec(br1); /* v300: sipariş adet ya da koli ise birim de gelir */
     [0,1,2].forEach(function(n){var k=K[n],c={kg:"",en:"",mikron:"",korona:"",boy:""};
       if(k){
         var a=aciklamaCoz(k.aciklama),on=K.length>1?(n+1)+". SÜTUN — ":"";
-        if(kgBirim(k.birim))c.kg=sayi(k.miktar);
+        if(br1?brK(k.birim)===br1:kgBirim(k.birim))c.kg=sayi(k.miktar);
         else if(sayi(k.miktar))notlar.push(on+"SİPARİŞ MİKTARI: "+temiz(k.miktar)+" "+ust(k.birim));
         if(!temiz(k.birim)&&sayi(k.miktar))uy.push("birim okunamadı, kg varsayıldı");
         c.en=a.en;c.boy=a.boy;c.mikron=a.mikron;
@@ -276,6 +276,7 @@
     if(fx){var sx=g("iFx"),bul=null;[].forEach.call(sx.options,function(op){if(fold(op.value)===fold(fx))bul=op});
       if(!bul){bul=document.createElement("option");bul.value=bul.textContent=fx.toUpperCase();bul.dataset.ek="1";sx.appendChild(bul)}
       sx.value=bul.value;sx.dispatchEvent(new Event("change"))}
+    if(window.iBrSec)iBrSec("kg");
     [0,1,2].forEach(function(n){var c=S[n]||{};
       var v={kg:sayi(c.kg),en:temiz(c.en),mikron:temiz(c.mikron).replace(/[µμu]\s*$/i,"").trim(),korona:temiz(c.korona),boy:temiz(c.boy),urunAdi:temiz(c.urunAdi),renk:temiz(c.baskiRengi)};
       if(benzersiz(S.map(function(x){return x&&x.uretimNotu})).length>1)v.notU=temiz(c.uretimNotu);

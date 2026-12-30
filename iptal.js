@@ -11,7 +11,7 @@
   const bekler=e=>!!(e&&e.iptalIst&&!e.iptal&&!e.aktarildi);
   /* bildirebilir mi: yöneticinin kendi iptal düğmesi var; operatör yalnız kendi aşamasındaki işi bildirir */
   const olur=e=>!!e&&!isAdmin()&&!e.iptal&&!e.aktarildi&&!e.iptalIst&&isVeriGor()&&(!opRol()||asamaYap(e.asama));
-  const ozet=e=>[e.musteri,e.isAdi&&e.isAdi!=="-"?e.isAdi:"",kg(e)?fmt(kg(e))+" kg":"",String(ASL[e.asama]||e.asama).replace(/^\S+\s/,"")].filter(Boolean).join(" · ");
+  const ozet=e=>[e.musteri,e.isAdi&&e.isAdi!=="-"?e.isAdi:"",eMik(e),String(ASL[e.asama]||e.asama).replace(/^\S+\s/,"")].filter(Boolean).join(" · ");
   const nedenYaz=i=>[i.neden,i.not].filter(Boolean).join(" · ");
   const mal=e=>{const d=e.asama==="bitti"&&e.bekleAktar?depoKalem(e).reduce((a,x)=>a+x.kg,0):+(e.iptalIst&&e.iptalIst.elde)||0;return d>0?"📦 Üretilmiş "+fmt(Math.round(d*10)/10)+" kg mal Sevkiyat › Hazır ürünler'e stok olarak alınır.":""};
   const dug=(k,id,t,c)=>'<button type="button" class="btn '+c+'" data-ip="'+k+'" data-id="'+E(id)+'">'+t+'</button>';

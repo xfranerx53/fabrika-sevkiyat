@@ -154,7 +154,7 @@ function kismiSevk(e0){
   if(!L.length){toast("Depoda kalan mal yok.");return Promise.resolve()}
   var d=document.createElement("dialog");d.id="dKismi";d.style.cssText="width:94vw;max-width:480px;max-height:92vh;overflow:auto;border:0;border-radius:14px;padding:14px;margin:auto;inset:0";
   d.innerHTML='<h3 style="margin:0 0 6px;font-size:19px">📦 '+esc(e0.no)+' — kısmi sevk</h3><div class="note" style="margin-bottom:8px"><b>'+esc(e0.musteri||"-")+'</b>'+(sip?'<br>Sipariş: <b>'+esc(fmt(sip))+' kg</b>'+(onc?' · daha önce verilen: <b>'+esc(fmt(onc))+' kg</b> · kalan: <b>'+esc(fmt(Math.max(0,r3(sip-onc))))+' kg</b>':''):'')+'<br>Şimdi sevkiyata verilecek miktarı yazın. <b>İş emri açık kalır</b>, üretim sürer.</div>'
-    +L.map(function(x){var o=tk[x.i]||{},c=x.c||{},k=Math.max(0,r3((+c.kg||0)-(+o.kg||0)));return '<div style="border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:6px"><b style="font-size:15px">'+esc(kalemEt(x))+'</b> <span class="mut" style="font-size:13px">'+(bit?'depoda '+esc(fmt(x.kg))+' kg · '+esc(fmt(x.paket))+' paket':(c.kg?'sipariş '+esc(fmt(c.kg))+' kg':'')+(+o.kg>0?' · verilen '+esc(fmt(o.kg))+' · kalan '+esc(fmt(k)):''))+'</span><div class="grid" style="margin-top:4px"><input data-i="'+x.i+'" data-f="kg" type="number" inputmode="decimal" min="0" step="any" placeholder="Kg"><input data-i="'+x.i+'" data-f="paket" type="number" inputmode="numeric" min="0" step="1" placeholder="Paket / koli"></div></div>'}).join("")
+    +L.map(function(x){var o=tk[x.i]||{},c=x.c||{},k=Math.max(0,r3((+c.kg||0)-(+o.kg||0)));return '<div style="border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:6px"><b style="font-size:15px">'+esc(kalemEt(x))+'</b> <span class="mut" style="font-size:13px">'+(bit?'depoda '+esc(fmt(x.kg))+' kg · '+esc(fmt(x.paket))+' paket':(cMik(c)?'sipariş '+esc(cMik(c)):'')+(+o.kg>0?' · verilen '+esc(fmt(o.kg))+(+c.kg>0?' · kalan '+esc(fmt(k)):''):''))+'</span><div class="grid" style="margin-top:4px"><input data-i="'+x.i+'" data-f="kg" type="number" inputmode="decimal" min="0" step="any" placeholder="Kg"><input data-i="'+x.i+'" data-f="paket" type="number" inputmode="numeric" min="0" step="1" placeholder="Paket / koli"></div></div>'}).join("")
     +'<div id="ksO" class="who" style="font-weight:800"></div><div class="err" data-e style="margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn b6" data-x>Vazgeç</button><button type="button" class="btn b3" data-ok>📦 Hazır ürünlere ver</button></div>';
   var oku=function(){return L.map(function(x){var g=function(f){return d.querySelector('[data-i="'+x.i+'"][data-f="'+f+'"]').value};return{i:x.i,c:x.c||{},kg:r3(parseFloat(String(g("kg")).replace(",","."))||0),paket:parseInt(g("paket"))||0,ust:x}})};
   var hata=function(m){d.querySelector("[data-e]").textContent=m};
@@ -168,8 +168,9 @@ function kismiSevk(e0){
     var t=r3(P.reduce(function(a,x){return a+x.kg},0));
     if(bit&&sip>0&&onc+t>sip*1.1&&!confirm("Toplam sevk ("+fmt(r3(onc+t))+" kg) siparişten ("+fmt(sip)+" kg) fazla. Doğru mu?"))return;
     /* v298: malın TAMAMI yanlışlıkla «kısmi sevk» yazılıyor, sonra aynı kilo depo girişine bir daha giriliyordu (MG-1001, MG-1027) → olmayan mal «depoda kalan» görünüyordu */
-    if(!bit&&sip>0&&onc+t>=sip*0.9){
-      var c=await sor({v:'<span style="font-size:44px">📦</span>',b:"Bu, işin bütün malı mı?",a:"Sipariş "+fmt(sip)+" kg · "+(onc?"daha önce "+fmt(onc)+" kg verildi, şimdi ":"yazdığınız ")+fmt(t)+" kg. Kısmi sevk yalnız malın DEVAMI GELECEKSE kullanılır.",u:onc+t>sip*1.1?["Toplam, siparişten "+fmt(r3(onc+t-sip))+" kg fazla."]:null,e:"Evet, hepsi bu",y:"📦 Hayır, devamı gelecek",h:"Vazgeç"});
+    var O=bit?null:sipOl(e0),oS=O?O.t:0,oO=O?topla(e0.teslimK,O.f):0,oT=O?topla(P,O.f):0,oB=O?" "+O.b:"";
+    if(!bit&&oS>0&&oO+oT>=oS*0.9){
+      var c=await sor({v:'<span style="font-size:44px">📦</span>',b:"Bu, işin bütün malı mı?",a:"Sipariş "+fmt(oS)+oB+" · "+(oO?"daha önce "+fmt(oO)+oB+" verildi, şimdi ":"yazdığınız ")+fmt(oT)+oB+". Kısmi sevk yalnız malın DEVAMI GELECEKSE kullanılır.",u:oO+oT>oS*1.1?["Toplam, siparişten "+fmt(r3(oO+oT-oS))+oB+" fazla."]:null,e:"Evet, hepsi bu",y:"📦 Hayır, devamı gelecek",h:"Vazgeç"});
       if(!c)return;
       if(c!=="yan"){if(e0.asama!=="depo"||!asamaYap("depo"))return hata("Bu iş şu an "+(ASL[e0.asama]||e0.asama)+" bölümünde. Mal bittiyse kısmi sevk yazmayın: önce iş DEPO'ya gelsin, sonra kartta «📦 Depoya girişi kaydet» deyin.");
         d.close();depoAc(e0,false,H);toast("Miktarlar hazır geldi: «✓ Kaydet» deyin, iş kapanır.");return}}
@@ -210,14 +211,16 @@ var ksIpYetki=function(){return modGor("sevk")&&sevForm()&&(isAdmin()||islemYap(
 var dpDuzYetki=function(){return isAdmin()||(asamaYap("depo")&&islemYap("geriAl"))};
 var topla=function(K,f){return r3(Object.values(K||{}).reduce(function(a,x){return a+(+(x&&x[f])||0)},0))};
 /* şimdi yazılan, daha önce kısmi verilenin aynısı mı (aynı mal ikinci kez mi yazılıyor)? */
+/* v300: karşılaştırma birimi. kg siparişi kg ile, koli siparişi yazılan paket / koli sayısıyla; adet siparişinde karşılaştırma yapılmaz (depoda adet yazılmıyor) */
+var sipOl=function(e){var b=isBr(e);if(b==="adet")return null;if(b==="koli")return{f:"paket",b:"koli",t:r3(icols(e).reduce(function(a,c){return a+(+c.mik||0)},0))};return{f:"kg",b:"kg",t:sipKg(e)}};
 window.ayniMal=function(e,K){var o=teslimKg(e),s=topla(K,"kg"),sip=sipKg(e);return o>0&&s>0&&Math.abs(s-o)<=Math.max(1,o*.02)&&(!sip||o+s>sip*1.1)};
 /* yazım yanlışları: engellemez, sorar */
-window.miktarUyari=function(e,K){var U=[],sip=sipKg(e),top=r3(topla(K,"kg")+teslimKg(e));
+window.miktarUyari=function(e,K){var U=[],O=sipOl(e),sip=O?O.t:0,top=O?r3(topla(K,O.f)+topla(e.teslimK,O.f)):0,bb=O?" "+O.b:"";
   Object.values(K||{}).forEach(function(x){if(x&&+x.kg>=10&&+x.kg===+x.paket)U.push("Kg ile paket aynı: "+fmt(x.kg)+" kg / "+fmt(x.paket)+" paket. Biri yanlış olabilir.")});
-  if(sip>0&&top>sip*1.25)U.push("Sipariş "+fmt(sip)+" kg, toplam "+fmt(top)+" kg oluyor ("+fmt(r3(top-sip))+" kg fazla).");
-  else if(sip>0&&top>0&&top<sip*.5)U.push("Sipariş "+fmt(sip)+" kg, yazılan "+fmt(top)+" kg ("+fmt(r3(sip-top))+" kg eksik).");
+  if(sip>0&&top>sip*1.25)U.push("Sipariş "+fmt(sip)+bb+", toplam "+fmt(top)+bb+" oluyor ("+fmt(r3(top-sip))+bb+" fazla).");
+  else if(sip>0&&top>0&&top<sip*.5)U.push("Sipariş "+fmt(sip)+bb+", yazılan "+fmt(top)+bb+" ("+fmt(r3(sip-top))+bb+" eksik).");
   return U};
-window.miktarAz=function(e,K){var s=sipKg(e);return s>0&&topla(K,"kg")+teslimKg(e)<s*.5};
+window.miktarAz=function(e,K){var O=sipOl(e);return!!O&&O.t>0&&topla(K,O.f)+topla(e.teslimK,O.f)<O.t*.5};
 window.ksOlur=ksOlur;
 /* parçayı sevkiyattan kaldırır, miktarı işe geri yazar */
 async function ksSil(isId,key){

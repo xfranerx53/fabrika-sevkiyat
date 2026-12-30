@@ -1051,3 +1051,8 @@ body.gaV #toast,body.gaV #toast[popover]{bottom:96px}
 .myG{margin:18px 0 8px;padding:10px 12px;background:#ecfeff;border:1.5px solid #0891b2;border-radius:10px;color:#155e75}.myG b{display:block;font-size:17px}.myG small{display:block;font-size:14px;margin-top:2px}
 .izgA .myR{margin-left:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-size:12px}
 .item.myV{outline:4px solid #f59e0b;outline-offset:2px}
+
+/* v300: sipariş miktarı birimi */
+#iDlg .ifm th #iBr{width:auto;min-height:34px;padding:2px 6px;border:2px solid #2563eb;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:15px;font-weight:900;margin-left:4px;vertical-align:middle}
+#iDlg .ifm th #iBr.sec{background:#c2410c;border-color:#c2410c;color:#fff}#iDlg .ifm th small{font-weight:600;color:#475569}
+.pf2 .mks{display:inline-block;vertical-align:middle;line-height:1;white-space:nowrap}.pf2 .mks small{display:block;font-size:.58em;font-weight:700;margin-top:1px}

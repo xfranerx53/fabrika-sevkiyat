@@ -225,7 +225,7 @@
       if(v&&isVeriGor())try{var AS5=["etiket","ekstruder","baski","kesim","depo"],CA={};
         await Promise.all(AS5.map(function(a){return firebase.database().ref("isEmirleri").orderByChild("asama").equalTo(a).once("value").then(function(x){var o=x.val()||{};Object.keys(o).forEach(function(k){var j=o[k];if(j&&j.no)CA[j.no]=j})})}));
         var gun=function(j){var g=j.spTarih?Date.parse(j.spTarih+"T12:00:00+03:00"):(+j.eklenmeTarihi||0);return g?Math.floor((Date.now()-g)/864e5):0}; /* ajanla aynı: sipariş tarihinden bu yana */
-        var kg=function(j){return Math.round(Object.keys(j.siparis||{}).reduce(function(t,k){var c=j.siparis[k];return t+(c&&!c._bos?(+c.kg||0):0)},0))};
+        var kg=function(j){return Math.round(Object.keys(j.siparis||{}).reduce(function(t,k){var c=j.siparis[k];return t+(c&&!c._bos?cKg(c):0)},0))};
         var K=v.kuyruk||{},Y={};AS5.forEach(function(a){var l=(K[a]||[]).filter(function(x){var j=CA[x.no];return j&&j.asama===a&&!j.aktarildi}).map(function(x){var j=CA[x.no];return Object.assign({},x,{gun:gun(j),kg:kg(j)||x.kg,baski:!!j.baskiVar})});
           var var_={};l.forEach(function(x){var_[x.no]=1});Object.keys(CA).forEach(function(no){var j=CA[no];if(j.asama===a&&!var_[no])l.push({no:no,musteri:j.musteri||"",urun:j.urunAdi||j.stok||"",kg:kg(j),formul:j.formul||"",renk:j.renk||"",baski:!!j.baskiVar,gun:gun(j)})});Y[a]=l});
         v.kuyruk=Y;v.gecGun=Object.keys(CA).filter(function(no){return CA[no].spTarih&&gun(CA[no])>10}).sort();

@@ -10,7 +10,7 @@
 (function(){
   const E=s=>esc(s==null?"":s),TS=()=>firebase.database.ServerValue.TIMESTAMP,GR=[["ekstruder","🧵 Ekstruder","Ekstruder Operatörü"],["baski","🖨 Matbaa","Matbaa Operatörü"],["kesim","✂️ Kesim","Kesim Operatörü"]];
   let kim=null,ref=null,PM=null,KU={},T="ekstruder",acikSat="",EK=null,VER=null;
-  const ilk=s=>String(s||"?").replace(/\s*\([^)]*\)$/,"").split(/\s+/)[0],mk=m=>MK.mBul(m)||{ad:"?",id:m},makL=as=>(window.MAKINELER||[]).filter(x=>x.as===as),kg=j=>Math.round(icols(j).reduce((t,c)=>t+(+c.kg||0),0));
+  const ilk=s=>String(s||"?").replace(/\s*\([^)]*\)$/,"").split(/\s+/)[0],mk=m=>MK.mBul(m)||{ad:"?",id:m},makL=as=>(window.MAKINELER||[]).filter(x=>x.as===as),kg=j=>Math.round(icols(j).reduce((t,c)=>t+cKg(c),0));
   const gecer=(j,as)=>{if(!j||j.aktarildi||j.iptal||j.asama==="bitti"||j.asama==="depo")return false;const o=asOrd(j),i=o.indexOf(as);return i>=0&&i>=o.indexOf(j.asama)},pl=(j,as)=>(j.plan&&j.plan[as])||{},cal=(j,as)=>calisiyorMu(j,as);
   const yas=j=>+j.eklenmeTarihi||0,acil=j=>window.ONC&&ONC.var(j)?1:0;
   /* makinenin sırası: çalışan, «önce bu», yöneticinin sırası, sonra sırasız kalan */
@@ -22,11 +22,11 @@
   /* kişinin işleri: [{m, L}] — makineleri + başka makinede adına yazılmış işler */
   function isleri(u,as){const M=makinem(u,as),G=M.map(m=>({m,L:kuyruk(m)})),ek=isE.filter(j=>gecer(j,as)&&pl(j,as).u===u&&!M.includes(MK.isMak(j,as)));ek.forEach(j=>{const m=MK.isMak(j,as)||"",g=G.find(x=>x.m===m);g?g.L.push(j):G.push({m,L:[j]})});return G}
   const yer=(j,as)=>{const c=cal(j,as);if(c)return"⚙️ "+ilk(c.k)+" çalışıyor · "+MK.gecen(c.ilk||c.z);if(j.asama===as)return"✅ Hazır";const a=String(MK.ASAD[j.asama]||ASL[j.asama]||j.asama).replace(/^\S+ /,"");return cal(j,j.asama)?"⏩ "+a+" bölümünde çalışıyor":"⏳ "+a+" bölümünde bekliyor"};
-  const oz=j=>[kg(j)?fmt(kg(j))+" kg":"",j.isAdi&&j.isAdi!=="-"?j.isAdi:"",j.termin?"📅 "+trDate(j.termin):""].filter(Boolean).join(" · ");
+  const oz=j=>[eMik(j),j.isAdi&&j.isAdi!=="-"?j.isAdi:"",j.termin?"📅 "+trDate(j.termin):""].filter(Boolean).join(" · ");
 
   /* v283 (sahip, 28.12.2026): iş seçerken satırda ürünün ayrıntısı da yazar; yazı boyu aynı kalır. Ölçü satırı (kg, ürün, en, mikron, boy, bom, baskı rengi) · stok adı ve formül · bölümün notu · nerede olduğu */
   const dl=x=>{const s=String(x==null?"":x).trim();return s&&!/^-+$/.test(s)?s:""},not_=(j,as)=>[...new Set(Object.values(j.siparis||{}).filter(Boolean).map(c=>dl(as==="ekstruder"?c.notU:c.notB)).concat(dl(as==="ekstruder"?j.notU:j.notB)).filter(Boolean))].join(" · ");
-  const olcu=j=>{const C=icols(j);return C.map((c,i)=>{const rk=dl(c.renk)||(i===0?dl(j.renk):""),pk=dl(c.paketKg);return'<small class="ol">'+(C.length>1?(i+1)+") ":"")+[+c.kg?"<b>"+E(fmt(c.kg))+" kg</b>":"",E(dl(c.urunAdi)||(i===0?dl(j.urunAdi):"")),dl(c.en)?"en <b>"+E(dl(c.en))+"</b>":"",dl(c.mikron)?"<b>"+E(dl(c.mikron))+" µ</b>":"",dl(c.boy)?"boy <b>"+E(dl(c.boy))+"</b>":"",E(dl(c.korona)),rk?(j.baskiVar?"🖨️ ":"")+E(rk):"",pk?E(/^[\d.,]+$/.test(pk)?"paket "+pk+" kg":pk):""].filter(Boolean).join(" · ")+'</small>'}).join("")};
+  const olcu=j=>{const C=icols(j);return C.map((c,i)=>{const rk=dl(c.renk)||(i===0?dl(j.renk):""),pk=dl(c.paketKg);return'<small class="ol">'+(C.length>1?(i+1)+") ":"")+[cMik(c)?"<b>"+E(cMik(c))+"</b>":"",E(dl(c.urunAdi)||(i===0?dl(j.urunAdi):"")),dl(c.en)?"en <b>"+E(dl(c.en))+"</b>":"",dl(c.mikron)?"<b>"+E(dl(c.mikron))+" µ</b>":"",dl(c.boy)?"boy <b>"+E(dl(c.boy))+"</b>":"",E(dl(c.korona)),rk?(j.baskiVar?"🖨️ ":"")+E(rk):"",pk?E(/^[\d.,]+$/.test(pk)?"paket "+pk+" kg":pk):""].filter(Boolean).join(" · ")+'</small>'}).join("")};
   const ayr=(j,as)=>{const u=[dl(j.stok),dl(j.formul),dl(j.klise)?"klişe "+dl(j.klise):""].filter(Boolean).join(" · "),n=not_(j,as);return olcu(j)+(u?'<small class="ol">'+E(u)+'</small>':"")+(n?'<small class="es">📝 '+E(n)+'</small>':"")},alt=(j,as)=>[yer(j,as),j.termin?"📅 teslim "+trDate(j.termin):""].filter(Boolean).join(" · "),ad2=j=>E(j.musteri||"-")+(dl(j.isAdi)&&dl(j.isAdi)!==dl(j.musteri)?' · '+E(dl(j.isAdi)):"");
 
   /* v284: 🔁 aynı ölçü — matbaada kazan (boy), ekstruder ve kesimde en. «60 CM» = «60», «25X8X8» = «25*8*8» */

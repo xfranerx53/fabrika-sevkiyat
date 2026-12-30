@@ -25,7 +25,7 @@
   var sureC=function(a,b){return b>=a?(window.calisMs(a,b)||b-a):b-a};
   function sureTxt(ms){if(!(ms>=0))return"-";var dk=Math.round(ms/6e4),d=Math.floor(dk/1440),sa=Math.floor((dk%1440)/60),m=dk%60;
     return(d?d+" gün ":"")+(sa?sa+" sa ":"")+((m||(!d&&!sa))?m+" dk":"")}
-  var kgTop=function(e){return Math.round(icols(e).reduce(function(a,c){return a+(parseFloat(String(c.kg).replace(",","."))||0)},0)*1000)/1000};
+  var kgTop=function(e){return Math.round(icols(e).reduce(function(a,c){return a+(parseFloat(String(c.kg).replace(",","."))||+c.tkg||0)},0)*1000)/1000};
   var bitisZ=function(e){return(e.log&&e.log.depo&&+e.log.depo.zaman)||+e.aktarTarih||+e.eklenmeTarihi||0};
   var tablo=function(bas_,satir){return'<table class="irt"><thead><tr>'+bas_.map(function(h){return'<th>'+esc(h)+'</th>'}).join("")+'</tr></thead><tbody>'+
     satir.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c)+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table>'};

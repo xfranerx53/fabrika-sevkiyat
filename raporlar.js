@@ -45,11 +45,12 @@
     var inR=function(d){return d>=f&&d<=t},ms=aylar(f,t),A={};
     ms.forEach(function(k){A[k]={ek:0,ba:0,ke:0,de:0,pk:0,n:0,sk:0,sat:0,tuk:0,alim:0}});
     var T={ek:0,ba:0,ke:0,de:0,pk:0,n:0,sk:0,sat:0,tuk:0,alim:0,iade:0,fysiz:0,fyli:0,mfysiz:0,isF:0,dov:0,tah:0};
-    var sip=function(e){return icols(e).reduce(function(t,c){return t+(+c.kg||0)},0)},kurV=function(pb){var k=D.kur&&D.kur[pb];return+(k&&(k.doviz||k.efektif))||0};
+    var sip=function(e){return icols(e).reduce(function(t,c){return t+cKg(c)},0)},kurV=function(pb){var k=D.kur&&D.kur[pb];return+(k&&(k.doviz||k.efektif))||0};
     /* v288: sevkin tutarı iş emrindeki fiyattan (isFiyat, kg fiyatı × teslim edilen kg, KDV hariç). Fiyat v238'de iş emrinden ayrılınca rapor onu göremiyor, hep «fiyat yok» diyordu.
        Ölçüye ayrı fiyat: kısmi sevkin ölçü kg'leri ya da depo girişindeki ölçü kg'leriyle. Kg fiyatı olamayacak büyüklükteki fiyat (koli fiyatı) hesaba katılmaz. Döviz bugünkü kurla çevrilir. */
     var isTutar=function(u){var F=D.fy&&D.fy[u.isEmriId];if(!F)return null;var e=D.is[u.isEmriId]||{},pb=F.paraBirimi||"TRY",kr=pb==="TRY"?1:kurV(pb),fx=String(e.fx||(u.isFormu&&u.isFormu.fx)||"");if(!kr)return null;
-      var kd=/^F/i.test(fx)&&F.kdvDahil===true?1.2:1,ok=function(p){return p>0&&p*kr<600},kg=+u.kg||0,fs=F.fiyatS||{},h=0,top=0;
+      var kd=/^F/i.test(fx)&&F.kdvDahil===true?1.2:1,bB=isBr(e);if(bB==="adet")return null; /* v300: adet fiyatı; teslimde adet yazılmıyor, tutar hesaplanamaz */if(bB==="koli"){var fk=+F.fiyat||0,pk0=+u.paket||0;return fk>0&&pk0>0&&!Object.keys(F.fiyatS||{}).length?{h:pk0*fk*kr/kd,dov:pb!=="TRY"}:null}
+      var ok=function(p){return p>0&&p*kr<600},kg=+u.kg||0,fs=F.fiyatS||{},h=0,top=0;
       if(!Object.keys(fs).length){var p0=+F.fiyat||0,pk=+u.paket||0,bir=kg>0?p0*kr*pk/kg:0;if(ok(p0))h=kg*p0;else if(bir>=60&&bir<=400)h=pk*p0;/* koli fiyatı: paket × fiyat (kg’ye düşen tutar makulse) */else return null}
       else{var K=u.kismiK||((e.log||{}).depo||{}).kalem||[];K=Array.isArray(K)?K:Object.values(K);K.forEach(function(x,i){var p=+fs[i]||+F.fiyat||0,q=+(x&&x.kg)||0;if(q>0&&ok(p)){h+=q*p;top+=q}});if(!(top>0)||Math.abs(top-kg)>kg*.02+1)return null}
       return{h:h*kr/kd,dov:pb!=="TRY"}};

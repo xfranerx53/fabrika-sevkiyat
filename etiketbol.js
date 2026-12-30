@@ -7,13 +7,13 @@
   const E=s=>esc(s==null?"":s),TS=()=>firebase.database.ServerValue.TIMESTAMP;
   const acik=e=>!!e&&!!e.asama&&e.asama!=="bitti"&&!e.aktarildi&&!e.iptal,tamam=e=>e.etiketYapildi===true,bekler=e=>acik(e)&&!tamam(e),acil=e=>bekler(e)&&(e.asama==="kesim"||e.asama==="depo");
   const GR=[["acil","🔴 Önce bunlar: iş kesimde ya da depoda, etiketi yok"],["baski","🖨️ Matbaada"],["ekstruder","🏭 Ekstruderde"]],grup=e=>acil(e)?"acil":e.asama==="baski"?"baski":"ekstruder";
-  const lz=e=>+(((e.log||{}).etiket||{}).zaman)||0,kg=e=>icols(e).reduce((t,c)=>t+(+c.kg||0),0);
+  const lz=e=>+(((e.log||{}).etiket||{}).zaman)||0,kg=e=>icols(e).reduce((t,c)=>t+cKg(c),0);
   let T="yok";
   const eslesir=(e,W)=>{const t=trn([e.no,e.spNo,e.musteri,e.isAdi,e.stok,e.urunAdi,...icols(e).flatMap(c=>[c.en,c.boy,c.urunAdi])].filter(Boolean).join(" "));return W.every(w=>t.includes(w))};
   /* önce «Önce bu» denenler, sonra teslim günü geçen / yaklaşan, sonra en eski açılan */
   const sirala=L=>{const o=e=>window.ONC&&ONC.var(e)?1:0,g=e=>{const x=terminGun(e);return x===null?-999:x};return L.sort((a,b)=>o(b)-o(a)||g(b)-g(a)||(+a.eklenmeTarihi||0)-(+b.eklenmeTarihi||0))};
   function kart(e){const id=E(e.id),ok=tamam(e),K=e.etiket||{},C=icols(e),l=(e.log||{}).etiket||{},ad_=Object.values(K).reduce((t,x)=>t+(+(x&&x.adet)||0),0),bas=C.filter((c,i)=>K["k"+i]).length;
-    const S=C.map((c,i)=>'<li'+(ok||K["k"+i]?' class="ok"':"")+'><i>'+(ok||K["k"+i]?"✓":"")+'</i>'+E([c.urunAdi||e.urunAdi||"",c.en?"en "+c.en:"",c.boy?"boy "+c.boy:"",+c.kg>0?fmt(c.kg)+" kg":""].filter(Boolean).join(" · ")||"Ölçü yazılmamış")+'</li>').join("");
+    const S=C.map((c,i)=>'<li'+(ok||K["k"+i]?' class="ok"':"")+'><i>'+(ok||K["k"+i]?"✓":"")+'</i>'+E([c.urunAdi||e.urunAdi||"",c.en?"en "+c.en:"",c.boy?"boy "+c.boy:"",cMik(c)].filter(Boolean).join(" · ")||"Ölçü yazılmamış")+'</li>').join("");
     return'<div class="item etK'+(acil(e)?" ac":ok?" ok":"")+'"><div class="etB"><span><b>'+E(e.no)+'</b> '+E(e.musteri||"-")+'</span><span class="badge badge-sevk">'+E(ASL[e.asama]||e.asama)+'</span></div>'
       +(e.isAdi&&e.isAdi!=="-"||e.stok?'<div class="etU">'+E([e.isAdi&&e.isAdi!=="-"?e.isAdi:"",e.stok].filter(Boolean).join(" · "))+'</div>':"")+(S?'<ul class="etO">'+S+'</ul>':"")
       +(ok?'<div class="etT">✅ Etiketi yapıldı'+(lz(e)?" · "+E(zamanTR(lz(e))):"")+(l.kim?" · "+E(l.kim):"")+(ad_?" · "+E(fmt(ad_))+" etiket basıldı":"")+'</div>'
