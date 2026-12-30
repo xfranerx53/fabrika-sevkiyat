@@ -1070,7 +1070,7 @@ const fmtQ=(o,z)=>UN.filter(([u])=>o&&u in o&&(z||+o[u]>0)).map(([u,l])=>fmt(o[u
 const BOLUMLER=["sevk","stok","is","etiket","uretim","rap","tah","granul","dos","mal"],ilkBolum=()=>BOLUMLER.find(modGor)||null;
 function menuUygula(){
   document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("hide",!modGor(b.dataset.go)));
-  const is=isVeriGor();{const el=$("mQr");if(el)el.classList.toggle("hide",!is)} /* 🔔 zil artık herkeste görünür (v122) */
+  const is=isVeriGor();["mQr","bQr"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hide",!is)}); /* 🔔 zil artık herkeste görünür (v122) */
   const n=$("menuYok");if(n)n.classList.toggle("hide",!!ilkBolum());
   $("bMenu").classList.toggle("hide",!!anaBolum()&&!BOLUMLER.some(m=>m!=="stok"&&m!==anaBolum()&&modGor(m))); /* v230: operatöre ek bölüm (örn. Sevkiyat) açıldıysa menüye dönebilsin */
   {const f=$("sevForm"),b=$("sevFormB");if(f)f.classList.toggle("hide",!sevForm());if(b)b.classList.toggle("hide",!sevForm())}
@@ -2628,28 +2628,7 @@ $("qrBody").onclick=ev=>{
   isAksiyon(ev)};
 $("qrKapat").onclick=()=>$("qrDlg").close();
 $("qrYeni").onclick=()=>{$("qrDlg").close();qrTaraAc()};
-/* ---- Kamera ile okutma (BarcodeDetector); desteklenmezse telefonun kendi kamerası / yazarak giriş ---- */
-var qrS={stream:null,timer:null,det:null,busy:false};
-function qrTaraDur(){clearInterval(qrS.timer);qrS.timer=null;if(qrS.stream){qrS.stream.getTracks().forEach(t=>t.stop());qrS.stream=null}try{$("qtV").srcObject=null}catch(e){}}
-async function qrTaraAc(){
-  const d=$("qrTara");$("qtE").textContent="";$("qtM").value="";$("qtV").classList.remove("hide");if(!d.open)d.showModal();
-  if(!("BarcodeDetector" in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    $("qtV").classList.add("hide");
-    $("qtE").textContent="Bu tarayıcı uygulama içinden QR okutmayı desteklemiyor. Telefonun kendi kamerasıyla etiketi okutun (bağlantı doğrudan açılır) ya da seri no yazın.";$("qtM").focus();return}
-  try{
-    qrS.det=new BarcodeDetector({formats:["qr_code"]});
-    qrS.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    try{const tr=qrS.stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
-    const v=$("qtV");v.srcObject=qrS.stream;await v.play();
-    qrS.timer=setInterval(async()=>{if(qrS.busy)return;qrS.busy=true;
-      try{const r=await qrS.det.detect(v);if(r.length&&r[0].rawValue){const t=r[0].rawValue;qrTaraDur();d.close();if(navigator.vibrate)navigator.vibrate(60);qrIsle(t)}}catch(e){}
-      qrS.busy=false},150);
-  }catch(err){$("qtV").classList.add("hide");$("qtE").textContent="Kamera açılamadı ("+(err&&err.name==="NotAllowedError"?"izin verilmedi":"kullanılamıyor")+"). Seri no yazarak açabilirsiniz.";$("qtM").focus()}}
-$("qrTara").addEventListener("close",qrTaraDur);
-$("qtX").onclick=()=>$("qrTara").close();
-const qtGit=()=>{const t=$("qtM").value;if(!qrNo(t)){$("qtE").textContent="Seri no yazın.";return}$("qrTara").close();qrIsle(t)};
-$("qtOk").onclick=qtGit;$("qtM").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();qtGit()}});
-$("mQr").onclick=qrTaraAc;
+/* ---- Kamera ile okutma: qrtara.js (v303) ---- */
 /* ---- Geçmiş penceresi ---- */
 async function hrkAc(e){
   $("hkT").textContent="🕘 "+e.no+" — hareket geçmişi";$("hkL").innerHTML='<p class="mut">Yükleniyor...</p>';$("hkDlg").showModal();

@@ -5,12 +5,13 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=302,tarih="30.12.2026";
+const gozden=303,tarih="30.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
 /* ====================== HERKES ====================== */
 const H={
+  qr:{i:"📷",b:"Karekodu okutmak",n:"Etiketteki karekodu okutunca o iş kendiliğinden açılır; aramaya gerek kalmaz.",y:["Üst çubukta «📖 Nasıl?»ın yanındaki «📷 QR okut»a basın.","Telefonu bir karış (20 cm) uzakta tutun, karekodu sarı çerçeveye alın. Kendiliğinden okur.","Bulanıksa yaklaştırmayın, biraz uzaklaştırın ve görüntüye bir kez dokunun. Küçük kalıyorsa 2x ya da 3x'e basın.","Karanlıksa «🔦 Işık», görüntü hiç netleşmiyorsa «🔄 Öteki kamera». (Bu düğmeler telefonun izin verdiği kadar çıkar.)","Yine okumazsa «📸 Fotoğraf çekip okut»: her telefonda çalışır. Ya da numarayı yazıp «Aç» deyin."],d:["Karekoda çok yaklaşmayın: iyi telefonların büyük merceği yakını netleyemez, bu yüzden okumaz."]},
   geri:{i:"↩️",b:"Yanlış bastım",n:"Yanlış dokunuş kimseyi uğraştırmadan düzelsin.",y:["Başladım, Beklet, Bitti, Devral, Vardiyaya geldim gibi her dokunuştan sonra ekranın altında 15 saniye sarı «↩ Geri al» durur. Dokunun, iş eski hâline döner.","Yanlış işte «✓ Bitti» dediyseniz ve 15 saniye geçtiyse: Üretim ekranının üstünde 10 dakika yeşil satır durur, «↩ Yanlış bastım» deyin.","Daha geç fark ettiyseniz ✉️ ile yönetime yazın; onlar geri alır.","Seçtiğiniz bir makineye, işe ya da nedene YENİDEN dokununca seçim kalkar."]},
   net:{i:"📴",b:"İnternet kesilirse",n:"Üretim internet yüzünden durmasın.",y:["Üstte kırmızı şerit çıkar. İşinize normal devam edin.","Yaptığınız kayıtlar ve çektiğiniz fotoğraflar telefonda saklanır, internet gelince kendiliğinden gider.","Programı kapattıysanız internet varken bir kez açmanız yeter."],d:["Şeritte «Uygulamayı KAPATMAYIN» yazıyorsa o kayıt gidene kadar kapatmayın."]},
   bil:{i:"🔔",b:"Bildirimler",n:"Size iş gelince, işiniz öne alınınca ya da cevap yazılınca hemen haberiniz olsun.",y:["Üstteki 🔔 size gelenleri gösterir; kırmızı sayı okumadıklarınızdır. Bildirime dokununca ilgili ekran açılır.","Bildirim zorunludur. Program açılınca «🔔 Bildirimleri açın» çıkarsa «✓ Bildirimleri aç» deyin, telefon sorunca «İzin ver». Açılmadan programa girilmez.","Daha önce engellediyseniz pencerede yazan adımları telefonun ayarlarında yapın; açılınca pencere kendiliğinden gider.","Ses seçmek için: ⚙️ Ayarlar › 🔔 Bildirimler."],d:["Vardiyanız yazılıysa telefonunuz vardiya dışında iş bildirimiyle çalmaz; bildirim 🔔 listesinde bekler."]},
@@ -119,7 +120,7 @@ const O={
   granul:{i:"♻️",b:"Granül defteri",n:"Granülcüye giden ve gelen mal ile hesabı tek yerde dursun.",y:["GRANÜL'de olan işin düğmesine basın: «📤 Mal gönderdim», «📥 Granül geldi», «💰 Ödeme yaptım», «🛒 Satış yaptım», «🔥 Fire yaz».","Kalan kg ve bakiye kendiliğinden hesaplanır. Granülcüye özet: «📲 WhatsApp özeti»."]},
   rapor:{i:"📊",b:"Raporlar",y:["RAPORLAR › dönemi seçin → «📊 Raporu getir». Üretim, müşteri sevki ve malzeme sekmeleri var; Excel ya da PDF alınır.","«🏭 Üretim raporları»: biten işler ve işin her aşamada ne kadar kaldığı."]},
   toplu:{i:"☑️",b:"Çok kaydı birden işlemek",y:["Listenin üstünde «☑ Toplu seçim» → kayıtlara dokunun → çıkan işlem düğmesine basın.","Örnekler: seçilenleri depoya gir, sevkiyata hazır yap, hepsini aynı şoföre ver, yazdır.","Bitince «✖ Seçimi kapat»."]},
-  yz:{i:"🤖",b:"Yapay zekâ ve QR",y:["YAPAY ZEKÂ: günün önerilen iş sırası, önümüzdeki iş yükü, bitmek üzere olan malzemeler.","QR OKUT: etiketteki karekodu okutunca iş emri açılır."]},
+  yz:{i:"🤖",b:"Yapay zekâ ve QR",y:["YAPAY ZEKÂ: günün önerilen iş sırası, önümüzdeki iş yükü, bitmek üzere olan malzemeler.","QR OKUT: etiketteki karekodu okutunca iş emri açılır. Üst çubuktaki «📷 QR okut» da aynıdır."]},
   makd:{i:"🏭",b:"Makineler",y:["Hangi makinede hangi iş ne zamandır çalışıyor, makine başına iş ve kg, duruşlar.","Makinenin yanındaki «📖 Geçmişi»: o makinede daha önce ne bozulmuş, nasıl çözülmüş.","Hammadde sekmesi: bekleyen işlerin granül ihtiyacı ile stoktaki miktar."]}
 };
 const ofisYok=["İş emrini iptal etmek ve teslimi onaylamak: yönetici yapar.","İşi başlatmak, bekletmek, bitirmek: operatör yapar.","Hammadde (granül) saymak: yöneticiler yapar."];
@@ -164,7 +165,7 @@ const yon={ne:"Her şeyi görür, kararı verirsiniz. Günlük işiniz üç yerd
     {i:"📘",b:"Öteki bölümler ne yapıyor?",y:["Bu pencerenin üstündeki listeden görevi seçin; o bölümün gördüğü kılavuz açılır. Yazdırıp makinenin yanına asabilirsiniz."]}]};
 
 const ortak=[H.bil,H.mesaj,H.net,H.ayar,H.yard],opr=/Operatörü$/,R={"Muhasebe":muh,"Ekstruder Operatörü":op("ekstruder"),"Matbaa Operatörü":op("baski"),"Kesim Operatörü":op("kesim"),"Sevkiyat Sorumlusu":sfr,"Depo Görevlisi":depo,"Yönetici":yon};
-Object.keys(R).forEach(k=>{R[k].K=R[k].K.concat(k==="Yönetici"?[G("OFİS İŞLERİ (gerekince siz de yapabilirsiniz)"),O.ac,O.form,O.yol,O.etiket,O.depo,O.sevk,O.stoktan,G("HERKES İÇİN"),H.bil,H.net,H.ayar,H.yard]:[G("HERKES İÇİN")].concat(opr.test(k)?[H.geri]:[],ortak))});
+Object.keys(R).forEach(k=>{R[k].K=R[k].K.concat(k==="Yönetici"?[G("OFİS İŞLERİ (gerekince siz de yapabilirsiniz)"),O.ac,O.form,O.yol,O.etiket,O.depo,O.sevk,O.stoktan,G("HERKES İÇİN"),H.qr,H.bil,H.net,H.ayar,H.yard]:[G("HERKES İÇİN")].concat(opr.test(k)?[H.geri]:[],k==="Sevkiyat Sorumlusu"?[]:[H.qr],ortak))});
 
 /* ---------- çizim ---------- */
 const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),Y=s=>E(s).replace(/«[^»]+»/g,m=>"<b>"+m+"</b>");

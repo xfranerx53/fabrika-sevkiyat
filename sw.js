@@ -1,9 +1,9 @@
-const CACHE = 'fabrika-v302';
-const V = '?v=302';
+const CACHE = 'fabrika-v303';
+const V = '?v=303';
 const STOK = 'stok-resim-1';
 const LIB = 'lib-1'; // v268: Firebase dosyaları (lib/, sürüm numarası adında) bir kez iner, telefonda kalır
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
-  './style.css'+V, './acilis.js'+V, './raporlar.js'+V, './xlsx-yaz.js'+V, './logo.js'+V, './app.js'+V, './taslak.js'+V, './hatakayit.js'+V, './yz.js'+V, './adrtam.js'+V, './yzmesaj.js'+V, './kurulum.js'+V, './sevkmesaj.js'+V, './musteri.js'+V, './musterikrm.js'+V, './oturum.js'+V, './vardiya.js'+V, './vardiyaplan.js'+V, './musfis.js'+V, './stokuret.js'+V, './iptal.js'+V, './vardiyagel.js'+V, './vardiyahafta.js'+V, './oncelik.js'+V, './beklenen.js'+V, './takip.js'+V, './eksik.js'+V, './urunsorun.js'+V, './isplan.js'+V, './geri.js'+V, './isgecmis.js'+V, './sevkgun.js'+V, './sevkkart.js'+V, './bilizin.js'+V, './sesyaz.js'+V, './ayarlar.js'+V, './yonetim.js'+V, './islem.js'+V, './yzcek.js'+V, './foto-onizleme.js'+V, './saat.js'+V, './sor.js'+V, './diyalog.js'+V,
+  './style.css'+V, './acilis.js'+V, './raporlar.js'+V, './xlsx-yaz.js'+V, './logo.js'+V, './app.js'+V, './taslak.js'+V, './hatakayit.js'+V, './yz.js'+V, './adrtam.js'+V, './yzmesaj.js'+V, './kurulum.js'+V, './sevkmesaj.js'+V, './musteri.js'+V, './musterikrm.js'+V, './oturum.js'+V, './vardiya.js'+V, './vardiyaplan.js'+V, './musfis.js'+V, './stokuret.js'+V, './iptal.js'+V, './vardiyagel.js'+V, './vardiyahafta.js'+V, './oncelik.js'+V, './beklenen.js'+V, './takip.js'+V, './eksik.js'+V, './urunsorun.js'+V, './isplan.js'+V, './geri.js'+V, './isgecmis.js'+V, './qrtara.js'+V, './sevkgun.js'+V, './sevkkart.js'+V, './bilizin.js'+V, './sesyaz.js'+V, './ayarlar.js'+V, './yonetim.js'+V, './islem.js'+V, './yzcek.js'+V, './foto-onizleme.js'+V, './saat.js'+V, './sor.js'+V, './diyalog.js'+V,
   './qr.js'+V, './etkyazici.js'+V, './etiket.js'+V, './etiketbol.js'+V, './arizadefter.js'+V, './arama.js'+V, './teslim.js'+V, './toplu.js'+V, './israpor.js'+V, './fotookut.js'+V, './adrsec.js'+V, './talimat.js'+V, './tahsilat.js'+V, './bildirim.js'+V, './surum.js'+V, './maliyet.js'+V, './granul.js'+V, './pano.js'+V, './sipform.js'+V, './msgyap.js'+V, './sipmail.js'+V, './parcala.js'+V, './sayim.js'+V, './kolay.js'+V, './kisi.js'+V, './kurcizim.js'+V, './iscizim.js'+V, './kur.js'+V, './kalici.js'+V, './rehber.js'+V, './kilavuz.js'+V, './siparis/logo-mag.png', './siparis/logo-magpack.png', './baglanti.js'+V, './sw-kayit.js'+V, './yazi.js'+V, './hesap.js'+V, './mesaj.js'+V, './fabrika.js'+V, './yardim.js'+V, './gemini-model.js'+V,
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
@@ -35,7 +35,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(STOK).then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }
-  if (/\/lib\/firebase-[a-z]+-[\d.]+\.js$/.test(url.pathname)) {
+  if (/\/lib\/(firebase-[a-z]+|zxing-reader)-[\d.]+\.(js|wasm)$/.test(url.pathname)) { // v303: karekod okuyucusu da bir kez iner
     e.respondWith(caches.open(LIB).then(c => c.match(req).then(r => r || fetch(req).catch(() => new Promise(z => setTimeout(z, 700)).then(() => fetch(req))).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }
