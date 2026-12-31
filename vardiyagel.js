@@ -8,7 +8,7 @@
        2) Seçmediği ama önceki vardiyadan çalışır görünen makine: ⏸ Kapalı (iş beklemeye alınır, giden kişinin süresi yazılır) / ⚙️ Çalışıyor (dokunulmaz, başkası devralır). Boş bırakılabilir.
      Ekstruder ve matbaada tek makine çalışıyorsa eskisi gibi tek dokunuş yeter.
    · v313 (sahip, 31.12.2026: «gececiler geldi, makinelerini seçti; seçilmeyenler otomatik beklemeye alınsın»): 2. soru artık SORULMAZ. Bölümde o vardiyada çalışacak herkes makinesini seçince
-     kimsenin almadığı işleri bildirim sunucusu beklemeye alır (POST /vardiya-bekle + 15 dk'da bir). Gelmeyen ya da «Henüz belli değil» diyen (geldi.b) varsa vardiya başından 1 saat sonra.
+     kimsenin almadığı işleri bildirim sunucusu beklemeye alır (yalnız POST /vardiya-bekle; v315: saate bağlı bekletme yok). Gelmeyen ya da «Henüz belli değil» diyen (geldi.b) varsa hiçbir şey bekletilmez.
      Vardiyası tanımlı olmayan kişide eski 2. soru durur (sunucu kimi bekleyeceğini bilemez).
    · Aynı vardiyadaki arkadaşının işi önerilmez (bas.v = vardiya). Karttaki «🙋 Bu işi devral» ile yine alınabilir.
    · Basmayı unutursa sorun olmaz: işi kim bitirdiyse, kg onun vardiyasının başından itibaren ona yazılır (fabrika.js pay).

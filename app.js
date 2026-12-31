@@ -2261,9 +2261,9 @@ function gonderSec(e){return new Promise(res=>{let d=$("gnDlg");if(!d){d=documen
   d.oncancel=()=>res(null);d.showModal()})}
 function hrkObj(o){return Object.assign({kim:ad(),uid:user.uid,zaman:firebase.database.ServerValue.TIMESTAMP},o)}
 /* v243: aşamaya GİRİŞ zamanı (asamaT). Eskiden log'dan bulunuyordu; «⤴ gönder / taşı» log yazmadığı için kartta «14 gündür bekliyor» gibi yanlış gün çıkıyordu */
-/* v266: FABRİKA PAZARTESİ 08:15 – CUMARTESİ 08:15 KESİNTİSİZ ÇALIŞIR (sahibi, 25.12.2026; v312: gece vardiyası 08:15'te biter). Bekleme ve çalışma süreleri kapalı 48 saati (Cmt 08:15 – Pzt 08:15) saymaz.
+/* v266: FABRİKA PAZARTESİ 08:00 – CUMARTESİ 08:00 KESİNTİSİZ ÇALIŞIR (sahibi, 25.12.2026; v315: vardiyalar 08:00–19:15 / 19:15–08:00). Bekleme ve çalışma süreleri kapalı 48 saati (Cmt 08:00 – Pzt 08:00) saymaz.
    calisMs(a, b=şimdi, mesai): a–b arasındaki çalışma süresi (ms). mesai=1: iş kapalı saatte BAŞLATILMIŞSA (hafta sonu mesaisi) o hafta sonu düşülmez. Termin tarihleri takvim günüdür. */
-function calisMs(a,b,mesai){a=+a||0;b=b==null?Date.now():+b;if(!a||b<=a)return 0;const H=7*864e5,K=48*36e5,R=Date.parse("2026-01-03T08:15:00+03:00");let t=b-a;
+function calisMs(a,b,mesai){a=+a||0;b=b==null?Date.now():+b;if(!a||b<=a)return 0;const H=7*864e5,K=48*36e5,R=Date.parse("2026-01-03T08:00:00+03:00");let t=b-a;
   for(let k=Math.floor((a-R)/H);R+k*H<b;k++){const s=R+k*H,e=s+K;if(e<=a||mesai&&a>=s)continue;t-=Math.min(b,e)-Math.max(a,s)}return Math.max(0,t)}
 window.calisMs=calisMs;
 const asGir=e=>+e.asamaT||Math.max(+e.eklenmeTarihi||0,...Object.entries(e.log||{}).filter(([k])=>k!=="etiket"||!e.etiketYapildi).map(([,v])=>+(v&&v.zaman)||0)),bekGun=e=>{const g=asGir(e);return g?Math.floor(calisMs(g)/864e5):null};

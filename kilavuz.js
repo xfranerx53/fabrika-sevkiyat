@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=314,tarih="31.12.2026";
+const gozden=315,tarih="31.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
