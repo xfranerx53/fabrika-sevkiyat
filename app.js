@@ -436,7 +436,7 @@ const fotoListe=u=>[safeImg(u.foto)].filter(Boolean).concat(ekFoto(u));
 /* v254: stok kaleminin resmi — kendi çektiğiniz fotoğraf (foto) önce gelir; yoksa programın içindeki hazır resim: resim:"murekkep-mavi" → stok/murekkep-mavi.jpg
    (site dosyasıdır: telefona bir kez iner, internetsiz de görünür, veritabanı kotası yemez; sw.js stok/ klasörünü kalıcı saklar. Resim değişirse dosya ADI da değişmeli). */
 const stokFoto=k=>safeImg(k.foto)||(/^[a-z0-9-]{1,60}$/.test(k.resim||"")?"stok/"+k.resim+".jpg":"");window.stokFoto=stokFoto;
-/* v254: adKg = 1 adet kaç kg (masterbatch paketi 25, mürekkep tenekesi 20). Stok ADET tutulur, kg yalnız gösterilir. */
+/* v254: adKg = 1 adet kaç kg (masterbatch paketi 25, mürekkep tenekesi 20; ikisi de artık KG tutulur: v274, v309). Stok ADET tutulur, kg yalnız gösterilir. */
 /* v260: koAd = 1 kolide kaç adet (streç 6, rulo poşet 20 «rulo»: koBr). Stok KOLİ tutulur, adet yalnız gösterilir; yarım koli 0,5 */
 const birEk=(k,u)=>u==="adet"&&+k.adKg>0?{c:+k.adKg,b:"kg"}:u==="koli"&&+k.koAd>0?{c:+k.koAd,b:k.koBr||"adet"}:null;window.birEk=birEk;
 const adKgT=(k,u,q)=>{const e=birEk(k,u);return e&&+q>0?fmt(Math.round(q*e.c*100)/100)+" "+e.b:""};window.adKgT=adKgT;
