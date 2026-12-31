@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v311**
+**GÜNCEL SÜRÜM: v312**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -700,3 +700,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-31 v309: (sahip istedi) mürekkep stoğu ve sayımı adet (teneke) yerine KG. Canlı veri: 27 kalem adet→kg çevrildi (teneke × 1 teneke kg; 20 teneke → 410 kg), adKg kaldırıldı; yedek mag-yonetim/komut/yedek. Kılavuz, sözlük ve yardım yazıları kg oldu.
 - 2026-12-31 v310: (sahip istedi) iş emri formunda tek düğme «🖨️ Kaydet ve yazdır»: kayıttan sonra yazdırma ekranı sorusuz açılır (yeni işte ve düzenlemede); kapatmak serbest, iş zaten kayıtlı. Etiket çubuğu yazdırma ekranı kapanınca çıkar. Sınama: v310.mjs 14/0.
 - 2026-12-31 v311: (sahip istedi) operatörün «⬆ Öne al» / «⬇ Peşine al»ı 5 DAKİKA geri alınabilir: düğme öne alınan işin altında durur (isplan.js gerYaz/gerHtml/gerAl, localStorage plGeri, .plGr); program kapanıp açılsa da kalır. İş başladıysa ya da sırayı arada başkası değiştirdiyse geri alınmaz. Ekstruder ve matbaa; kesimde sıra yöneticide. Sınama: v311.mjs 26/0.
+- 2026-12-31 v312: (sahip istedi) (1) kalem hem sarf hem satış listesinde olabilir: stokKalem.iki=true (grup «satis» kalır), formda «Her ikisi»; ENDÜSTRİYEL STREÇ 50 CM 17 ve 23 MİC böyle işaretlendi. Tek kalem, tek miktar. (2) Gece vardiyası 19:15–08:15 (canlı vardiya/ayar/sablon + kod varsayılanı); çalışma haftası Pzt 08:15 – Cmt 08:15 (calisMs). Sınama: v312.mjs 10/0.
