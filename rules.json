@@ -1829,6 +1829,9 @@
           "k": {
             ".validate": "newData.isString() && newData.val().length <= 100"
           },
+          "b": {
+            ".validate": "newData.isBoolean()"
+          },
           "$other": {
             ".validate": "false"
           }
