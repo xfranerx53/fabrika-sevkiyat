@@ -330,6 +330,7 @@ Sıra zaten böyle.|The order is already like this.|الترتيب هكذا با
 Bu iş az önce değişti.|This job just changed.|تغيّر هذا العمل قبل قليل.|این کار همین حالا تغییر کرد.
 Bu iş şu an çalışıyor.|This job is running now.|هذا العمل يعمل الآن.|این کار حالا در جریان است.
 {*} öne alındı|{*} moved up|تم تقديم {*}|{*} پیش آورده شد
+Sıra az önce değişti, geri alınamadı.|The order just changed, could not undo.|تغيّر الترتيب للتو، تعذّر التراجع.|نوبت همین حالا تغییر کرد، برگردانده نشد.
 Teslim: #|Delivery: #|التسليم: #|تحویل: #
 ~teslim #|delivery #|التسليم #|تحویل #
 // ---- vardiya ----
@@ -1029,7 +1030,7 @@ Vardiyanız için makineye kişi yazılmamışsa o makinelerin sırasını «Bu 
 Sırayı düzeltmek|Changing the order|تعديل الترتيب|درست کردن ترتیب
 Makinenin o anki durumunu en iyi siz bilirsiniz. Bu yetki yalnız ekstruder ve matbaadadır.|You know the machine's state best. Only extruder and printing can do this.|أنت أعلم بحالة الماكينة. هذه الصلاحية للإكسترودر والطباعة فقط.|وضعیت ماشین را شما بهتر می‌دانید. این اجازه فقط برای اکسترودر و چاپ است.
 «📋 Sıradaki işleriniz»de işin yanındaki «⬆ Öne al»a dokunun; iş, çalışan işin hemen arkasına geçer.|In [[📋 Sıradaki işleriniz]] tap [[⬆ Öne al]] next to the job; it goes right behind the running job.|في [[📋 Sıradaki işleriniz]] المس [[⬆ Öne al]] بجانب العمل؛ ينتقل مباشرة خلف العمل الجاري.|در [[📋 Sıradaki işleriniz]] کنار کار [[⬆ Öne al]] را لمس کنید؛ کار درست پشت کار جاری می‌آید.
-Yanlışsa 15 saniye içinde «↩ Geri al».|If wrong, [[↩ Geri al]] within 15 seconds.|إن أخطأت: [[↩ Geri al]] خلال 15 ثانية.|اگر اشتباه شد تا 15 ثانیه [[↩ Geri al]].
+Yanlışsa 5 dakika içinde, öne aldığınız işin altındaki sarı «↩ Geri al»a dokunun; sıra eski hâline döner.|If wrong, within 5 minutes tap the yellow [[↩ Geri al]] under the job you moved; the order goes back.|إن أخطأت، خلال 5 دقائق المس [[↩ Geri al]] الأصفر تحت العمل الذي قدّمته؛ يعود الترتيب كما كان.|اگر اشتباه شد، تا 5 دقیقه [[↩ Geri al]] زرد زیر کاری که پیش آوردید را لمس کنید؛ نوبت مثل قبل می‌شود.
 «🔴 Önce bu» denen işin önüne iş alınamaz.|No job can be put before one marked «🔴 First this».|لا يمكن وضع عمل قبل العمل الذي عليه «🔴 هذا أولاً».|پیش از کاری که «🔴 اول این» دارد کاری گذاشته نمی‌شود.
 Yönetici planda sırayı kimin değiştirdiğini görür; ayrıca haber vermeniz gerekmez.|The manager sees who changed the order; you don't need to tell them.|يرى المدير من غيّر الترتيب؛ لا حاجة لإبلاغه.|مدیر می‌بیند کی ترتیب را تغییر داده؛ خبر دادن جدا لازم نیست.
 Aynı endeki işler|Jobs with the same width|أعمال بنفس العرض|کارهای هم‌عرض

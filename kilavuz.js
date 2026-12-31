@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=310,tarih="31.12.2026";
+const gozden=311,tarih="31.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -47,7 +47,7 @@ function op(as){const B=BOL[as],kes=as==="kesim",sir=!kes,K=[];
     y:["Yönetici planı yaptıysa ekranın üstünde makinenizin fotoğrafı ve 1, 2, 3… diye işleriniz durur.","Her satırda müşteri, ürün, kg ve işin nerede olduğu yazar: hazır mı, önceki bölümde mi.","Sıradaki işte «▶ Başladım»a dokunun; makine sorulmaz.","Yanında başka birinin adı ve «yapacak» yazan iş sizin değildir.","İki makineye birden bakıyorsanız ikincisinin sırası da, orada işe başlayınca altına eklenir."],
     d:[kes?"Kesimde sırayı yalnız yönetici değiştirir. İşleri yazılan sırayla yapın; sıra uymuyorsa ✉️ ile yönetime yazın.":"«🔴 Önce bu» işareti olan iş hep en üsttedir, önce o yapılır.","Vardiyanız için makineye kişi yazılmamışsa o makinelerin sırasını «Bu makinede sıradaki işler» diye görürsünüz. «Size makine verilmemiş» yazıyorsa yöneticinize sorun ya da listeden iş seçin."]});
   if(sir){K.push({i:"⬆️",b:"Sırayı düzeltmek",n:"Makinenin o anki durumunu en iyi siz bilirsiniz. Bu yetki yalnız ekstruder ve matbaadadır.",
-      y:["«📋 Sıradaki işleriniz»de işin yanındaki «⬆ Öne al»a dokunun; iş, çalışan işin hemen arkasına geçer.","Yanlışsa 15 saniye içinde «↩ Geri al»."],d:["«🔴 Önce bu» denen işin önüne iş alınamaz.","Yönetici planda sırayı kimin değiştirdiğini görür; ayrıca haber vermeniz gerekmez."]});
+      y:["«📋 Sıradaki işleriniz»de işin yanındaki «⬆ Öne al»a dokunun; iş, çalışan işin hemen arkasına geçer.","Yanlışsa 5 dakika içinde, öne aldığınız işin altındaki sarı «↩ Geri al»a dokunun; sıra eski hâline döner."],d:["«🔴 Önce bu» denen işin önüne iş alınamaz.","Yönetici planda sırayı kimin değiştirdiğini görür; ayrıca haber vermeniz gerekmez."]});
     K.push({i:"🔁",b:as==="baski"?"Aynı kazandaki işler":"Aynı endeki işler",n:as==="baski"?"Kazan bir kez bağlanınca aynı kazandaki işler peş peşe basılır, ayar için zaman kaybolmaz.":"Makine bir ene ayarlanınca aynı endeki işler peş peşe çekilir, ayar ve fire azalır.",
       y:["Çalışan işin altında mor satır çıkar: "+(as==="baski"?"Aynı kazan: 45 · 3 iş daha var.":"Aynı en: 30*10*10 · 2 iş daha var.")+" Dokununca açılır.","«⬇ Peşine al»: o iş, çalışanın hemen arkasına girer. «⬇ Hepsini peşine al»: hepsi.","«⏩ Birlikte başlat»: iki iş aynı anda çalışıyor görünür. Her biri bitince ayrı ayrı «✓ Bitti» deyin."],d:[as==="baski"?"“Bu işte başka kazan da var” yazıyorsa o işin yalnız bir kısmı aynı kazandır.":"“Bu işte başka en de var” yazıyorsa o işin yalnız bir kısmı aynı endir."]})}
   K.push(G("İŞ YAPARKEN"));

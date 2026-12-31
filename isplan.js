@@ -56,7 +56,7 @@
         else if(bas)cls=" sol";else if(ver&&j.asama===as){ver=false;d='<button type="button" class="btn b7 sm" data-bas="'+E(j.id)+'">▶ Başladım</button>'}
         else if(ver&&window.erkenDugme&&(d=erkenDugme(j,as)))ver=false;
         if(!d&&SIRAOP[as]&&!c&&!bas&&g.m&&j.asama===as&&i>0&&g.L.slice(0,i).some(x=>!cal(x,as)&&acil(x)<=acil(j)))d='<button type="button" class="btn b6 sm" data-plo="one" data-id="'+E(j.id)+'">⬆ Öne al</button>';
-        return'<div class="plS'+cls+(c?" cal":"")+'"><i>'+(i+1)+'</i><span data-yol="'+E(j.id)+'"><bdi data-ham><b>'+(acil(j)?"🔴 ":"")+E(j.no)+'</b> '+E(j.musteri||"-")+'</bdi><small data-ham>'+E(oz(j))+'</small><small class="yr">'+E(c&&c.uid===kim?"⚙️ Sizde çalışıyor · "+MK.gecen(c.ilk||c.z):yer(j,as))+(bas?" · 👤 "+E(ilk(p.k))+" yapacak":p.u===kim?" · 👤 size verildi":"")+'</small></span>'+d+'</div>'+(i===ayI?ayH:"")}).join("");
+        return'<div class="plS'+cls+(c?" cal":"")+'"><i>'+(i+1)+'</i><span data-yol="'+E(j.id)+'"><bdi data-ham><b>'+(acil(j)?"🔴 ":"")+E(j.no)+'</b> '+E(j.musteri||"-")+'</bdi><small data-ham>'+E(oz(j))+'</small><small class="yr">'+E(c&&c.uid===kim?"⚙️ Sizde çalışıyor · "+MK.gecen(c.ilk||c.z):yer(j,as))+(bas?" · 👤 "+E(ilk(p.k))+" yapacak":p.u===kim?" · 👤 size verildi":"")+'</small></span>'+d+'</div>'+(g.m?gerHtml(g.m,j,as):"")+(i===ayI?ayH:"")}).join("");
       return'<div class="plK">'+(g.m?'<div class="plB"><img src="makine/'+E(g.m)+'.jpg" alt=""><div><small>📋 '+(g.bos?'Bu makinede sıradaki işler':'Sıradaki işleriniz')+'</small><b data-ham>'+E(mk(g.m).ad)+'</b></div></div>':'<div class="plB"><div><small>📋 Size verilen işler</small></div></div>')+(sira||'<div class="mut" style="padding:6px 0">Bu makineye iş konmamış. Yöneticinize sorun ya da listeden seçin.</div>')+(g.L.length>4?'<button type="button" class="ipL" data-plh="1">'+(hepsi?"▲ Kısalt":"▼ "+(g.L.length-4)+" iş daha göster")+'</button>':"")+'</div>'}).join("")}
   /* operatörün planı ekranın üstünde, düğmelerden önce durur (hangi sekmede olursa olsun) */
   let hepsi=false;
@@ -107,9 +107,25 @@
   function sirayaz(up,m,L,as=T,op){L.forEach((j,i)=>{if(+pl(j,as).s!==i+1||MK.isMak(j,as)!==m){up["isEmirleri/"+j.id+"/plan/"+as]=yaz(j,op?{s:i+1,o:true}:{s:i+1},as);if(MK.isMak(j,as)!==m)up["isEmirleri/"+j.id+"/mak/"+as]=m}})}
   /* v284: operatör kendi makinesinin sırasını düzeltir. H: öne / peşe alınacak işler */
   let opM=false;
+  /* v311 (sahip, 31.12.2026): sıra düzeltmesi 5 DAKİKA içinde geri alınır. Düğme ekranın altındaki 15 sn'lik çubukta değil, öne alınan işin hemen altında durur; program kapanıp açılsa da kalır (localStorage plGeri).
+     Geri alırken: arada yönetici ya da başkası sırayı değiştirdiyse dokunulmaz; biten / yeni gelen iş varsa kalanlar eski sırasına dizilir. */
+  const GSURE=3e5;let gerT=0;
+  const gerOku=()=>{try{const G=JSON.parse(localStorage.getItem("plGeri")||"null");return G&&G.u===kim&&Date.now()-G.t<GSURE&&Date.now()>=G.t-6e4?G:null}catch(e){return null}};
+  function gerYaz(G){try{G?localStorage.setItem("plGeri",JSON.stringify(G)):localStorage.removeItem("plGeri")}catch(e){}}
+  function gerHtml(m,j,as){const G=gerOku();if(!G||G.m!==m||G.as!==as||G.id!==j.id||j.asama!==as||cal(j,as))return"";if(!gerT)gerT=setInterval(()=>{if(!gerOku()){clearInterval(gerT);gerT=0}benimCiz()},1e4);
+    return'<div class="plGr"><span>'+E(G.y)+'</span><button type="button" data-plo="geri">↩ Geri al <small>'+Math.max(1,Math.ceil((GSURE-Date.now()+G.t)/6e4))+' dk</small></button></div>'}
+  async function gerAl(){const G=gerOku();if(!G||opM)return benimCiz();opM=true;try{const C=kuyruk(G.m),D=C.filter(j=>!cal(j,G.as)).map(j=>j.id),a=G.N.filter(i=>D.includes(i)).join(),b=D.filter(i=>G.N.includes(i)).join(),j=isBulId(G.id);
+      if(!j||j.asama!==G.as||cal(j,G.as)||a!==b){gerYaz(null);benimCiz();return toast("Sıra az önce değişti, geri alınamadı.")}
+      const up={},ayn=C.length===G.N.length&&C.every(x=>G.N.includes(x.id))&&Object.keys(G.T).every(p=>{const s=p.split("/");return s[2]!=="plan"||((G.T[p]||{}).u||"")===(pl(isBulId(s[1]),G.as).u||"")});
+      Object.keys(G.T).forEach(p=>{const i=p.split("/")[1];if(ayn||(!G.K.includes(i)&&D.includes(i)))up[p]=G.T[p]});
+      if(!ayn){const L=C.filter(x=>G.K.includes(x.id)||!G.N.includes(x.id)),ix=x=>{const i=G.K.indexOf(x.id);return i<0?1e3:i},c=L.filter(x=>cal(x,G.as));sirayaz(up,G.m,c.concat(L.filter(x=>!cal(x,G.as)).sort((x,y)=>ix(x)-ix(y))),G.as,1)}
+      if(Object.keys(up).length){hrkEk(up,G.id,{tur:"vazgec"});await yazG(db.ref().update(up))}gerYaz(null);toast("↩ Geri alındı")}catch(x){toast("⚠️ "+errText(x))}finally{opM=false;benimCiz()}}
   async function opSira(m,H,mesaj,pes){if(opM||!H.length||!m)return;const as=MK.benimAs();if(!as||!SIRAOP[as]||!MK.atayabilir(as))return;opM=true;try{const K=kuyruk(m),I=new Set(H.map(j=>j.id)),R=ayarli(K,as),bs=pes?R:K.filter(j=>cal(j,as)),A=pes?aynilar(m,K,as).A.map(j=>j.id):[],kal=K.filter(j=>!I.has(j.id)&&!bs.includes(j));let n=0;if(pes)while(n<kal.length&&A.includes(kal[n].id))n++;
-      const up={};sirayaz(up,m,bs.concat(kal.slice(0,n),H,kal.slice(n)),as,1);if(!Object.keys(up).length)return toast("Sıra zaten böyle.");hrkEk(up,H[0].id,{tur:"sira"});await yazGeri(up,mesaj,H[0].id)}catch(x){toast("⚠️ "+errText(x))}finally{opM=false}}
+      const up={},yeni=bs.concat(kal.slice(0,n),H,kal.slice(n));sirayaz(up,m,yeni,as,1);if(!Object.keys(up).length)return toast("Sıra zaten böyle.");hrkEk(up,H[0].id,{tur:"sira"});
+      const G={t:Date.now(),u:kim,m,as,id:H[0].id,y:mesaj,K:K.map(j=>j.id),N:yeni.map(j=>j.id),T:{}};Object.keys(up).forEach(p=>{const s=p.split("/");if(s[0]==="isEmirleri"&&(s[2]==="plan"||s[2]==="mak")&&s[3]===as){const o=(isBulId(s[1])||{})[s[2]]||{};G.T[p]=o[as]==null?null:JSON.parse(JSON.stringify(o[as]))}});
+      await yazG(db.ref().update(up));gerYaz(G);toast(mesaj);benimCiz()}catch(x){toast("⚠️ "+errText(x))}finally{opM=false}}
   document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-plo]");if(!b)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.plo,as=MK.benimAs(),m=b.dataset.m,j=b.dataset.id&&isBulId(b.dataset.id);
+    if(k==="geri")return void gerAl();
     if(k==="hep"){const K=kuyruk(m),A=aynilar(m,K,as).A;return void opSira(m,A,"⬇ "+A.length+" iş peşine alındı",1)}
     if(!j||j.asama!==as||cal(j,as))return toast("Bu iş az önce değişti.");if(k==="one")return void opSira(MK.isMak(j,as),[j],"⬆ "+j.no+" öne alındı");if(k==="pes")return void opSira(m,[j],"⬇ "+j.no+" peşine alındı",1);if(k==="bir")return void MK.basla(j,m,as,1)},true);
   document.addEventListener("toggle",ev=>{if(ev.target.dataset&&ev.target.dataset.ayn)aynAc=ev.target.open},true);
