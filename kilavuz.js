@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=313,tarih="31.12.2026";
+const gozden=314,tarih="31.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -109,7 +109,7 @@ const O={
   sevk:{i:"🚚",b:"Malı şoföre vermek",n:"Şoför yalnız kendisine verileni görür. Vermediğiniz mal gitmez.",
     y:["SEVKİYAT › HAZIR ÜRÜN'de «➡️ Sevk Listesine Al» → hangi gün gideceğini (Bugün, Yarın, Başka gün), sevkiyat sorumlusunu ve aracı seçin → «✓ Sevk listesine al». Şoföre günüyle bildirim gider.","Yarının siparişini bugünden hazırlayabilirsiniz: SEVK EDİLECEK'te üstte BUGÜN / YARIN düğmeleri çıkar, araç yükü ve rota o günündür.","Pencerede aracın doluluğu görünür: Isuzu en çok 5.500 kg, Ford 3.000 kg. Aşarsa «kg FAZLA» yazar.","Hepsi sığmıyorsa «Hepsi gitmiyor, bir kısmı yüklenecek»i işaretleyip yüklenen miktarı yazın; kalan HAZIR ÜRÜN'de durur.","Fikir değişirse SEVK EDİLECEK'te «🚚 Araç / sorumlu / gün değiştir»."]},
   onay:{i:"✅",b:"Teslimden sonra ne olur?",y:["Şoför irsaliye fotoğrafıyla teslim eder, iş SEVK EDİLEN'e geçer.","Yönetici onaylayınca DOSYALAR'a taşınır.","Mal geri geldiyse SEVK EDİLEN'de kırmızı kutu çıkar: «📥 Geri geleni depoya al»."],d:["Geri geleni almadan önce malı sayın; yazdığı kg hazır ürünlere geri girer."]},
-  stoktan:{i:"🛒",b:"Stoktan müşteriye satış",n:"Miktar kendiliğinden düşer; elle çıkış yazarsanız iki kez düşer.",y:["SEVKİYAT'ta «📦 Stoktan ürün ver» (ya da stokta ürüne dokunup «🚚 Müşteriye ver») → müşteri, ürün, koli ya da kg.","«Sevkiyata hazır olsun» ya da «Müşteri kendisi aldı» → «✓ Stoktan düş ve ver»."],d:["Stokta olandan fazlası verilemez ve internet gerekir.","Geri almak: sevk edilmemiş kartta «⋯ Diğer işlemler» › «📦 Stoğa geri koy»."]},
+  stoktan:{i:"🛒",b:"Stoktan müşteriye satış",n:"Miktar kendiliğinden düşer; elle çıkış yazarsanız iki kez düşer.",y:["SEVKİYAT'ta «📦 Stoktan ürün ver» (ya da stokta ürüne dokunup «🚚 Müşteriye ver») → müşteri adının bir parçasını yazıp listeden seçin; ürünü adı ya da ölçüsüyle arayıp dokunun; koli ya da kg yazın. ✏️ stok kalemini düzeltir (miktar, fotoğraf).","«Sevkiyata hazır olsun» ya da «Müşteri kendisi aldı» → «✓ Stoktan düş ve ver»."],d:["Stokta olandan fazlası verilemez ve internet gerekir.","Yanlış yazdıysanız: karttaki «Düzenle» ile miktarı ya da ürünü değiştirin; fark stoğa kendiliğinden işlenir.","Geri almak: sevk edilmemiş kartta «⋯ Diğer işlemler» › «📦 Stoğa geri koy»."]},
   elle:{i:"📸",b:"İş emri olmayan malı sevkiyata eklemek",y:["SEVKİYAT › «＋ Elle ürün ekle (fotoğrafla)» → en az 1 fotoğraf, adres, istenirse müşteri ve ürün adı → kaydedin."]},
   talimat:{i:"📝",b:"Şoföre iş yazmak (talimat)",n:"“Şuradan masura al, şuraya klişe bırak” gibi işler unutulmasın, yapıldığı görünsün.",y:["SEVKİYAT › TALİMAT › «＋ Yeni talimat» → işi yazın, isterseniz adres ve fotoğraf ekleyin → «✓ Kaydet».","Şoför «✓ Yaptım» deyince size bildirim gelir; çektiği fotoğraf TAMAMLANANLAR'da durur."]},
   tahsil:{i:"💰",b:"Tahsilat istemek",n:"Şoför hangi müşteriden para ya da çek alacağını bilsin.",y:["SEVKİYAT › TAHSİLAT › «＋ Tahsilat talebi» → firma, adres, not → «✓ Talep aç».","Şoför alınca tutarı ve makbuz numarasını yazar; ALINANLAR'da görürsünüz.","Talep açmadan alınan para için üstteki «✓ Tahsil ettim»."],d:["Mikro'daki alacak, bakiye ve çek bilgisi programda yoktur; Mikro'dan bakılır."]},

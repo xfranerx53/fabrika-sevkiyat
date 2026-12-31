@@ -504,13 +504,14 @@ $("bSave").onclick=async()=>{
 };
 function duzenle(u){
   if(!sevForm())return;
+  if(u.stk&&window.SU)return SU.duzenleAc(u); /* v314: stoktan verilen kayıt kendi penceresinde düzeltilir */
   editId=u.id;sevFormAc(true);
   {const km=isAdmin()&&!u.isEmriNo&&!u.stk;$("kgBox").classList.toggle("hide",!km);if(km){$("kg").value=u.kg||0;$("pk").value=u.paket||0}}
   $("mu").value=u.musteri==="Etikete Bakınız"?"":u.musteri||"";$("ur").value=u.urun==="Etikete Bakınız"?"":u.urun||"";
   $("tr").value=u.tarih;$("du").value=u.durum==="sevk_edildi"?"sevk_edilecek":u.durum;
   $("no").value=u.not||"";$("ad").value=u.adres||"";$("hu").value=u.haritaUrl||"";{const f=(fyat.sevk||{})[u.id];$("sfi").value=f?f.tutar:"";$("sfe").value=f?f.esas:"kg";kdvSet("sevk",f)}
   fotos=fotoListe(u);fotoCiz();
-  $("bSave").textContent="💾 Değişiklikleri Kaydet";$("bCancel").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"});
+  $("bSave").textContent="💾 Değişiklikleri Kaydet";$("bCancel").classList.remove("hide");$("sevForm").scrollIntoView({block:"start",behavior:"smooth"});
 }
 function haritaAc(url,adres){
   if(url)window.open(url,"_blank","noopener");

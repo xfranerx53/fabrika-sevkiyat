@@ -11,14 +11,17 @@
   /* kalemleri formun sütunlarına yerleştirir; yerleşmezse null */
   function sutun(u,e){const T=icolsTum(e),D=T.map((c,i)=>c._bos?-1:i).filter(i=>i>=0),ag={};if(!D.length)return null;
     for(const k of kalemler(u)){const i=D[k.n?k.n-1:0];if(i===undefined||i>2)return null;const o=ag[i]||{kg:0,paket:0};ag[i]={kg:r3(o.kg+k.kg),paket:o.paket+k.paket}}return ag}
-  const toplam=u=>kalemler(u).length>1?'<div class="sgT">Toplam: <b>'+E(fmt(u.kg))+' kg</b> · <b>'+E(fmt(u.paket))+' adet</b></div>':"";
+  const toplam=u=>kalemler(u).length>1?'<div class="sgT">Toplam: '+[+u.kg?'<b>'+E(fmt(u.kg))+' kg</b>':"",+u.paket?'<b>'+E(fmt(u.paket))+' adet</b>':""].filter(Boolean).join(" · ")+'</div>':"";
   function yapan(u,e){const c=typeof isE!=="undefined"&&isE.find(x=>x.id===u.isEmriId),G=(c&&c.log)||e.log||{},L=[];
     Object.keys(G).forEach(k=>{const v=G[k]||{};if(k==="depo"){if(!u.kismiK)L.push({b:"⚖️ KG ALINDI",m:[v.kg!=null?fmt(v.kg)+" kg":"",v.paket?fmt(v.paket)+" adet":""].filter(Boolean).join(" · "),kim:v.kim||u.ekleyen,z:+v.zaman||+u.eklenmeTarihi||0})}else L.push({b:ASL[k]||k,kim:v.kim,z:+v.zaman||0})});
     if(u.kismiK)L.push({b:"📦 KISMİ SEVKE VERDİ",m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet",kim:u.ekleyen,z:+u.eklenmeTarihi||0});
     else if(u.isEmriId&&!u.iade&&!G.depo)L.push({b:"⚖️ KG ALINDI",m:fmt(u.kg)+" kg · "+fmt(u.paket)+" adet",kim:u.ekleyen,z:+u.eklenmeTarihi||0});
     if(!L.length)return"";L.sort((a,b)=>a.z-b.z);
     return'<section class="isg sgL"><ol>'+L.map(x=>{const r=String(x.kim||"").match(/^(.*?)\s*\((.*)\)$/);return'<li><span><b>'+E(x.b)+'</b>'+(x.m?' <i>'+E(x.m)+'</i>':"")+'<small>'+(r?E(r[1])+' <em>'+E(r[2])+'</em>':E(x.kim||"—"))+'</small></span><time>'+(x.z?E(zamanTR(x.z)).replace(" ","<br>"):"—")+'</time></li>'}).join("")+'</ol></section>'}
-  window.sevkMiktar=u=>{const K=kalemler(u),c=K.length>1;return'<div class="sgM"><table>'+(c?'<tr><th></th>'+K.map(k=>'<td class="b">'+E(k.ad||"-")+'</td>').join("")+'</tr>':"")+'<tr><th>AĞIRLIK</th>'+K.map(k=>'<td>'+E(fmt(k.kg))+' KG</td>').join("")+'</tr><tr><th>PAKET / ADET</th>'+K.map(k=>'<td>'+E(fmt(k.paket))+'</td>').join("")+'</tr></table></div>'+toplam(u)};
+  /* v314 (sahip, 31.12.2026): birden çok ürün yan yana değil ALT ALTA; ekrandan taşmaz */
+  window.sevkMiktar=u=>{const K=kalemler(u);if(K.length<2){const k=K[0];return'<div class="sgM"><table><tr><th>AĞIRLIK</th><td>'+E(fmt(k.kg))+' KG</td></tr><tr><th>PAKET / ADET</th><td>'+E(fmt(k.paket))+'</td></tr></table></div>'}
+    const S=Array.isArray(u.stk)?u.stk:Object.values(u.stk||{}),kgV=K.some(k=>k.kg>0),br=k=>{const x=S.find(y=>y.ad===k.ad);return x&&x.pb?String(UL[x.pb]||x.pb).toLocaleLowerCase("tr"):"adet"};
+    return'<ol class="sgL2">'+K.map(k=>'<li><b>'+E(k.ad||"-")+'</b><span>'+(k.paket?'<em>'+E(fmt(k.paket))+' <small>'+E(br(k))+'</small></em>':"")+(kgV&&k.kg?'<em>'+E(fmt(k.kg))+' <small>kg</small></em>':"")+'</span></li>').join("")+'</ol>'+toplam(u)};
   window.sevkForm=u=>{const e=isFormBul(u);if(!e)return"";try{const ag=sutun(u,e);return'<div class="isf">'+isForm(e,islemYap("fiyat"),false,ag)+'</div>'+(ag?toplam(u):sevkMiktar(u))+yapan(u,e)}catch(x){return""}};
   window.sevkNot=u=>{let h="";if(mod!=="sevk")return h;
     if(u.kendiAl&&u.durum==="hazir")h+='<div class="sgR ken">🤝 MÜŞTERİ KENDİ ALACAK · şoföre vermeyin, müşterinin gelmesi beklenir</div>';

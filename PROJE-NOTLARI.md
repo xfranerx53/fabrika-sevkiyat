@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v313**
+**GÜNCEL SÜRÜM: v314**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -702,3 +702,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-31 v311: (sahip istedi) operatörün «⬆ Öne al» / «⬇ Peşine al»ı 5 DAKİKA geri alınabilir: düğme öne alınan işin altında durur (isplan.js gerYaz/gerHtml/gerAl, localStorage plGeri, .plGr); program kapanıp açılsa da kalır. İş başladıysa ya da sırayı arada başkası değiştirdiyse geri alınmaz. Ekstruder ve matbaa; kesimde sıra yöneticide. Sınama: v311.mjs 26/0.
 - 2026-12-31 v312: (sahip istedi) (1) kalem hem sarf hem satış listesinde olabilir: stokKalem.iki=true (grup «satis» kalır), formda «Her ikisi»; ENDÜSTRİYEL STREÇ 50 CM 17 ve 23 MİC böyle işaretlendi. Tek kalem, tek miktar. (2) Gece vardiyası 19:15–08:15 (canlı vardiya/ayar/sablon + kod varsayılanı); çalışma haftası Pzt 08:15 – Cmt 08:15 (calisMs). Sınama: v312.mjs 10/0.
 - 31.12.2026 v313: vardiya değişiminde seçilmeyen makine kendiliğinden beklemeye alınır (bildirim sunucusu vardiyaBekle + POST /vardiya-bekle, 15 dk'lık tur). Herkes seçtiyse hemen; gelmeyen/«Henüz belli değil» (vardiya/geldi/{uid}.b) varsa vardiya başından 1 saat sonra; kimse gelmediyse dokunmaz. 2. soru yalnız vardiyası tanımsız kişide.
+- 31.12.2026 v314: stoktan ver penceresinde müşteri/ürün arama, ✏️ kalem düzeltme; stoktan verilen kayıtta «Düzenle» kendi penceresinde (fark stoğa); çok ürünlü sevk kartı alt alta; yeni ürün formu açılışta görünmez; 26 stok kalemine resim.
