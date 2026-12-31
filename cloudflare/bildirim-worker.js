@@ -586,9 +586,9 @@ function bekIs(IS, as, x) {
     if (!(e.asama === as || b.er === true) || +b.z >= x.b0 || x.var.has(b.uid)) return null; return { id, e, as, bas: b }; }).filter(Boolean);
 }
 async function vardiyaBekle(env, yalniz) {
-  const simdi = Date.now(), V = await vrdOku(env), yakin = Object.keys(V.plan).some(u => [0, 1].some(i => { const D = trBas(trIso(simdi)) - i * GUN_MS, w = vrdGun(V.plan[u], V.ay, D), f = w ? simdi - D - w.b * 60e3 : -1; return f >= 0 && f < BEK_SON; }));
+  const simdi = Date.now(), V = await vrdOku(env), gercek = o => Object.fromEntries(Object.entries(o || {}).filter(x => !x[0].startsWith("zz-"))), yakin = Object.keys(V.plan).some(u => [0, 1].some(i => { const D = trBas(trIso(simdi)) - i * GUN_MS, w = vrdGun(V.plan[u], V.ay, D), f = w ? simdi - D - w.b * 60e3 : -1; return f >= 0 && f < BEK_SON; }));
   if (!yakin) return { ok: true, n: 0 };
-  const [K, geldi] = await Promise.all([dbIste(env, "kullanicilar"), dbIste(env, "vardiya/geldi")]), G = bekBolum(K, V, geldi, simdi, yalniz), AS = Object.keys(G); if (!AS.length) return { ok: true, n: 0 };
+  const [K, geldi] = await Promise.all([dbIste(env, "kullanicilar"), dbIste(env, "vardiya/geldi")]), G = bekBolum(gercek(K), V, geldi, simdi, yalniz) /* zz- = canlı sınama hesapları, karara karışmaz */, AS = Object.keys(G); if (!AS.length) return { ok: true, n: 0 };
   const j = encodeURIComponent(await dbJeton(env)), IS = {}; /* erken başlamış iş önceki aşamada durur: üç aşama da okunur */
   await Promise.all(["ekstruder", "baski", "kesim"].map(async a => { const r = await fetch(DB_URL + "/isEmirleri.json?orderBy=" + encodeURIComponent('"asama"') + "&equalTo=" + encodeURIComponent('"' + a + '"') + "&access_token=" + j); if (!r.ok) throw new Error("isEmirleri okunamadı (" + r.status + ")"); Object.assign(IS, await r.json() || {}); }));
   let n = 0; const ilk = k => String(k || "?").replace(/\s*\([^)]*\)$/, "").split(/\s+/)[0];
