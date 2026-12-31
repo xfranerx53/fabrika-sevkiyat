@@ -1,5 +1,5 @@
-const CACHE = 'fabrika-v306';
-const V = '?v=306';
+const CACHE = 'fabrika-v307';
+const V = '?v=307';
 const STOK = 'stok-resim-1';
 try { importScripts('./dil-cekirdek.js' + V); } catch (x) {} // v306: bildirim çevirisi (yalnız dil seçen operatörde)
 const LIB = 'lib-1'; // v268: Firebase dosyaları (lib/, sürüm numarası adında) bir kez iner, telefonda kalır

@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=306,tarih="30.12.2026";
+const gozden=307,tarih="31.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -75,7 +75,7 @@ function op(as){const B=BOL[as],kes=as==="kesim",sir=!kes,K=[];
   K.push({i:"📋",b:"Stok sayımı: "+B.say,n:"Malzeme bitmeden sipariş verilir; saymazsanız makine malzemesiz kalabilir.",
     y:["Sayım günü (normalde cuma) bildirim gelir ve ekranın üstünde şerit çıkar → «Şimdi say».","Başka zaman: «📦 Stok ve sayım» → «📋 Stok sayımı».","Her kaleme kaç tane olduğunu yazın, hiç yoksa 0 → «💾 Kaydet». Kalanlar değişmediyse «✓ Sayım bitti»."].concat(B.sayN),d:["Yalnız kendi bölümünüzün kalemlerini görürsünüz. Boş bırakılan kalem değişmez."]});
   K.push({i:"🏭",b:"Fasona giden iş",n:"İş dışarıdaki atölyedeyse kimse fabrikada aramasın.",y:["Yöneticiniz isterse kartta «⋯ Diğer işlemler» → «🏭 Fasona gönder» → firmayı yazın.","Mal dönünce «📥 Fasondan geldi». İş bölümünüzde kalır, sonra normal bitirirsiniz."]});
-  K.push({i:"🔍",b:"İş aramak, görünüm değiştirmek",y:["Arama kutusuna seri no, müşteri ya da stok adı yazın. Tarihe göre: yanındaki «⚙️ Süz».","Üstteki sekmeler (Ekstruder, Baskı, Kesim, Depo, Biten) işin nerede olduğunu gösterir. Öteki bölümleri görürsünüz ama değiştiremezsiniz.","«Liste» kısa satırlar, «Fişler» bu bölümün fişleri, «Tüm fişler» bütün bölümlerin fişleridir.","«🏭 Makinem»den makinenizi seçerseniz onun işleri üste gelir."]});
+  K.push({i:"🔍",b:"İş aramak",y:["Arama kutusuna seri no, müşteri ya da stok adı yazın. Tarihe göre: yanındaki «⚙️ Süz».","Üstteki sekmeler (Ekstruder, Baskı, Kesim, Depo, Biten) işin nerede olduğunu gösterir. Öteki bölümleri görürsünüz ama değiştiremezsiniz.","İşler fiş olarak alt alta durur; her fişin düğmeleri altındadır. Fişe dokununca büyür.","«🏭 Makinem»den makinenizi seçerseniz onun işleri üste gelir."]});
   return{ne:B.ne,akis:{ekstruder:1,baski:2,kesim:3}[as],
     gun:["Gelince «🙋 Vardiyaya geldim»","Önceki vardiyanın notunu okuyun","Sıradaki işin fişini ve notunu okuyup «▶ Başladım»","Ara verince «⏸ Beklet», iş bitince «✓ Bitti»","Sorun çıkarsa hemen «⚠️ Sorun bildir»","Çıkmadan «🔁 Vardiya notu»","Sayım günü «Şimdi say»"],
     yok:["İş emri açmak, ölçü ya da miktar değiştirmek: ofis yapar.","İş iptal etmek ya da silmek: siz bildirirsiniz, yönetici onaylar."].concat(kes?["İş sırasını değiştirmek: kesimde yalnız yönetici yapar."]:[]),K:K}}
