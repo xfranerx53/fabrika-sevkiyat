@@ -1137,3 +1137,7 @@ html[dir=rtl] :is(.kv ul,.kv ol){padding-left:0;padding-right:24px}html[dir=rtl]
 .opF{border:1px solid #cbd5e1;border-left:6px solid #ff9f1c;border-radius:12px;background:#fff;padding:7px 9px 10px;min-width:0}.opF .izgK{border:0;padding:0;border-radius:4px}.opF .izgK:hover{box-shadow:none}.izg.opG{gap:14px}
 @media(min-width:561px){.izg.opG{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1000px){.izg.opG{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html[dir=rtl] .opF{border-left:1px solid #cbd5e1;border-right:6px solid #ff9f1c}
+
+/* v308: yöneticide sayım: hammadde üstte tam genişlik, ötekiler ikişer */
+.syY{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 9px}.syY button{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:11px;padding:8px 9px;margin:0;font:inherit;font-size:15px;font-weight:800;line-height:1.2;cursor:pointer;min-width:0}.syY i{font-style:normal;font-size:21px}.syY small{display:block;font-size:13px;font-weight:600;color:#64748b;margin-top:2px}.syY .ana{grid-column:1/-1;border-color:#15803d;background:#f0fdf4;font-size:17px;padding:11px}.syY .on{border-color:#1d4ed8;background:#dbeafe;box-shadow:inset 0 0 0 1px #1d4ed8}
+@media(min-width:601px){.syY{grid-template-columns:repeat(3,minmax(0,1fr))}}

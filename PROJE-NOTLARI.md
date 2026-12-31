@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v307**
+**GÜNCEL SÜRÜM: v308**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -696,3 +696,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - **30.12.2026 · v305 — Sevkiyat sadeleşti (sahibin isteği):** «💬 Mesajdan sevk listesine al (deneme)» kaldırıldı (`sevkmesaj.js` silindi; `yzmesaj.js` iş emri tarafında duruyor). PC modunda HAZIR ÜRÜN / SEVK EDİLECEK / SEVK EDİLEN arama kutusunun altında, solda, kendi satırında; Etiket'te YAPILMAYANLAR / YAPILANLAR da solda. Sınama: `yerel/v305.mjs` (SOR=0).
 - 2026-12-30 v306: (sahip istedi) 🌐 dil seçeneği YALNIZ üç operatör rolünde: Arapça (Suriye), Darice (Afganistan), İngilizce. dil-cekirdek.js (çeviri çekirdeği, sw.js de kullanır) + dil.js (ekrandaki yazıyı yerinde çevirir, 🌐 düğmesi saatin yanında + Ayarlar › Hesabım) + dil-sozluk.txt (~1200 satır, dört sütun; yalnız dil seçilince iner). Fiş (.isf), yazdırılan, müşteri/ürün/ölçü/not/mesaj/makine/kişi adı (data-ham) çevrilmez; veritabanına çeviri yazılmaz; telefona gelen program bildirimi de çevrilir (sw.js cevirBildirim). kontrol.js sözlüğü denetler. Sınama: v306.mjs 30/0, dilgez (üç dil × üç rol) 0 hata.
 - 2026-12-31 v307: (sahip istedi) operatörlerde «Liste» ve «Tüm fişler» görünümü kaldırıldı; yalnız «Fişler». Her fişin altında o işin düğmeleri var (▶ Başladım / ⏸ Beklet / Değiştir / ✓ Bitti / 🧾 Formu aç: app.js kartAlt, izgaraHtml(…,op) → .opF); «Makinem» seçimi fişlerin sırasını da düzenler. Yönetici, muhasebe ve depoda üç görünüm aynen duruyor. Sınama: v307.mjs 38/0.
+- 2026-12-31 v308: (sahip istedi) yönetici bütün stokları sayabilir: «📋 Stok sayımı» penceresinde düğmeler (parcala.js yG/yS, .syY): 🧪 Hammadde en üstte ve hazır seçili (cuma görevi yalnız o), 📦 Bütün stoklar, Ekstruder, Matbaa, Kesim, Sevkiyat, Satış ürünleri. Bölümün bütün kalemlerini yönetici sayarsa bölüm sayılmış olur. Öteki rollerde değişiklik yok. Sınama: v308.mjs 18/0, stk 75/0.

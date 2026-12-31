@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=307,tarih="31.12.2026";
+const gozden=308,tarih="31.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -161,7 +161,7 @@ const yon={ne:"Her şeyi görür, kararı verirsiniz. Günlük işiniz üç yerd
     {i:"↩️",b:"Yanlış yapılan işi geri almak",y:["İş kartı › «⋯ Diğer işlemler» › «↩️ Geri al»: bir önceki aşama.","Yönetici Paneli › «🕘 Geçmiş»: herkesin yaptığı işler, yanında geri alma.","Silinen kayıt: aynı yerde çöp kutusu › «♻️ Geri yükle».","Yanlış yazılan kilo: HAZIR ÜRÜN'deki kart › «⋯ Diğer işlemler» › «✏️ Kilosunu düzelt»."]},
     {i:"👥",b:"Kişiler, şifre, davet",y:["Yönetici Paneli › «👥 Kişiler»: kim ne zaman girdi, bildirimi açık mı.","Kişiye dokunun: «🔑 Yeni şifre ver», rol ve izinler, «✉️ Mesaj yaz», «⛔ Engelle».","Yeni çalışan: «📲 Davet et» WhatsApp'tan kurulum adımlarını yollar. Şifreyi siz söylersiniz.","Kaybolan telefon: «🚪 Tüm cihazlardan çıkar»."]},
     {i:"🏭",b:"Makineler: verim, bakım, hammadde",y:["MAKİNELER: şu an çalışanlar, makine başına iş, kg ve duruş, bakım listesi, vardiya notları.","Bakım listesi boşsa «✨ Önerilen bakım listesini ekle»; günü gelince operatöre hatırlatılır.","Hammadde: bekleyen işlerin granül ihtiyacı ile stok karşılaştırması."]},
-    {i:"🧪",b:"Hammadde sayımı ve kritik stok",n:"Kritik miktar yazılmazsa azalan malzeme uyarısı gelmez.",y:["Hammadde (granül) sayımını yalnız yöneticiler yapar: şeritte «Şimdi say» ya da STOK & SİPARİŞ › «📋 Stok sayımı».","Yönetici Paneli › Özet'teki kritik seviye satırına dokunup bütün kalemleri tek listede doldurun; «✨ Boşları öner» öneri yazar.","Sayım günü ve saati: Yönetici Paneli › ⚙️ Ayarlar."]},
+    {i:"🧪",b:"Stok sayımı ve kritik stok",n:"Kritik miktar yazılmazsa azalan malzeme uyarısı gelmez.",y:["Her cuma sizden yalnız hammadde (granül) sayımı beklenir: şeritte «Şimdi say» ya da STOK & SİPARİŞ › «📋 Stok sayımı».","İsterseniz aynı pencerede «📦 Bütün stoklar»ı ya da bir bölümün malzemesini de sayarsınız. Bölümün bütün kalemlerini siz sayarsanız o bölüm sayılmış olur, çalışana ayrıca hatırlatılmaz.","Yönetici Paneli › Özet'teki kritik seviye satırına dokunup bütün kalemleri tek listede doldurun; «✨ Boşları öner» öneri yazar.","Sayım günü ve saati: Yönetici Paneli › ⚙️ Ayarlar."]},
     {i:"🧮",b:"Adet & maliyet, raporlar",y:["ADET & MALİYET yalnız sizde açılır: ürün maliyeti, fiyat listesi, hammadde ve gider ayarları.","RAPORLAR › Özet: satış tutarı, iş emrindeki fiyat × teslim edilen kg ile hesaplanır (dövizli fiyat bugünkü kurla). Fiyatı yazılmamış sevk sayısı altında yazar.","Ekstruder, baskı ve kesim kg’leri işin sipariş kg’sidir (yaklaşık, başında ≈ yazar); tartılan kg, kilo yazarken girilendir.","RAPORLAR › Maliyet sekmesi de yalnız yöneticidedir."]},
     {i:"📢",b:"Mesaj ve duyuru",y:["✉️ › «✏️ Yaz»: bir kişiye, bir bölüme ya da herkese.","🔔 › «Duyuru gönder»: herkese kısa duyuru."]},
     {i:"💾",b:"Yedekler",y:["Dosyaların PDF'i ve bütün kayıtlar kendiliğinden yedeklenir. Durumu: Yönetici Paneli › «Yedek durumu»."]},
