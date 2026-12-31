@@ -563,6 +563,53 @@ async function gelZaman(env) {
     const A = await aboneOku(env), E = Object.keys(A).filter(e => U.includes(A[e].uid)); if (E.length) await dagit(env, E, Object.assign({ git: "", r: "", key }, v), "https://bildirim.magambalaj.com", A);
   } catch (e) { await env.KV.delete(im); throw e; }
 }
+/* v313: ⏸ SEÇİLMEYEN MAKİNE BEKLEMEYE ALINIR (sahibin isteği 31.12.2026: «gececiler geldi, makinelerini seçti; seçilmeyenler otomatik beklemeye alınsın»).
+   Bölüm bölüm bakılır. Vardiya başladıktan (b0) sonra, o vardiyada çalışacak HERKES «Vardiyaya geldim» deyip makinesini seçtiyse hemen; gelmeyen ya da «Henüz belli değil» diyen
+   (vardiya/geldi/{uid}.b) varsa 1 saat sonra. Kimse gelmediyse hiçbir şey yapılmaz. Bekletilen: b0'dan ÖNCE başlatılmış ve şimdiki vardiyadan kimsenin devralmadığı çalışan iş.
+   Giden kişinin dilimi b0'da biter. Aynı başlama (id+z) ikinci kez bekletilmez: biri geri alırsa sunucu üstüne gitmez. Vardiya başından 4 saat sonra artık karışılmaz. */
+const URE_AS = { "Ekstruder Operatörü": "ekstruder", "Matbaa Operatörü": "baski", "Kesim Operatörü": "kesim" }, BEK_SON = 4 * 3600e3, BEK_GEC = 3600e3;
+/* {as: {b0, U: [vardiyadakiler], var: Set(gelenler), tam}} — bekletme zamanı gelmiş bölümler */
+function bekBolum(K, V, geldi, simdi, yalniz) {
+  const G = {}, g = u => (geldi || {})[u] || {};
+  [0, 1].forEach(i => { const D = trBas(trIso(simdi)) - i * GUN_MS;
+    Object.keys(K || {}).forEach(u => { const k = K[u], as = k && URE_AS[k.rol]; if (!as || k.onay !== true || k.yonetici === true || (yalniz && as !== yalniz)) return;
+      const w = vrdGun(V.plan[u], V.ay, D); if (!w) return; const b0 = D + w.b * 60e3; if (simdi < b0 || simdi >= b0 + BEK_SON) return;
+      if (!G[as] || b0 > G[as].b0) G[as] = { b0, U: [] }; if (G[as].b0 === b0) G[as].U.push(u); }); });
+  Object.keys(G).forEach(as => { const x = G[as], gel = u => +g(u).z >= x.b0 - (x.U.includes(u) ? 4 * 3600e3 : 0) && +g(u).z <= simdi + 60e3; /* öbür vardiyadan olan yalnız b0'dan sonra bastıysa sayılır (geç basan gündüzcü «gece geldi» sanılmasın) */
+    x.var = new Set(Object.keys(K).filter(u => K[u] && URE_AS[K[u].rol] === as && gel(u))); x.tam = x.U.every(u => gel(u) && g(u).b !== true);
+    if (!x.var.size || !(x.tam || simdi >= x.b0 + BEK_GEC)) delete G[as]; });
+  return G;
+}
+/* bölümde bekletilecek işler: [{id, e, as, bas}] (fabrika.js calisiyorMu ile aynı «çalışıyor» tanımı) */
+function bekIs(IS, as, x) {
+  return Object.keys(IS || {}).map(id => { const e = IS[id], b = e && e.bas && e.bas[as], l = e && e.log && e.log[as]; if (!b || !b.uid || e.aktarildi || e.iptal || !(+b.z > 0) || (l && +l.zaman >= +b.z)) return null;
+    if (!(e.asama === as || b.er === true) || +b.z >= x.b0 || x.var.has(b.uid)) return null; return { id, e, as, bas: b }; }).filter(Boolean);
+}
+async function vardiyaBekle(env, yalniz) {
+  const simdi = Date.now(), V = await vrdOku(env), yakin = Object.keys(V.plan).some(u => [0, 1].some(i => { const D = trBas(trIso(simdi)) - i * GUN_MS, w = vrdGun(V.plan[u], V.ay, D), f = w ? simdi - D - w.b * 60e3 : -1; return f >= 0 && f < BEK_SON; }));
+  if (!yakin) return { ok: true, n: 0 };
+  const [K, geldi] = await Promise.all([dbIste(env, "kullanicilar"), dbIste(env, "vardiya/geldi")]), G = bekBolum(K, V, geldi, simdi, yalniz), AS = Object.keys(G); if (!AS.length) return { ok: true, n: 0 };
+  const j = encodeURIComponent(await dbJeton(env)), IS = {}; /* erken başlamış iş önceki aşamada durur: üç aşama da okunur */
+  await Promise.all(["ekstruder", "baski", "kesim"].map(async a => { const r = await fetch(DB_URL + "/isEmirleri.json?orderBy=" + encodeURIComponent('"asama"') + "&equalTo=" + encodeURIComponent('"' + a + '"') + "&access_token=" + j); if (!r.ok) throw new Error("isEmirleri okunamadı (" + r.status + ")"); Object.assign(IS, await r.json() || {}); }));
+  let n = 0; const ilk = k => String(k || "?").replace(/\s*\([^)]*\)$/, "").split(/\s+/)[0];
+  for (const as of AS) { const x = G[as], L = [];
+    for (const q of bekIs(IS, as, x)) {
+      const im = "vbek:" + q.id + ":" + as + ":" + q.bas.z; if (await env.KV.get(im)) continue;
+      const t = await dbIste(env, "isEmirleri/" + q.id + "/bas/" + as); if (!t || +t.z !== +q.bas.z || t.uid !== q.bas.uid) continue; /* arada devralındı */
+      await env.KV.put(im, "1", { expirationTtl: 3 * 86400 });
+      const key = "-V" + (+q.bas.z).toString(36) + "-" + as, up = {}, /* anahtar başlamaya bağlı: iki istek aynı anda gelirse üst üste yazılır, çift kayıt olmaz */ dil = { z0: +q.bas.z, z1: x.b0, uid: q.bas.uid, k: String(q.bas.k || "?").slice(0, 100), n: "b" }; if (q.bas.v) dil.v = q.bas.v;
+      up["isEmirleri/" + q.id + "/bas/" + as] = null; up["isEmirleri/" + q.id + "/calis/" + as + "/" + key] = dil; up["isHareket/" + q.id + "/" + key] = { tur: "kapali", kim: "Otomatik (vardiya değişimi)", uid: "sistem", zaman: { ".sv": "timestamp" } };
+      try { await dbIste(env, "", "PATCH", up); } catch (er) { await env.KV.delete(im); throw er; } L.push(q); n++;
+    }
+    if (!L.length) continue;
+    /* 🔔 listelerine yazılır, telefon çaldırılmaz (her vardiya değişiminde olabilir) */
+    const M = L.map(q => { const m = MAK_AD[(q.e.mak || {})[as]]; return (m ? m[1] + ": " : "") + (q.e.no || "?") + " · " + (q.e.musteri || "-") + " (" + ilk(q.bas.k) + ")"; }).join("\n"), key = "vbek-" + trIso(simdi).replace(/-/g, "") + "-" + as + "-" + Math.floor(simdi / 60e3), up = {};
+    up["bildirim/yon/" + key] = { t: "vardiya", ik: "⏸", git: "uretim", b: "⏸ Seçilmeyen makine beklemeye alındı", m: M, k: "Otomatik", ku: "sistem", z: { ".sv": "timestamp" } };
+    [...new Set(L.map(q => q.bas.uid))].filter(u => K[u] && K[u].onay === true && K[u].yonetici !== true).forEach(u => { up["bildirim/u_" + u + "/" + key] = { t: "vardiya", ik: "⏸", git: "uretim", b: "⏸ Seçilmeyen makine beklemeye alındı", m: "Makine hâlâ çalışıyorsa programda işe dokunup «▶ Başladım» deyin.", k: "Otomatik", ku: "sistem", z: { ".sv": "timestamp" } }; });
+    await dbIste(env, "", "PATCH", up);
+  }
+  return { ok: true, n };
+}
 /* yöneticilerin 🔔 listesine yazar ve telefonlarına yollar */
 async function yonBildir(env, K, key, v) {
   await dbIste(env, "bildirim/yon/" + key, "PUT", Object.assign({ k: "Otomatik hatırlatma", ku: "sistem", z: { ".sv": "timestamp" } }, v));
@@ -838,7 +885,7 @@ async function sifreUnuttu(env, k) {
 }
 
 export default {
-  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(saZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); ctx.waitUntil(planZaman(env)); ctx.waitUntil(gelZaman(env)); } },
+  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(saZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); ctx.waitUntil(planZaman(env)); ctx.waitUntil(gelZaman(env)); ctx.waitUntil(vardiyaBekle(env)); } },
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -886,6 +933,10 @@ export default {
       }
       if (yol === "/benim") { /* v277: kendi hesabımda bildirimi açık kaç cihaz var (bilizin.js: bilgisayarda gereksiz sormamak için). Yalnız sayı döner */
         const A = await aboneOku(env); return cevap({ n: Object.values(A).filter(a => a && a.uid === uid).length }, 200, origin);
+      }
+      if (yol === "/vardiya-bekle") { /* v313: operatör makinesini seçince; yalnız kendi bölümüne bakılır, karar sunucudadır */
+        const as = URE_AS[kayit.rol]; if (!as || !env.FB_SA || jetonYon(jeton)) return cevap({ ok: true, n: 0 }, 200, origin);
+        return cevap(await vardiyaBekle(env, as), 200, origin);
       }
       if (yol === "/konum") return cevap(await konumlar(env, g.u, g.iz === 1), 200, origin);
       if (yol === "/yardim") { if (!env.FB_SA) return cevap({ ok: false, hata: "Sunucuda Firebase hizmet anahtarı yok (FB_SA).", yonetim: true }, 200, origin); try { return cevap(await yardim(env, uid, kayit, g), 200, origin); } catch (e) { return cevap({ ok: false, hata: String(e.message || e).slice(0, 160), yonetim: true }, 200, origin); } }

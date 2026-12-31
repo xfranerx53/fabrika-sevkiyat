@@ -5,7 +5,7 @@
    burada «…» içinde yazan bir düğme programda yoksa yayını durdurur. Kişi ve müşteri adı YAZILMAZ (depo herkese açık). */
 (function(){
 "use strict";
-const gozden=312,tarih="31.12.2026";
+const gozden=313,tarih="31.12.2026";
 
 const G=t=>({g:t}); /* listede ara başlık */
 
@@ -41,7 +41,7 @@ const BOL={
 function op(as){const B=BOL[as],kes=as==="kesim",sir=!kes,K=[];
   K.push(G("VARDİYA VE İŞ SIRASI"));
   K.push({i:"🙋",b:"Vardiyaya geldim",n:"Yarım kalan iş üzerinize geçer, kilolar doğru kişiye yazılır, yönetici kimin kaçta başladığını görür. Basmazsanız «gelmedi» görünürsünüz.",
-    y:["Vardiyaya gelince, işe dokunmadan önce, Üretim ekranının en üstündeki yeşil «🙋 Vardiyaya geldim» düğmesine bir kez dokunun."].concat(kes?["1. soru: «Bu vardiyada hangi makinedesiniz?» Çalışacağınız makinenin fotoğrafına dokunun (birden çok olabilir) → «✓ Devam».","2. soru: seçmediğiniz ama çalışır görünen makineler. Duruyorsa «⏸ Kapalı», başında başka arkadaşınız varsa «⚙️ Çalışıyor». Bilmiyorsanız boş bırakıp «✓ Tamam»."]:["Tek makine çalışıyorsa iş tek dokunuşla size geçer. Birden çok makine çalışıyorsa hangisinde olduğunuzu sorar; fotoğrafına dokunup «✓ Devam»."]),
+    y:["Vardiyaya gelince, işe dokunmadan önce, Üretim ekranının en üstündeki yeşil «🙋 Vardiyaya geldim» düğmesine bir kez dokunun."].concat(kes?["1. soru: «Bu vardiyada hangi makinedesiniz?» Çalışacağınız makinenin fotoğrafına dokunun (birden çok olabilir) → «✓ Devam».","Vardiyanızdaki herkes makinesini seçince, kimsenin seçmediği makinedeki iş kendiliğinden beklemeye alınır. Siz «Beklet» demezsiniz.","Hangi makinede olacağınız belli değilse «Henüz belli değil» deyin; işe başlayınca «▶ Başladım» yeter."]:["Tek makine çalışıyorsa iş tek dokunuşla size geçer. Birden çok makine çalışıyorsa hangisinde olduğunuzu sorar; fotoğrafına dokunup «✓ Devam»."]),
     d:["Vardiyadan çıkan kişi hiçbir düğmeye basmaz; işi, gelen devralır.","Vardiya başladıktan 15 dakika sonra hâlâ basmadıysanız telefonunuza bir kez hatırlatma gelir.","Unuttuysanız sonradan basın. Tek bir işi almak için kartında «🙋 Bu işi devral»."]});
   K.push({i:"📋",b:"Sıradaki işleriniz (iş planı)",n:"Hangi işi, hangi sırayla, hangi makinede yapacağınızı aramadan görün.",
     y:["Yönetici planı yaptıysa ekranın üstünde makinenizin fotoğrafı ve 1, 2, 3… diye işleriniz durur.","Her satırda müşteri, ürün, kg ve işin nerede olduğu yazar: hazır mı, önceki bölümde mi.","Sıradaki işte «▶ Başladım»a dokunun; makine sorulmaz.","Yanında başka birinin adı ve «yapacak» yazan iş sizin değildir.","İki makineye birden bakıyorsanız ikincisinin sırası da, orada işe başlayınca altına eklenir."],
