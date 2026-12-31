@@ -18,9 +18,6 @@ fd.append("worker.js", new Blob([kod], { type: "application/javascript+module" }
 const p = await cf(`accounts/${A}/workers/scripts/bariyer-bildirim`, { method: "PUT", body: fd });
 if (!p.ok) { log("❌ Yayın hatası:", p.h); process.exit(1); }
 log("✅ bariyer-bildirim yayında");
-// Zamanlayıcı: dakikada bir (otomatik güvenlik açma)
-const sc = await cf(`accounts/${A}/workers/scripts/bariyer-bildirim/schedules`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify([{ cron: "* * * * *" }]) });
-log(sc.ok ? "✅ Zamanlayıcı kuruldu (dakikada bir)" : "❌ Zamanlayıcı kurulamadı: " + sc.h);
 const s = await cf(`accounts/${A}/workers/scripts/bariyer-bildirim/subdomain`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: true }) });
 log(s.ok ? "✅ workers.dev adresi açık" : "⚠ workers.dev açılamadı: " + s.h);
 const sd = await cf(`accounts/${A}/workers/subdomain`);

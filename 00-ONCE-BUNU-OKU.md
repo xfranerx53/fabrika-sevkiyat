@@ -28,7 +28,7 @@ Kullanıcıdan dosya yüklemesini ya da kopyala-yapıştır yapmasını **isteme
 - Mikro muhasebe programında **yalnız okuma/rapor**; hiçbir kayıt/ayar değiştirme. Mikro çıktıları ofis PC'sinde masaüstündeki «Atılacaklar» klasörüne. Mikro açıksa yeniden açma.
 - Cevaplar kısa, Türkçe, maddeli; telefon ekranına sığsın.
 
-## Şu anki durum (31.12.2026, v309)
+## Şu anki durum (31.12.2026, v310)
 - **SADE EKRAN DENENDİ, OLMADI (sahip, 28.12.2026):** v271'deki tek işlik operatör ekranını sahip «bu olmadı, tamamen herkesten kaldır» dedi, v274'te kaldırıldı. YENİDEN YAPMA; operatör ekranı v270'teki hâlidir. Yöneticinin Üretim listesine operatör düğmesi koyma. İşi değiştiren her tek dokunuş `yazGeri` / `geriCubuk` (geri.js) ile geri alınabilir olmalı.
 - **📘 KILAVUZ HER DEĞİŞİKLİKTE GÜNCELLENİR (sahibin KALICI isteği, 29.12.2026: «her eklemede burası da güncellensin»):** ekranda bir şey eklenir, değişir ya da kalkarsa AYNI sürümde `kilavuz.js` (📖 Nasıl? › 📘 Kılavuz: bölüm bölüm neyi, nasıl, NEDEN; yalnız ilgili görevlerin konusu) VE `yardim-kilavuz.txt` (❓ asistan) güncellenir. Yayından önce `kilavuz.js`'teki `gozden` yeni sürüme, `tarih` bugüne çekilir; `kontrol.js` sürüm tutmazsa ya da kılavuzda «…» içinde yazan düğme programda yoksa yayını durdurur. Yalnız görünmeyen bir düzeltme yaptıysan da bakıp `gozden`i çek. Düğme adı olmayan alıntıyı “…” ile yaz. Kişi/müşteri adı yazma.
 - **v288 (29.12.2026):** satış tutarı raporda `isFiyat`'tan (kg ya da koli fiyatı × teslim); pencereler iş listesine (`isE`) güveniyorsa önce `isYukle()` + yüklenmeyi bekle (menüden açılınca boş liste yanlış bilgi yazdırır; sınama `yerel/ayni.mjs`). «Vardiyaya geldim» hatırlatması sunucuda `gelZaman` (kapatma `vardiya/ayar/gelHat`), resmî tatilde gitmez.

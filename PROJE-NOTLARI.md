@@ -5,7 +5,7 @@
 > hafızası yoktur; hafıza BU DOSYA + zip'teki gerçek kodlardır.
 > Her teslimatta güncellenir.
 
-**GÜNCEL SÜRÜM: v309**
+**GÜNCEL SÜRÜM: v310**
 Son güncelleme: 2026-10-30 (v123: uygulama KAPALIYKEN telefon bildirimi — Cloudflare Worker `cloudflare/bildirim-worker.js` + standart Web Push; v122: kişiye özel bildirim sistemi bildirim.js, yeni sürüm uyarısı surum.js, tahsilat düzenleme düğmesi hatası, talimat silme çöp kutusuna). Not: v119-v121 günlük satırları önceki sohbette yazılmamış (v119 = ürün bazlı tik, Bölüm 7).
 
 ---
@@ -698,3 +698,4 @@ Satır numaraları kayar; bu başlıkları ara:
 - 2026-12-31 v307: (sahip istedi) operatörlerde «Liste» ve «Tüm fişler» görünümü kaldırıldı; yalnız «Fişler». Her fişin altında o işin düğmeleri var (▶ Başladım / ⏸ Beklet / Değiştir / ✓ Bitti / 🧾 Formu aç: app.js kartAlt, izgaraHtml(…,op) → .opF); «Makinem» seçimi fişlerin sırasını da düzenler. Yönetici, muhasebe ve depoda üç görünüm aynen duruyor. Sınama: v307.mjs 38/0.
 - 2026-12-31 v308: (sahip istedi) yönetici bütün stokları sayabilir: «📋 Stok sayımı» penceresinde düğmeler (parcala.js yG/yS, .syY): 🧪 Hammadde en üstte ve hazır seçili (cuma görevi yalnız o), 📦 Bütün stoklar, Ekstruder, Matbaa, Kesim, Sevkiyat, Satış ürünleri. Bölümün bütün kalemlerini yönetici sayarsa bölüm sayılmış olur. Öteki rollerde değişiklik yok. Sınama: v308.mjs 18/0, stk 75/0.
 - 2026-12-31 v309: (sahip istedi) mürekkep stoğu ve sayımı adet (teneke) yerine KG. Canlı veri: 27 kalem adet→kg çevrildi (teneke × 1 teneke kg; 20 teneke → 410 kg), adKg kaldırıldı; yedek mag-yonetim/komut/yedek. Kılavuz, sözlük ve yardım yazıları kg oldu.
+- 2026-12-31 v310: (sahip istedi) iş emri formunda tek düğme «🖨️ Kaydet ve yazdır»: kayıttan sonra yazdırma ekranı sorusuz açılır (yeni işte ve düzenlemede); kapatmak serbest, iş zaten kayıtlı. Etiket çubuğu yazdırma ekranı kapanınca çıkar. Sınama: v310.mjs 14/0.

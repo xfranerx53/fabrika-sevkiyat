@@ -2947,7 +2947,10 @@ $("iOk").onclick=async()=>{let terY="";
       const nk=db.ref("isEmirleri").push().key,up={};up["isEmirleri/"+nk]=d;if(FP)up["isFiyat/"+nk]=FP;hrkEk(up,nk,{tur:"olustur",kime:"ekstruder"});await db.ref().update(up);yeniId=nk;
       woMsg=["🆕 Yeni iş emri "+no,"🆕 *Yeni iş emri "+no+"*\nMüşteri: "+d.musteri+(d.isAdi?"\nİş: "+d.isAdi:"")+(d.stok?"\nStok: "+d.stok:"")+"\nMiktar: "+eMik(d)+(d.baskiVar?"\n🖨️ Baskılı":"")]}
     $("iDlg").close();toast((yeniId?"✓ "+no+" ekstrudere düştü":"İş emri kaydedildi")+(d.kendiAl?" · 🤝 müşteri kendi alacak":"")+(terY?" · teslim tarihi yazıdan alındı: "+trDate(terY):""));
-    if(yeniId&&asamaYap("etiket")&&window.geriCubuk)geriCubuk("🏷️ "+no+": etiketi yapılacak",()=>{const y=isBulId(yeniId);if(y)etiketAc(y);else modSec("etiket")},"🏷️ Şimdi hazırla");
+    /* v310 (sahip, 31.12.2026): tek düğme «Kaydet ve yazdır»; kayıttan sonra yazdırma ekranı sorusuz açılır (kapatmak serbest). Etiket çubuğu yazdırma ekranı kapanınca görünsün diye sonra çıkar */
+    {const id=yeniId||iEdit.id,y=Object.assign({},d,{id});if(yeniId){y.eklenmeTarihi=y.asamaT=Date.now()}if(islemYap("fiyat"))FIY.forEach(k=>y[k]=FP&&FP[k]!=null?FP[k]:null); /* az önce yazılan bilgi basılır, listenin yenilenmesi beklenmez */
+      isYazdir(Object.assign({},iEdit||{},isBulId(id)||{},y))}
+    if(yeniId&&asamaYap("etiket")&&window.geriCubuk)setTimeout(()=>geriCubuk("🏷️ "+no+": etiketi yapılacak",()=>{const y=isBulId(yeniId);if(y)etiketAc(y);else modSec("etiket")},"🏷️ Şimdi hazırla"),450);
   }catch(e){err(errText(e))}
   $("iOk").disabled=false;
 };
