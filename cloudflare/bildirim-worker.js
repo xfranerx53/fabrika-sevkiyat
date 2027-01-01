@@ -611,6 +611,67 @@ async function vardiyaBekle(env, yalniz) {
   }
   return { ok: true, n };
 }
+/* v316: 🌙 ARKADAN GELEN YOKSA (sahip, 01.01.2027: «izin vermiştik, vardiyaya gelen olmadığı için açık bırakıp gitmişler; çare bul»).
+   v315'teki kural durur: bölümde BİRİ geldiyse saate bakıp iş bekletilmez. Burası yalnız bölüme HİÇ KİMSE gelmediği durumdur. İşi yürüten kişinin vardiyası e1'de bittiyse:
+   a) e1'den 20–5 dk önce, arkadan vardiya yoksa (hafta sonu, izin, resmî tatil) çalışana «giderken makineyi kapatıp ⏸ Beklet» hatırlatması.
+   b) e1'den sonra kimse gelmediyse iş beklemeye alınır: planda kimse yoksa 30 dk, resmî tatilse 1 saat, planda olup gelen yoksa 2 saat sonra. Dilim e1'de (kişi mesaiye kalıp işaret koyduysa son işaretinde) biter.
+   c) biri geldi ama bu makineyi kimse almadıysa (gelmeyen biri de varsa) bekletilmez; 2 saat sonra yöneticinin 🔔 listesine bir kez yazılır.
+   «Geldi» = bölümden biri «Vardiyaya geldim» dedi ya da başka biri e1'den sonra iş başlattı. */
+const SON_ON = [20, 5], SON_ARA = 5 * 3600e3;
+/* kişinin t'den önce biten son vardiyasının bitişi ve t'de vardiyada mı: {e1, sonra: süren vardiyanın bitişi | 0} */
+function vrdBit(plan, ay, t) {
+  const g0 = trBas(trIso(t)); let e1 = 0, sonra = 0;
+  for (let i = 0; i <= 4; i++) { const D = g0 - i * GUN_MS, w = vrdGun(plan, ay, D); if (!w) continue; const a = D + w.b * 60e3, b = D + (w.t + (w.t <= w.b ? 1440 : 0)) * 60e3; if (b <= t) e1 = Math.max(e1, b); else if (a <= t) sonra = b; }
+  return { e1, sonra };
+}
+/* e1'de işi devralması beklenenler: {bek: [planı olan], tatil: [resmî tatile denk gelen]} */
+function arkadan(K, V, as, e1) {
+  const bek = [], tatil = [], g0 = trBas(trIso(e1));
+  Object.keys(K).forEach(u => { const k = K[u]; if (!k || URE_AS[k.rol] !== as || k.onay !== true || k.yonetici === true) return;
+    for (const D of [g0 - GUN_MS, g0]) { const w = vrdGun(V.plan[u], V.ay, D); if (w && Math.abs(D + w.b * 60e3 - e1) <= 3 * 3600e3) return void (TATIL.includes(trIso(D).slice(5)) ? tatil : bek).push(u); } });
+  return { bek, tatil };
+}
+const calisanMi = (e, as) => { const b = e && e.bas && e.bas[as], l = e && e.log && e.log[as]; return b && b.uid && +b.z > 0 && !e.aktarildi && !e.iptal && !(l && +l.zaman >= +b.z) && (e.asama === as || b.er === true) ? b : null; };
+/* [{is:"hatirlat"|"beklet"|"sor", id, e, as, bas, z1}] */
+function sonIs(K, V, geldi, IS, simdi) {
+  const R = [], g = u => +((geldi || {})[u] || {}).z || 0;
+  Object.keys(IS || {}).forEach(id => Object.values(URE_AS).forEach(as => {
+    const e = IS[id], b = calisanMi(e, as); if (!b || !V.plan[b.uid]) return; const { e1, sonra } = vrdBit(V.plan[b.uid], V.ay, simdi), q = { id, e, as, bas: b };
+    if (sonra) { const k = (sonra - simdi) / 60e3; if (k <= SON_ON[0] && k > SON_ON[1] && !arkadan(K, V, as, sonra).bek.length) R.push(Object.assign({ is: "hatirlat", z1: sonra }, q)); return; } /* kendisi şu an vardiyada */
+    if (!e1 || +b.z >= e1 || simdi >= e1 + SON_ARA || g(b.uid) > e1) return;
+    const A = arkadan(K, V, as, e1), X = A.bek.concat(A.tatil), yeni = Object.values(IS).some(x => { const c = x && x.bas && x.bas[as]; return c && c.uid !== b.uid && +c.z >= e1; });
+    const geldiMi = yeni || Object.keys(K).some(u => u !== b.uid && K[u] && URE_AS[K[u].rol] === as && g(u) >= e1 - (X.includes(u) ? 4 * 3600e3 : 0));
+    const t = e.tik && e.tik[as], son = Math.max(e1, ...Object.values(t || {}).map(x => (x && +x.zaman) || 0)), gec = simdi - son;
+    if (geldiMi) { if (gec >= 2 * 3600e3) R.push(Object.assign({ is: "sor", z1: e1 }, q)); return; }
+    if (gec >= (A.bek.length ? 120 : A.tatil.length ? 60 : 30) * 60e3) R.push(Object.assign({ is: "beklet", z1: Math.min(simdi, son) }, q));
+  }));
+  return R;
+}
+async function sonZaman(env) {
+  const simdi = Date.now(), V = await vrdOku(env), gercek = o => Object.fromEntries(Object.entries(o || {}).filter(x => !x[0].startsWith("zz-")));
+  if (!Object.values(V.plan).some(p => { const { e1, sonra } = vrdBit(p, V.ay, simdi), k = (sonra - simdi) / 60e3; return (e1 && simdi >= e1 + 30 * 60e3 && simdi < e1 + SON_ARA) || (sonra && k <= SON_ON[0] && k > SON_ON[1]); })) return;
+  const j = encodeURIComponent(await dbJeton(env)), IS = {};
+  await Promise.all(["ekstruder", "baski", "kesim"].map(async a => { const r = await fetch(DB_URL + "/isEmirleri.json?orderBy=" + encodeURIComponent('"asama"') + "&equalTo=" + encodeURIComponent('"' + a + '"') + "&access_token=" + j); if (!r.ok) throw new Error("isEmirleri okunamadı (" + r.status + ")"); Object.assign(IS, await r.json() || {}); }));
+  if (!Object.values(IS).some(e => Object.values(URE_AS).some(as => calisanMi(e, as)))) return;
+  const [K0, geldi] = await Promise.all([dbIste(env, "kullanicilar"), dbIste(env, "vardiya/geldi")]), K = gercek(K0), ilk = k => String(k || "?").replace(/\s*\([^)]*\)$/, "").split(/\s+/)[0], gun = trIso(simdi).replace(/-/g, "");
+  const satir = q => { const m = MAK_AD[(q.e.mak || {})[q.as]]; return (m ? m[1] + ": " : "") + (q.e.no || "?") + " · " + (q.e.musteri || "-") + " (" + ilk(q.bas.k) + ")"; }, B = [], S = [], H = {};
+  for (const q of sonIs(K, V, geldi, IS, simdi)) {
+    const im = (q.is === "beklet" ? "vbek:" : q.is + ":") + q.id + ":" + q.as + ":" + q.bas.z + (q.is === "hatirlat" ? ":" + q.z1 : ""); if (await env.KV.get(im)) continue;
+    if (q.is === "beklet") {
+      const t = await dbIste(env, "isEmirleri/" + q.id + "/bas/" + q.as); if (!t || +t.z !== +q.bas.z || t.uid !== q.bas.uid) continue;
+      await env.KV.put(im, "1", { expirationTtl: 5 * 86400 }); const key = "-V" + (+q.bas.z).toString(36) + "-" + q.as, up = {}, dil = { z0: +q.bas.z, z1: q.z1, uid: q.bas.uid, k: String(q.bas.k || "?").slice(0, 100), n: "b" }; if (q.bas.v) dil.v = q.bas.v;
+      up["isEmirleri/" + q.id + "/bas/" + q.as] = null; up["isEmirleri/" + q.id + "/calis/" + q.as + "/" + key] = dil; up["isHareket/" + q.id + "/" + key] = { tur: "kapali", kim: "Otomatik (vardiyaya gelen yok)", uid: "sistem", zaman: { ".sv": "timestamp" } };
+      try { await dbIste(env, "", "PATCH", up); } catch (er) { await env.KV.delete(im); throw er; } B.push(q);
+    } else { await env.KV.put(im, "1", { expirationTtl: 5 * 86400 }); if (q.is === "sor") S.push(q); else (H[q.bas.uid] = H[q.bas.uid] || []).push(q); }
+  }
+  const up = {}, dk = Math.floor(simdi / 60e3), yaz = (yol, v) => up["bildirim/" + yol] = Object.assign({ t: "vardiya", git: "uretim", k: "Otomatik", ku: "sistem", z: { ".sv": "timestamp" } }, v);
+  if (B.length) { yaz("yon/vson-" + gun + "-" + dk, { ik: "⏸", b: "⏸ Vardiyaya gelen yok, iş beklemeye alındı", m: B.map(satir).join("\n") });
+    [...new Set(B.map(q => q.bas.uid))].filter(u => K[u] && K[u].onay === true && K[u].yonetici !== true).forEach(u => yaz("u_" + u + "/vson-" + gun + "-" + dk, { ik: "⏸", b: "⏸ İşiniz beklemeye alındı", m: "Sizden sonra gelen olmadı. Makine hâlâ çalışıyorsa programda işe dokunup «▶ Başladım» deyin." })); }
+  if (S.length) yaz("yon/vsor-" + gun + "-" + dk, { ik: "❓", b: "❓ Bu makineyi kimse devralmadı", m: S.map(satir).join("\n") + "\nMakine kapalıysa işe dokunup «⏸ Beklet» deyin." });
+  const U = Object.keys(H).filter(u => K[u] && K[u].onay === true), key = "vgit-" + gun + "-" + dk, hv = u => ({ t: "vardiya", ik: "🌙", git: "uretim", b: "🌙 Çıkarken makineyi açık bırakmayın", m: "Sizden sonra vardiya görünmüyor. Makineyi kapatınca programda «⏸ Beklet» deyin: " + H[u].map(q => q.e.no || "?").join(", ") });
+  U.forEach(u => yaz("u_" + u + "/" + key, hv(u))); if (Object.keys(up).length) await dbIste(env, "", "PATCH", up);
+  if (U.length) { const A = await aboneOku(env); for (const u of U) { const E = Object.keys(A).filter(e => A[e].uid === u); if (E.length) await dagit(env, E, Object.assign({ r: "", key }, hv(u)), "https://bildirim.magambalaj.com", A); } }
+}
 /* yöneticilerin 🔔 listesine yazar ve telefonlarına yollar */
 async function yonBildir(env, K, key, v) {
   await dbIste(env, "bildirim/yon/" + key, "PUT", Object.assign({ k: "Otomatik hatırlatma", ku: "sistem", z: { ".sv": "timestamp" } }, v));
@@ -886,7 +947,7 @@ async function sifreUnuttu(env, k) {
 }
 
 export default {
-  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(saZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); ctx.waitUntil(planZaman(env)); ctx.waitUntil(gelZaman(env)); } }, /* v315: vardiyaBekle zamanlayıcıdan ÇIKARILDI (sahip: «vardiya saatleriyle oto beklet yapmasın») */
+  async scheduled(olay, env, ctx) { if (env.KV && env.FB_SA) { ctx.waitUntil(sayZaman(env)); ctx.waitUntil(ozZaman(env)); ctx.waitUntil(saZaman(env)); ctx.waitUntil(vrdZaman(env)); ctx.waitUntil(ekZaman(env)); ctx.waitUntil(planZaman(env)); ctx.waitUntil(gelZaman(env)); ctx.waitUntil(sonZaman(env)); } }, /* v316: sonZaman yalnız bölüme HİÇ KİMSE gelmediyse · v315: vardiyaBekle zamanlayıcıdan ÇIKARILDI (sahip: «vardiya saatleriyle oto beklet yapmasın») */
   async fetch(req, env, ctx) {
     const origin = req.headers.get("Origin") || "", url = new URL(req.url), yol = url.pathname.replace(/\/+$/, "") || "/";
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
